@@ -91,6 +91,14 @@ describe('leaderboard CLI options', () => {
     expect(() => parseLeaderboardCliOptions(['input.json.gz'])).toThrow('Unknown leaderboard option')
   })
 
+  test('reference caching is opt-in with an explicit directory', () => {
+    expect(parseLeaderboardCliOptions([]).referenceCacheDir).toBeUndefined()
+    expect(parseLeaderboardCliOptions(['--reference-cache-dir', './scratch/references']).referenceCacheDir)
+      .toBe('./scratch/references')
+    expect(() => parseLeaderboardCliOptions(['--reference-cache-dir'])).toThrow('Missing value')
+    expect(leaderboardCliUsage()).toContain('--reference-cache-dir')
+  })
+
   test('rejects missing option values', () => {
     expect(() => parseLeaderboardCliOptions(['--export-path'])).toThrow('Missing value')
     expect(() => parseLeaderboardCliOptions(['--worker-threads'])).toThrow('Missing value')

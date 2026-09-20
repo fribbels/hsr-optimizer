@@ -2,6 +2,7 @@ import {
   buildLeaderboardBuildScoreCacheKey,
   buildStrippedRelicHash,
 } from 'leaderboard/cache/leaderboardBuildScoreCache'
+import type { LeaderboardReferenceCacheAccess } from 'leaderboard/cache/leaderboardReferenceKey'
 import type { EligibleConverted } from 'leaderboard/ingest/eligibility'
 import { expandScoringVariants } from 'leaderboard/scoring/scoringVariants'
 import {
@@ -43,6 +44,7 @@ import type {
 } from 'types/metadata'
 
 export async function scoreLeaderboardCandidateConfig(input: {
+  referenceCache?: LeaderboardReferenceCacheAccess,
   refreshVersion?: string,
   candidateConfig: LeaderboardScoreCandidateConfigInput,
   converted: EligibleConverted,
@@ -111,6 +113,8 @@ export async function scoreLeaderboardCandidateConfig(input: {
         showcaseTemporaryOptions: { spdBenchmark: undefined },
         searchRunner,
         scoreOnly: true,
+        referenceCache: input.referenceCache,
+        metrics,
       })
     result = await computeScore()
     if (result != null) {
@@ -151,6 +155,7 @@ export async function scoreLeaderboardCandidateConfig(input: {
 }
 
 export async function scoreProfile(input: {
+  referenceCache?: LeaderboardReferenceCacheAccess,
   characterRefreshVersions?: Partial<Record<CharacterId, string>>,
   profile: LeaderboardScoringProfile,
   versions: LeaderboardVersionFile,
@@ -247,6 +252,7 @@ export async function scoreProfile(input: {
 
           scoringRuns++
           const result = await scoreLeaderboardCandidateConfig({
+            referenceCache: input.referenceCache,
             refreshVersion: input.characterRefreshVersions?.[converted.id],
             candidateConfig: variant,
             converted,

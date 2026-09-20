@@ -40,6 +40,7 @@ npm run leaderboard -- --print-config --worker-threads 1
 | `--top-n-public <n>`                 | `100`, capped by private                                   | Entries emitted per public board                                       |
 | `--worker-threads <n>`               | `12`                                                       | Profile workers. Must be a positive integer                            |
 | `--build-score-cache-db-path <path>` | `~/leaderboard-cache/leaderboard-build-score-cache.sqlite` | SQLite build-score cache                                               |
+| `--reference-cache-dir <path>`      | off                                                        | Opt-in per-run benchmark/perfection cache under this directory          |
 | `--prune-build-score-cache`          | off                                                        | Deletes stale cache rows, then runs normally                           |
 | `--fresh-run`                        | off                                                        | Clears the entire build-score cache for a full rebuild                  |
 | `--refresh-character <id>`           | off                                                        | Recomputes one character and replaces its boards, preserving the rest   |
@@ -49,6 +50,16 @@ npm run leaderboard -- --print-config --worker-threads 1
 
 `--fresh-run` and `--prune-build-score-cache` cannot be used together.
 Character refresh flags cannot be combined with either cache maintenance flag or with each other.
+
+## Opt-in reference cache
+
+`--reference-cache-dir <path>` shares exact benchmark and raw perfection scores between workers within one run. Omit the flag to keep the original scoring path.
+
+Each run creates a new uniquely named SQLite database under the directory and deletes it once scoring finishes, so references never cross runs, code versions, or concurrent beta/main pipelines. A crashed run can leave a `run-*` directory behind; nothing reads it again and it is safe to delete.
+
+The key is the complete prepared simulation form and metadata, set pool, flags, and exact basic/combat speed targets. It is not rounded or bucketed, and non-finite numbers and signed zero are encoded distinctly. A hit skips only the benchmark and perfection searches; baseline and user scoring and percentage normalization still run. Only the score-only leaderboard path uses the cache. Non-finite reference pairs are scored normally but not cached.
+
+Whole-build cache hits come first and never consult references, so the reference cache mainly speeds up runs with many whole-build misses. Run metrics include `referenceCache.hit`, `referenceCache.miss`, and key/get/search/set timings.
 
 ## Character Refresh
 
@@ -96,14 +107,14 @@ Use `--worker-threads 1` for small debug runs. `--worker-threads 0` is invalid.
 
 ## Cache Model
 
-There is one supported scoring cache:
+The default whole-build scoring cache is:
 
 - `LeaderboardBuildScoreCache`
 - SQLite file: `leaderboard-build-score-cache.sqlite`
 - Table: `leaderboard_build_score_cache`
 - Internal L1 `Map` plus SQLite persistence
 
-Warm hits skip the full leaderboard build scoring call for a candidate/config/team build.
+Warm hits skip the full leaderboard build scoring call for a candidate/config/team build. The optional [reference cache](#opt-in-reference-cache) is consulted only after a whole-build miss.
 
 Cache stats split local and SQLite hits:
 

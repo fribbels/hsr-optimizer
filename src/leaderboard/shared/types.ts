@@ -340,6 +340,8 @@ export type LeaderboardMetrics = {
 // ---------------------------------------------------------------------------
 
 export type LeaderboardScoreWorkerRuntimeConfig = {
+  // Per-run database created by the coordinator; see createLeaderboardReferenceCacheRun.
+  referenceCacheDbPath?: string,
   buildScoreCacheDbPath: string,
   leaderboardVersionsHash: string,
   characterRefreshVersions?: Partial<Record<CharacterId, string>>,

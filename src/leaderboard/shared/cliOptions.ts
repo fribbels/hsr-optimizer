@@ -11,6 +11,7 @@ const FLAG_TOP_N = '--top-n'
 const FLAG_TOP_N_PUBLIC = '--top-n-public'
 const FLAG_WORKER_THREADS = '--worker-threads'
 const FLAG_BUILD_SCORE_CACHE_DB_PATH = '--build-score-cache-db-path'
+const FLAG_REFERENCE_CACHE_DIR = '--reference-cache-dir'
 const FLAG_PRUNE_BUILD_SCORE_CACHE = '--prune-build-score-cache'
 const FLAG_FRESH_RUN = '--fresh-run'
 const FLAG_REFRESH_CHARACTER = '--refresh-character'
@@ -35,6 +36,7 @@ type MutableLeaderboardCliOptions = {
   topNPublic: number,
   workerThreads: number,
   buildScoreCacheDbPath: string,
+  referenceCacheDir?: string,
   pruneBuildScoreCache: boolean,
   freshRun: boolean,
   refreshCharacter?: string,
@@ -94,6 +96,10 @@ export function parseLeaderboardCliOptions(args: readonly string[]): Leaderboard
         options.buildScoreCacheDbPath = readOptionValue(args, i)
         i++
         break
+      case FLAG_REFERENCE_CACHE_DIR:
+        options.referenceCacheDir = readOptionValue(args, i)
+        i++
+        break
       case FLAG_PRUNE_BUILD_SCORE_CACHE:
         options.pruneBuildScoreCache = true
         break
@@ -151,6 +157,7 @@ export function leaderboardCliUsage(command = 'npm run leaderboard --'): string 
     `  ${FLAG_TOP_N_PUBLIC} <n>`,
     `  ${FLAG_WORKER_THREADS} <n>`,
     `  ${FLAG_BUILD_SCORE_CACHE_DB_PATH} <path>`,
+    `  ${FLAG_REFERENCE_CACHE_DIR} <path>  Opt in to a per-run benchmark/perfection cache under this directory`,
     `  ${FLAG_PRUNE_BUILD_SCORE_CACHE}`,
     `  ${FLAG_FRESH_RUN}`,
     `  ${FLAG_REFRESH_CHARACTER} <id>`,

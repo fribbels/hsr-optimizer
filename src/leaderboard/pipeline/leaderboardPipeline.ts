@@ -1,4 +1,5 @@
 import { LeaderboardBuildScoreCache } from 'leaderboard/cache/leaderboardBuildScoreCache'
+import { createLeaderboardReferenceCacheRun } from 'leaderboard/cache/leaderboardReferenceCache'
 import { parseExport } from 'leaderboard/ingest/exportParser'
 import { preFilterProfiles } from 'leaderboard/ingest/preFilter'
 import {
@@ -45,8 +46,8 @@ import {
   residentSetSizeBytes,
 } from 'leaderboard/shared/nodeFacade'
 import type {
-  ParsedExport,
   LeaderboardScoringProfile,
+  ParsedExport,
   PrivateRankedEntry,
   PrivateRankedOutput,
   ProfilePayloadIndex,
@@ -200,15 +201,24 @@ export async function runLeaderboardPipeline(options: LeaderboardCliOptions, wor
 
     console.log(`Scoring ${totalCandidates} candidates across ${profiles.length} profiles`)
 
-    const scoring = await runScoringStage({
-      profiles,
-      versions,
-      globalVersion,
-      workerCount: options.workerThreads,
-      runtimeConfig,
-      workerScriptUrl,
-      topNPublic,
-    })
+    const referenceCacheRun = options.referenceCacheDir
+      ? createLeaderboardReferenceCacheRun(options.referenceCacheDir)
+      : undefined
+    let scoring: RunScoringStageResult
+    try {
+      scoring = await runScoringStage({
+        profiles,
+        versions,
+        globalVersion,
+        workerCount: options.workerThreads,
+        runtimeConfig: { ...runtimeConfig, referenceCacheDbPath: referenceCacheRun?.dbPath },
+        workerScriptUrl,
+        topNPublic,
+      })
+    } finally {
+      // runScoringStage has terminated every worker by now, on success or failure.
+      referenceCacheRun?.remove()
+    }
 
     printFailures(scoring)
 

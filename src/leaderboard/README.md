@@ -41,6 +41,8 @@ npm run leaderboard -- --print-config --worker-threads 1
 | `--worker-threads <n>`               | `12`                                                       | Profile workers. Must be a positive integer                            |
 | `--build-score-cache-db-path <path>` | `~/leaderboard-cache/leaderboard-build-score-cache.sqlite` | SQLite build-score cache                                               |
 | `--reference-cache-dir <path>`      | off                                                        | Opt-in per-run benchmark/perfection cache under this directory          |
+| `--converge-score-threshold <s>`     | off                                                        | A batch also counts as productive when it adds an entry scoring >= `s` |
+| `--convergence-patience <n>`         | `1`                                                        | Consecutive unproductive batches before a character stops scoring      |
 | `--prune-build-score-cache`          | off                                                        | Deletes stale cache rows, then runs normally                           |
 | `--fresh-run`                        | off                                                        | Clears the entire build-score cache for a full rebuild                  |
 | `--refresh-character <id>`           | off                                                        | Recomputes one character and replaces its boards, preserving the rest   |
@@ -98,6 +100,12 @@ characters at 09:00, finishes the active character, and publishes. Normal runs
 at 10:00, 16:00, and 22:00 wait if necessary. Registration is a separate step in
 `C:/Users/fribbels/utils-hsr-optimizer/set-leaderboard-schedule.ps1`; the main
 runtime must contain the new CLI before rotation can start.
+
+## Convergence
+
+Each character is scored in prefilter order in batches of 15% of its candidates (100 to 500). By default a character stops after the first batch that inserts nothing into any board's top `--top-n-public`. That rule stops early on characters whose AEON builds (score >= 1.5) extend below the public top K.
+
+`--converge-score-threshold 1.5` makes a batch productive when it adds any entry at or above 1.5, and `--convergence-patience <n>` requires `n` consecutive unproductive batches before stopping. Both only extend scoring; the default behaviour is unchanged when the flags are omitted. Admission depth is still `--top-n`, so a build outside the prefilter union is never scored regardless of these flags.
 
 ## Worker Model
 

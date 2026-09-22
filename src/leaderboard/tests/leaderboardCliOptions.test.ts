@@ -24,12 +24,22 @@ describe('leaderboard CLI options', () => {
       topNPublic: 100,
       workerThreads: 12,
       buildScoreCacheDbPath: resolvePath(homeDir(), 'leaderboard-cache/leaderboard-build-score-cache.sqlite'),
+      convergencePatience: 1,
       pruneBuildScoreCache: false,
       freshRun: false,
       refreshOldestCharacter: false,
       printConfig: false,
       help: false,
     })
+  })
+
+  test('parses convergence options', () => {
+    expect(parseLeaderboardCliOptions([]).convergeScoreThreshold).toBeUndefined()
+    expect(parseLeaderboardCliOptions(['--converge-score-threshold', '1.5', '--convergence-patience', '3']))
+      .toMatchObject({ convergeScoreThreshold: 1.5, convergencePatience: 3 })
+    expect(() => parseLeaderboardCliOptions(['--converge-score-threshold', '0'])).toThrow(LeaderboardCliOptionsError)
+    expect(() => parseLeaderboardCliOptions(['--converge-score-threshold', '1.5x'])).toThrow(LeaderboardCliOptionsError)
+    expect(() => parseLeaderboardCliOptions(['--convergence-patience', '0'])).toThrow(LeaderboardCliOptionsError)
   })
 
   test('parses valid path, count, and boolean flags', () => {

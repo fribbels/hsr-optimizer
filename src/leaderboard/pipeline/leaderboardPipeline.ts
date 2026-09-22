@@ -214,6 +214,10 @@ export async function runLeaderboardPipeline(options: LeaderboardCliOptions, wor
         runtimeConfig: { ...runtimeConfig, referenceCacheDbPath: referenceCacheRun?.dbPath },
         workerScriptUrl,
         topNPublic,
+        convergence: {
+          productiveScoreThreshold: options.convergeScoreThreshold,
+          patience: options.convergencePatience,
+        },
       })
     } finally {
       // runScoringStage has terminated every worker by now, on success or failure.

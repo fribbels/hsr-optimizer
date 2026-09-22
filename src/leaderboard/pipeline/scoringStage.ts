@@ -26,6 +26,17 @@ const BATCH_PERCENT = 15
 const BATCH_MIN = 100
 const BATCH_MAX = 500
 
+export type ScoringConvergenceOptions = {
+  // When set, a batch also counts as productive if it adds an entry scoring at
+  // or above this threshold, even when no board's top K changed. Lets a
+  // character keep scoring while it still finds AEON builds below the top K.
+  productiveScoreThreshold?: number,
+  // Consecutive unproductive batches before a character stops scoring.
+  patience: number,
+}
+
+export const DEFAULT_SCORING_CONVERGENCE: ScoringConvergenceOptions = { patience: 1 }
+
 export type RunScoringStageInput = {
   profiles: LeaderboardScoringProfile[],
   versions: LeaderboardVersionFile,
@@ -34,6 +45,7 @@ export type RunScoringStageInput = {
   runtimeConfig: LeaderboardScoreWorkerRuntimeConfig,
   workerScriptUrl: URL,
   topNPublic: number,
+  convergence?: ScoringConvergenceOptions,
 }
 
 export type RunScoringStageResult = {
@@ -151,12 +163,15 @@ async function processCharacter(input: {
   versions: LeaderboardVersionFile,
   globalVersion: number,
   topK: number,
+  convergence: ScoringConvergenceOptions,
   progress: ScoringProgressTracker,
 }): Promise<CharacterResult> {
-  const { characterId, candidates, workerPool, versions, globalVersion, topK, progress } = input
+  const { characterId, candidates, workerPool, versions, globalVersion, topK, convergence, progress } = input
   const charStartMs = performance.now()
   const batchSize = computeBatchSize(candidates.length)
   const convergenceTracker = new BoardConvergenceTracker(topK)
+  const threshold = convergence.productiveScoreThreshold
+  let unproductiveBatches = 0
 
   const allEntries: PrivateRankedEntry[] = []
   let cacheStats = emptyBuildScoreCacheStats()
@@ -193,10 +208,16 @@ async function processCharacter(input: {
     metrics = sumMetricSnapshots([metrics, result.metrics])
 
     const batchHitTopK = convergenceTracker.ingestBatch(result.entries)
+    const batchHitThreshold = threshold != null && result.entries.some((entry) => entry.score >= threshold)
 
-    if (!batchHitTopK) {
-      converged = true
-      break
+    if (batchHitTopK || batchHitThreshold) {
+      unproductiveBatches = 0
+    } else {
+      unproductiveBatches++
+      if (unproductiveBatches >= convergence.patience) {
+        converged = true
+        break
+      }
     }
   }
 
@@ -250,6 +271,7 @@ async function runPerCharacterBatchedScoring(
         versions: input.versions,
         globalVersion: input.globalVersion,
         topK: input.topNPublic,
+        convergence: input.convergence ?? DEFAULT_SCORING_CONVERGENCE,
         progress,
       })
     }

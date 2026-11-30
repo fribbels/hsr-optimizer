@@ -235,7 +235,7 @@ const conditionals: CharacterConditionalFunction = (e, withContent) => {
       text: t('TeammateContent.teammateCertifiedBangerStacks.text'),
       content: t('TeammateContent.teammateCertifiedBangerStacks.content'),
       min: 0,
-      max: 200,
+      max: 400,
     },
     skillZoneActive: content.skillZoneActive,
     teammateElationValue: {

@@ -3,6 +3,10 @@ import type { ComputedStatsObjectExternal } from 'lib/optimization/engine/contai
 
 export const ASHBLAZING_ATK_STACK = 0.06
 
+// Shared Elation slider limits
+export const CERTIFIED_BANGER_STACKS_MAX = 400
+export const PUNCHLINE_STACKS_MAX = 100
+
 // Ability types
 export const NONE_TYPE = 0
 

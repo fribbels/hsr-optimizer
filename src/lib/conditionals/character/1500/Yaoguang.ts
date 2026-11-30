@@ -159,7 +159,7 @@ const conditionals: CharacterConditionalFunction = (e, withContent) => {
       text: t('Content.certifiedBangerStacks.text'),
       content: t('Content.certifiedBangerStacks.content'),
       min: 0,
-      max: 200,
+      max: 400,
     },
     skillZoneActive: {
       id: 'skillZoneActive',

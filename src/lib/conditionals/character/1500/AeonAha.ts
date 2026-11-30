@@ -132,7 +132,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       text: 'Certified Banger stacks',
       content: betaContent,
       min: 0,
-      max: 200,
+      max: 400,
     },
     talentCdBuff: {
       id: 'talentCdBuff',

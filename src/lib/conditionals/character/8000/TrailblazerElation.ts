@@ -174,7 +174,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
         skillAdditionalElationScaling: precisionRound(100 * talentSkillElationScaling),
       }),
       min: 0,
-      max: 200,
+      max: 400,
     },
     highestAllyPartyTrick: {
       id: 'highestAllyPartyTrick',

@@ -169,7 +169,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       text: t('certifiedBangerStacks.text'),
       content: t('certifiedBangerStacks.content'),
       min: 0,
-      max: 200,
+      max: 400,
     },
     punchlineStacks: {
       id: 'punchlineStacks',

@@ -529,6 +529,7 @@ const simulation = (): SimulationMetadata => ({
       ],
     },
     {
+      deprioritizeBuffs: false,
       teammates: [
         { characterId: Evernight.id, lightCones: [ToEvernightsStars.id] },
         { characterId: TrailblazerRemembranceStelle.id, lightCones: [TrailblazerRemembranceStelle.defaultLightCone] },

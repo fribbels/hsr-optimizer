@@ -131,6 +131,7 @@ export type LeaderboardTeammates = [LeaderboardTeammate, LeaderboardTeammate, Le
 
 export type LeaderboardTeam = {
   teammates: LeaderboardTeammates,
+  // Overrides the character's simulation deprioritizeBuffs for this team; unset inherits it
   deprioritizeBuffs?: boolean,
 }
 

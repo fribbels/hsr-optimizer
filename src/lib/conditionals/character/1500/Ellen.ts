@@ -269,7 +269,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       x.buff(StatKey.CD, buffProviders * 0.64, x.source(SOURCE_TRACE))
       x.buff(StatKey.BOOST, (buffProviders >= 2) ? 0.48 : 0, x.source(SOURCE_TRACE))
 
-      // E1 Basic DEF PEN
+      // E1 Basic RES PEN (20%)
       x.buff(
         StatKey.RES_PEN,
         (e >= 1 && enhanced && r.e1ResPen) ? 0.20 : 0,
@@ -293,7 +293,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
         x.target(EllenEntities.Ellen).actionKind(AbilityKind.UNIQUE).source(SOURCE_E2),
       )
 
-      // E4 Basic RES PEN (12%)
+      // E4 Basic DEF PEN (24%)
       x.buff(
         StatKey.DEF_PEN,
         (e >= 4 && enhanced && r.e4DefPen) ? 0.24 : 0,

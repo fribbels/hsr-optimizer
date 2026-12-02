@@ -10,6 +10,7 @@ import { Hysilens } from 'lib/conditionals/character/1400/Hysilens'
 import { Phainon } from 'lib/conditionals/character/1400/Phainon'
 import { TheHerta } from 'lib/conditionals/character/1400/TheHerta'
 import { Ashveil } from 'lib/conditionals/character/1500/Ashveil'
+import { Ellen } from 'lib/conditionals/character/1500/Ellen'
 import { Evanescia } from 'lib/conditionals/character/1500/Evanescia'
 import type {
   ComboNumberConditional,
@@ -350,5 +351,39 @@ export class EvanesciaPreprocessor extends AbilityPreprocessorBase {
       index,
       turnAbility.kind == AbilityKind.ULT && this.state.ultCount % 3 == 0,
     )
+  }
+}
+
+export class EllenPreprocessor extends AbilityPreprocessorBase {
+  id = Ellen.id
+  defaultState = { e2CdBuffActive: false }
+  state = { ...this.defaultState }
+
+  reset() {
+    this.state = { ...this.defaultState }
+  }
+
+  processAbility(turnAbility: TurnAbility, index: number, comboState: ComboState): void {
+    const { kind } = turnAbility
+    if (kind === AbilityKind.FUA) {
+      this.state.e2CdBuffActive = true
+    }
+
+    setComboBooleanCategoryCharacterActivation(
+      comboState,
+      'e2CritDmg',
+      index,
+      this.state.e2CdBuffActive,
+    )
+
+    if (kind === AbilityKind.UNIQUE) {
+      this.state.e2CdBuffActive = false
+    }
+
+    if (kind === AbilityKind.BASIC) {
+      if (getComboPartitionValue(comboState.comboCharacter.characterConditionals['e2CritDmg'] as ComboNumberConditional, index) >= 3) {
+        this.state.e2CdBuffActive = false
+      }
+    }
   }
 }

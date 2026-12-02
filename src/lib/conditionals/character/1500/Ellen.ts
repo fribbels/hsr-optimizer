@@ -275,12 +275,22 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
         (e >= 1 && enhanced && r.e1ResPen) ? 0.20 : 0,
         x.target(EllenEntities.Ellen).actionKind(AbilityKind.BASIC).source(SOURCE_E1),
       )
+      x.buff(
+        StatKey.RES_PEN,
+        (e >= 1 && enhanced && r.e1ResPen) ? 0.20 : 0,
+        x.target(EllenEntities.Ellen).actionKind(AbilityKind.UNIQUE).source(SOURCE_E1),
+      )
 
       // E2 Basic CD buff (+40%)
       x.buff(
         StatKey.CD,
         (e >= 2 && enhanced && r.e2CritDmg) ? 0.40 : 0,
         x.target(EllenEntities.Ellen).actionKind(AbilityKind.BASIC).source(SOURCE_E2),
+      )
+      x.buff(
+        StatKey.CD,
+        (e >= 2 && enhanced && r.e2CritDmg) ? 0.40 : 0,
+        x.target(EllenEntities.Ellen).actionKind(AbilityKind.UNIQUE).source(SOURCE_E2),
       )
 
       // E4 Basic RES PEN (12%)
@@ -289,12 +299,22 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
         (e >= 4 && enhanced && r.e4DefPen) ? 0.24 : 0,
         x.target(EllenEntities.Ellen).actionKind(AbilityKind.BASIC).elements(ElementTag.Ice).source(SOURCE_E4),
       )
+      x.buff(
+        StatKey.DEF_PEN,
+        (e >= 4 && enhanced && r.e4DefPen) ? 0.24 : 0,
+        x.target(EllenEntities.Ellen).actionKind(AbilityKind.UNIQUE).elements(ElementTag.Ice).source(SOURCE_E4),
+      )
 
       // E6 Basic RES PEN (+20%)
       x.buff(
         StatKey.RES_PEN,
         (e >= 6 && enhanced && r.e6Buffs) ? 0.20 : 0,
         x.target(EllenEntities.Ellen).actionKind(AbilityKind.BASIC).elements(ElementTag.Ice).source(SOURCE_E6),
+      )
+      x.buff(
+        StatKey.RES_PEN,
+        (e >= 6 && enhanced && r.e6Buffs) ? 0.20 : 0,
+        x.target(EllenEntities.Ellen).actionKind(AbilityKind.UNIQUE).elements(ElementTag.Ice).source(SOURCE_E6),
       )
     },
     precomputeMutualEffectsContainer: (x: ComputedStatsContainer, action: OptimizerAction, context: OptimizerContext) => {

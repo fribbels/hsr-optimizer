@@ -7,6 +7,10 @@ import {
   Yaoguang,
 } from 'lib/conditionals/character/1500/Yaoguang'
 import {
+  CERTIFIED_BANGER_STACKS_MAX,
+  PUNCHLINE_STACKS_MAX,
+} from 'lib/conditionals/conditionalConstants'
+import {
   AbilityEidolon,
   type Conditionals,
   type ContentDefinition,
@@ -126,7 +130,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       text: 'Punchline stacks',
       content: betaContent,
       min: 0,
-      max: 100,
+      max: PUNCHLINE_STACKS_MAX,
     },
     certifiedBangerStacks: {
       id: 'certifiedBangerStacks',
@@ -134,7 +138,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       text: 'Certified Banger stacks',
       content: betaContent,
       min: 0,
-      max: 200,
+      max: CERTIFIED_BANGER_STACKS_MAX,
     },
     talentCdBuff: {
       id: 'talentCdBuff',

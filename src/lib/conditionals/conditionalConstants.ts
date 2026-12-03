@@ -3,6 +3,12 @@ import type { ComputedStatsObjectExternal } from 'lib/optimization/engine/contai
 
 export const ASHBLAZING_ATK_STACK = 0.06
 
+// Shared Elation slider limits
+export const CERTIFIED_BANGER_STACKS_MAX = 400
+// Teammate sliders cover Certified Banger from any Elation teammate, up to the ~4500 an E6 Evanescia reaches
+export const TEAMMATE_CERTIFIED_BANGER_STACKS_MAX = 5000
+export const PUNCHLINE_STACKS_MAX = 100
+
 // Ability types
 export const NONE_TYPE = 0
 

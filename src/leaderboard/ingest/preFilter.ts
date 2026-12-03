@@ -1,16 +1,10 @@
 import { isEligibleRaw } from 'leaderboard/ingest/eligibility'
-import type { ParsedProfile } from 'leaderboard/ingest/exportParser'
 import {
   computePreFilterSubstatScore,
   extractPreFilterSubstats,
   type PreFilterSubstatScore,
 } from 'leaderboard/ingest/preFilterExtractor'
 import { stableJson } from 'leaderboard/shared/hash'
-import type { MinifiedCharacter } from 'leaderboard/shared/profileCompression'
-import type {
-  LeaderboardScoringCharacter,
-  LeaderboardScoringProfile,
-} from 'leaderboard/shared/types'
 import type { UnconvertedCharacter } from 'lib/importer/characterConverter'
 import { applyFlatStatScaling } from 'lib/relics/scoring/scoringConstants'
 import { prepareScoringMetadata } from 'lib/relics/scoring/scoringMetadata'
@@ -28,10 +22,8 @@ type PreFilterWeights = Record<string, number>
 
 type PreFilterCandidate = {
   uid: string,
-  fetchedAt: number,
-  payloadHash: string,
-  unconverted: UnconvertedCharacter,
-  minified: MinifiedCharacter,
+  rowIndex: number,
+  characterIndex: number,
   charId: CharacterId,
   // One entry per weight set from resolvePreFilterWeightSets, same order.
   scores: PreFilterSubstatScore[],
@@ -81,121 +73,111 @@ export function resolvePreFilterWeightSets(
   return sets
 }
 
-export type PreFilterResult = {
-  profiles: LeaderboardScoringProfile[],
+export type PreFilterSurvivor = {
+  rowIndex: number,
+  characterIndex: number,
+  preFilterRank: number,
+  qualityOrder: number,
+}
+
+export type PreFilterSelection = {
+  // Map order determines profile order during scoring.
+  survivorsByUid: Map<string, PreFilterSurvivor[]>,
   eligibleCounts: Map<string, number>,
   totalCounts: Map<string, number>,
 }
 
-export function preFilterProfiles(
-  profiles: ParsedProfile[],
-  topN: number,
-): PreFilterResult {
-  const candidatesByChar = new Map<string, PreFilterCandidate[]>()
-  const totalCountsByChar = new Map<string, number>()
-  const weightSetCache = new Map<CharacterId, PreFilterWeights[]>()
-  let totalEligible = 0
-  let totalSkipped = 0
+export class PreFilterCollector {
+  private readonly candidatesByChar = new Map<string, PreFilterCandidate[]>()
+  private readonly totalCountsByChar = new Map<string, number>()
+  private readonly weightSetCache = new Map<CharacterId, PreFilterWeights[]>()
+  private totalEligible = 0
+  private totalSkipped = 0
 
-  for (const profile of profiles) {
-    for (const character of profile.characters) {
-      const rawCharId = String(character.unconverted.avatarId)
-      totalCountsByChar.set(rawCharId, (totalCountsByChar.get(rawCharId) ?? 0) + 1)
+  add(uid: string, rowIndex: number, characterIndex: number, unconverted: UnconvertedCharacter): void {
+    const rawCharId = String(unconverted.avatarId)
+    this.totalCountsByChar.set(rawCharId, (this.totalCountsByChar.get(rawCharId) ?? 0) + 1)
 
-      if (!isEligibleRaw(character.unconverted)) {
-        totalSkipped++
-        continue
-      }
-
-      const charId = rawCharId as CharacterId
-
-      const metadata = getGameMetadata().characters[charId]
-      if (!metadata?.scoringMetadata || metadata.rarity < 5) {
-        totalSkipped++
-        continue
-      }
-
-      if (!CONFIG_DISPLAY_ORDER.some((ct) => hasConfig(metadata.scoringMetadata, ct))) {
-        totalSkipped++
-        continue
-      }
-
-      const substats = extractPreFilterSubstats(character.unconverted.relicList!)
-
-      let weightSets = weightSetCache.get(charId)
-      if (!weightSets) {
-        const prepared: ScorerMetadata = prepareScoringMetadata(charId)
-        weightSets = resolvePreFilterWeightSets(metadata.scoringMetadata, prepared.stats)
-        weightSetCache.set(charId, weightSets)
-      }
-
-      if (!candidatesByChar.has(charId)) candidatesByChar.set(charId, [])
-      candidatesByChar.get(charId)!.push({
-        uid: profile.uid,
-        fetchedAt: profile.fetchedAt,
-        payloadHash: profile.payloadHash,
-        unconverted: character.unconverted,
-        minified: character.minified,
-        charId,
-        scores: weightSets.map((weights) => computePreFilterSubstatScore(substats, weights)),
-      })
-      totalEligible++
-    }
-  }
-
-  const survivorsByProfile = new Map<string, LeaderboardScoringCharacter[]>()
-  const profileMeta = new Map<string, { fetchedAt: number, payloadHash: string }>()
-  let totalSurvivors = 0
-
-  // Union of top-N lists: per weight set, one ranked with SPD and one without.
-  // Ensures SPD-dependent, SPD-independent and every config's builds survive the prefilter.
-  for (const [, candidates] of candidatesByChar) {
-    const keptByKey = new Map<string, RankedCandidate>()
-    const weightSetCount = candidates[0].scores.length
-    for (let set = 0; set < weightSetCount; set++) {
-      candidates.sort((a, b) => b.scores[set].score - a.scores[set].score)
-      keepTopN(keptByKey, candidates, topN)
-
-      candidates.sort((a, b) => b.scores[set].scoreNoSpd - a.scores[set].scoreNoSpd)
-      keepTopN(keptByKey, candidates, topN)
+    if (!isEligibleRaw(unconverted)) {
+      this.totalSkipped++
+      return
     }
 
-    const merged = [...keptByKey.values()].sort((a, b) => a.rank - b.rank)
-    totalSurvivors += merged.length
+    const charId = rawCharId as CharacterId
 
-    for (let i = 0; i < merged.length; i++) {
-      const { candidate: c, rank } = merged[i]
-      if (!survivorsByProfile.has(c.uid)) {
-        survivorsByProfile.set(c.uid, [])
-        profileMeta.set(c.uid, { fetchedAt: c.fetchedAt, payloadHash: c.payloadHash })
-      }
-      survivorsByProfile.get(c.uid)!.push({
-        unconverted: c.unconverted,
-        minified: c.minified,
-        preFilterRank: rank,
-        qualityOrder: i,
-      })
+    const metadata = getGameMetadata().characters[charId]
+    if (!metadata?.scoringMetadata || metadata.rarity < 5) {
+      this.totalSkipped++
+      return
     }
-  }
 
-  const filteredProfiles: LeaderboardScoringProfile[] = []
-  for (const [uid, characters] of survivorsByProfile) {
-    const meta = profileMeta.get(uid)!
-    filteredProfiles.push({
+    if (!CONFIG_DISPLAY_ORDER.some((ct) => hasConfig(metadata.scoringMetadata, ct))) {
+      this.totalSkipped++
+      return
+    }
+
+    const substats = extractPreFilterSubstats(unconverted.relicList!)
+
+    let weightSets = this.weightSetCache.get(charId)
+    if (!weightSets) {
+      const prepared: ScorerMetadata = prepareScoringMetadata(charId)
+      weightSets = resolvePreFilterWeightSets(metadata.scoringMetadata, prepared.stats)
+      this.weightSetCache.set(charId, weightSets)
+    }
+
+    if (!this.candidatesByChar.has(charId)) this.candidatesByChar.set(charId, [])
+    this.candidatesByChar.get(charId)!.push({
       uid,
-      fetchedAt: meta.fetchedAt,
-      payloadHash: meta.payloadHash,
-      characters,
+      rowIndex,
+      characterIndex,
+      charId,
+      scores: weightSets.map((weights) => computePreFilterSubstatScore(substats, weights)),
     })
+    this.totalEligible++
   }
 
-  console.log(`Pre-filter: ${totalEligible} eligible across ${candidatesByChar.size} characters, ${totalSkipped} skipped`)
-  console.log(`Pre-filter: kept ${totalSurvivors} candidates across ${filteredProfiles.length} profiles (top ${topN} per character)`)
+  select(topN: number): PreFilterSelection {
+    const survivorsByUid = new Map<string, PreFilterSurvivor[]>()
+    let totalSurvivors = 0
 
-  const eligibleCounts = new Map<string, number>()
-  for (const [charId, candidates] of candidatesByChar) {
-    eligibleCounts.set(charId, candidates.length)
+    // Union of top-N lists: per weight set, one ranked with SPD and one without.
+    // Ensures SPD-dependent, SPD-independent and every config's builds survive the prefilter.
+    for (const [, candidates] of this.candidatesByChar) {
+      const keptByKey = new Map<string, RankedCandidate>()
+      const weightSetCount = candidates[0].scores.length
+      for (let set = 0; set < weightSetCount; set++) {
+        candidates.sort((a, b) => b.scores[set].score - a.scores[set].score)
+        keepTopN(keptByKey, candidates, topN)
+
+        candidates.sort((a, b) => b.scores[set].scoreNoSpd - a.scores[set].scoreNoSpd)
+        keepTopN(keptByKey, candidates, topN)
+      }
+
+      const merged = [...keptByKey.values()].sort((a, b) => a.rank - b.rank)
+      totalSurvivors += merged.length
+
+      for (let i = 0; i < merged.length; i++) {
+        const { candidate: c, rank } = merged[i]
+        if (!survivorsByUid.has(c.uid)) {
+          survivorsByUid.set(c.uid, [])
+        }
+        survivorsByUid.get(c.uid)!.push({
+          rowIndex: c.rowIndex,
+          characterIndex: c.characterIndex,
+          preFilterRank: rank,
+          qualityOrder: i,
+        })
+      }
+    }
+
+    console.log(`Pre-filter: ${this.totalEligible} eligible across ${this.candidatesByChar.size} characters, ${this.totalSkipped} skipped`)
+    console.log(`Pre-filter: kept ${totalSurvivors} candidates across ${survivorsByUid.size} profiles (top ${topN} per character)`)
+
+    const eligibleCounts = new Map<string, number>()
+    for (const [charId, candidates] of this.candidatesByChar) {
+      eligibleCounts.set(charId, candidates.length)
+    }
+
+    return { survivorsByUid, eligibleCounts, totalCounts: this.totalCountsByChar }
   }
-
-  return { profiles: filteredProfiles, eligibleCounts, totalCounts: totalCountsByChar }
 }

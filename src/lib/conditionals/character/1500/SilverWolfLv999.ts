@@ -180,7 +180,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
         talentCBScaling: precisionRound(100 * talentCBElationScaling),
       }),
       min: 0,
-      max: 200,
+      max: 1000,
     },
     hiddenMmr: {
       id: 'hiddenMmr',

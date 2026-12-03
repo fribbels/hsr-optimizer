@@ -192,7 +192,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
         foxElationScaling: precisionRound(100 * foxTeacherElationScaling),
       }),
       min: 0,
-      max: 1200,
+      max: 5000,
     },
     ascensionUltActive: {
       id: 'ascensionUltActive',

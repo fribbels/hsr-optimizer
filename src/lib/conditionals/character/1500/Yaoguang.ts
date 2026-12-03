@@ -5,6 +5,7 @@ import { Sparxie } from 'lib/conditionals/character/1500/Sparxie'
 import {
   CERTIFIED_BANGER_STACKS_MAX,
   PUNCHLINE_STACKS_MAX,
+  TEAMMATE_CERTIFIED_BANGER_STACKS_MAX,
 } from 'lib/conditionals/conditionalConstants'
 import {
   AbilityEidolon,
@@ -239,7 +240,7 @@ const conditionals: CharacterConditionalFunction = (e, withContent) => {
       text: t('TeammateContent.teammateCertifiedBangerStacks.text'),
       content: t('TeammateContent.teammateCertifiedBangerStacks.content'),
       min: 0,
-      max: CERTIFIED_BANGER_STACKS_MAX,
+      max: TEAMMATE_CERTIFIED_BANGER_STACKS_MAX,
     },
     skillZoneActive: content.skillZoneActive,
     teammateElationValue: {

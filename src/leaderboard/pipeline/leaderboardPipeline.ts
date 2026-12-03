@@ -1,10 +1,6 @@
 import { LeaderboardBuildScoreCache } from 'leaderboard/cache/leaderboardBuildScoreCache'
-import { parseExport } from 'leaderboard/ingest/exportParser'
-import { preFilterProfiles } from 'leaderboard/ingest/preFilter'
-import {
-  buildProfilePayloadIndex,
-  diffProfilePayloads,
-} from 'leaderboard/ingest/profileDiff'
+import { ingestExport } from 'leaderboard/ingest/exportIngest'
+import { diffProfilePayloads } from 'leaderboard/ingest/profileDiff'
 import {
   assertPrivateOutputPublishable,
   buildPrivateRankedOutput,
@@ -41,12 +37,9 @@ import {
   type LeaderboardExportInput,
 } from 'leaderboard/shared/exportResolution'
 import { hashObject } from 'leaderboard/shared/hash'
-import {
-  readTextFile,
-  residentSetSizeBytes,
-} from 'leaderboard/shared/nodeFacade'
+import { logPhaseMemory } from 'leaderboard/shared/metrics'
+import { readTextFile } from 'leaderboard/shared/nodeFacade'
 import type {
-  ParsedExport,
   LeaderboardScoringProfile,
   PrivateRankedEntry,
   PrivateRankedOutput,
@@ -70,28 +63,6 @@ import type { ScoringMetadataOverride } from 'types/metadata'
 type PublishArtifacts = {
   privateOutput: PrivateRankedOutput,
   publicOutput: PublicLeaderboardOutputV3,
-}
-
-function parseExportInput(input: LeaderboardExportInput): ParsedExport {
-  const parsedFiles = input.paths.map((path) => parseExport(path))
-  const profiles: ParsedExport['profiles'] = []
-  let totalRows = 0
-  let profileRows = 0
-  let malformedRows = 0
-  let parsedProfiles = 0
-  const characterErrors: ParsedExport['summary']['characterErrors'] = []
-  for (const parsed of parsedFiles) {
-    for (const profile of parsed.profiles) profiles.push(profile)
-    totalRows += parsed.summary.totalRows
-    profileRows += parsed.summary.profileRows
-    malformedRows += parsed.summary.malformedRows
-    parsedProfiles += parsed.summary.parsedProfiles
-    characterErrors.push(...parsed.summary.characterErrors)
-  }
-  return {
-    profiles,
-    summary: { exportPath: input.displayPath, totalRows, profileRows, malformedRows, parsedProfiles, characterErrors },
-  }
 }
 
 export async function runLeaderboardPipeline(options: LeaderboardCliOptions, workerScriptUrl: URL): Promise<void> {
@@ -131,17 +102,16 @@ export async function runLeaderboardPipeline(options: LeaderboardCliOptions, wor
       leaderboardVersionsHash,
     })
 
-    const parseStartMs = performance.now()
-    let parsed: ParsedExport | undefined = parseExportInput(exportInput)
-    const parseElapsedMs = performance.now() - parseStartMs
-    const exportProfileCount = parsed.profiles.length
-    const parseSummary = parsed.summary
+    const ingest = await ingestExport(exportInput, topN)
+    const { payloadIndex, totalCounts, parseElapsedMs, prefilterElapsedMs } = ingest
+    const parseSummary = ingest.summary
+    const exportProfileCount = parseSummary.parsedProfiles
     console.log(
       `Parsed ${exportProfileCount} profiles from ${exportInput.paths.length} file(s) (${parseSummary.malformedRows} malformed, ${parseSummary.characterErrors.length} character errors) in ${
         (parseElapsedMs / 1000).toFixed(1)
       }s`,
     )
-    logPhaseMemory('parse')
+    logPhaseMemory('ingest')
     if (exportProfileCount === 0) {
       throw new Error('Parsed export contained no profiles; refusing to publish empty leaderboard')
     }
@@ -149,18 +119,10 @@ export async function runLeaderboardPipeline(options: LeaderboardCliOptions, wor
     const previousPayloadIndex = options.freshRun
       ? null
       : readProfilePayloadIndex(privateOutputPath)
-    const diff = diffProfilePayloads({ previous: previousPayloadIndex, currentProfiles: parsed.profiles })
+    const diff = diffProfilePayloads({ previous: previousPayloadIndex, current: payloadIndex })
     console.log(`Diff: ${diff.newUids.size} new, ${diff.changedUids.size} changed, ${diff.unchangedUids.size} unchanged, ${diff.missingUids.size} missing`)
 
-    console.log(`Pre-filtering to top ${topN} per character...`)
-    const prefilterStartMs = performance.now()
-    const preFilterResult = preFilterProfiles(parsed.profiles, topN)
-    const totalCounts = preFilterResult.totalCounts
-    let profiles = preFilterResult.profiles.filter((p) => p.characters.length > 0)
-    const prefilterElapsedMs = performance.now() - prefilterStartMs
-
-    const payloadIndex = buildProfilePayloadIndex({ profiles: parsed.profiles })
-    parsed = undefined
+    let profiles = ingest.profiles
 
     const allowedCharacterIds = new Set<CharacterId>()
     for (const character of Object.values(getGameMetadata().characters)) {
@@ -169,7 +131,7 @@ export async function runLeaderboardPipeline(options: LeaderboardCliOptions, wor
       allowedCharacterIds.add(character.id)
     }
 
-    const eligibleCharacterIds = [...allowedCharacterIds].filter((id) => preFilterResult.eligibleCounts.has(id))
+    const eligibleCharacterIds = [...allowedCharacterIds].filter((id) => ingest.eligibleCounts.has(id))
     let refreshCharacterId: CharacterId | undefined
     if (options.refreshOldestCharacter) {
       refreshCharacterId = selectOldestCharacter(eligibleCharacterIds, refreshHistory)
@@ -289,11 +251,6 @@ async function withSequentialBenchmarks<T>(run: () => Promise<T>): Promise<T> {
   } finally {
     globalThis.SEQUENTIAL_BENCHMARKS = previousSequentialBenchmarks
   }
-}
-
-function logPhaseMemory(phase: string): void {
-  const rssMb = (residentSetSizeBytes() / (1024 * 1024)).toFixed(0)
-  console.log(`[mem] after ${phase}: rss ${rssMb}MB`)
 }
 
 function runBuildScoreCacheMaintenance(input: {

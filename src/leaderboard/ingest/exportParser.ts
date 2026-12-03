@@ -1,8 +1,5 @@
 import { sha256Text } from 'leaderboard/shared/hash'
-import {
-  gunzipBase64Text,
-  readGzipTextFile,
-} from 'leaderboard/shared/nodeFacade'
+import { gunzipBase64Text } from 'leaderboard/shared/nodeFacade'
 import { expandCharacter } from 'leaderboard/shared/profileCompression'
 import type {
   MinifiedCharacter,
@@ -10,59 +7,17 @@ import type {
 } from 'leaderboard/shared/profileCompression'
 import type {
   CharacterParseError,
-  ExportParseSummary,
   ParsedCharacter,
-  ParsedExport,
   ParsedProfile,
 } from 'leaderboard/shared/types'
 import type { UnconvertedCharacter } from 'lib/importer/characterConverter'
 
-export type { ExportParseSummary, ParsedCharacter, ParsedExport, ParsedProfile } from 'leaderboard/shared/types'
-
-enum ExportLineOutcome {
+export enum ExportLineOutcome {
   NonProfile = 'nonProfile',
   Malformed = 'malformed',
 }
 
-export function parseExport(filePath: string): ParsedExport {
-  const raw = readGzipTextFile(filePath)
-  const lines = raw.split('\n').filter((line) => line.trim().length > 0)
-
-  const profiles: ParsedProfile[] = []
-  const characterErrors: CharacterParseError[] = []
-  let malformedRows = 0
-  let profileRows = 0
-
-  for (const line of lines) {
-    const result = parseExportLine(line, characterErrors)
-    if (result === ExportLineOutcome.NonProfile) {
-      continue
-    }
-    if (result === ExportLineOutcome.Malformed) {
-      malformedRows++
-      continue
-    }
-    profileRows++
-    if (result.characters.length > 0) {
-      profiles.push(result)
-    }
-  }
-
-  const summary: ExportParseSummary = {
-    exportPath: filePath,
-    totalRows: lines.length,
-    profileRows,
-    malformedRows,
-    parsedProfiles: profiles.length,
-    characterErrors,
-  }
-
-  console.log(`Parsed ${profiles.length} profiles from ${lines.length} rows (${malformedRows} malformed, ${characterErrors.length} character errors)`)
-
-  return { profiles, summary }
-}
-
-function parseExportLine(line: string, characterErrors: CharacterParseError[]): ParsedProfile | ExportLineOutcome {
+export function parseExportLine(line: string, characterErrors: CharacterParseError[]): ParsedProfile | ExportLineOutcome {
   try {
     const row = JSON.parse(line) as Record<string, unknown>
     const item = (row.Item ?? row) as {

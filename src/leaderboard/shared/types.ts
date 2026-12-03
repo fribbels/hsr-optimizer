@@ -94,11 +94,6 @@ export type ExportParseSummary = {
   characterErrors: CharacterParseError[],
 }
 
-export type ParsedExport = {
-  profiles: ParsedProfile[],
-  summary: ExportParseSummary,
-}
-
 // ---------------------------------------------------------------------------
 // Incremental state
 // ---------------------------------------------------------------------------

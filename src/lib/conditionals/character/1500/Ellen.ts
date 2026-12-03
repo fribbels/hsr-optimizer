@@ -103,9 +103,9 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
     sharkBiteCharges: 6,
     biteMark: true,
     roamingModeBuffProviders: 2,
-    e1DefPen: true,
+    e1ResPen: true,
     e2CritDmg: true,
-    e4ResPen: true,
+    e4DefPen: true,
     e6Buffs: true,
   }
   const teammateDefaults = { biteMark: true }
@@ -133,10 +133,10 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       min: 0,
       max: 2,
     },
-    e1DefPen: {
-      id: 'e1DefPen',
+    e1ResPen: {
+      id: 'e1ResPen',
       formItem: 'switch',
-      text: 'E1 Basic DEF PEN',
+      text: 'E1 Basic RES PEN',
       content: betaContent,
       disabled: e < 1,
     },
@@ -147,10 +147,10 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       content: betaContent,
       disabled: e < 2,
     },
-    e4ResPen: {
-      id: 'e4ResPen',
+    e4DefPen: {
+      id: 'e4DefPen',
       formItem: 'switch',
-      text: 'E4 Basic RES PEN',
+      text: 'E4 Basic DEF PEN',
       content: betaContent,
       disabled: e < 4,
     },
@@ -171,12 +171,9 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
     const enhanced = freeDive || charges >= ELLEN_DIVE_MIN_CHARGES
     const consumed = (enhanced && !freeDive) ? charges : 0
 
-    const e6Active = e >= 6 && r.e6Buffs
-    const randomHits = ((e6Active && enhanced) ? 3 : 0) + (freeDive
+    const randomHits = freeDive
       ? 3
-      : (enhanced
-        ? Math.max(0, consumed - 3)
-        : 0))
+      : (enhanced ? Math.max(0, consumed - 3) : 0)
 
     return { enhanced, randomHits }
   }
@@ -272,32 +269,52 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       x.buff(StatKey.CD, buffProviders * 0.64, x.source(SOURCE_TRACE))
       x.buff(StatKey.BOOST, (buffProviders >= 2) ? 0.48 : 0, x.source(SOURCE_TRACE))
 
-      // E1 Basic DEF PEN
+      // E1 Basic RES PEN (20%)
       x.buff(
-        StatKey.DEF_PEN,
-        (e >= 1 && enhanced && r.e1DefPen) ? 0.36 : 0,
-        x.target(EllenEntities.Ellen).damageType(DamageTag.BASIC).source(SOURCE_E1),
+        StatKey.RES_PEN,
+        (e >= 1 && enhanced && r.e1ResPen) ? 0.20 : 0,
+        x.target(EllenEntities.Ellen).actionKind(AbilityKind.BASIC).source(SOURCE_E1),
+      )
+      x.buff(
+        StatKey.RES_PEN,
+        (e >= 1 && enhanced && r.e1ResPen) ? 0.20 : 0,
+        x.target(EllenEntities.Ellen).actionKind(AbilityKind.UNIQUE).source(SOURCE_E1),
       )
 
       // E2 Basic CD buff (+40%)
       x.buff(
         StatKey.CD,
         (e >= 2 && enhanced && r.e2CritDmg) ? 0.40 : 0,
-        x.target(EllenEntities.Ellen).damageType(DamageTag.BASIC).source(SOURCE_E2),
+        x.target(EllenEntities.Ellen).actionKind(AbilityKind.BASIC).source(SOURCE_E2),
+      )
+      x.buff(
+        StatKey.CD,
+        (e >= 2 && enhanced && r.e2CritDmg) ? 0.40 : 0,
+        x.target(EllenEntities.Ellen).actionKind(AbilityKind.UNIQUE).source(SOURCE_E2),
       )
 
-      // E4 Basic RES PEN (12%)
+      // E4 Basic DEF PEN (24%)
       x.buff(
-        StatKey.RES_PEN,
-        (e >= 4 && enhanced && r.e4ResPen) ? 0.12 : 0,
-        x.target(EllenEntities.Ellen).damageType(DamageTag.BASIC).elements(ElementTag.Ice).source(SOURCE_E4),
+        StatKey.DEF_PEN,
+        (e >= 4 && enhanced && r.e4DefPen) ? 0.24 : 0,
+        x.target(EllenEntities.Ellen).actionKind(AbilityKind.BASIC).elements(ElementTag.Ice).source(SOURCE_E4),
+      )
+      x.buff(
+        StatKey.DEF_PEN,
+        (e >= 4 && enhanced && r.e4DefPen) ? 0.24 : 0,
+        x.target(EllenEntities.Ellen).actionKind(AbilityKind.UNIQUE).elements(ElementTag.Ice).source(SOURCE_E4),
       )
 
       // E6 Basic RES PEN (+20%)
       x.buff(
         StatKey.RES_PEN,
         (e >= 6 && enhanced && r.e6Buffs) ? 0.20 : 0,
-        x.target(EllenEntities.Ellen).damageType(DamageTag.BASIC).elements(ElementTag.Ice).source(SOURCE_E6),
+        x.target(EllenEntities.Ellen).actionKind(AbilityKind.BASIC).elements(ElementTag.Ice).source(SOURCE_E6),
+      )
+      x.buff(
+        StatKey.RES_PEN,
+        (e >= 6 && enhanced && r.e6Buffs) ? 0.20 : 0,
+        x.target(EllenEntities.Ellen).actionKind(AbilityKind.UNIQUE).elements(ElementTag.Ice).source(SOURCE_E6),
       )
     },
     precomputeMutualEffectsContainer: (x: ComputedStatsContainer, action: OptimizerAction, context: OptimizerContext) => {

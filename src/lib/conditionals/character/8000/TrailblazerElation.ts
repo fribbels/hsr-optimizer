@@ -9,6 +9,10 @@ import {
   Yaoguang,
 } from 'lib/conditionals/character/1500/Yaoguang'
 import {
+  CERTIFIED_BANGER_STACKS_MAX,
+  PUNCHLINE_STACKS_MAX,
+} from 'lib/conditionals/conditionalConstants'
+import {
   AbilityEidolon,
   type Conditionals,
   type ContentDefinition,
@@ -156,7 +160,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       text: t('punchlineStacks.text'),
       content: t('punchlineStacks.content'),
       min: 0,
-      max: 100,
+      max: PUNCHLINE_STACKS_MAX,
     },
     certifiedBanger: {
       id: 'certifiedBanger',
@@ -174,7 +178,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
         skillAdditionalElationScaling: precisionRound(100 * talentSkillElationScaling),
       }),
       min: 0,
-      max: 200,
+      max: CERTIFIED_BANGER_STACKS_MAX,
     },
     highestAllyPartyTrick: {
       id: 'highestAllyPartyTrick',

@@ -3,6 +3,11 @@ import { Evanescia } from 'lib/conditionals/character/1500/Evanescia'
 import { Pearl } from 'lib/conditionals/character/1500/Pearl'
 import { Sparxie } from 'lib/conditionals/character/1500/Sparxie'
 import {
+  CERTIFIED_BANGER_STACKS_MAX,
+  PUNCHLINE_STACKS_MAX,
+  TEAMMATE_CERTIFIED_BANGER_STACKS_MAX,
+} from 'lib/conditionals/conditionalConstants'
+import {
   AbilityEidolon,
   type Conditionals,
   type ContentDefinition,
@@ -151,7 +156,7 @@ const conditionals: CharacterConditionalFunction = (e, withContent) => {
       text: t('Content.punchlineStacks.text'),
       content: t('Content.punchlineStacks.content'),
       min: 0,
-      max: 100,
+      max: PUNCHLINE_STACKS_MAX,
     },
     certifiedBangerStacks: {
       id: 'certifiedBangerStacks',
@@ -159,7 +164,7 @@ const conditionals: CharacterConditionalFunction = (e, withContent) => {
       text: t('Content.certifiedBangerStacks.text'),
       content: t('Content.certifiedBangerStacks.content'),
       min: 0,
-      max: 200,
+      max: CERTIFIED_BANGER_STACKS_MAX,
     },
     skillZoneActive: {
       id: 'skillZoneActive',
@@ -235,7 +240,7 @@ const conditionals: CharacterConditionalFunction = (e, withContent) => {
       text: t('TeammateContent.teammateCertifiedBangerStacks.text'),
       content: t('TeammateContent.teammateCertifiedBangerStacks.content'),
       min: 0,
-      max: 200,
+      max: TEAMMATE_CERTIFIED_BANGER_STACKS_MAX,
     },
     skillZoneActive: content.skillZoneActive,
     teammateElationValue: {

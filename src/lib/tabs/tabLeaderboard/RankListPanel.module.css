@@ -26,6 +26,9 @@
   align-items: center;
   box-sizing: border-box;
   height: 56px;
+  /* Skip layout and paint of offscreen rows; the fixed height keeps offsetTop exact for scroll-to-build. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 56px;
   padding: 0 12px;
   cursor: pointer;
   border-bottom: 1px solid var(--lb-divider);

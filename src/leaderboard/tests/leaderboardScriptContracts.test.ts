@@ -731,6 +731,11 @@ describe('leaderboard script contracts', () => {
     expect(changedSpdBenchmarkKey).not.toBe(baseKey)
     expect(changedEidolonKey).not.toBe(baseKey)
     expect(changedSuperimpositionKey).not.toBe(baseKey)
+    // Prefilter weights only order candidates, so they must not invalidate cached scores.
+    expect(buildLeaderboardBuildScoreCacheKey({
+      ...baseInput,
+      simulationMetadata: { ...SIMULATION_METADATA, prefilterWeights: { [Stats.HP]: 1 } },
+    })).toBe(baseKey)
   })
 
   test('dependency version bumps change the dependency digest used by the build score cache key', () => {

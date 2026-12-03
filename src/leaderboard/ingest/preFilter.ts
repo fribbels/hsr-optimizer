@@ -3,18 +3,26 @@ import type { ParsedProfile } from 'leaderboard/ingest/exportParser'
 import {
   computePreFilterSubstatScore,
   extractPreFilterSubstats,
+  type PreFilterSubstatScore,
 } from 'leaderboard/ingest/preFilterExtractor'
+import type { MinifiedCharacter } from 'leaderboard/shared/profileCompression'
 import type {
   LeaderboardScoringCharacter,
   LeaderboardScoringProfile,
 } from 'leaderboard/shared/types'
 import type { UnconvertedCharacter } from 'lib/importer/characterConverter'
-import type { MinifiedCharacter } from 'leaderboard/shared/profileCompression'
 import { prepareScoringMetadata } from 'lib/relics/scoring/scoringMetadata'
 import type { ScorerMetadata } from 'lib/relics/scoring/types'
-import { CONFIG_DISPLAY_ORDER, hasConfig } from 'lib/scoring/scoringConfig'
+import {
+  CONFIG_DISPLAY_ORDER,
+  getConfig,
+  hasConfig,
+} from 'lib/scoring/scoringConfig'
 import { getGameMetadata } from 'lib/state/gameMetadata'
 import type { CharacterId } from 'types/character'
+import type { ScoringMetadata } from 'types/metadata'
+
+type PreFilterWeights = Record<string, number>
 
 type PreFilterCandidate = {
   uid: string,
@@ -23,8 +31,29 @@ type PreFilterCandidate = {
   unconverted: UnconvertedCharacter,
   minified: MinifiedCharacter,
   charId: CharacterId,
-  substatScore: number,
-  substatScoreNoSpd: number,
+  // One entry per weight set from resolvePreFilterWeightSets, same order.
+  scores: PreFilterSubstatScore[],
+}
+
+// One weight set per distinct config weighting: a config's prefilterWeights, or the
+// character's stats when it has none. A heal board that ignores crit then ranks
+// candidates by its own weights instead of the character's crit-weighted stats.
+export function resolvePreFilterWeightSets(
+  scoringMetadata: ScoringMetadata,
+  characterStats: PreFilterWeights,
+): PreFilterWeights[] {
+  const sets: PreFilterWeights[] = []
+  const seen = new Set<string>()
+  for (const configType of CONFIG_DISPLAY_ORDER) {
+    const config = getConfig(scoringMetadata, configType)
+    if (!config) continue
+    const weights = config.simulation.prefilterWeights ?? characterStats
+    const key = JSON.stringify(Object.entries(weights).filter(([, weight]) => weight).sort(([a], [b]) => a.localeCompare(b)))
+    if (seen.has(key)) continue
+    seen.add(key)
+    sets.push(weights)
+  }
+  return sets
 }
 
 export type PreFilterResult = {
@@ -39,7 +68,7 @@ export function preFilterProfiles(
 ): PreFilterResult {
   const candidatesByChar = new Map<string, PreFilterCandidate[]>()
   const totalCountsByChar = new Map<string, number>()
-  const scoringMetadataCache = new Map<CharacterId, ScorerMetadata>()
+  const weightSetCache = new Map<CharacterId, PreFilterWeights[]>()
   let totalEligible = 0
   let totalSkipped = 0
 
@@ -68,12 +97,12 @@ export function preFilterProfiles(
 
       const substats = extractPreFilterSubstats(character.unconverted.relicList!)
 
-      let prepared = scoringMetadataCache.get(charId)
-      if (!prepared) {
-        prepared = prepareScoringMetadata(charId)
-        scoringMetadataCache.set(charId, prepared)
+      let weightSets = weightSetCache.get(charId)
+      if (!weightSets) {
+        const prepared: ScorerMetadata = prepareScoringMetadata(charId)
+        weightSets = resolvePreFilterWeightSets(metadata.scoringMetadata, prepared.stats)
+        weightSetCache.set(charId, weightSets)
       }
-      const { score: totalScore, scoreNoSpd: totalScoreNoSpd } = computePreFilterSubstatScore(substats, prepared.stats)
 
       if (!candidatesByChar.has(charId)) candidatesByChar.set(charId, [])
       candidatesByChar.get(charId)!.push({
@@ -83,8 +112,7 @@ export function preFilterProfiles(
         unconverted: character.unconverted,
         minified: character.minified,
         charId,
-        substatScore: totalScore,
-        substatScoreNoSpd: totalScoreNoSpd,
+        scores: weightSets.map((weights) => computePreFilterSubstatScore(substats, weights)),
       })
       totalEligible++
     }
@@ -94,34 +122,34 @@ export function preFilterProfiles(
   const profileMeta = new Map<string, { fetchedAt: number, payloadHash: string }>()
   let totalSurvivors = 0
 
-  // Union of two top-N lists: one ranked with SPD, one without.
-  // Ensures both SPD-dependent and SPD-independent builds survive the prefilter.
+  // Union of top-N lists: per weight set, one ranked with SPD and one without.
+  // Ensures SPD-dependent, SPD-independent and every config's builds survive the prefilter.
   for (const [, candidates] of candidatesByChar) {
-    candidates.sort((a, b) => b.substatScore - a.substatScore)
-    const keptBySpd = candidates.slice(0, topN)
+    const keptLists: PreFilterCandidate[][] = []
+    const weightSetCount = candidates[0].scores.length
+    for (let set = 0; set < weightSetCount; set++) {
+      candidates.sort((a, b) => b.scores[set].score - a.scores[set].score)
+      keptLists.push(candidates.slice(0, topN))
 
-    candidates.sort((a, b) => b.substatScoreNoSpd - a.substatScoreNoSpd)
-    const keptNoSpd = candidates.slice(0, topN)
+      candidates.sort((a, b) => b.scores[set].scoreNoSpd - a.scores[set].scoreNoSpd)
+      keptLists.push(candidates.slice(0, topN))
+    }
 
-    // Merge both lists, keeping the best rank from either list per candidate
+    // Merge the lists, keeping the best rank from any list per candidate
     const bestRank = new Map<string, number>()
     const candidateByKey = new Map<string, PreFilterCandidate>()
 
-    for (let i = 0; i < keptBySpd.length; i++) {
-      const key = `${keptBySpd[i].uid}#${keptBySpd[i].charId}`
-      bestRank.set(key, i + 1)
-      candidateByKey.set(key, keptBySpd[i])
-    }
-
-    for (let i = 0; i < keptNoSpd.length; i++) {
-      const key = `${keptNoSpd[i].uid}#${keptNoSpd[i].charId}`
-      const rank = i + 1
-      const existing = bestRank.get(key)
-      if (existing === undefined || rank < existing) {
-        bestRank.set(key, rank)
-      }
-      if (!candidateByKey.has(key)) {
-        candidateByKey.set(key, keptNoSpd[i])
+    for (const kept of keptLists) {
+      for (let i = 0; i < kept.length; i++) {
+        const key = `${kept[i].uid}#${kept[i].charId}`
+        const rank = i + 1
+        const existing = bestRank.get(key)
+        if (existing === undefined || rank < existing) {
+          bestRank.set(key, rank)
+        }
+        if (!candidateByKey.has(key)) {
+          candidateByKey.set(key, kept[i])
+        }
       }
     }
 

@@ -90,6 +90,12 @@ export type SimulationMetadata = {
    * flat filler (`Stats.ATK` / `Stats.HP` / `Stats.DEF`) — SPD is implicit and doesn't count.
    */
   substats: SubStats[],
+  /**
+   * Leaderboard prefilter substat weights for this config; defaults to the character's
+   * `stats`. Set when this board values different substats than the character weights,
+   * e.g. a heal board that ignores crit. Ranking only: excluded from the build score cache key.
+   */
+  prefilterWeights?: Partial<Record<SubStats, number>>,
   leaderboardEnabled?: boolean,
   errRopeEidolon?: number,
   deprioritizeBuffs?: boolean,

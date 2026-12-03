@@ -37,9 +37,13 @@ export function buildLeaderboardBuildScoreCacheKey(input: {
   spdBenchmark: number | null,
   refreshVersion?: string,
 }): string {
-  // leaderboardEnabled is a UI-only gating flag with no effect on scoring math —
-  // excluded so its addition/removal doesn't invalidate every cached build score.
-  const { leaderboardEnabled: _leaderboardEnabled, ...hashableSimulationMetadata } = input.simulationMetadata
+  // leaderboardEnabled is a UI-only gating flag and prefilterWeights only orders
+  // candidates; neither affects scoring math, so neither invalidates cached scores.
+  const {
+    leaderboardEnabled: _leaderboardEnabled,
+    prefilterWeights: _prefilterWeights,
+    ...hashableSimulationMetadata
+  } = input.simulationMetadata
 
   const preimage = {
     globalVersion: input.globalVersion,

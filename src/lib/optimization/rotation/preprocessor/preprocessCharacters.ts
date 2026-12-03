@@ -32,6 +32,98 @@ import {
   TurnMarker,
 } from 'lib/optimization/rotation/turnAbilityConfig'
 
+export class HookPreprocessor extends AbilityTriggeredStackPreprocessor {
+  constructor() {
+    super(
+      Hook.id,
+      {
+        triggerKinds: [AbilityKind.ULT],
+        consumeKinds: [AbilityKind.SKILL],
+        activationFn: setComboBooleanCategoryCharacterActivation,
+        key: 'enhancedSkill',
+      },
+    )
+  }
+}
+
+export class JingliuB1E2Preprocessor extends AbilityTriggeredStackPreprocessor {
+  constructor() {
+    super(
+      JingliuB1.id,
+      {
+        triggerKinds: [AbilityKind.ULT],
+        consumeKinds: [AbilityKind.SKILL],
+        activationFn: setComboBooleanCategoryCharacterActivation,
+        key: 'e2SkillDmgBuff',
+      },
+    )
+  }
+}
+
+export class JingliuB1DefPenPreprocessor extends AbilityTriggeredStackPreprocessor {
+  constructor() {
+    super(
+      JingliuB1.id,
+      {
+        triggerKinds: [AbilityKind.ULT],
+        consumeKinds: [AbilityKind.SKILL],
+        activationFn: setComboBooleanCategoryCharacterActivation,
+        key: 'maxSyzygyDefPen',
+      },
+    )
+  }
+}
+
+export class YunliPreprocessor extends AbilityTriggeredStackPreprocessor {
+  constructor() {
+    super(
+      Yunli.id,
+      {
+        triggerKinds: [AbilityKind.ULT],
+        consumeKinds: [AbilityKind.FUA],
+        activationFn: setComboBooleanCategoryCharacterActivation,
+        key: 'blockActive',
+      },
+    )
+  }
+}
+
+export class TheHertaPreprocessor extends AbilityPreprocessorBase {
+  id = TheHerta.id
+  defaultState = { enhancedSkillCount: 0, postUltEnhancement: false }
+  state = { ...this.defaultState }
+
+  reset() {
+    this.state = { ...this.defaultState }
+  }
+
+  processAbility(turnAbility: TurnAbility, index: number, comboState: ComboState) {
+    const { kind } = turnAbility
+    const e = comboState.comboCharacter.metadata.characterEidolon
+
+    if (kind == AbilityKind.ULT) {
+      this.state.enhancedSkillCount += e >= 2 ? 2 : 1
+      this.state.postUltEnhancement = true
+    }
+
+    if (kind == AbilityKind.SKILL) {
+      if (this.state.enhancedSkillCount > 0) {
+        this.state.enhancedSkillCount -= 1
+        setComboBooleanCategoryCharacterActivation(comboState, 'enhancedSkill', index, true)
+      } else {
+        setComboBooleanCategoryCharacterActivation(comboState, 'enhancedSkill', index, false)
+      }
+
+      if (this.state.postUltEnhancement) {
+        setComboNumberCategoryCharacterActivation(comboState, 'interpretationStacks', index, 42)
+        this.state.postUltEnhancement = false
+      } else {
+        setComboNumberCategoryCharacterActivation(comboState, 'interpretationStacks', index, e >= 1 ? 35 : 21)
+      }
+    }
+  }
+}
+
 export class CastoricePreprocessor extends AbilityPreprocessorBase {
   id = Castorice.id
   defaultState = { memoSkillEnhances: 3, memoDmgStacks: 0, e2Activated: false }
@@ -77,9 +169,9 @@ export class CastoricePreprocessor extends AbilityPreprocessorBase {
   }
 }
 
-export class TheHertaPreprocessor extends AbilityPreprocessorBase {
-  id = TheHerta.id
-  defaultState = { enhancedSkillCount: 0, postUltEnhancement: false }
+export class AnaxaCyreneEffectPreprocessor extends AbilityPreprocessorBase {
+  id = Anaxa.id
+  defaultState = { cyreneSpecialEffect: false }
   state = { ...this.defaultState }
 
   reset() {
@@ -87,80 +179,12 @@ export class TheHertaPreprocessor extends AbilityPreprocessorBase {
   }
 
   processAbility(turnAbility: TurnAbility, index: number, comboState: ComboState) {
-    const { kind } = turnAbility
-    const e = comboState.comboCharacter.metadata.characterEidolon
+    const { marker } = turnAbility
 
-    if (kind == AbilityKind.ULT) {
-      this.state.enhancedSkillCount += e >= 2 ? 2 : 1
-      this.state.postUltEnhancement = true
+    if (marker == TurnMarker.START || marker == TurnMarker.WHOLE) {
+      this.state.cyreneSpecialEffect = !this.state.cyreneSpecialEffect
     }
-
-    if (kind == AbilityKind.SKILL) {
-      if (this.state.enhancedSkillCount > 0) {
-        this.state.enhancedSkillCount -= 1
-        setComboBooleanCategoryCharacterActivation(comboState, 'enhancedSkill', index, true)
-      } else {
-        setComboBooleanCategoryCharacterActivation(comboState, 'enhancedSkill', index, false)
-      }
-
-      if (this.state.postUltEnhancement) {
-        setComboNumberCategoryCharacterActivation(comboState, 'interpretationStacks', index, 42)
-        this.state.postUltEnhancement = false
-      } else {
-        setComboNumberCategoryCharacterActivation(comboState, 'interpretationStacks', index, e >= 1 ? 35 : 21)
-      }
-    }
-  }
-}
-
-export class YunliPreprocessor extends AbilityTriggeredStackPreprocessor {
-  constructor() {
-    super(
-      Yunli.id,
-      {
-        triggerKinds: [AbilityKind.ULT],
-        consumeKinds: [AbilityKind.FUA],
-        activationFn: setComboBooleanCategoryCharacterActivation,
-        key: 'blockActive',
-      },
-    )
-  }
-}
-
-// Ellen's Ult boosts only her next Ice Sea Diving. A Basic is only a dive with enough charges,
-// so each Basic checks that slot's charge count before using up the boost.
-export class EllenPreprocessor extends AbilityPreprocessorBase {
-  id = Ellen.id
-  defaultState = { ultBoostPending: false }
-  state = { ...this.defaultState }
-
-  reset() {
-    this.state = { ...this.defaultState }
-  }
-
-  processAbility(turnAbility: TurnAbility, index: number, comboState: ComboState) {
-    const { kind } = turnAbility
-    const chargeCategory = comboState.comboCharacter.characterConditionals.sharkBiteCharges as ComboNumberConditional | undefined
-    const charges = getComboPartitionValue(chargeCategory, index)
-    const isDive = kind == AbilityKind.UNIQUE || (kind == AbilityKind.BASIC && charges >= ELLEN_DIVE_MIN_CHARGES)
-
-    setComboBooleanCategoryCharacterActivation(comboState, 'ultEnhancedBasicBuff', index, isDive && this.state.ultBoostPending)
-    if (isDive) this.state.ultBoostPending = false
-    if (kind == AbilityKind.ULT) this.state.ultBoostPending = true
-  }
-}
-
-export class HookPreprocessor extends AbilityTriggeredStackPreprocessor {
-  constructor() {
-    super(
-      Hook.id,
-      {
-        triggerKinds: [AbilityKind.ULT],
-        consumeKinds: [AbilityKind.SKILL],
-        activationFn: setComboBooleanCategoryCharacterActivation,
-        key: 'enhancedSkill',
-      },
-    )
+    setComboBooleanCategoryCharacterActivation(comboState, 'cyreneSpecialEffect', index, this.state.cyreneSpecialEffect)
   }
 }
 
@@ -244,34 +268,6 @@ export class ArcherPreprocessor extends AbilityPreprocessorBase {
   }
 }
 
-export class JingliuB1E2Preprocessor extends AbilityTriggeredStackPreprocessor {
-  constructor() {
-    super(
-      JingliuB1.id,
-      {
-        triggerKinds: [AbilityKind.ULT],
-        consumeKinds: [AbilityKind.SKILL],
-        activationFn: setComboBooleanCategoryCharacterActivation,
-        key: 'e2SkillDmgBuff',
-      },
-    )
-  }
-}
-
-export class JingliuB1DefPenPreprocessor extends AbilityTriggeredStackPreprocessor {
-  constructor() {
-    super(
-      JingliuB1.id,
-      {
-        triggerKinds: [AbilityKind.ULT],
-        consumeKinds: [AbilityKind.SKILL],
-        activationFn: setComboBooleanCategoryCharacterActivation,
-        key: 'maxSyzygyDefPen',
-      },
-    )
-  }
-}
-
 export class HysilensE1Preprocessor extends AbilityPreprocessorBase {
   id = Hysilens.id
   defaultState = { ultActivated: false }
@@ -301,39 +297,6 @@ export class HysilensE1Preprocessor extends AbilityPreprocessorBase {
   }
 }
 
-export class AnaxaCyreneEffectPreprocessor extends AbilityPreprocessorBase {
-  id = Anaxa.id
-  defaultState = { cyreneSpecialEffect: false }
-  state = { ...this.defaultState }
-
-  reset() {
-    this.state = { ...this.defaultState }
-  }
-
-  processAbility(turnAbility: TurnAbility, index: number, comboState: ComboState) {
-    const { marker } = turnAbility
-
-    if (marker == TurnMarker.START || marker == TurnMarker.WHOLE) {
-      this.state.cyreneSpecialEffect = !this.state.cyreneSpecialEffect
-    }
-    setComboBooleanCategoryCharacterActivation(comboState, 'cyreneSpecialEffect', index, this.state.cyreneSpecialEffect)
-  }
-}
-
-export class AshveilPreprocessor extends AbilityTriggeredStackPreprocessor {
-  constructor() {
-    super(
-      Ashveil.id,
-      {
-        triggerKinds: [AbilityKind.ULT],
-        consumeKinds: [AbilityKind.FUA],
-        activationFn: setComboBooleanCategoryCharacterActivation,
-        key: 'enhancedFua',
-      },
-    )
-  }
-}
-
 export class CyrenePreprocessor extends AbilityPreprocessorBase {
   id = Cyrene.id
   defaultState = { memoSkillCounter: 3 }
@@ -359,6 +322,20 @@ export class CyrenePreprocessor extends AbilityPreprocessorBase {
   }
 }
 
+export class AshveilPreprocessor extends AbilityTriggeredStackPreprocessor {
+  constructor() {
+    super(
+      Ashveil.id,
+      {
+        triggerKinds: [AbilityKind.ULT],
+        consumeKinds: [AbilityKind.FUA],
+        activationFn: setComboBooleanCategoryCharacterActivation,
+        key: 'enhancedFua',
+      },
+    )
+  }
+}
+
 export class EvanesciaPreprocessor extends AbilityPreprocessorBase {
   id = Evanescia.id
   defaultState = { ultCount: 0 }
@@ -377,5 +354,40 @@ export class EvanesciaPreprocessor extends AbilityPreprocessorBase {
       index,
       turnAbility.kind == AbilityKind.ULT && this.state.ultCount % 3 == 0,
     )
+  }
+}
+
+export class EllenPreprocessor extends AbilityPreprocessorBase {
+  id = Ellen.id
+  defaultState = { e2CdBuffActive: false }
+  state = { ...this.defaultState }
+
+  reset() {
+    this.state = { ...this.defaultState }
+  }
+
+  processAbility(turnAbility: TurnAbility, index: number, comboState: ComboState): void {
+    const { kind } = turnAbility
+    if (kind === AbilityKind.FUA) {
+      this.state.e2CdBuffActive = true
+    }
+
+    setComboBooleanCategoryCharacterActivation(
+      comboState,
+      'e2CritDmg',
+      index,
+      this.state.e2CdBuffActive,
+    )
+
+    if (kind === AbilityKind.UNIQUE) {
+      this.state.e2CdBuffActive = false
+    }
+
+    if (kind === AbilityKind.BASIC) {
+      const charges = getComboPartitionValue(comboState.comboCharacter.characterConditionals.sharkBiteCharges as ComboNumberConditional, index)
+      if (charges >= ELLEN_DIVE_MIN_CHARGES) {
+        this.state.e2CdBuffActive = false
+      }
+    }
   }
 }

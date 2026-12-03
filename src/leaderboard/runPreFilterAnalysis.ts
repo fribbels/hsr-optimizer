@@ -1,5 +1,4 @@
-import { parseExport } from 'leaderboard/ingest/exportParser'
-import { preFilterProfiles } from 'leaderboard/ingest/preFilter'
+import { ingestExport } from 'leaderboard/ingest/exportIngest'
 import {
   computePreFilterSubstatScore,
   extractPreFilterSubstats,
@@ -16,11 +15,19 @@ import {
   resolvePath,
   setExitCode,
 } from 'leaderboard/shared/nodeFacade'
-import { AEON_SCORE, PUBLIC_TOP_N } from 'leaderboard/shared/publicBoardLimits'
+import {
+  AEON_SCORE,
+  PUBLIC_TOP_N,
+} from 'leaderboard/shared/publicBoardLimits'
 import type {
   LeaderboardScoringCharacter,
   PrivateRankedEntry,
 } from 'leaderboard/shared/types'
+import {
+  Constants,
+  type Parts,
+  type StatsValues,
+} from 'lib/constants/constants'
 import {
   gradeConversion,
   partConversion,
@@ -28,11 +35,10 @@ import {
   tidOverrides,
   type UnconvertedCharacter,
 } from 'lib/importer/characterConverter'
-import { Constants, type Parts, type StatsValues } from 'lib/constants/constants'
 import { prepareScoringMetadata } from 'lib/relics/scoring/scoringMetadata'
+import { enrichSimulationMetadata } from 'lib/simulations/orchestrator/benchmarkSimulationOrchestrator'
 import { getGameMetadata } from 'lib/state/gameMetadata'
 import { Metadata } from 'lib/state/metadataInitializer'
-import { enrichSimulationMetadata } from 'lib/simulations/orchestrator/benchmarkSimulationOrchestrator'
 import type { CharacterId } from 'types/character'
 import type { SimulationMetadata } from 'types/metadata'
 
@@ -57,9 +63,9 @@ const ORNAMENT_PARTS = new Set<string>([
 // ---------------------------------------------------------------------------
 
 type RelicInfo = {
-  part: Parts
-  setId: string
-  mainStat: StatsValues | null
+  part: Parts,
+  setId: string,
+  mainStat: StatsValues | null,
 }
 
 function extractRelicInfos(unconverted: UnconvertedCharacter): RelicInfo[] {
@@ -153,15 +159,15 @@ function buildPreFilterParts(charId: CharacterId): PreFilterParts {
 // ---------------------------------------------------------------------------
 
 type MainStatMismatch = {
-  part: Parts
-  actual: StatsValues
-  expected: StatsValues[]
+  part: Parts,
+  actual: StatsValues,
+  expected: StatsValues[],
 }
 
 type MainStatResult = {
-  wrongCount: number
-  totalChecked: number
-  mismatches: MainStatMismatch[]
+  wrongCount: number,
+  totalChecked: number,
+  mismatches: MainStatMismatch[],
 }
 
 function checkMainStats(relicInfos: RelicInfo[], validParts: PreFilterParts): MainStatResult {
@@ -190,8 +196,8 @@ function checkMainStats(relicInfos: RelicInfo[], validParts: PreFilterParts): Ma
 // ---------------------------------------------------------------------------
 
 type SetResult = {
-  has2pOrnament: boolean
-  hasRelicCompletion: boolean
+  has2pOrnament: boolean,
+  hasRelicCompletion: boolean,
 }
 
 function checkSetCompletion(relicInfos: RelicInfo[]): SetResult {
@@ -215,15 +221,15 @@ function checkSetCompletion(relicInfos: RelicInfo[]): SetResult {
 // ---------------------------------------------------------------------------
 
 type CandidateAnalysis = {
-  uid: string
-  charId: string
-  preFilterRank: number
-  qualityOrder: number
-  mainStats: MainStatResult
-  sets: SetResult
-  passesMainStatFilter: boolean
-  passesSetFilter: boolean
-  passesBothFilters: boolean
+  uid: string,
+  charId: string,
+  preFilterRank: number,
+  qualityOrder: number,
+  mainStats: MainStatResult,
+  sets: SetResult,
+  passesMainStatFilter: boolean,
+  passesSetFilter: boolean,
+  passesBothFilters: boolean,
 }
 
 function analyzeSurvivor(
@@ -285,15 +291,12 @@ async function runAnalysis(): Promise<void> {
   Metadata.initialize()
 
   const exportInput = findLatestServerExport()
-  const parsedFiles = exportInput.paths.map((p) => parseExport(p))
-  const profiles = parsedFiles.flatMap((p) => p.profiles)
-  console.log(`Parsed ${profiles.length} profiles from ${exportInput.paths.length} file(s)\n`)
-
-  console.log(`Running pre-filter (top ${TOP_N} per character)...`)
-  const t0 = performance.now()
-  const preFilterResult = preFilterProfiles(profiles, TOP_N)
-  const survivors = preFilterResult.profiles
-  console.log(`Pre-filter complete in ${((performance.now() - t0) / 1000).toFixed(1)}s`)
+  console.log(`Parsing export and pre-filtering (top ${TOP_N} per character)...`)
+  const ingest = await ingestExport(exportInput, TOP_N)
+  const survivors = ingest.profiles
+  const exportProfileCount = ingest.summary.parsedProfiles
+  console.log(`Parsed ${exportProfileCount} profiles from ${exportInput.paths.length} file(s)`)
+  console.log(`Pre-filter complete in ${((ingest.parseElapsedMs + ingest.prefilterElapsedMs) / 1000).toFixed(1)}s\n`)
 
   // Analyze every survivor
   const partsCache = new Map<CharacterId, PreFilterParts>()
@@ -374,12 +377,12 @@ async function runAnalysis(): Promise<void> {
     const name = charName(charId)
     console.log(
       pad(name, 24)
-      + pad(String(n), 7)
-      + pad(String(fA), 7)
-      + pad(String(fB), 7)
-      + pad(String(fAB), 7)
-      + pad(String(n - fAB), 7)
-      + pct(fAB, n) + '%',
+        + pad(String(n), 7)
+        + pad(String(fA), 7)
+        + pad(String(fB), 7)
+        + pad(String(fAB), 7)
+        + pad(String(n - fAB), 7)
+        + pct(fAB, n) + '%',
     )
   }
 
@@ -398,8 +401,8 @@ async function runAnalysis(): Promise<void> {
   if (actualSourcePath.toLowerCase() !== expectedSourcePath.toLowerCase()) {
     sourceWarnings.push(`source path differs: private=${actualSourcePath}, current=${expectedSourcePath}`)
   }
-  if (privateOutput.sourceExport.profileCount !== profiles.length) {
-    sourceWarnings.push(`profile count differs: private=${privateOutput.sourceExport.profileCount}, current=${profiles.length}`)
+  if (privateOutput.sourceExport.profileCount !== exportProfileCount) {
+    sourceWarnings.push(`profile count differs: private=${privateOutput.sourceExport.profileCount}, current=${exportProfileCount}`)
   }
 
   if (sourceWarnings.length > 0) {
@@ -422,12 +425,12 @@ async function runAnalysis(): Promise<void> {
   let failBTop = 0
   let failEitherTop = 0
   type FailureDetail = {
-    name: string
-    rank: number
-    score: number
-    board: string
-    reasons: string[]
-    mismatches: MainStatMismatch[]
+    name: string,
+    rank: number,
+    score: number,
+    board: string,
+    reasons: string[],
+    mismatches: MainStatMismatch[],
   }
   const failures: FailureDetail[] = []
 
@@ -516,15 +519,15 @@ async function runAnalysis(): Promise<void> {
 
   // Collect all qualifying entries per character with their current qualityOrder.
   type QualifyingEntry = {
-    pfRank: number
-    qualityOrder: number
-    simRank: number
-    score: number
-    boardKey: string
-    uid: string
-    eidolon: number
-    buildId: string
-    teamStr: string
+    pfRank: number,
+    qualityOrder: number,
+    simRank: number,
+    score: number,
+    boardKey: string,
+    uid: string,
+    eidolon: number,
+    buildId: string,
+    teamStr: string,
   }
 
   const SKIP_BOARD = '1408#dps#1313|1412|1415'
@@ -548,9 +551,7 @@ async function runAnalysis(): Promise<void> {
 
       const uidHash = hashUid(e.uid)
       const buildId = computeBuildId(uidHash, charId, board.configType, board.teamId)
-      const teamStr = (e as PrivateRankedEntry).data.team.map((t) =>
-        `${charName(t.characterId)} E${t.characterEidolon}`,
-      ).join(', ')
+      const teamStr = (e as PrivateRankedEntry).data.team.map((t) => `${charName(t.characterId)} E${t.characterEidolon}`).join(', ')
 
       qualifyingByChar.get(charId)!.push({
         pfRank,
@@ -576,25 +577,25 @@ async function runAnalysis(): Promise<void> {
   type BatchStopStrategy = 'board' | 'character'
 
   type BatchSimResult = {
-    charId: string
-    name: string
-    totalCandidates: number
-    totalQualifying: number
-    stoppedAfterBatch: number
-    candidatesProcessed: number
-    candidatesSaved: number
-    missedEntries: QualifyingEntry[]
-    batchCounts: number[]
+    charId: string,
+    name: string,
+    totalCandidates: number,
+    totalQualifying: number,
+    stoppedAfterBatch: number,
+    candidatesProcessed: number,
+    candidatesSaved: number,
+    missedEntries: QualifyingEntry[],
+    batchCounts: number[],
   }
 
   type BatchStrategySummary = {
-    strategy: BatchStopStrategy
-    totalCandidates: number
-    totalProcess: number
-    totalSaved: number
-    totalMissed: number
-    missedChars: string[]
-    results: BatchSimResult[]
+    strategy: BatchStopStrategy,
+    totalCandidates: number,
+    totalProcess: number,
+    totalSaved: number,
+    totalMissed: number,
+    missedChars: string[],
+    results: BatchSimResult[],
   }
 
   function batchNumberFor(entry: QualifyingEntry, batchSize: number): number {
@@ -713,11 +714,11 @@ async function runAnalysis(): Promise<void> {
   function printStrategySummary(summary: BatchStrategySummary): void {
     console.log(
       pad(`  ${summary.strategy}`, 15)
-      + pad(String(summary.totalProcess), 10)
-      + pad(String(summary.totalSaved), 9)
-      + pad(pct(summary.totalSaved, summary.totalCandidates) + '%', 8)
-      + pad(String(summary.totalMissed), 7)
-      + (summary.missedChars.length > 0 ? summary.missedChars.join(', ') : '-'),
+        + pad(String(summary.totalProcess), 10)
+        + pad(String(summary.totalSaved), 9)
+        + pad(pct(summary.totalSaved, summary.totalCandidates) + '%', 8)
+        + pad(String(summary.totalMissed), 7)
+        + (summary.missedChars.length > 0 ? summary.missedChars.join(', ') : '-'),
     )
   }
 
@@ -727,34 +728,38 @@ async function runAnalysis(): Promise<void> {
   console.log('\n--- Stop Strategy Comparison (fixed batch 500, public-output guard) ---\n')
   console.log(
     pad('  Strategy', 15)
-    + pad('Process', 10)
-    + pad('Saved', 9)
-    + pad('Save%', 8)
-    + pad('Miss', 7)
-    + 'Missed chars',
+      + pad('Process', 10)
+      + pad('Saved', 9)
+      + pad('Save%', 8)
+      + pad('Miss', 7)
+      + 'Missed chars',
   )
   console.log('  ' + '-'.repeat(80))
   printStrategySummary(fixedBoardSummary)
   printStrategySummary(fixedCharacterSummary)
   console.log(
     `\n  Character-stop extra work vs board-stop: ${fixedCharacterSummary.totalProcess - fixedBoardSummary.totalProcess}`
-    + ` candidates (${pct(fixedCharacterSummary.totalProcess - fixedBoardSummary.totalProcess, fixedBoardSummary.totalCandidates)}% of candidates)`,
+      + ` candidates (${pct(fixedCharacterSummary.totalProcess - fixedBoardSummary.totalProcess, fixedBoardSummary.totalCandidates)}% of candidates)`,
   )
 
   const boardByChar = new Map(fixedBoardSummary.results.map((r) => [r.charId, r]))
   const changedStops = fixedCharacterSummary.results
     .map((charResult) => ({ charResult, boardResult: boardByChar.get(charResult.charId) }))
-    .filter((x): x is { charResult: BatchSimResult, boardResult: BatchSimResult } => x.boardResult != null && x.charResult.stoppedAfterBatch !== x.boardResult.stoppedAfterBatch)
-    .sort((a, b) => (b.charResult.candidatesProcessed - b.boardResult.candidatesProcessed) - (a.charResult.candidatesProcessed - a.boardResult.candidatesProcessed))
+    .filter((x): x is { charResult: BatchSimResult, boardResult: BatchSimResult } =>
+      x.boardResult != null && x.charResult.stoppedAfterBatch !== x.boardResult.stoppedAfterBatch
+    )
+    .sort((a, b) =>
+      (b.charResult.candidatesProcessed - b.boardResult.candidatesProcessed) - (a.charResult.candidatesProcessed - a.boardResult.candidatesProcessed)
+    )
 
   if (changedStops.length > 0) {
     console.log('\n  Characters where character-stop runs longer than board-stop:')
     console.log(
       pad('    Character', 26)
-      + pad('Board@', 8)
-      + pad('Char@', 8)
-      + pad('Extra', 8)
-      + 'Qualifying batch distribution',
+        + pad('Board@', 8)
+        + pad('Char@', 8)
+        + pad('Extra', 8)
+        + 'Qualifying batch distribution',
     )
     for (const { charResult, boardResult } of changedStops.slice(0, 20)) {
       const extra = charResult.candidatesProcessed - boardResult.candidatesProcessed
@@ -763,10 +768,10 @@ async function runAnalysis(): Promise<void> {
         .join(' ')
       console.log(
         pad('    ' + charResult.name, 26)
-        + pad(String(boardResult.stoppedAfterBatch), 8)
-        + pad(String(charResult.stoppedAfterBatch), 8)
-        + pad(String(extra), 8)
-        + batchDist,
+          + pad(String(boardResult.stoppedAfterBatch), 8)
+          + pad(String(charResult.stoppedAfterBatch), 8)
+          + pad(String(extra), 8)
+          + batchDist,
       )
     }
   }
@@ -776,13 +781,13 @@ async function runAnalysis(): Promise<void> {
   console.log('\n--- Character-Level Empty-Batch Detail (fixed batch 500) ---\n')
   console.log(
     pad('  Character', 26)
-    + pad('Cands', 7)
-    + pad('Qual', 6)
-    + pad('Stop@', 7)
-    + pad('Process', 9)
-    + pad('Saved', 7)
-    + pad('Missed', 8)
-    + 'Batch distribution',
+      + pad('Cands', 7)
+      + pad('Qual', 6)
+      + pad('Stop@', 7)
+      + pad('Process', 9)
+      + pad('Saved', 7)
+      + pad('Missed', 8)
+      + 'Batch distribution',
   )
   console.log('  ' + '-'.repeat(100))
 
@@ -793,13 +798,13 @@ async function runAnalysis(): Promise<void> {
     const missedFlag = r.missedEntries.length > 0 ? ' ⚠' : ''
     console.log(
       pad('  ' + r.name, 26)
-      + pad(String(r.totalCandidates), 7)
-      + pad(String(r.totalQualifying), 6)
-      + pad(String(r.stoppedAfterBatch), 7)
-      + pad(String(r.candidatesProcessed), 9)
-      + pad(String(r.candidatesSaved), 7)
-      + pad(String(r.missedEntries.length), 8)
-      + batchDist + missedFlag,
+        + pad(String(r.totalCandidates), 7)
+        + pad(String(r.totalQualifying), 6)
+        + pad(String(r.stoppedAfterBatch), 7)
+        + pad(String(r.candidatesProcessed), 9)
+        + pad(String(r.candidatesSaved), 7)
+        + pad(String(r.missedEntries.length), 8)
+        + batchDist + missedFlag,
     )
   }
 
@@ -818,7 +823,11 @@ async function runAnalysis(): Promise<void> {
     for (const r of withMisses) {
       console.log(`\n    ${r.name} (stopped after batch ${r.stoppedAfterBatch}, cutoff ordinal ${r.stoppedAfterBatch * BATCH_SIZE}):`)
       for (const e of r.missedEntries) {
-        console.log(`      ordinal=${e.qualityOrder + 1} pfRank=${e.pfRank}  simRank=#${e.simRank}  score=${(e.score * 100).toFixed(1)}%  E${e.eidolon}  buildId=${e.buildId}`)
+        console.log(
+          `      ordinal=${e.qualityOrder + 1} pfRank=${e.pfRank}  simRank=#${e.simRank}  score=${
+            (e.score * 100).toFixed(1)
+          }%  E${e.eidolon}  buildId=${e.buildId}`,
+        )
         console.log(`        board: ${e.boardKey}  team: ${e.teamStr}`)
 
         // Show substat score breakdown for the missed build
@@ -831,7 +840,11 @@ async function runAnalysis(): Promise<void> {
           const prep = prepareScoringMetadata(charIdStr)
           const { score: wScore } = computePreFilterSubstatScore(subs, prep.stats)
           console.log(`        substatScore=${wScore.toFixed(1)}`)
-          console.log(`        weights: ATK=${prep.stats[Constants.Stats.ATK] ?? 0} ATK%=${prep.stats[Constants.Stats.ATK_P] ?? 0} EHR=${prep.stats[Constants.Stats.EHR] ?? 0} SPD=${prep.stats[Constants.Stats.SPD] ?? 0}`)
+          console.log(
+            `        weights: ATK=${prep.stats[Constants.Stats.ATK] ?? 0} ATK%=${prep.stats[Constants.Stats.ATK_P] ?? 0} EHR=${
+              prep.stats[Constants.Stats.EHR] ?? 0
+            } SPD=${prep.stats[Constants.Stats.SPD] ?? 0}`,
+          )
         }
       }
     }
@@ -868,11 +881,11 @@ async function runAnalysis(): Promise<void> {
     const r = runBatchSim(() => bs, KAFKA_CHAR_ID)
     console.log(
       pad('  ' + String(bs), 8)
-      + pad(String(r.totalProcess), 9)
-      + pad(String(r.totalSaved), 9)
-      + pad(pct(r.totalSaved, r.totalSaved + r.totalProcess) + '%', 8)
-      + pad(String(r.totalMissed), 8)
-      + (r.missedChars.length > 0 ? r.missedChars.join(', ') : '—'),
+        + pad(String(r.totalProcess), 9)
+        + pad(String(r.totalSaved), 9)
+        + pad(pct(r.totalSaved, r.totalSaved + r.totalProcess) + '%', 8)
+        + pad(String(r.totalMissed), 8)
+        + (r.missedChars.length > 0 ? r.missedChars.join(', ') : '—'),
     )
   }
 
@@ -910,7 +923,10 @@ async function runAnalysis(): Promise<void> {
       // Last non-empty batch density
       let lastNonEmptyBatch = 0
       for (let b = result.batchCounts.length - 1; b >= 0; b--) {
-        if ((result.batchCounts[b] ?? 0) > 0) { lastNonEmptyBatch = b; break }
+        if ((result.batchCounts[b] ?? 0) > 0) {
+          lastNonEmptyBatch = b
+          break
+        }
       }
       const lastDensity = result.batchCounts[lastNonEmptyBatch] ?? 0
       if (lastDensity > 0 && lastDensity < minLastBatchDensity) {
@@ -924,10 +940,13 @@ async function runAnalysis(): Promise<void> {
       totalSaved: summary.totalSaved,
       totalMissed: summary.totalMissed,
       missedChars: summary.missedChars,
-      minHeadroom, minHeadroomChar,
-      maxQualPfRank, maxQualPfRankChar,
+      minHeadroom,
+      minHeadroomChar,
+      maxQualPfRank,
+      maxQualPfRankChar,
       charsMultiBatch,
-      minLastBatchDensity, minLastBatchChar,
+      minLastBatchDensity,
+      minLastBatchChar,
     }
   }
 
@@ -967,15 +986,15 @@ async function runAnalysis(): Promise<void> {
   console.log('\n--- Batch Config Safety Analysis (character-stop, excluding Kafka + Phainon Sunday board) ---\n')
   console.log(
     pad('  Config', 16)
-    + pad('Save%', 7)
-    + pad('Miss', 6)
-    + pad('Hdroom', 8)
-    + pad('Tightest', 16)
-    + pad('MaxPF', 7)
-    + pad('MaxPF char', 14)
-    + pad('Multi', 7)
-    + pad('LastD', 7)
-    + 'LastD char',
+      + pad('Save%', 7)
+      + pad('Miss', 6)
+      + pad('Hdroom', 8)
+      + pad('Tightest', 16)
+      + pad('MaxPF', 7)
+      + pad('MaxPF char', 14)
+      + pad('Multi', 7)
+      + pad('LastD', 7)
+      + 'LastD char',
   )
   console.log('  ' + '-'.repeat(100))
 
@@ -986,18 +1005,17 @@ async function runAnalysis(): Promise<void> {
     const savePct = pct(r.totalSaved, r.totalSaved + r.totalProcess)
     console.log(
       pad('  ' + cfg.label, 16)
-      + pad(savePct + '%', 7)
-      + pad(String(r.totalMissed), 6)
-      + pad(String(r.minHeadroom), 8)
-      + pad(r.minHeadroomChar, 16)
-      + pad(String(r.maxQualPfRank), 7)
-      + pad(r.maxQualPfRankChar, 14)
-      + pad(String(r.charsMultiBatch), 7)
-      + pad(String(r.minLastBatchDensity), 7)
-      + r.minLastBatchChar,
+        + pad(savePct + '%', 7)
+        + pad(String(r.totalMissed), 6)
+        + pad(String(r.minHeadroom), 8)
+        + pad(r.minHeadroomChar, 16)
+        + pad(String(r.maxQualPfRank), 7)
+        + pad(r.maxQualPfRankChar, 14)
+        + pad(String(r.charsMultiBatch), 7)
+        + pad(String(r.minLastBatchDensity), 7)
+        + r.minLastBatchChar,
     )
   }
-
 }
 
 if (isMainModule(import.meta.url)) {

@@ -1,15 +1,14 @@
 import type {
   IncrementalProfileDiff,
-  ParsedProfile,
   ProfilePayloadIndex,
 } from 'leaderboard/shared/types'
 
 export function diffProfilePayloads(input: {
   previous: ProfilePayloadIndex | null,
-  currentProfiles: ParsedProfile[],
+  current: ProfilePayloadIndex,
 }): IncrementalProfileDiff {
-  const { previous, currentProfiles } = input
-  const currentByUid = indexProfilesByUid(currentProfiles)
+  const { previous, current } = input
+  const currentUids = Object.keys(current.profiles)
 
   const unchangedUids = new Set<string>()
   const changedUids = new Set<string>()
@@ -17,17 +16,17 @@ export function diffProfilePayloads(input: {
   const missingUids = new Set<string>()
 
   if (previous === null) {
-    for (const uid of currentByUid.keys()) {
+    for (const uid of currentUids) {
       newUids.add(uid)
     }
     return { unchangedUids, changedUids, newUids, missingUids }
   }
 
-  for (const [uid, current] of currentByUid) {
+  for (const uid of currentUids) {
     const previousEntry = previous.profiles[uid]
     if (!previousEntry) {
       newUids.add(uid)
-    } else if (previousEntry.payloadHash === current.payloadHash) {
+    } else if (previousEntry.payloadHash === current.profiles[uid].payloadHash) {
       unchangedUids.add(uid)
     } else {
       changedUids.add(uid)
@@ -35,43 +34,10 @@ export function diffProfilePayloads(input: {
   }
 
   for (const uid of Object.keys(previous.profiles)) {
-    if (!currentByUid.has(uid)) {
+    if (!Object.hasOwn(current.profiles, uid)) {
       missingUids.add(uid)
     }
   }
 
   return { unchangedUids, changedUids, newUids, missingUids }
-}
-
-export function buildProfilePayloadIndex(input: {
-  profiles: ParsedProfile[],
-  exportId?: string,
-}): ProfilePayloadIndex {
-  const { profiles, exportId } = input
-  const profilesByUid = indexProfilesByUid(profiles)
-
-  const entries: ProfilePayloadIndex['profiles'] = {}
-  for (const profile of profilesByUid.values()) {
-    entries[profile.uid] = {
-      uid: profile.uid,
-      fetchedAt: profile.fetchedAt,
-      payloadHash: profile.payloadHash,
-    }
-  }
-
-  return {
-    exportId,
-    profiles: entries,
-  }
-}
-
-function indexProfilesByUid(profiles: ParsedProfile[]): Map<string, ParsedProfile> {
-  const byUid = new Map<string, ParsedProfile>()
-  for (const profile of profiles) {
-    if (byUid.has(profile.uid)) {
-      throw new Error(`Duplicate profile UID ${profile.uid} in export`)
-    }
-    byUid.set(profile.uid, profile)
-  }
-  return byUid
 }

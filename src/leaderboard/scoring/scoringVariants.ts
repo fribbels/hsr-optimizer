@@ -109,8 +109,8 @@ function buildSimulationMetadata(input: {
     leaderboardTeams: undefined,
   }
 
-  if (SCORING_CONFIG_REGISTRY[input.configType].supportsDeprioritizeBuffs && input.team.deprioritizeBuffs) {
-    metadata.deprioritizeBuffs = true
+  if (SCORING_CONFIG_REGISTRY[input.configType].supportsDeprioritizeBuffs && input.team.deprioritizeBuffs != null) {
+    metadata.deprioritizeBuffs = input.team.deprioritizeBuffs
   }
 
   return metadata

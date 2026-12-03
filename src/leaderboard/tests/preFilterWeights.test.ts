@@ -1,5 +1,9 @@
 import { resolvePreFilterWeightSets } from 'leaderboard/ingest/preFilter'
-import { Stats } from 'lib/constants/constants'
+import { computePreFilterSubstatScore } from 'leaderboard/ingest/preFilterExtractor'
+import {
+  Stats,
+  SubStatValues,
+} from 'lib/constants/constants'
 import type {
   ScoringMetadata,
   SimulationMetadata,
@@ -10,8 +14,9 @@ import {
   test,
 } from 'vitest'
 
-const CHARACTER_STATS = { [Stats.HP_P]: 1, [Stats.SPD]: 1, [Stats.CD]: 1, [Stats.ATK]: 0 }
-const HEAL_WEIGHTS = { [Stats.HP_P]: 1, [Stats.SPD]: 1 }
+const CHARACTER_STATS = { [Stats.HP]: 0.4, [Stats.HP_P]: 1, [Stats.SPD]: 1, [Stats.CD]: 1, [Stats.ATK]: 0, [Stats.DEF]: 0 }
+const HEAL_WEIGHTS = { [Stats.HP]: 1, [Stats.HP_P]: 1, [Stats.SPD]: 1 }
+const PREPARED_HEAL_WEIGHTS = { ...HEAL_WEIGHTS, [Stats.HP]: 0.4, [Stats.ATK]: 0, [Stats.DEF]: 0 }
 
 function sim(prefilterWeights?: SimulationMetadata['prefilterWeights']): SimulationMetadata {
   return { prefilterWeights } as SimulationMetadata
@@ -29,17 +34,32 @@ describe('resolvePreFilterWeightSets', () => {
 
   test('a config with its own weights adds a second ranking', () => {
     expect(resolvePreFilterWeightSets(metadata({ simulation: sim(), healSimulation: sim(HEAL_WEIGHTS) }), CHARACTER_STATS))
-      .toEqual([CHARACTER_STATS, HEAL_WEIGHTS])
+      .toEqual([CHARACTER_STATS, PREPARED_HEAL_WEIGHTS])
   })
 
   test('a single config with its own weights replaces the character weights', () => {
     expect(resolvePreFilterWeightSets(metadata({ supportSimulation: sim(HEAL_WEIGHTS) }), CHARACTER_STATS))
-      .toEqual([HEAL_WEIGHTS])
+      .toEqual([PREPARED_HEAL_WEIGHTS])
   })
 
-  test('weights equal apart from zero entries are deduplicated', () => {
-    const sameAsCharacter = { [Stats.HP_P]: 1, [Stats.SPD]: 1, [Stats.CD]: 1 }
+  test('custom weights are deduplicated after flat stat scaling, ignoring zero entries', () => {
+    const sameAsCharacter = { [Stats.HP]: 1, [Stats.HP_P]: 1, [Stats.SPD]: 1, [Stats.CD]: 1 }
     expect(resolvePreFilterWeightSets(metadata({ simulation: sim(), healSimulation: sim(sameAsCharacter) }), CHARACTER_STATS))
       .toEqual([CHARACTER_STATS])
+  })
+
+  test('ranks three ATK percent rolls above four flat ATK rolls without mutating the config', () => {
+    const customWeights = { [Stats.ATK]: 1, [Stats.ATK_P]: 1, [Stats.SPD]: 1 }
+    const [weights] = resolvePreFilterWeightSets(metadata({ supportSimulation: sim(customWeights) }), CHARACTER_STATS)
+    const flatScore = computePreFilterSubstatScore([
+      { stat: Stats.ATK, value: SubStatValues[Stats.ATK][5].high * 4 },
+    ], weights)
+    const percentScore = computePreFilterSubstatScore([
+      { stat: Stats.ATK_P, value: SubStatValues[Stats.ATK_P][5].high * 3 },
+    ], weights)
+
+    expect(percentScore.score).toBeGreaterThan(flatScore.score)
+    expect(percentScore.scoreNoSpd).toBeGreaterThan(flatScore.scoreNoSpd)
+    expect(customWeights).toEqual({ [Stats.ATK]: 1, [Stats.ATK_P]: 1, [Stats.SPD]: 1 })
   })
 })

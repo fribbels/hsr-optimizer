@@ -2,11 +2,10 @@ import {
   boardKeyFromEntry,
   entryReplacementKey,
 } from 'leaderboard/output/privateOutput'
-import { FixedSizeMinQueue } from 'lib/dataStructures/fixedSizeMinQueue'
 import {
-  ScoringProgressTracker,
   emptyBuildScoreCacheStats,
   emptyMetricsSnapshot,
+  ScoringProgressTracker,
   sumBuildScoreCacheStats,
   sumMetricSnapshots,
 } from 'leaderboard/shared/metrics'
@@ -21,6 +20,7 @@ import type {
   PrivateRankedEntry,
 } from 'leaderboard/shared/types'
 import { LeaderboardScoreWorkerPool } from 'leaderboard/workers/profileWorkerPool'
+import { FixedSizeMinQueue } from 'lib/dataStructures/fixedSizeMinQueue'
 
 const BATCH_PERCENT = 15
 const BATCH_MIN = 100
@@ -35,8 +35,6 @@ export type ScoringConvergenceOptions = {
   patience: number,
 }
 
-export const DEFAULT_SCORING_CONVERGENCE: ScoringConvergenceOptions = { patience: 1 }
-
 export type RunScoringStageInput = {
   profiles: LeaderboardScoringProfile[],
   versions: LeaderboardVersionFile,
@@ -45,7 +43,7 @@ export type RunScoringStageInput = {
   runtimeConfig: LeaderboardScoreWorkerRuntimeConfig,
   workerScriptUrl: URL,
   topNPublic: number,
-  convergence?: ScoringConvergenceOptions,
+  convergence: ScoringConvergenceOptions,
 }
 
 export type RunScoringStageResult = {
@@ -155,7 +153,6 @@ function computeBatchSize(totalCandidates: number): number {
   return Math.max(BATCH_MIN, Math.min(BATCH_MAX, rawSize))
 }
 
-
 async function processCharacter(input: {
   characterId: string,
   candidates: CharacterCandidate[],
@@ -199,7 +196,7 @@ async function processCharacter(input: {
     if (result.failures.length > 0) {
       throw new Error(
         `Leaderboard scoring failed for ${characterId}: ${result.failures.length} failures in batch ${batchesRun}\n`
-        + result.failures.map((f) => `  ${f.uid} / ${f.characterId}: ${f.error}`).join('\n'),
+          + result.failures.map((f) => `  ${f.uid} / ${f.characterId}: ${f.error}`).join('\n'),
       )
     }
 
@@ -251,7 +248,9 @@ async function runPerCharacterBatchedScoring(
   const minCandidates = candidateCounts[0] ?? 0
   const medianCandidates = candidateCounts[Math.floor(candidateCounts.length / 2)] ?? 0
   const maxCandidates = candidateCounts[candidateCounts.length - 1] ?? 0
-  console.log(`\nPer-character batching: ${candidatesByChar.size} characters, ${totalCandidates} total candidates (min=${minCandidates}, median=${medianCandidates}, max=${maxCandidates})`)
+  console.log(
+    `\nPer-character batching: ${candidatesByChar.size} characters, ${totalCandidates} total candidates (min=${minCandidates}, median=${medianCandidates}, max=${maxCandidates})`,
+  )
 
   const sortedEntries = [...candidatesByChar.entries()].sort((a, b) => a[1].length - b[1].length)
 
@@ -271,7 +270,7 @@ async function runPerCharacterBatchedScoring(
         versions: input.versions,
         globalVersion: input.globalVersion,
         topK: input.topNPublic,
-        convergence: input.convergence ?? DEFAULT_SCORING_CONVERGENCE,
+        convergence: input.convergence,
         progress,
       })
     }
@@ -284,7 +283,9 @@ async function runPerCharacterBatchedScoring(
     : '0'
   const savedPct = totalCandidates > 0 ? Math.round(100 * progress.candidatesSaved / totalCandidates) : 0
 
-  console.log(`\nScoring complete: ${characterResults.length} characters, ${progress.candidatesScored} scored (${savedPct}% saved), converged ${progress.convergedCount}, avg batches ${avgBatches}`)
+  console.log(
+    `\nScoring complete: ${characterResults.length} characters, ${progress.candidatesScored} scored (${savedPct}% saved), converged ${progress.convergedCount}, avg batches ${avgBatches}`,
+  )
 
   return {
     entries: characterResults.flatMap((r) => r.entries),

@@ -1,11 +1,7 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  test,
-  vi,
-} from 'vitest'
+import type {
+  RunScoringStageInput,
+  ScoringConvergenceOptions,
+} from 'leaderboard/pipeline/scoringStage'
 import {
   emptyBuildScoreCacheStats,
   emptyMetricsSnapshot,
@@ -17,10 +13,14 @@ import type {
   LeaderboardVersionFile,
   PrivateRankedEntry,
 } from 'leaderboard/shared/types'
-import type {
-  RunScoringStageInput,
-  ScoringConvergenceOptions,
-} from 'leaderboard/pipeline/scoringStage'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest'
 
 const workerPoolMocks = vi.hoisted(() => ({
   constructor: vi.fn(),
@@ -241,7 +241,7 @@ const VERSIONS: LeaderboardVersionFile = {
 function makeInput(
   profiles: LeaderboardScoringProfile[],
   topNPublic: number = 100,
-  convergence?: ScoringConvergenceOptions,
+  convergence: ScoringConvergenceOptions = { patience: 1 },
 ): RunScoringStageInput {
   return {
     profiles,

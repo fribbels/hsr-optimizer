@@ -8,11 +8,6 @@ export type LeaderboardReferenceScores = {
   perfectionSimScore: number,
 }
 
-export type LeaderboardReferenceCacheAccess = {
-  get(key: string): LeaderboardReferenceScores | undefined,
-  set(key: string, value: LeaderboardReferenceScores): void,
-}
-
 /**
  * Only valid after the complete leaderboard prepareOrchestrator path, and only
  * within one run: code, data and versions are fixed by the per-run database.

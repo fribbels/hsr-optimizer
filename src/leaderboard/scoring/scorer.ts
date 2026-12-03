@@ -2,7 +2,7 @@ import {
   buildLeaderboardBuildScoreCacheKey,
   buildStrippedRelicHash,
 } from 'leaderboard/cache/leaderboardBuildScoreCache'
-import type { LeaderboardReferenceCacheAccess } from 'leaderboard/cache/leaderboardReferenceKey'
+import type { LeaderboardReferenceCache } from 'leaderboard/cache/leaderboardReferenceCache'
 import type { EligibleConverted } from 'leaderboard/ingest/eligibility'
 import { expandScoringVariants } from 'leaderboard/scoring/scoringVariants'
 import {
@@ -44,7 +44,7 @@ import type {
 } from 'types/metadata'
 
 export async function scoreLeaderboardCandidateConfig(input: {
-  referenceCache?: LeaderboardReferenceCacheAccess,
+  referenceCache?: LeaderboardReferenceCache,
   refreshVersion?: string,
   candidateConfig: LeaderboardScoreCandidateConfigInput,
   converted: EligibleConverted,
@@ -157,7 +157,7 @@ export async function scoreLeaderboardCandidateConfig(input: {
 }
 
 export async function scoreProfile(input: {
-  referenceCache?: LeaderboardReferenceCacheAccess,
+  referenceCache?: LeaderboardReferenceCache,
   characterRefreshVersions?: Partial<Record<CharacterId, string>>,
   profile: LeaderboardScoringProfile,
   versions: LeaderboardVersionFile,

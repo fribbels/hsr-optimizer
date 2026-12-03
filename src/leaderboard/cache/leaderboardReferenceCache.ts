@@ -1,7 +1,4 @@
-import type {
-  LeaderboardReferenceCacheAccess,
-  LeaderboardReferenceScores,
-} from 'leaderboard/cache/leaderboardReferenceKey'
+import type { LeaderboardReferenceScores } from 'leaderboard/cache/leaderboardReferenceKey'
 import {
   cwd,
   ensureDirectory,
@@ -13,8 +10,9 @@ import {
   type SqliteDatabase,
   type SqliteStatement,
 } from 'leaderboard/shared/nodeFacade'
+import { isFiniteNumber } from 'leaderboard/shared/typeGuards'
 
-export const REFERENCE_CACHE_TABLE = 'leaderboard_reference_cache'
+const REFERENCE_CACHE_TABLE = 'leaderboard_reference_cache'
 
 export type LeaderboardReferenceCacheStats = {
   hits: number,
@@ -58,7 +56,7 @@ export function createLeaderboardReferenceCacheRun(parentDirectory: string): Lea
   }
 }
 
-export class LeaderboardReferenceCache implements LeaderboardReferenceCacheAccess {
+export class LeaderboardReferenceCache {
   private readonly db: SqliteDatabase
   private readonly select: SqliteStatement<{ value: string }>
   private readonly insert: SqliteStatement
@@ -146,5 +144,5 @@ function encodeScore(value: number): number | string {
 
 function decodeScore(value: unknown): number | undefined {
   if (value === '-0') return -0
-  return typeof value === 'number' && Number.isFinite(value) ? value : undefined
+  return isFiniteNumber(value) ? value : undefined
 }

@@ -5,12 +5,14 @@ import {
   extractPreFilterSubstats,
   type PreFilterSubstatScore,
 } from 'leaderboard/ingest/preFilterExtractor'
+import { stableJson } from 'leaderboard/shared/hash'
 import type { MinifiedCharacter } from 'leaderboard/shared/profileCompression'
 import type {
   LeaderboardScoringCharacter,
   LeaderboardScoringProfile,
 } from 'leaderboard/shared/types'
 import type { UnconvertedCharacter } from 'lib/importer/characterConverter'
+import { applyFlatStatScaling } from 'lib/relics/scoring/scoringConstants'
 import { prepareScoringMetadata } from 'lib/relics/scoring/scoringMetadata'
 import type { ScorerMetadata } from 'lib/relics/scoring/types'
 import {
@@ -35,6 +37,27 @@ type PreFilterCandidate = {
   scores: PreFilterSubstatScore[],
 }
 
+type RankedCandidate = {
+  candidate: PreFilterCandidate,
+  // Best 1-based rank across every top-N list the candidate made.
+  rank: number,
+}
+
+// Adds the first topN of the sorted candidates, keeping each candidate's best rank.
+function keepTopN(keptByKey: Map<string, RankedCandidate>, sorted: PreFilterCandidate[], topN: number): void {
+  const count = Math.min(topN, sorted.length)
+  for (let i = 0; i < count; i++) {
+    const candidate = sorted[i]
+    const key = `${candidate.uid}#${candidate.charId}`
+    const kept = keptByKey.get(key)
+    if (!kept) {
+      keptByKey.set(key, { candidate, rank: i + 1 })
+    } else if (i + 1 < kept.rank) {
+      kept.rank = i + 1
+    }
+  }
+}
+
 // One weight set per distinct config weighting: a config's prefilterWeights, or the
 // character's stats when it has none. A heal board that ignores crit then ranks
 // candidates by its own weights instead of the character's crit-weighted stats.
@@ -47,8 +70,10 @@ export function resolvePreFilterWeightSets(
   for (const configType of CONFIG_DISPLAY_ORDER) {
     const config = getConfig(scoringMetadata, configType)
     if (!config) continue
-    const weights = config.simulation.prefilterWeights ?? characterStats
-    const key = JSON.stringify(Object.entries(weights).filter(([, weight]) => weight).sort(([a], [b]) => a.localeCompare(b)))
+    const customWeights = config.simulation.prefilterWeights
+    const weights = customWeights ? { ...customWeights } : characterStats
+    if (customWeights) applyFlatStatScaling(weights)
+    const key = stableJson(Object.fromEntries(Object.entries(weights).filter(([, weight]) => weight)))
     if (seen.has(key)) continue
     seen.add(key)
     sets.push(weights)
@@ -125,40 +150,17 @@ export function preFilterProfiles(
   // Union of top-N lists: per weight set, one ranked with SPD and one without.
   // Ensures SPD-dependent, SPD-independent and every config's builds survive the prefilter.
   for (const [, candidates] of candidatesByChar) {
-    const keptLists: PreFilterCandidate[][] = []
+    const keptByKey = new Map<string, RankedCandidate>()
     const weightSetCount = candidates[0].scores.length
     for (let set = 0; set < weightSetCount; set++) {
       candidates.sort((a, b) => b.scores[set].score - a.scores[set].score)
-      keptLists.push(candidates.slice(0, topN))
+      keepTopN(keptByKey, candidates, topN)
 
       candidates.sort((a, b) => b.scores[set].scoreNoSpd - a.scores[set].scoreNoSpd)
-      keptLists.push(candidates.slice(0, topN))
+      keepTopN(keptByKey, candidates, topN)
     }
 
-    // Merge the lists, keeping the best rank from any list per candidate
-    const bestRank = new Map<string, number>()
-    const candidateByKey = new Map<string, PreFilterCandidate>()
-
-    for (const kept of keptLists) {
-      for (let i = 0; i < kept.length; i++) {
-        const key = `${kept[i].uid}#${kept[i].charId}`
-        const rank = i + 1
-        const existing = bestRank.get(key)
-        if (existing === undefined || rank < existing) {
-          bestRank.set(key, rank)
-        }
-        if (!candidateByKey.has(key)) {
-          candidateByKey.set(key, kept[i])
-        }
-      }
-    }
-
-    const merged: { candidate: PreFilterCandidate, rank: number }[] = []
-    for (const [key, candidate] of candidateByKey) {
-      merged.push({ candidate, rank: bestRank.get(key)! })
-    }
-
-    merged.sort((a, b) => a.rank - b.rank)
+    const merged = [...keptByKey.values()].sort((a, b) => a.rank - b.rank)
     totalSurvivors += merged.length
 
     for (let i = 0; i < merged.length; i++) {

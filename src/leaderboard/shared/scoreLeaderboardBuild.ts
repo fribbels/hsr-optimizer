@@ -1,7 +1,5 @@
-import {
-  buildLeaderboardReferenceKey,
-  type LeaderboardReferenceCacheAccess,
-} from 'leaderboard/cache/leaderboardReferenceKey'
+import type { LeaderboardReferenceCache } from 'leaderboard/cache/leaderboardReferenceCache'
+import { buildLeaderboardReferenceKey } from 'leaderboard/cache/leaderboardReferenceKey'
 import type { LeaderboardMetrics } from 'leaderboard/shared/types'
 import type { PreviewRelics } from 'lib/characterPreview/characterPreviewController'
 import type { SimulationFlags } from 'lib/scoring/simScoringUtils'
@@ -39,7 +37,7 @@ export async function scoreLeaderboardBuild(input: {
   showcaseTemporaryOptions: ShowcaseTemporaryOptions,
   searchRunner?: ComputeOptimalSimulationSearchRunner,
   scoreOnly?: boolean,
-  referenceCache?: LeaderboardReferenceCacheAccess,
+  referenceCache?: LeaderboardReferenceCache,
   metrics?: LeaderboardMetrics,
 }): Promise<LeaderboardBuildScore | null> {
   const config: ScoringConfig = {
@@ -87,7 +85,7 @@ export async function scoreLeaderboardBuild(input: {
 async function executeWithReferenceCache(
   orchestrator: BenchmarkSimulationOrchestrator,
   options: ExecuteOrchestratorOptions,
-  referenceCache: LeaderboardReferenceCacheAccess,
+  referenceCache: LeaderboardReferenceCache,
   metrics: LeaderboardMetrics | undefined,
 ): Promise<void> {
   const keyStart = performance.now()

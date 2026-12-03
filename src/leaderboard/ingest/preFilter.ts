@@ -50,9 +50,9 @@ function keepTopN(keptByKey: Map<string, RankedCandidate>, sorted: PreFilterCand
   }
 }
 
-// One weight set per distinct config weighting: a config's prefilterWeights, or the
-// character's stats when it has none. A heal board that ignores crit then ranks
-// candidates by its own weights instead of the character's crit-weighted stats.
+// Returns one weight set per distinct board weighting: the board's prefilterWeights
+// if it has them, otherwise the character's weights. Custom weights get the same
+// flat stat scaling as the character's weights. Boards with identical weights share a set.
 export function resolvePreFilterWeightSets(
   scoringMetadata: ScoringMetadata,
   characterStats: PreFilterWeights,

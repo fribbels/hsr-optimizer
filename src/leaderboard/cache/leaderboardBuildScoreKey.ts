@@ -39,8 +39,8 @@ export function buildLeaderboardBuildScoreCacheKey(input: {
   spdBenchmark: number | null,
   refreshVersion?: string,
 }): string {
-  // leaderboardEnabled is a UI-only gating flag and prefilterWeights only orders
-  // candidates; neither affects scoring math, so neither invalidates cached scores.
+  // Neither field changes a build's score: leaderboardEnabled only toggles the UI and
+  // prefilterWeights only picks which builds get scored. Leaving them out keeps cached scores valid.
   const {
     leaderboardEnabled: _leaderboardEnabled,
     prefilterWeights: _prefilterWeights,

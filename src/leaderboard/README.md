@@ -40,12 +40,12 @@ npm run leaderboard -- --print-config --worker-threads 1
 | `--top-n-public <n>`                 | `100`, capped by private                                   | Entries emitted per public board                                       |
 | `--worker-threads <n>`               | `12`                                                       | Profile workers. Must be a positive integer                            |
 | `--build-score-cache-db-path <path>` | `~/leaderboard-cache/leaderboard-build-score-cache.sqlite` | SQLite build-score cache                                               |
-| `--reference-cache-dir <path>`      | off                                                        | Opt-in per-run benchmark/perfection cache under this directory          |
+| `--reference-cache-dir <path>`       | off                                                        | Opt-in per-run benchmark/perfection cache under this directory         |
 | `--converge-score-threshold <s>`     | off                                                        | A batch also counts as productive when it adds an entry scoring >= `s` |
 | `--convergence-patience <n>`         | `1`                                                        | Consecutive unproductive batches before a character stops scoring      |
 | `--prune-build-score-cache`          | off                                                        | Deletes stale cache rows, then runs normally                           |
-| `--fresh-run`                        | off                                                        | Clears the entire build-score cache for a full rebuild                  |
-| `--refresh-character <id>`           | off                                                        | Recomputes one character and replaces its boards, preserving the rest   |
+| `--fresh-run`                        | off                                                        | Clears the entire build-score cache for a full rebuild                 |
+| `--refresh-character <id>`           | off                                                        | Recomputes one character and replaces its boards, preserving the rest  |
 | `--refresh-oldest-character`         | off                                                        | Refreshes the oldest eligible character not completed today            |
 | `--print-config`                     | off                                                        | Prints resolved CLI config and exits before metadata/export/cache work |
 | `--help`                             | off                                                        | Prints usage and exits                                                 |
@@ -55,11 +55,11 @@ Character refresh flags cannot be combined with either cache maintenance flag or
 
 ## Opt-in reference cache
 
-`--reference-cache-dir <path>` shares exact benchmark and raw perfection scores between workers within one run. Omit the flag to keep the original scoring path.
+Many builds share the same benchmark and perfection references. `--reference-cache-dir <path>` lets workers share those two scores within one run, so each distinct reference is searched once. Without the flag, every build runs its own searches.
 
-Each run creates a new uniquely named SQLite database under the directory and deletes it once scoring finishes, so references never cross runs, code versions, or concurrent beta/main pipelines. A crashed run can leave a `run-*` directory behind; nothing reads it again and it is safe to delete.
+Each run creates a new uniquely named SQLite database under the directory and deletes it once scoring finishes. References therefore never cross runs, code versions, or concurrent beta/main pipelines. A crashed run can leave a `run-*` directory behind; nothing reads it again and it is safe to delete.
 
-The key is the complete prepared simulation form and metadata, set pool, flags, and exact basic/combat speed targets. It is not rounded or bucketed, and non-finite numbers and signed zero are encoded distinctly. A hit skips only the benchmark and perfection searches; baseline and user scoring and percentage normalization still run. Only the score-only leaderboard path uses the cache. Non-finite reference pairs are scored normally but not cached.
+The cache key covers everything the searches depend on: the prepared simulation form and metadata, candidate sets, flags, and exact speed targets. Values are not rounded, so only identical inputs share a result. A hit skips only the benchmark and perfection searches; the build's own score and the percentage are still computed. Only the score-only leaderboard path uses the cache, and non-finite scores are never cached.
 
 Whole-build cache hits come first and never consult references, so the reference cache mainly speeds up runs with many whole-build misses. Run metrics include `referenceCache.hit`, `referenceCache.miss`, and key/get/search/set timings.
 
@@ -103,9 +103,11 @@ runtime must contain the new CLI before rotation can start.
 
 ## Convergence
 
-Each character is scored in prefilter order in batches of 15% of its candidates (100 to 500). By default a character stops after the first batch that inserts nothing into any board's top `--top-n-public`. That rule stops early on characters whose AEON builds (score >= 1.5) extend below the public top K.
+Each character is scored in prefilter order, in batches of 15% of its candidates (100 to 500). By default, a character stops after the first batch that changes no board's top `--top-n-public`. This can stop too early when strong builds (for example AEON builds scoring 1.5 or more) sit below the public top N.
 
-`--converge-score-threshold 1.5` makes a batch productive when it adds any entry at or above 1.5, and `--convergence-patience <n>` requires `n` consecutive unproductive batches before stopping. Both only extend scoring; the default behaviour is unchanged when the flags are omitted. Admission depth is still `--top-n`, so a build outside the prefilter union is never scored regardless of these flags.
+`--converge-score-threshold <s>` also counts a batch as productive when it adds any entry scoring `s` or more. `--convergence-patience <n>` stops a character only after `n` unproductive batches in a row. Both flags can only make scoring run longer, and leaving them out keeps the default rule. Neither flag can reach builds the prefilter dropped; that depth is set by `--top-n`.
+
+The prefilter ranks each character's builds by weighted substats and keeps the top `--top-n`, once with SPD and once without. A board whose config sets `prefilterWeights` gets its own ranking too, so heal, shield and buffer boards keep their best builds even when the character's weights favour crit.
 
 ## Worker Model
 

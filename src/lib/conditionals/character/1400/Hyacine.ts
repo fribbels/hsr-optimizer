@@ -621,11 +621,9 @@ const healSimulation = (): SimulationMetadata => ({
     Stats.RES,
     Stats.CD,
   ],
-  // Heals don't crit; the character weights value CD for the DPS board.
+  // Heals can't crit, so rank heal builds without the character's crit weights
   prefilterWeights: {
-    [Stats.HP]: 1,
     [Stats.HP_P]: 1,
-    [Stats.SPD]: 1,
     [Stats.RES]: 0.50,
   },
   errRopeEidolon: 0,

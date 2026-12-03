@@ -94,9 +94,12 @@ export type SimulationMetadata = {
    */
   substats: SubStats[],
   /**
-   * Leaderboard prefilter substat weights for this config; defaults to the character's
-   * `stats`. Set when this board values different substats than the character weights,
-   * e.g. a heal board that ignores crit. Ranking only: excluded from the build score cache key.
+   * Substat weights the leaderboard uses to pick which builds to score for this board.
+   * Defaults to the character's `stats`. Set it when the board values different stats,
+   * such as a heal board that ignores crit.
+   *
+   * Flat HP/ATK/DEF follow their percent weights and SPD always counts fully, so only
+   * list the other stats. Affects which builds get scored, never their scores.
    */
   prefilterWeights?: Partial<Record<SubStats, number>>,
   leaderboardEnabled?: boolean,

@@ -27,11 +27,11 @@ const BATCH_MIN = 100
 const BATCH_MAX = 500
 
 export type ScoringConvergenceOptions = {
-  // When set, a batch also counts as productive if it adds an entry scoring at
-  // or above this threshold, even when no board's top K changed. Lets a
-  // character keep scoring while it still finds AEON builds below the top K.
+  // A batch is productive when it changes any board's top K. With a threshold, a
+  // batch that adds any entry scoring at or above it is also productive, so
+  // scoring continues while it still finds strong builds below the top K.
   productiveScoreThreshold?: number,
-  // Consecutive unproductive batches before a character stops scoring.
+  // How many unproductive batches in a row stop a character's scoring.
   patience: number,
 }
 
@@ -167,7 +167,7 @@ async function processCharacter(input: {
   const charStartMs = performance.now()
   const batchSize = computeBatchSize(candidates.length)
   const convergenceTracker = new BoardConvergenceTracker(topK)
-  const threshold = convergence.productiveScoreThreshold
+  const scoreThreshold = convergence.productiveScoreThreshold
   let unproductiveBatches = 0
 
   const allEntries: PrivateRankedEntry[] = []
@@ -204,10 +204,10 @@ async function processCharacter(input: {
     cacheStats = sumBuildScoreCacheStats([cacheStats, result.buildScoreCacheStats])
     metrics = sumMetricSnapshots([metrics, result.metrics])
 
-    const batchHitTopK = convergenceTracker.ingestBatch(result.entries)
-    const batchHitThreshold = threshold != null && result.entries.some((entry) => entry.score >= threshold)
+    const changedTopK = convergenceTracker.ingestBatch(result.entries)
+    const reachedThreshold = scoreThreshold != null && result.entries.some((entry) => entry.score >= scoreThreshold)
 
-    if (batchHitTopK || batchHitThreshold) {
+    if (changedTopK || reachedThreshold) {
       unproductiveBatches = 0
     } else {
       unproductiveBatches++

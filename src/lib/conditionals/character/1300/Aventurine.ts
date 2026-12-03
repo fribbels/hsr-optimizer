@@ -320,11 +320,9 @@ const shieldSimulation = (): SimulationMetadata => ({
     Stats.RES,
     Stats.HP_P,
   ],
-  // Shields don't crit; the character weights include crit.
+  // Shields can't crit, so rank shield builds without the character's crit weights
   prefilterWeights: {
-    [Stats.DEF]: 1,
     [Stats.DEF_P]: 1,
-    [Stats.SPD]: 1,
   },
   errRopeEidolon: 0,
   comboTurnAbilities: [

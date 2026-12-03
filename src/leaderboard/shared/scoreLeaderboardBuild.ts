@@ -56,7 +56,7 @@ export async function scoreLeaderboardBuild(input: {
     searchRunner: input.searchRunner,
     scoreOnly: input.scoreOnly,
   }
-  // Full results need the materialized search winners, not just their scores.
+  // The cache stores scores only. Full results also need the winning builds, so they always search.
   if (input.scoreOnly && input.referenceCache) {
     await executeWithReferenceCache(orchestrator, executeOptions, input.referenceCache, input.metrics)
   } else {
@@ -110,8 +110,8 @@ async function executeWithReferenceCache(
 
   const benchmarkSimScore = orchestrator.benchmarkSimScore!
   const perfectionSimScore = orchestrator.perfectionSimScore!
-  // A non-finite pair still produces this build's result, which the scorer
-  // filters as usual. It is only kept out of the cache.
+  // Non-finite scores still go into this build's result, where the scorer handles
+  // them as usual, but they are never cached.
   if (!Number.isFinite(benchmarkSimScore) || !Number.isFinite(perfectionSimScore)) return
   const setStart = performance.now()
   referenceCache.set(key, { benchmarkSimScore, perfectionSimScore })

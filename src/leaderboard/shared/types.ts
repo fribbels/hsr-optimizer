@@ -346,7 +346,7 @@ export type LeaderboardMetrics = {
 // ---------------------------------------------------------------------------
 
 export type LeaderboardScoreWorkerRuntimeConfig = {
-  // Per-run database created by the coordinator; see createLeaderboardReferenceCacheRun.
+  // Shared benchmark/perfection score cache. The pipeline creates it for one run and deletes it after.
   referenceCacheDbPath?: string,
   buildScoreCacheDbPath: string,
   leaderboardVersionsHash: string,

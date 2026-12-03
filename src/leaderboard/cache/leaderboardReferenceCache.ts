@@ -86,7 +86,7 @@ export class LeaderboardReferenceCache {
 
   get(key: string): LeaderboardReferenceScores | undefined {
     const row = this.select.get(key)
-    const value = row ? parseValue(row.value) : undefined
+    const value = row ? parseReferenceScores(row.value) : undefined
     if (value) {
       this.counters.hits++
     } else {
@@ -99,8 +99,8 @@ export class LeaderboardReferenceCache {
     if (!Number.isFinite(value.benchmarkSimScore) || !Number.isFinite(value.perfectionSimScore)) {
       throw new Error('Reference cache values must be finite')
     }
-    // One row holds both references, so readers never see half a pair. The
-    // write commits immediately and is visible to the other workers.
+    // Both scores share one row so readers never see only one of them.
+    // Other workers see the row as soon as this write commits.
     const json = JSON.stringify({
       benchmarkSimScore: encodeScore(value.benchmarkSimScore),
       perfectionSimScore: encodeScore(value.perfectionSimScore),
@@ -129,7 +129,7 @@ function createTable(db: SqliteDatabase): void {
   `)
 }
 
-function parseValue(json: string): LeaderboardReferenceScores | undefined {
+function parseReferenceScores(json: string): LeaderboardReferenceScores | undefined {
   const pair = JSON.parse(json) as { benchmarkSimScore?: unknown, perfectionSimScore?: unknown }
   const benchmarkSimScore = decodeScore(pair.benchmarkSimScore)
   const perfectionSimScore = decodeScore(pair.perfectionSimScore)

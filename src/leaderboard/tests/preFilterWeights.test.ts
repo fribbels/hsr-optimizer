@@ -62,4 +62,18 @@ describe('resolvePreFilterWeightSets', () => {
     expect(percentScore.scoreNoSpd).toBeGreaterThan(flatScore.scoreNoSpd)
     expect(customWeights).toEqual({ [Stats.ATK]: 1, [Stats.ATK_P]: 1, [Stats.SPD]: 1 })
   })
+
+  test('flat and SPD entries in custom weights do not change scores', () => {
+    const substats = [
+      { stat: Stats.ATK, value: SubStatValues[Stats.ATK][5].high * 2 },
+      { stat: Stats.ATK_P, value: SubStatValues[Stats.ATK_P][5].high * 3 },
+      { stat: Stats.SPD, value: SubStatValues[Stats.SPD][5].high * 2 },
+    ]
+    const scoreWith = (customWeights: SimulationMetadata['prefilterWeights']) => {
+      const [weights] = resolvePreFilterWeightSets(metadata({ supportSimulation: sim(customWeights) }), CHARACTER_STATS)
+      return computePreFilterSubstatScore(substats, weights)
+    }
+
+    expect(scoreWith({ [Stats.ATK]: 1, [Stats.ATK_P]: 1, [Stats.SPD]: 1 })).toEqual(scoreWith({ [Stats.ATK_P]: 1 }))
+  })
 })

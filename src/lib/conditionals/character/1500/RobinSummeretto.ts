@@ -531,11 +531,9 @@ const supportSimulation = (): SimulationMetadata => ({
     Stats.RES,
     Stats.DEF_P,
   ],
-  // The buff doesn't scale with crit; the character weights value crit for the DPS board.
+  // The buff doesn't scale with crit, so rank buffer builds without the character's crit weights
   prefilterWeights: {
-    [Stats.HP]: 1,
     [Stats.HP_P]: 1,
-    [Stats.SPD]: 1,
   },
   buffStat: StatKey.ATK,
   errRopeEidolon: 0,

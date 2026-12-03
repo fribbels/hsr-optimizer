@@ -9,14 +9,15 @@ export type LeaderboardReferenceScores = {
 }
 
 /**
- * Only valid after the complete leaderboard prepareOrchestrator path, and only
- * within one run: code, data and versions are fixed by the per-run database.
+ * Identifies the inputs that decide a build's benchmark and perfection scores, so
+ * builds with the same inputs can share them. Call it on a fully prepared orchestrator.
+ * Keys are only comparable within one run, since code and game data can change between runs.
  */
 export function buildLeaderboardReferenceKey(prepared: BenchmarkSimulationOrchestrator): string {
   if (!prepared.poolComboStates) throw new Error('Reference cache requires prepared set-pool state')
-  // Original relics are replaced by generated reference builds. Their relevant
-  // effects survive in the set pool, flags, and exact basic/combat speed targets.
-  // Context and pool zero-main results are derived from these fields.
+  // The searches never see the build's own relics. They only see what the relics
+  // imply: the candidate sets, flags and speed targets below. Everything else the
+  // searches use is derived from these fields.
   return sha256Hex(exactStableJson({
     configType: prepared.configType,
     form: prepared.form,
@@ -34,8 +35,8 @@ export function buildLeaderboardReferenceKey(prepared: BenchmarkSimulationOrches
   }))
 }
 
-// Plain JSON writes NaN and ±Infinity as null and -0 as 0. Tag them so distinct
-// inputs can never share a key. The NUL prefix cannot occur in game data strings.
+// Like stable JSON, but keeps NaN, ±Infinity and -0 distinct, which plain JSON
+// writes as null or 0. The NUL prefix can't appear in game data strings.
 function exactStableJson(value: unknown): string {
   return JSON.stringify(sortKeys(value), (_key, item: unknown) => {
     if (typeof item !== 'number' || (Number.isFinite(item) && !Object.is(item, -0))) return item

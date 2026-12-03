@@ -17,9 +17,9 @@ import { Metadata } from 'lib/state/metadataInitializer'
 import { defaultComputeOptimalSimulationSearchRunner } from 'lib/worker/computeOptimalSimulationWorkerRunner'
 
 type WorkerState = {
-  referenceCache?: LeaderboardReferenceCache,
   key: string,
   buildScoreCache: LeaderboardBuildScoreCacheContract,
+  referenceCache?: LeaderboardReferenceCache,
 }
 
 const parentPort = getParentMessagePort()
@@ -101,7 +101,9 @@ function getWorkerState(
       leaderboardVersionsHash: runtimeConfig.leaderboardVersionsHash,
     })
 
-    const referenceCache = runtimeConfig.referenceCacheDbPath ? new LeaderboardReferenceCache(runtimeConfig.referenceCacheDbPath) : undefined
+    const referenceCacheDbPath = runtimeConfig.referenceCacheDbPath
+    const referenceCache = referenceCacheDbPath ? new LeaderboardReferenceCache(referenceCacheDbPath) : undefined
+
     state = { key, buildScoreCache, referenceCache }
   }
 

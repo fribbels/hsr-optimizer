@@ -1230,6 +1230,13 @@ describe('leaderboard script contracts', () => {
       configType: ScoringConfigType.BUFFER,
     })
     expect(unsupportedVariant.simulationMetadata.deprioritizeBuffs).toBeUndefined()
+
+    const [mainDpsVariant] = expandScoringVariants({
+      ...input,
+      baseMetadata: { ...SIMULATION_METADATA, deprioritizeBuffs: true },
+      leaderboardTeams: [{ ...team, deprioritizeBuffs: false }],
+    })
+    expect(mainDpsVariant.simulationMetadata.deprioritizeBuffs).toBe(false)
   })
 
   describe('preFilter mini-convert contract', () => {

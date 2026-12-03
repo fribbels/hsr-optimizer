@@ -8,6 +8,7 @@ import {
   getYaoguangAhaPunchlineValue,
   Yaoguang,
 } from 'lib/conditionals/character/1500/Yaoguang'
+import { PUNCHLINE_STACKS_MAX } from 'lib/conditionals/conditionalConstants'
 import {
   boostUltAshblazingAtk,
   gpuBoostUltAshblazingAtk,
@@ -169,7 +170,7 @@ const conditionals: CharacterConditionalFunction = (e, withContent) => {
       text: t('punchlineStacks.text'),
       content: t('punchlineStacks.content'),
       min: 0,
-      max: 100,
+      max: PUNCHLINE_STACKS_MAX,
     },
     certifiedBangerStacks: {
       id: 'certifiedBangerStacks',

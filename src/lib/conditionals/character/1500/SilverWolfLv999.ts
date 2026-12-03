@@ -6,6 +6,7 @@ import {
   Yaoguang,
 } from 'lib/conditionals/character/1500/Yaoguang'
 import { TrailblazerElationStelle } from 'lib/conditionals/character/8000/TrailblazerElation'
+import { PUNCHLINE_STACKS_MAX } from 'lib/conditionals/conditionalConstants'
 import {
   AbilityEidolon,
   type Conditionals,
@@ -159,7 +160,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       text: t('punchlineStacks.text'),
       content: t('punchlineStacks.content'),
       min: 0,
-      max: 100,
+      max: PUNCHLINE_STACKS_MAX,
     },
     certifiedBanger: {
       id: 'certifiedBanger',
@@ -179,7 +180,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
         talentCBScaling: precisionRound(100 * talentCBElationScaling),
       }),
       min: 0,
-      max: 200,
+      max: 1000,
     },
     hiddenMmr: {
       id: 'hiddenMmr',

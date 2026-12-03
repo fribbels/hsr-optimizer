@@ -9,6 +9,7 @@ import {
   computeBrowserCandidateId,
   hashLeaderboardUid,
 } from 'lib/tabs/tabLeaderboard/leaderboardBrowserHash'
+import { LeaderboardExFilter } from 'lib/tabs/tabLeaderboard/leaderboardTabTypes'
 import type { CharacterId } from 'types/character'
 
 export type LoadedLeaderboardCharacter = {
@@ -28,6 +29,7 @@ export type UserLeaderboardRank = {
 export async function lookupUserLeaderboardRanks(
   uid: string,
   characters: readonly LoadedLeaderboardCharacter[],
+  topNPublic: number,
 ): Promise<UserLeaderboardRank[]> {
   const uidHash = await hashLeaderboardUid(uid)
   const candidateIds = await Promise.all(
@@ -57,6 +59,8 @@ export async function lookupUserLeaderboardRanks(
         activeConfigType: configType,
         activeTeamId: LEADERBOARD_FILTER_ALL,
         filterCharacterEidolon: LEADERBOARD_FILTER_ALL,
+        filterCharacterEx: LeaderboardExFilter.All,
+        topNPublic,
       }).find((candidate) => candidate.candidateId === candidateId)
 
       if (!entry) {
@@ -66,6 +70,8 @@ export async function lookupUserLeaderboardRanks(
             activeConfigType: configType,
             activeTeamId: candidateTeamId,
             filterCharacterEidolon: LEADERBOARD_FILTER_ALL,
+            filterCharacterEx: LeaderboardExFilter.All,
+            topNPublic,
           }).find((candidate) => candidate.candidateId === candidateId)
           if (!candidateEntry) continue
 

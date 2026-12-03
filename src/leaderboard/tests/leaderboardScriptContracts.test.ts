@@ -17,6 +17,7 @@ import {
 } from 'leaderboard/output/privateOutput'
 import {
   buildPublicOutputFromPrivate,
+  parsePublicLeaderboardOutput,
   validateNoUidInPublicOutput,
 } from 'leaderboard/output/publicOutput'
 import {
@@ -43,6 +44,7 @@ import {
   type MinifiedCharacter,
   type MinifiedProfile,
 } from 'leaderboard/shared/profileCompression'
+import { PUBLIC_TOP_N } from 'leaderboard/shared/publicBoardLimits'
 import {
   type LeaderboardBuildScore,
   type LeaderboardDependencyNamespace,
@@ -70,6 +72,7 @@ import {
   buildLeaderboardScoreWorkerStateKey,
 } from 'leaderboard/workers/profileWorkerContracts'
 import type { PreviewRelics } from 'lib/characterPreview/characterPreviewController'
+import { Acheron } from 'lib/conditionals/character/1300/Acheron'
 import { Sunday } from 'lib/conditionals/character/1300/Sunday'
 import { TrailblazerHarmonyCaelus } from 'lib/conditionals/character/8000/TrailblazerHarmony'
 import { MemoriesOfThePast } from 'lib/conditionals/lightcone/4star/MemoriesOfThePast'
@@ -222,6 +225,7 @@ function makeEntryData(score: number): LeaderboardEntryData {
       characterId: TEAMMATE_ID,
       lightCone: TEAMMATE_LIGHT_CONE_ID,
       characterEidolon: 6,
+      characterEx: 0,
       lightConeSuperimposition: 5,
     }],
     teamEidolon: 0,
@@ -550,6 +554,7 @@ describe('leaderboard script contracts', () => {
     })
 
     validateNoUidInPublicOutput(output)
+    expect(output.topNPublic).toBe(1)
 
     const compressedData = Object.values(output.characters)[0]
     const charData = JSON.parse(gunzipBase64Text(compressedData)) as PublicCharacterData
@@ -571,8 +576,20 @@ describe('leaderboard script contracts', () => {
     expect(publicEntry).not.toHaveProperty('uidHash')
   })
 
-  // MIN_PUBLIC_SCORE filter is temporarily disabled — all scores pass through
-  test('public output includes all entries while MIN_PUBLIC_SCORE filter is disabled', () => {
+  test('public output records its depth, and output predating the field reads as the default depth', () => {
+    const output = buildPublicOutputFromPrivate({
+      privateOutput: privateOutput([makeEntry('uid-first', 900, { rank: 1 })]),
+      topNPublic: 104,
+      totalCounts: new Map([[CHARACTER_ID, 1]]),
+      generatedAt: '2026-06-24T00:00:00.000Z',
+    })
+    expect(parsePublicLeaderboardOutput(JSON.stringify(output)).topNPublic).toBe(104)
+
+    const legacy = { generatedAt: output.generatedAt, characters: output.characters }
+    expect(parsePublicLeaderboardOutput(JSON.stringify(legacy))).toEqual({ ...legacy, topNPublic: PUBLIC_TOP_N })
+  })
+
+  test('public output publishes only entries at or above AEON_SCORE', () => {
     const output = buildPublicOutputFromPrivate({
       privateOutput: privateOutput([
         makeEntry('uid-above', 1.51, { rank: 1 }),
@@ -588,7 +605,8 @@ describe('leaderboard script contracts', () => {
     const charData = JSON.parse(gunzipBase64Text(compressedData)) as PublicCharacterData
     const boardData = charData.configs.dps?.teamsById[TEAM_ID]
 
-    expect(boardData?.entries).toHaveLength(3)
+    expect(boardData?.entries.map((entry) => entry.score)).toEqual([1.51, 1.50])
+    expect(boardData?.totalEntries).toBe(3)
   })
 
   test('public output validator rejects forbidden identity fields in compressed entries', () => {
@@ -613,6 +631,7 @@ describe('leaderboard script contracts', () => {
     }
     const output = {
       generatedAt: '2026-06-06T00:00:00.000Z',
+      topNPublic: 1,
       characters: {
         [CHARACTER_ID]: gzipTextToBase64(JSON.stringify(charData)),
       },
@@ -647,12 +666,46 @@ describe('leaderboard script contracts', () => {
     }
     const output = {
       generatedAt: '2026-06-06T00:00:00.000Z',
+      topNPublic: 1,
       characters: {
         [CHARACTER_ID]: gzipTextToBase64(JSON.stringify(charData)),
       },
     }
 
     expect(() => validateNoUidInPublicOutput(output)).toThrow('forbidden field "uidHash"')
+  })
+
+  test('leaderboard score cache separates main and teammate EX settings', () => {
+    const simulationMetadata = {
+      ...SIMULATION_METADATA,
+      teammates: [{
+        characterId: TEAMMATE_ID as CharacterId,
+        characterEidolon: 0,
+        characterEx: 0,
+        lightCone: TEAMMATE_LIGHT_CONE_ID as LightConeId,
+        lightConeSuperimposition: 1,
+      }],
+    }
+    const baseInput = {
+      globalVersion: GLOBAL_VERSION,
+      dependencyDigest: DEPENDENCY_NAMESPACE.dependencyDigest,
+      configType: ScoringConfigType.DPS,
+      simulationMetadata,
+      characterEidolon: 0,
+      characterEx: 0,
+      lightConeSuperimposition: 1,
+      strippedRelicHash: 'same-relics',
+      spdBenchmark: null,
+    }
+    const legacyKey = buildLeaderboardBuildScoreCacheKey(baseInput)
+    expect(buildLeaderboardBuildScoreCacheKey({ ...baseInput, characterEx: 0 })).toBe(legacyKey)
+    expect(buildLeaderboardBuildScoreCacheKey({ ...baseInput, characterEx: 1 })).not.toBe(legacyKey)
+    const withTeammateEx = (mask: number) => ({
+      ...simulationMetadata,
+      teammates: simulationMetadata.teammates.map((teammate) => ({ ...teammate, characterEx: mask })),
+    })
+    expect(buildLeaderboardBuildScoreCacheKey({ ...baseInput, simulationMetadata: withTeammateEx(0) })).toBe(legacyKey)
+    expect(buildLeaderboardBuildScoreCacheKey({ ...baseInput, simulationMetadata: withTeammateEx(1) })).not.toBe(legacyKey)
   })
 
   test('leaderboard build score cache key ignores relic ids but includes cache inputs', () => {
@@ -662,6 +715,7 @@ describe('leaderboard script contracts', () => {
       configType: ScoringConfigType.DPS,
       simulationMetadata: SIMULATION_METADATA,
       characterEidolon: 0,
+      characterEx: 0,
       lightConeSuperimposition: 1,
       singleRelicByPart: makePreviewRelics('relic-a'),
       spdBenchmark: 134,
@@ -704,6 +758,7 @@ describe('leaderboard script contracts', () => {
           characterId: TEAMMATE_ID as CharacterId,
           lightCone: TEAMMATE_LIGHT_CONE_ID as LightConeId,
           characterEidolon: 6,
+          characterEx: 0,
           lightConeSuperimposition: 5,
         }],
       },
@@ -781,6 +836,7 @@ describe('leaderboard script contracts', () => {
       configType: ScoringConfigType.DPS,
       simulationMetadata: SIMULATION_METADATA,
       characterEidolon: 0,
+      characterEx: 0,
       lightConeSuperimposition: 1,
       singleRelicByPart: makePreviewRelics('relic-a'),
       spdBenchmark: 134,
@@ -791,6 +847,7 @@ describe('leaderboard script contracts', () => {
       configType: ScoringConfigType.DPS,
       simulationMetadata: SIMULATION_METADATA,
       characterEidolon: 0,
+      characterEx: 0,
       lightConeSuperimposition: 1,
       singleRelicByPart: makePreviewRelics('relic-a'),
       spdBenchmark: 134,
@@ -1046,6 +1103,34 @@ describe('leaderboard script contracts', () => {
       globalVersion: GLOBAL_VERSION + 1,
       runtimeConfig,
     })).not.toBe(baseKey)
+  })
+
+  test('generated teammates default supported EX1 on, respect explicit off, and keep variant identity/count', () => {
+    const team: LeaderboardTeam = {
+      teammates: [
+        { characterId: Acheron.id, lightCones: [TEAMMATE_LIGHT_CONE_ID as LightConeId] },
+        { characterId: Acheron.id, characterEx: 0, lightCones: [TEAMMATE_LIGHT_CONE_ID as LightConeId] },
+        { characterId: Sunday.id, lightCones: [TEAMMATE_LIGHT_CONE_ID as LightConeId] },
+      ],
+    }
+    const input = {
+      candidate: makeScoringVariantCandidate(),
+      configType: ScoringConfigType.DPS,
+      baseMetadata: SIMULATION_METADATA,
+      leaderboardTeams: [team],
+      eligibleTiers: [0, 2] as EidolonTierValue[],
+    }
+    const variants = expandScoringVariants(input)
+    expect(variants).toHaveLength(countScoringVariants(input))
+    expect(variants).toHaveLength(2)
+    for (const variant of variants) {
+      expect(variant.simulationMetadata.teammates.map((teammate) => teammate.characterEx)).toEqual([1, 0, 0])
+    }
+    const disabled = expandScoringVariants({
+      ...input,
+      leaderboardTeams: [{ teammates: team.teammates.map((teammate) => ({ ...teammate, characterEx: 0 })) as LeaderboardTeam['teammates'] }],
+    })
+    expect(disabled.map((variant) => variant.teamId)).toEqual(variants.map((variant) => variant.teamId))
   })
 
   test('scoring variant expansion matches count and preserves team identity across tiers', () => {

@@ -42,6 +42,9 @@ const PERCENTAGE_STAT_KEYS = new Set([
   'maxErr',
 ])
 
+const FLAT_STAT_FILTER_TOLERANCE = 0.0001
+const PERCENT_STAT_FILTER_TOLERANCE = 0.000001
+
 /**
  * Convert a display-format store state to an internal-format Form.
  * Pure function — does not mutate the input.
@@ -53,10 +56,13 @@ export function displayToInternal(state: OptimizerRequestState): Form {
   for (const [key, value] of statFilterEntries) {
     const isMin = key.startsWith('min')
     const defaultValue = isMin ? 0 : MAX_INT
-    if (value == null) {
+    if (value == null || value === defaultValue) {
       statFilters[key] = defaultValue
     } else {
-      statFilters[key] = PERCENTAGE_STAT_KEYS.has(key) ? value / 100 : value
+      const isPercent = PERCENTAGE_STAT_KEYS.has(key)
+      const internal = isPercent ? value / 100 : value
+      const tolerance = isPercent ? PERCENT_STAT_FILTER_TOLERANCE : FLAT_STAT_FILTER_TOLERANCE
+      statFilters[key] = isMin ? internal - tolerance : internal + tolerance
     }
   }
 
@@ -76,6 +82,7 @@ export function displayToInternal(state: OptimizerRequestState): Form {
   return {
     // Character identity
     characterEidolon: state.characterEidolon,
+    characterEx: state.characterEx,
     characterId: state.characterId!,
     characterLevel: state.characterLevel,
 
@@ -164,6 +171,7 @@ function teammateStateToTeammate(ts: TeammateState): Teammate {
   return {
     characterId: ts.characterId!,
     characterEidolon: ts.characterEidolon,
+    characterEx: ts.characterEx,
     lightCone: ts.lightCone!,
     lightConeSuperimposition: ts.lightConeSuperimposition,
     teamRelicSet: ts.teamRelicSet,
@@ -228,6 +236,7 @@ export function internalFormToState(form: Form): Partial<OptimizerRequestState> 
   return {
     characterId: form.characterId,
     characterEidolon: form.characterEidolon,
+    characterEx: form.characterEx,
     characterLevel: form.characterLevel ?? 80,
     lightCone: form.lightCone,
     lightConeLevel: form.lightConeLevel ?? 80,
@@ -390,6 +399,7 @@ function teammateToTeammateState(teammate: Teammate | undefined): TeammateState 
   return {
     characterId: teammate.characterId,
     characterEidolon: teammate.characterEidolon,
+    characterEx: teammate.characterEx,
     lightCone: teammate.lightCone,
     lightConeSuperimposition: teammate.lightConeSuperimposition,
     teamRelicSet: teammate.teamRelicSet,

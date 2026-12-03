@@ -1,4 +1,3 @@
-import i18next from 'i18next'
 import {
   aoe,
   ashblazingMulti,
@@ -10,6 +9,7 @@ import { SparkleB1 } from 'lib/conditionals/character/1300/SparkleB1'
 import { Sunday } from 'lib/conditionals/character/1300/Sunday'
 import { PermansorTerrae } from 'lib/conditionals/character/1400/PermansorTerrae'
 import { MortenaxBlade } from 'lib/conditionals/character/1500/MortenaxBlade'
+import { RobinSummeretto } from 'lib/conditionals/character/1500/RobinSummeretto'
 import { TrailblazerRemembranceStelle } from 'lib/conditionals/character/8000/TrailblazerRemembrance'
 import {
   boostUltAshblazingAtk,
@@ -30,7 +30,6 @@ import { InTheNameOfTheWorld } from 'lib/conditionals/lightcone/5star/InTheNameO
 import { ReforgedInHellfire } from 'lib/conditionals/lightcone/5star/ReforgedInHellfire'
 import { ThoughWorldsApart } from 'lib/conditionals/lightcone/5star/ThoughWorldsApart'
 import {
-  CURRENT_DATA_VERSION,
   Parts,
   Sets,
   Stats,
@@ -83,7 +82,6 @@ export const HimekoNovaAbilities: AbilityKind[] = [
 
 const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsController => {
   const t = wrappedFixedT(withContent).get(null, 'conditionals', 'Characters.HimekoNova.Content')
-  const betaContent = i18next.t('BetaMessage', { ns: 'conditionals', Version: CURRENT_DATA_VERSION })
   const { basic, skill, ult, talent } = AbilityEidolon.ULT_BASIC_3_SKILL_TALENT_5
   const {
     SOURCE_BASIC,
@@ -116,6 +114,8 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
   const selfAssistRandomScaling = skill(e, 0.32, 0.348)
   const allyAssistAoeScaling = skill(e, 1.60, 1.76)
   const allyAssistRandomScaling = skill(e, 0.24, 0.264)
+  const selfAssistBounces = e >= 1 ? 5 : 4
+  const allyAssistBounces = 3
   const verdictDmgBoostValue = skill(e, 1.00, 1.10)
   const verdictUltDmgBoostValue = skill(e, 1.00, 1.10)
   const decimationCdValue = skill(e, 1.00, 1.10)
@@ -300,13 +300,13 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
               .damageElement(ElementTag.Fire)
               .atkScaling(
                 r.selfUseAssistSkill
-                  ? (selfAssistAoeScaling + selfAssistRandomScaling * 4 / context.enemyCount)
-                  : (allyAssistAoeScaling + allyAssistRandomScaling * 3 / context.enemyCount),
+                  ? (selfAssistAoeScaling + selfAssistRandomScaling * selfAssistBounces / context.enemyCount)
+                  : (allyAssistAoeScaling + allyAssistRandomScaling * allyAssistBounces / context.enemyCount),
               )
               .toughnessDmg(
                 r.selfUseAssistSkill
-                  ? (10 + 5 * 4 / context.enemyCount)
-                  : (10 + 5 * 3 / context.enemyCount),
+                  ? (10 + 5 * selfAssistBounces / context.enemyCount)
+                  : (10 + 5 * allyAssistBounces / context.enemyCount),
               )
               .build(),
           ],
@@ -414,16 +414,16 @@ const simulation = (): SimulationMetadata => ({
   ],
   teammates: [
     {
-      characterId: Sunday.id,
-      lightCone: AGroundedAscent.id,
+      characterId: WeltB1.id,
+      lightCone: WeltB1.defaultLightCone,
       characterEidolon: 0,
       lightConeSuperimposition: 1,
     },
     {
-      characterId: SparkleB1.id,
-      lightCone: DanceDanceDance.id,
+      characterId: RobinSummeretto.id,
+      lightCone: RobinSummeretto.defaultLightCone,
       characterEidolon: 0,
-      lightConeSuperimposition: 5,
+      lightConeSuperimposition: 1,
     },
     {
       characterId: PermansorTerrae.id,
@@ -433,6 +433,13 @@ const simulation = (): SimulationMetadata => ({
     },
   ],
   leaderboardTeams: [
+    {
+      teammates: [
+        { characterId: Sunday.id, lightCones: [AGroundedAscent.id] },
+        { characterId: SparkleB1.id, lightCones: [DanceDanceDance.id] },
+        { characterId: PermansorTerrae.id, lightCones: [ThoughWorldsApart.id] },
+      ],
+    },
     {
       teammates: [
         { characterId: MortenaxBlade.id, lightCones: [ReforgedInHellfire.id] },
@@ -465,7 +472,7 @@ const scoring = (): ScoringMetadata => ({
     [Stats.DEF_P]: 0,
     [Stats.HP]: 0,
     [Stats.HP_P]: 0,
-    [Stats.SPD]: 1,
+    [Stats.SPD]: 0,
     [Stats.CR]: 1,
     [Stats.CD]: 1,
     [Stats.EHR]: 0,

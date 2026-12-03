@@ -1,10 +1,13 @@
 import { applyTeamAwareSetConditionalPresetsToStore } from 'lib/conditionals/evaluation/applyPresets'
+import { getSupportedFlags } from 'lib/conditionals/exEidolons'
 import { CharacterConditionalsResolver } from 'lib/conditionals/resolver/characterConditionalsResolver'
+import { getCharacterConfig } from 'lib/conditionals/resolver/characterConfigRegistry'
+import { calculateTeammateSets } from 'lib/optimization/teammateSetUtils'
 import { getGameMetadata } from 'lib/state/gameMetadata'
 import { getCharacterById } from 'lib/stores/character/characterStore'
 import { resolveLcDefaults } from 'lib/stores/optimizerForm/optimizerFormStoreActions'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
-import { calculateTeammateSets } from 'lib/tabs/tabOptimizer/optimizerForm/components/teammate/teammateCardUtils'
+import { useRelicStore } from 'lib/stores/relic/relicStore'
 import type {
   Form,
   TeammateProperty,
@@ -26,12 +29,17 @@ export function updateTeammate(changedValues: Partial<Form>) {
     if (!teammate.characterId) return
     const lightConeChanged = teammate.lightCone !== updatedTeammate.lightCone
 
-    const lcDefaults = resolveLcDefaults({
-      characterId: teammate.characterId,
-      characterEidolon: teammate.characterEidolon,
-      lightCone: updatedTeammate.lightCone,
-      lightConeSuperimposition: teammate.lightConeSuperimposition,
-    }, getGameMetadata(), true)
+    const lcDefaults = resolveLcDefaults(
+      {
+        characterId: teammate.characterId,
+        characterEidolon: teammate.characterEidolon,
+        characterEx: teammate.characterEx,
+        lightCone: updatedTeammate.lightCone,
+        lightConeSuperimposition: teammate.lightConeSuperimposition,
+      },
+      getGameMetadata(),
+      true,
+    )
     const lightConeConditionals = lightConeChanged
       ? { ...lcDefaults }
       : { ...lcDefaults, ...teammate.lightConeConditionals }
@@ -46,9 +54,13 @@ export function updateTeammate(changedValues: Partial<Form>) {
     const teammateCharacter = getCharacterById(teammateCharacterId)
     const characterChanged = currentTeammate.characterId !== teammateCharacterId
 
+    let characterEidolon = currentTeammate.characterEidolon
+    const savedEx = teammateCharacter?.form.characterEx ?? 0
+    const supportedFlags = getCharacterConfig(teammateCharacterId)?.supportedExFlags ?? 0
+    const characterEx = getSupportedFlags(savedEx, supportedFlags)
+
     let lightCone = currentTeammate.lightCone
     let lightConeSuperimposition = currentTeammate.lightConeSuperimposition
-    let characterEidolon = currentTeammate.characterEidolon
     let teamRelicSet = currentTeammate.teamRelicSet
     let teamOrnamentSet = currentTeammate.teamOrnamentSet
 
@@ -56,7 +68,7 @@ export function updateTeammate(changedValues: Partial<Form>) {
       lightCone = teammateCharacter.form.lightCone
       lightConeSuperimposition = teammateCharacter.form.lightConeSuperimposition || 1
       characterEidolon = teammateCharacter.form.characterEidolon
-      const activeTeammateSets = calculateTeammateSets(teammateCharacter)
+      const activeTeammateSets = calculateTeammateSets(teammateCharacter, useRelicStore.getState().relicsById)
       teamRelicSet = activeTeammateSets.teamRelicSet
       teamOrnamentSet = activeTeammateSets.teamOrnamentSet
     } else {
@@ -67,6 +79,7 @@ export function updateTeammate(changedValues: Partial<Form>) {
     const charController = CharacterConditionalsResolver.get({
       characterId: teammateCharacterId,
       characterEidolon: characterEidolon,
+      characterEx,
     })
 
     const characterDefaults = charController.teammateDefaults?.()
@@ -80,6 +93,7 @@ export function updateTeammate(changedValues: Partial<Form>) {
         {
           characterId: teammateCharacterId,
           characterEidolon,
+          characterEx,
           lightCone,
           lightConeSuperimposition,
         },
@@ -94,6 +108,7 @@ export function updateTeammate(changedValues: Partial<Form>) {
     useOptimizerRequestStore.getState().setTeammate(teammateIndex, {
       characterId: teammateCharacterId,
       characterEidolon,
+      characterEx,
       lightCone,
       lightConeSuperimposition,
       teamRelicSet,

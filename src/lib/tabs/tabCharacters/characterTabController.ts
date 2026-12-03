@@ -7,23 +7,31 @@ import * as equipmentService from 'lib/services/equipmentService'
 import * as persistenceService from 'lib/services/persistenceService'
 import { SaveState } from 'lib/state/saveState'
 import { useCharacterStore } from 'lib/stores/character/characterStore'
+import { getRelicById } from 'lib/stores/relic/relicStore'
 import { useCharacterTabStore } from 'lib/tabs/tabCharacters/useCharacterTabStore'
-import type { CharacterId } from 'types/character'
-import type { Form } from 'types/form'
+import type {
+  Character,
+  CharacterId,
+} from 'types/character'
 
 export const CharacterTabController = {
   onCharacterModalOk: (form: CharacterModalForm): boolean => {
     const t = i18next.getFixedT(null, 'charactersTab', 'Messages')
-    if (!form.characterId) {
+    const { characterId, lightCone, ...values } = form
+
+    if (!characterId) {
       Message.error(t('NoSelectedCharacter'))
       return false
     }
-    if (!form.lightCone) {
+    if (!lightCone) {
       Message.error(t('NoSelectedLightCone'))
       return false
     }
-    // Safe cast: after guards, characterId and lightCone are non-null. upsertCharacterFromForm spreads form into character.form
-    const character = persistenceService.upsertCharacterFromForm(form as Form)
+    const character = persistenceService.upsertCharacterFromForm({
+      ...values,
+      characterId,
+      lightCone,
+    })
     SaveState.delayedSave()
     useCharacterTabStore.getState().setFocusCharacter(character.id)
     return true
@@ -74,4 +82,24 @@ export const CharacterTabController = {
     useCharacterStore.getState().insertCharacter(focusCharacter, 0)
     SaveState.delayedSave()
   },
+
+  sortByEffectiveSubstats: () => {
+    const scorer = new RelicScorer()
+    const characters = useCharacterStore.getState().characters
+    const sortedCharacters = characters
+      .map((character) => ({ score: scoreEquippedRelics(character, scorer), character }))
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.character)
+    useCharacterStore.getState().setCharacters(sortedCharacters)
+    SaveState.delayedSave()
+  },
+}
+
+function scoreEquippedRelics(character: Character, scorer: RelicScorer): number {
+  let score = 0
+  for (const relicId of Object.values(character.equipped)) {
+    const relic = getRelicById(relicId)
+    if (relic) score += scorer.scoreRelicPotential(relic, character.id).currentPct
+  }
+  return score
 }

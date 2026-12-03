@@ -3,12 +3,18 @@ Relic_other: relics
 RelicWithCount_one: '{{count}} relic'
 RelicWithCount_other: '{{count}} relics'
 ThousandsSuffix: K
+ExEidolon1: EX1 Eidolon
 Cancel: Cancel
 Confirm: Confirm
 Submit: Submit
 Ok: Ok
 Yes: 'Yes'
 No: 'No'
+None: None
+New: New
+Search: Search
+NoResults: No results
+Total: Total
 Loading: Loading
 Save: Save
 Saved: Saved

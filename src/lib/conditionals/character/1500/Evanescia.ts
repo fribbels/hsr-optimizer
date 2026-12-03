@@ -9,6 +9,7 @@ import {
   getYaoguangAhaPunchlineValue,
   Yaoguang,
 } from 'lib/conditionals/character/1500/Yaoguang'
+import { PUNCHLINE_STACKS_MAX } from 'lib/conditionals/conditionalConstants'
 import {
   boostUltAshblazingAtk,
   gpuBoostUltAshblazingAtk,
@@ -170,7 +171,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       text: t(($) => $.punchlineStacks.text),
       content: t(($) => $.punchlineStacks.content),
       min: 0,
-      max: 100,
+      max: PUNCHLINE_STACKS_MAX,
     },
     certifiedBanger: {
       id: 'certifiedBanger',
@@ -194,7 +195,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
         foxElationScaling: precisionRound(100 * foxTeacherElationScaling),
       }),
       min: 0,
-      max: 1200,
+      max: 5000,
     },
     ascensionUltActive: {
       id: 'ascensionUltActive',

@@ -69,7 +69,7 @@ export type ScoringMetadata = {
   /*   support score     */ supportSimulation?: SimulationMetadata,
   /*     heal score      */ healSimulation?: SimulationMetadata,
   /*    shield score     */ shieldSimulation?: SimulationMetadata,
-  /*    leaderboard     */ eidolonImage?: number,
+  /*    leaderboard     */ eidolonImage?: number, // 3 | 4 | 6
 }
 
 export type ScoringParts = Exclude<Parts, typeof Parts.Head | typeof Parts.Hands>
@@ -131,6 +131,8 @@ export type LeaderboardTeammates = [LeaderboardTeammate, LeaderboardTeammate, Le
 
 export type LeaderboardTeam = {
   teammates: LeaderboardTeammates,
+  // When set, replaces the character's deprioritizeBuffs setting for this team only.
+  // Leave it unset to use the character's own setting.
   deprioritizeBuffs?: boolean,
 }
 

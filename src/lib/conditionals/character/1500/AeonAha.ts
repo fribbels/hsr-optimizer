@@ -1,10 +1,15 @@
 import i18next from 'i18next'
+import { Evanescia } from 'lib/conditionals/character/1500/Evanescia'
 import { Pearl } from 'lib/conditionals/character/1500/Pearl'
 import { SilverWolfLv999 } from 'lib/conditionals/character/1500/SilverWolfLv999'
 import {
   getYaoguangAhaPunchlineValue,
   Yaoguang,
 } from 'lib/conditionals/character/1500/Yaoguang'
+import {
+  CERTIFIED_BANGER_STACKS_MAX,
+  PUNCHLINE_STACKS_MAX,
+} from 'lib/conditionals/conditionalConstants'
 import {
   AbilityEidolon,
   type Conditionals,
@@ -14,6 +19,7 @@ import {
 import { HitDefinitionBuilder } from 'lib/conditionals/hitDefinitionBuilder'
 import { MushyShroomysAdventures } from 'lib/conditionals/lightcone/4star/MushyShroomysAdventures'
 import { UponTheFirstEchoOfAha } from 'lib/conditionals/lightcone/5star/UponTheFirstEchoOfAha'
+import { WhenSheDecidedToSee } from 'lib/conditionals/lightcone/5star/WhenSheDecidedToSee'
 import {
   ConditionalActivation,
   ConditionalType,
@@ -127,7 +133,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       text: 'Punchline stacks',
       content: betaContent,
       min: 0,
-      max: 100,
+      max: PUNCHLINE_STACKS_MAX,
     },
     certifiedBangerStacks: {
       id: 'certifiedBangerStacks',
@@ -135,7 +141,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       text: 'Certified Banger stacks',
       content: betaContent,
       min: 0,
-      max: 200,
+      max: CERTIFIED_BANGER_STACKS_MAX,
     },
     talentCdBuff: {
       id: 'talentCdBuff',
@@ -432,6 +438,7 @@ const simulation = (): SimulationMetadata => ({
     ...SPREAD_RELICS_4P_GENERAL_CONDITIONALS,
   ],
   ornamentSets: [
+    Sets.PunklordeStageZero,
     Sets.GodsMomentOfJoy,
     ...SPREAD_ORNAMENTS_2P_GENERAL_CONDITIONALS,
     ...SPREAD_ORNAMENTS_2P_SUPPORT,
@@ -454,6 +461,22 @@ const simulation = (): SimulationMetadata => ({
       lightCone: Pearl.defaultLightCone,
       characterEidolon: 0,
       lightConeSuperimposition: 1,
+    },
+  ],
+  leaderboardTeams: [
+    {
+      teammates: [
+        { characterId: Evanescia.id, lightCones: [Evanescia.defaultLightCone] },
+        { characterId: Yaoguang.id, lightCones: [MushyShroomysAdventures.id, WhenSheDecidedToSee.id] },
+        { characterId: Pearl.id, lightCones: [Pearl.defaultLightCone] },
+      ],
+    },
+    {
+      teammates: [
+        { characterId: SilverWolfLv999.id, lightCones: [SilverWolfLv999.defaultLightCone] },
+        { characterId: Yaoguang.id, lightCones: [MushyShroomysAdventures.id, WhenSheDecidedToSee.id] },
+        { characterId: Pearl.id, lightCones: [Pearl.defaultLightCone] },
+      ],
     },
   ],
 })
@@ -489,6 +512,7 @@ const scoring = (): ScoringMetadata => ({
   sortOption: SortOption.ELATION_SKILL,
   hiddenColumns: [SortOption.FUA, SortOption.DOT],
   simulation: simulation(),
+  eidolonImage: 6,
 })
 
 const display = {
@@ -504,8 +528,8 @@ const display = {
   },
   showcaseColor: '#b9b3ff',
   showcaseScoringOrder: [
-    ScoringType.SUBSTAT_SCORE,
     ScoringType.DPS_SCORE,
+    ScoringType.SUBSTAT_SCORE,
     ScoringType.NONE,
   ],
 }

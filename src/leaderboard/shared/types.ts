@@ -94,11 +94,6 @@ export type ExportParseSummary = {
   characterErrors: CharacterParseError[],
 }
 
-export type ParsedExport = {
-  profiles: ParsedProfile[],
-  summary: ExportParseSummary,
-}
-
 // ---------------------------------------------------------------------------
 // Incremental state
 // ---------------------------------------------------------------------------
@@ -202,6 +197,8 @@ export type PrivateRankedEntry = {
 
 export type PublicLeaderboardOutputV3 = {
   generatedAt: string,
+  // Depth every board was searched to
+  topNPublic: number,
   characters: Record<string, string>,
 }
 

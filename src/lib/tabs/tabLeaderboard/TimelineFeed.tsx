@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
+import { AEON_SCORE } from 'leaderboard/shared/publicBoardLimits'
 import {
-  TIMELINE_MIN_SCORE,
+  TIMELINE_MAX_EVENTS,
   TimelineEventType,
 } from 'leaderboard/timeline/timelineTypes'
 import type { TimelineEvent } from 'leaderboard/timeline/timelineTypes'
@@ -13,7 +14,6 @@ import { truncate10ths } from 'lib/utils/mathUtils'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const MAX_FEED_ENTRIES = 100
 const MS_PER_HOUR = 1000 * 60 * 60
 
 type TimelineTFunction = TFunction<'leaderboardTab', 'Timeline'>
@@ -41,7 +41,7 @@ function renderScoreDelta(event: TimelineEvent, t: TimelineTFunction) {
   if (event.type === TimelineEventType.NEW_CHARACTER) {
     return <span>{t($ => $.New)}</span>
   }
-  const clampedPrevious = Math.max(event.previousScore, TIMELINE_MIN_SCORE)
+  const clampedPrevious = Math.max(event.previousScore, AEON_SCORE)
   const delta = (event.score - clampedPrevious) * 100
   return <span>+{percentageToLocaleString(delta, 1)}</span>
 }
@@ -65,7 +65,7 @@ function getTimeColWidth(resolvedLanguage?: string) {
 export function TimelineFeed({ events }: { events: TimelineEvent[] }) {
   const { t: tGame, i18n } = useTranslation('gameData')
   const { t } = useTranslation('leaderboardTab', { keyPrefix: 'Timeline' })
-  const displayed = events.slice(0, MAX_FEED_ENTRIES)
+  const displayed = events.slice(0, TIMELINE_MAX_EVENTS)
 
   document.documentElement.style.setProperty('--leaderboard-timeline-grid-width', getTimeColWidth(i18n.resolvedLanguage))
 

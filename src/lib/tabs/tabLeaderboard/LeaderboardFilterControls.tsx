@@ -11,6 +11,8 @@ import {
   type LeaderboardEidolonFilter,
 } from 'leaderboard/shared/eidolonConfig'
 import type { PublicTeamMeta } from 'leaderboard/shared/types'
+import { hasExEidolon } from 'lib/conditionals/exEidolons'
+import { getCharacterConfig } from 'lib/conditionals/resolver/characterConfigRegistry'
 import { Assets } from 'lib/rendering/assets'
 import classes from 'lib/tabs/tabLeaderboard/LeaderboardFilterControls.module.css'
 import { setLeaderboardFilters } from 'lib/tabs/tabLeaderboard/leaderboardTabController'
@@ -21,7 +23,10 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { CharacterId } from 'types/character'
+import {
+  type CharacterId,
+  ExEidolon,
+} from 'types/character'
 
 interface LeaderboardFilterControlsProps {
   activeTeamId: string
@@ -160,11 +165,11 @@ export function LeaderboardFilterControls() {
   const { t: tCommon } = useTranslation('common')
 
   const eidolonOptions = useMemo(() => [
-    { value: LEADERBOARD_FILTER_ALL, label: t($ => $.AllEidolons) },
+    { value: LEADERBOARD_FILTER_ALL, label: t(($) => $.AllEidolons) },
     ...EIDOLON_TIERS.map((eidolon, i) => ({
       value: EIDOLON_GROUPS[i],
-      label: tCommon($ => $.EidolonNShort, {
-        eidolon
+      label: tCommon(($) => $.EidolonNShort, {
+        eidolon,
       }),
     })),
   ], [t, tCommon])
@@ -176,42 +181,46 @@ export function LeaderboardFilterControls() {
     availableTeams,
     filterCharacterEidolon,
     onFilterChange: setLeaderboardFilters,
-    getCharacterName: (characterId) => tCharacters($ => $[characterId as CharacterId].Name),
-    allTeamsLabel: t($ => $.AllTeams, {
-      count: availableTeams.length
+    getCharacterName: (characterId) => tCharacters(($) => $[characterId as CharacterId].Name),
+    allTeamsLabel: t(($) => $.AllTeams, {
+      count: availableTeams.length,
     }),
     eidolonOptions,
   }
 
+  const supportsEx = hasExEidolon(getCharacterConfig(selectedCharacterId)?.supportedExFlags, ExEidolon.EX1)
+
   return (
     <div className={classes.filterRows}>
       <div className={classes.labeledFilterRow}>
-        <span className={classes.filterLabel}>{t($ => $.EidolonLabel)}</span>
+        <span className={classes.filterLabel}>{t(($) => $.EidolonLabel)}</span>
         {renderCharacterEidolonBar(props)}
       </div>
+      {supportsEx && (
+        <div className={classes.labeledFilterRow}>
+          <span className={classes.filterLabel}>{t(($) => $.ExLabel)}</span>
+          <SegmentedControl
+            classNames={{ root: classes.eidolonSegmentedRoot, label: classes.eidolonSegmentedLabel }}
+            data={[
+              { value: LeaderboardExFilter.All, label: t(($) => $.AllEidolons) },
+              { value: LeaderboardExFilter.Off, label: t(($) => $.ExOff) },
+              { value: LeaderboardExFilter.On, label: t(($) => $.EX1) },
+            ]}
+            value={filterCharacterEx}
+            onChange={(value) => {
+              const selected = Object.values(LeaderboardExFilter).find((option) => option === value)
+              if (selected) setLeaderboardFilters({ characterEx: selected })
+            }}
+            size='xs'
+            radius={6}
+            fullWidth
+          />
+        </div>
+      )}
       <div className={classes.labeledFilterRow}>
-        <span className={classes.filterLabel}>{t($ => $.TeamLabel)}</span>
+        <span className={classes.filterLabel}>{t(($) => $.TeamLabel)}</span>
         <TeamPopover {...props} />
       </div>
-      <div className={classes.labeledFilterRow}>
-        <span className={classes.filterLabel}>{t('ExLabel')}</span>
-        <SegmentedControl
-          classNames={{ root: classes.eidolonSegmentedRoot, label: classes.eidolonSegmentedLabel }}
-          data={[
-            { value: LeaderboardExFilter.All, label: t('AllEidolons') },
-            { value: LeaderboardExFilter.Off, label: t('ExOff') },
-            { value: LeaderboardExFilter.On, label: t('EX1') },
-          ]}
-          value={filterCharacterEx}
-          onChange={(value) => {
-            const selected = Object.values(LeaderboardExFilter).find((option) => option === value)
-            if (selected) setLeaderboardFilters({ characterEx: selected })
-          }}
-          size='xs'
-          radius={6}
-          fullWidth
-        />
-      </div>
     </div>
-  );
+  )
 }

@@ -2,7 +2,12 @@ import type { LeaderboardConfigType } from 'leaderboard/shared/configTypeMapping
 import type { CharacterId } from 'types/character'
 
 export const TIMELINE_SCHEMA_VERSION = 2
-export const TIMELINE_MIN_SCORE = 1.5
+// Events older than this (by event date, relative to the run) are dropped from the timeline.
+export const TIMELINE_RETENTION_DAYS = 7
+// Safety cap on the public timeline size for unusually busy windows like patch days.
+export const TIMELINE_MAX_EVENTS = 1000
+// The public activity feed only shows events whose resulting rank is within this, even when boards publish deeper.
+export const TIMELINE_MAX_RANK = 100
 
 export enum TimelineEventType {
   NEW_BEST = 'new_best',

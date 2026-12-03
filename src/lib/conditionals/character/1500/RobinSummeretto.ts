@@ -207,8 +207,8 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
     techniqueDmgBuff: {
       id: 'techniqueDmgBuff',
       formItem: 'switch',
-      text: t('techniqueDmgBuff.text'),
-      content: t('techniqueDmgBuff.content'),
+      text: t(($) => $.techniqueDmgBuff.text),
+      content: t(($) => $.techniqueDmgBuff.content),
     },
     e2ResPen: {
       id: 'e2ResPen',

@@ -5,6 +5,8 @@ import {
 import { Archer } from 'lib/conditionals/character/1000/Archer'
 import { HuohuoB1 } from 'lib/conditionals/character/1200/HuohuoB1'
 import { SparkleB1 } from 'lib/conditionals/character/1300/SparkleB1'
+import { Cerydra } from 'lib/conditionals/character/1400/Cerydra'
+import { PermansorTerrae } from 'lib/conditionals/character/1400/PermansorTerrae'
 import { MortenaxBlade } from 'lib/conditionals/character/1500/MortenaxBlade'
 import {
   boostAshblazingAtkContainer,
@@ -26,6 +28,7 @@ import { FlickeringStars } from 'lib/conditionals/lightcone/5star/FlickeringStar
 import { NightOfFright } from 'lib/conditionals/lightcone/5star/NightOfFright'
 import { ReforgedInHellfire } from 'lib/conditionals/lightcone/5star/ReforgedInHellfire'
 import { TheHellWhereIdealsBurn } from 'lib/conditionals/lightcone/5star/TheHellWhereIdealsBurn'
+import { ThoughWorldsApart } from 'lib/conditionals/lightcone/5star/ThoughWorldsApart'
 import {
   Parts,
   Sets,
@@ -390,6 +393,15 @@ const simulation = (): SimulationMetadata => ({
         { characterId: Archer.id, lightCones: [TheHellWhereIdealsBurn.id] },
         { characterId: SparkleB1.id, lightCones: [EarthlyEscapade.id, DanceDanceDance.id] },
         { characterId: HuohuoB1.id, lightCones: [NightOfFright.id] },
+      ],
+    },
+    {
+      // Rin is the main DPS on this team, so she receives the single-target buffs.
+      deprioritizeBuffs: false,
+      teammates: [
+        { characterId: Cerydra.id, lightCones: [Cerydra.defaultLightCone, DanceDanceDance.id] },
+        { characterId: SparkleB1.id, lightCones: [EarthlyEscapade.id, DanceDanceDance.id] },
+        { characterId: PermansorTerrae.id, lightCones: [ThoughWorldsApart.id] },
       ],
     },
   ],

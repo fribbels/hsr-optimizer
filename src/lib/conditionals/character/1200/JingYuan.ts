@@ -87,7 +87,7 @@ export function getLightningLordMaxHits(ex: ExFlags): number {
 
 const conditionals = (e: Eidolon, withContent: boolean, ex: ExFlags): CharacterConditionalsController => {
   const ex1 = hasExEidolon(ex, ExEidolon.EX1)
-  const betaContent = i18next.t('BetaMessage', { ns: 'conditionals', Version: CURRENT_DATA_VERSION })
+  const betaContent = i18next.t(($) => $.BetaMessage, { ns: 'conditionals', Version: CURRENT_DATA_VERSION })
   const maxLightningLordHits = getLightningLordMaxHits(ex)
   const t = wrappedFixedT(withContent).get(null, 'conditionals', 'Characters.JingYuan')
   const { basic, skill, ult, talent } = AbilityEidolon.ULT_BASIC_3_SKILL_TALENT_5

@@ -82,7 +82,7 @@ export const ImbibitorLunaeAbilities: AbilityKind[] = [
 
 const conditionals = (e: Eidolon, withContent: boolean, ex: ExFlags): CharacterConditionalsController => {
   const ex1 = hasExEidolon(ex, ExEidolon.EX1)
-  const betaContent = i18next.t('BetaMessage', { ns: 'conditionals', Version: CURRENT_DATA_VERSION })
+  const betaContent = i18next.t(($) => $.BetaMessage, { ns: 'conditionals', Version: CURRENT_DATA_VERSION })
   const t = wrappedFixedT(withContent).get(null, 'conditionals', 'Characters.ImbibitorLunae')
   const { basic, skill, ult, talent } = AbilityEidolon.SKILL_BASIC_3_ULT_TALENT_5
   const {
@@ -115,7 +115,11 @@ const conditionals = (e: Eidolon, withContent: boolean, ex: ExFlags): CharacterC
     blast(0.30),
     blast(0.40),
   ])
-  const fuaHitMulti = ashblazingMulti([aoe(1.00)])
+  // EX1 FUA hit splits
+  const fuaHitMulti = ashblazingMulti([
+    ...Array(5).fill(aoe(0.16)),
+    aoe(0.20),
+  ])
 
   const defaults = {
     basicEnhanced: 3,
@@ -304,10 +308,12 @@ const simulation = (): SimulationMetadata => ({
     Stats.ATK_P,
     Stats.ATK,
   ],
+  errRopeEidolon: 0,
   comboTurnAbilities: [
     NULL_TURN_ABILITY_NAME,
     START_ULT,
     END_BASIC,
+    DEFAULT_FUA,
     WHOLE_BASIC,
     WHOLE_BASIC,
     DEFAULT_FUA,
@@ -385,12 +391,13 @@ const scoring = (): ScoringMetadata => ({
     ],
     [Parts.LinkRope]: [
       Stats.ATK_P,
+      Stats.ERR,
     ],
   },
   presets: [
     PresetEffects.WASTELANDER_SET,
     PresetEffects.TENGOKU_SET,
-    PresetEffects.fnMortenaxAshblazingSet(8),
+    PresetEffects.fnAshblazingSet(8),
   ],
   defaultDamageType: DamageTag.BASIC,
   sortOption: SortOption.BASIC,

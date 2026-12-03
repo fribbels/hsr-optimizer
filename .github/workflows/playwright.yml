@@ -18,12 +18,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Cache Playwright browser binaries
+      # Cache Playwright browser binaries. The key includes the runner image (ImageOS, e.g. ubuntu26)
+      # so a runner OS upgrade downloads browsers built for the new OS. ImageOS is a runner
+      # environment variable that workflow expressions cannot read, so this step exports it.
+      - name: Read runner image
+        id: runner-image
+        run: echo "image-os=$ImageOS" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ hashFiles('package-lock.json') }}
+          key: playwright-${{ runner.os }}-${{ steps.runner-image.outputs.image-os }}-${{ hashFiles('package-lock.json') }}
 
       # System deps must always be installed (apt packages are not cached)
       - name: Install Playwright system dependencies

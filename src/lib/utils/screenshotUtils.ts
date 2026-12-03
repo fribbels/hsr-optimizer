@@ -66,13 +66,17 @@
  *   Set on the background blur `<img>` and the custom portrait wrapper `<div>`.
  *   Used by buildImageDataUriCache for the blur layer and by prepareLiveDomForCapture
  *   to detect custom portrait containers that need injection.
+ * - `data-screenshot-tile`: An element of a ScreenshotLayout.TILED target that is captured
+ *   on its own (team showcase grid cells).
  *
  * ## Capture Flow
  *
- * 1. For L2D/cross-origin containers: hide un-capturable element, inject static portrait as data URL
- * 2. snapdom() capture with retry loop (up to 3x, break when blob > 1MB)
- * 3. Restore live DOM (unhide spine, remove injected img)
- * 4. Hand blob to download / Web Share / clipboard
+ * 1. Once for the whole target: load fonts, pre-cache, build image data URI and pre-baked blur caches
+ * 2. For L2D/cross-origin containers: hide un-capturable element, inject static portrait as data URL
+ * 3. snapdom() capture with retry loop (up to 3x, break when blob > 1.5MB)
+ * 4. Restore live DOM (unhide spine, remove injected img)
+ * 5. Tiled layout only: repeat 2-4 per tile and draw each tile onto one canvas
+ * 6. Hand blob to download / Web Share / clipboard
  *
  * ## Mobile-specific Handling
  *
@@ -116,14 +120,42 @@ import {
 import { Message } from 'lib/interactions/message.js'
 
 const FETCH_TIMEOUT_MS = 8000
-const SCREENSHOT_IMAGE_TYPE = 'png'
+const SCREENSHOT_MIME_TYPE = 'image/png'
 const SCREENSHOT_EXPORT_DPR = 2
 const PREBAKE_MAX_DIMENSION = Math.max(cardTotalW, parentH) * SCREENSHOT_EXPORT_DPR
+const MAX_CAPTURE_ATTEMPTS = 3
+const CAPTURE_ATTEMPT_TIMEOUT_MS = 8000
+// A capture smaller than this usually rendered without some of its images, so it is retried
+const COMPLETE_CAPTURE_MIN_BYTES = 1_500_000
+
+/** Marks the elements of a tiled capture. Each one is captured on its own and drawn at its layout position. */
+const SCREENSHOT_TILE_SELECTOR = '[data-screenshot-tile]'
 
 export type ScreenshotSize = { width: number, height: number }
 export enum ScreenshotAction {
   Clipboard = 'clipboard',
   Download = 'download',
+}
+
+export enum ScreenshotLayout {
+  /** The element is captured as one image. */
+  SINGLE = 'single',
+  /**
+   * Each SCREENSHOT_TILE_SELECTOR element inside the target is captured separately, then composed over the
+   * target's background color. Keeps every capture at single-card size: when several cards were rasterized
+   * as one oversized SVG, some browsers drew one card's output in place of another's.
+   */
+  TILED = 'tiled',
+}
+
+interface CaptureResources {
+  corsFailed: Set<string>
+  plugins: SnapdomPlugin[]
+}
+
+interface CaptureResult {
+  canvas: HTMLCanvasElement
+  blob: Blob
 }
 
 const DEFAULT_SCREENSHOT_SIZE: ScreenshotSize = { width: cardTotalW, height: parentH }
@@ -564,6 +596,149 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   })
 }
 
+function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, SCREENSHOT_MIME_TYPE))
+}
+
+/** Builds everything a capture needs once for the whole target, so tiles of one screenshot share it. */
+async function prepareCaptureResources(root: HTMLElement): Promise<CaptureResources> {
+  await Promise.all([
+    document.fonts.load('400 1em "Maven Pro"'),
+    document.fonts.load('500 1em "Maven Pro"'),
+  ]).catch(() => {/* best-effort */})
+
+  try {
+    await preCache(root)
+  } catch { /* best-effort */ }
+  const { cache: imageCache, corsFailed } = await buildImageDataUriCache(root)
+
+  const blurCache = await buildPreBakedBlurCache(root, imageCache).catch(() => new Map<string, string>())
+
+  const blurPlugin = blurCache.size
+    ? buildPreBakedBlurPlugin(blurCache)
+    : buildBlurMultiplierPlugin(SCREENSHOT_EXPORT_DPR)
+
+  return {
+    corsFailed,
+    plugins: [
+      buildImageInliningPlugin(imageCache),
+      blurPlugin,
+      hideHoverButtonsPlugin,
+    ],
+  }
+}
+
+/** Captures one element, retrying while the output looks like it is missing images. */
+async function captureElement(
+  element: HTMLElement,
+  size: ScreenshotSize,
+  resources: CaptureResources,
+): Promise<CaptureResult> {
+  // Without images there is nothing left to load, so a small output is already complete (e.g. an empty team slot)
+  const expectsImages = element.querySelector('img') != null
+
+  let result: CaptureResult | null = null
+  let lastError: unknown = null
+  for (let i = 0; i < MAX_CAPTURE_ATTEMPTS; i++) {
+    let restoreLiveDom: (() => void) | null = null
+    try {
+      restoreLiveDom = await prepareLiveDomForCapture(element, resources.corsFailed)
+      const capture = await withTimeout(
+        snapdom(element, {
+          scale: 1,
+          dpr: SCREENSHOT_EXPORT_DPR,
+          width: size.width,
+          height: size.height,
+          backgroundColor: 'transparent',
+          outerShadows: true,
+          embedFonts: true,
+          fallbackURL: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+          plugins: resources.plugins,
+        }),
+        CAPTURE_ATTEMPT_TIMEOUT_MS,
+      )
+      const canvas = await capture.toCanvas()
+      const blob = await canvasToBlob(canvas)
+      if (blob) {
+        result = { canvas, blob }
+        if (!expectsImages || blob.size > COMPLETE_CAPTURE_MIN_BYTES) break
+      }
+    } catch (e) {
+      lastError = e
+    } finally {
+      restoreLiveDom?.()
+    }
+  }
+
+  if (!result) {
+    const msg = lastError instanceof Error ? lastError.message : 'unknown error'
+    throw new Error(`Screenshot failed after ${MAX_CAPTURE_ATTEMPTS} attempts: ${msg}`)
+  }
+  return result
+}
+
+function toLayoutScale(renderedSize: number, layoutSize: number): number {
+  const scale = renderedSize / layoutSize
+  return Number.isFinite(scale) && scale > 0 ? scale : 1
+}
+
+/** Offset of a descendant in the container's own layout pixels, undoing any display transform such as scale(). */
+function getLayoutOffset(container: HTMLElement, element: HTMLElement): { x: number, y: number } {
+  const containerRect = container.getBoundingClientRect()
+  const elementRect = element.getBoundingClientRect()
+  return {
+    x: Math.round((elementRect.left - containerRect.left) / toLayoutScale(containerRect.width, container.offsetWidth)),
+    y: Math.round((elementRect.top - containerRect.top) / toLayoutScale(containerRect.height, container.offsetHeight)),
+  }
+}
+
+/** Captures each tile separately and draws it at its layout position over the container's background. */
+async function captureTiledBlob(
+  container: HTMLElement,
+  size: ScreenshotSize,
+  resources: CaptureResources,
+): Promise<Blob> {
+  const tiles = Array.from(container.querySelectorAll<HTMLElement>(SCREENSHOT_TILE_SELECTOR))
+  if (tiles.length === 0) throw new Error(`Tiled screenshot target "${container.id}" has no tiles`)
+
+  // Measured before any capture so layout changes during the captures cannot misalign the tiles
+  const placements = tiles.map((tile) => ({
+    tile,
+    offset: getLayoutOffset(container, tile),
+    size: { width: tile.offsetWidth, height: tile.offsetHeight },
+  }))
+
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(size.width * SCREENSHOT_EXPORT_DPR)
+  canvas.height = Math.round(size.height * SCREENSHOT_EXPORT_DPR)
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Screenshot canvas 2d context unavailable')
+
+  // The container's background is what fills the gaps between tiles
+  ctx.fillStyle = getComputedStyle(container).backgroundColor
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+  // Sequential: snapdom keeps shared global capture state between calls
+  for (const placement of placements) {
+    const { canvas: tileCanvas } = await captureElement(placement.tile, placement.size, resources)
+    ctx.drawImage(tileCanvas, placement.offset.x * SCREENSHOT_EXPORT_DPR, placement.offset.y * SCREENSHOT_EXPORT_DPR)
+  }
+
+  const blob = await canvasToBlob(canvas)
+  if (!blob) throw new Error('Tiled screenshot failed to encode')
+  return blob
+}
+
+async function captureBlob(element: HTMLElement, size: ScreenshotSize, layout: ScreenshotLayout): Promise<Blob> {
+  const resources = await prepareCaptureResources(element)
+  switch (layout) {
+    case ScreenshotLayout.TILED:
+      return captureTiledBlob(element, size, resources)
+    case ScreenshotLayout.SINGLE:
+      return (await captureElement(element, size, resources)).blob
+  }
+}
+
 /**
  * Captures a screenshot of the element and either copies to clipboard or downloads.
  *
@@ -571,6 +746,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
  * @param action - 'clipboard' uses Web Share API on mobile, clipboard.write on desktop
  * @param characterName - Optional name for the downloaded file
  * @param size - Capture dimensions in CSS pixels, defaults to a single character card
+ * @param layout - Whether to capture the element as one image or compose it from its tiles
  *
  * See module-level documentation for details on iOS Safari workarounds.
  */
@@ -579,6 +755,7 @@ export async function screenshotElementById(
   action: ScreenshotAction,
   characterName?: string | null,
   size: ScreenshotSize = DEFAULT_SCREENSHOT_SIZE,
+  layout: ScreenshotLayout = ScreenshotLayout.SINGLE,
 ): Promise<void> {
   const element = document.getElementById(elementId)
   if (!element) {
@@ -587,66 +764,6 @@ export async function screenshotElementById(
   }
 
   const mobile = isMobileOrSafari()
-
-  const repeatLoadBlob = async (): Promise<Blob> => {
-    const maxAttempts = 3
-    const attemptTimeoutMs = 8000
-
-    await Promise.all([
-      document.fonts.load('400 1em "Maven Pro"'),
-      document.fonts.load('500 1em "Maven Pro"'),
-    ]).catch(() => {/* best-effort */})
-
-    try {
-      await preCache(element)
-    } catch { /* best-effort */ }
-    const { cache: imageCache, corsFailed } = await buildImageDataUriCache(element)
-
-    const blurCache = await buildPreBakedBlurCache(element, imageCache).catch(() => new Map<string, string>())
-
-    const blurPlugin = blurCache.size
-      ? buildPreBakedBlurPlugin(blurCache)
-      : buildBlurMultiplierPlugin(SCREENSHOT_EXPORT_DPR)
-
-    let blob: Blob | null = null
-    let lastError: unknown = null
-    for (let i = 0; i < maxAttempts; i++) {
-      let restoreLiveDom: (() => void) | null = null
-      try {
-        restoreLiveDom = await prepareLiveDomForCapture(element, corsFailed)
-        const capture = await withTimeout(
-          snapdom(element, {
-            scale: 1,
-            dpr: SCREENSHOT_EXPORT_DPR,
-            width: size.width,
-            height: size.height,
-            backgroundColor: 'transparent',
-            outerShadows: true,
-            embedFonts: true,
-            fallbackURL: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
-            plugins: [
-              buildImageInliningPlugin(imageCache),
-              blurPlugin,
-              hideHoverButtonsPlugin,
-            ],
-          }),
-          attemptTimeoutMs,
-        )
-        blob = await capture.toBlob({ type: SCREENSHOT_IMAGE_TYPE, quality: 1.0 })
-        if (blob && blob.size > 1_500_000) break
-      } catch (e) {
-        lastError = e
-      } finally {
-        restoreLiveDom?.()
-      }
-    }
-
-    if (!blob) {
-      const msg = lastError instanceof Error ? lastError.message : 'unknown error'
-      throw new Error(`Screenshot failed after ${maxAttempts} attempts: ${msg}`)
-    }
-    return blob
-  }
 
   function handleBlob(blob: Blob): void {
     const prefix = characterName || 'Hsr-optimizer'
@@ -700,7 +817,7 @@ export async function screenshotElementById(
 
   let blob
   try {
-    blob = await repeatLoadBlob()
+    blob = await captureBlob(element, size, layout)
   } catch (e) {
     Message.error(i18next.t('charactersTab:ScreenshotMessages.ScreenshotFailed.Default'))
     console.error(e)

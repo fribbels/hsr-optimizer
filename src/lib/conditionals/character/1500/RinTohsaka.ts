@@ -396,7 +396,7 @@ const simulation = (): SimulationMetadata => ({
       ],
     },
     {
-      // Rin as main DPS: overrides the sub-DPS default so she receives single-target buffs
+      // Rin is the main DPS on this team, so she receives the single-target buffs.
       deprioritizeBuffs: false,
       teammates: [
         { characterId: Cerydra.id, lightCones: [Cerydra.defaultLightCone, DanceDanceDance.id] },

@@ -101,7 +101,6 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
     teamDmgBuff: true,
     e1TrueDmg: true,
     e2Buffs: true,
-    e2AdditionalDmg: true,
     e4Buffs: true,
     e6ResPen: true,
   }
@@ -162,13 +161,6 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       id: 'e2Buffs',
       formItem: 'switch',
       text: 'E2 Buffs',
-      content: betaContent,
-      disabled: e < 2,
-    },
-    e2AdditionalDmg: {
-      id: 'e2AdditionalDmg',
-      formItem: 'switch',
-      text: 'E2 Additional DMG buff',
       content: betaContent,
       disabled: e < 2,
     },
@@ -300,35 +292,26 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
 
       // Trace CR buff (+50%)
       x.buff(StatKey.CR, r.crBuff ? 0.50 : 0, x.source(SOURCE_TRACE))
-
-      // E2 Additional DMG boost (+80%)
-      x.buff(
-        StatKey.BOOST,
-        (e >= 2 && r.e2AdditionalDmg && r.ultZone) ? 0.80 : 0,
-        x.target(AstraYaoEntities.AstraYao).damageType(DamageTag.ADDITIONAL).source(SOURCE_E2),
-      )
     },
     precomputeMutualEffectsContainer: (x: ComputedStatsContainer, action: OptimizerAction, context: OptimizerContext) => {
       const m = action.characterConditionals as Conditionals<typeof teammateContent>
-      const syncopationBoost = talentDmgPerStack * m.syncopationStacks
 
       // Ult vulnerability
       x.buff(StatKey.VULNERABILITY, m.ultZone ? ultVulnerability : 0, x.targets(TargetTag.FullTeam).source(SOURCE_ULT))
 
-      // Talent Basic DMG boost; E2 + Zone applies to all damage
-      if (e >= 2 && m.e2Buffs && m.ultZone) {
-        x.buff(
-          StatKey.BOOST,
-          syncopationBoost,
-          x.targets(TargetTag.FullTeam).source(SOURCE_TALENT),
-        )
-      } else {
-        x.buff(
-          StatKey.BOOST,
-          syncopationBoost,
-          x.targets(TargetTag.FullTeam).damageType(DamageTag.BASIC).source(SOURCE_TALENT),
-        )
-      }
+      // Talent Basic DMG boost
+      x.buff(
+        StatKey.BOOST,
+        talentDmgPerStack * m.syncopationStacks,
+        x.targets(TargetTag.FullTeam).damageType(DamageTag.BASIC).source(SOURCE_TALENT),
+      )
+
+      // E2 team CD per stack (+4%, max 40%)
+      x.buff(
+        StatKey.CD,
+        (e >= 2 && m.e2Buffs) ? Math.min(0.40, 0.04 * m.syncopationStacks) : 0,
+        x.targets(TargetTag.FullTeam).source(SOURCE_E2),
+      )
 
       // Trace team DMG boost (+40%)
       x.buff(

@@ -72,8 +72,10 @@ import {
 import type { PreviewRelics } from 'lib/characterPreview/characterPreviewController'
 import { Acheron } from 'lib/conditionals/character/1300/Acheron'
 import { Sunday } from 'lib/conditionals/character/1300/Sunday'
+import { Yaoguang } from 'lib/conditionals/character/1500/Yaoguang'
 import { TrailblazerHarmonyCaelus } from 'lib/conditionals/character/8000/TrailblazerHarmony'
 import { MemoriesOfThePast } from 'lib/conditionals/lightcone/4star/MemoriesOfThePast'
+import { WhenSheDecidedToSee } from 'lib/conditionals/lightcone/5star/WhenSheDecidedToSee'
 import {
   type MainStats,
   Parts,
@@ -375,13 +377,13 @@ describe('leaderboard script contracts', () => {
   describe('export ingest', () => {
     Metadata.initialize()
 
-    function exportRow(uid: string, sk = 'U'): string {
+    function exportRow(uid: string, sk = 'U', payload = compressedProfileSampleBase64): string {
       return JSON.stringify({
         Item: {
           pk: { S: uid },
           sk: { S: sk },
           t: { N: String(sampleFetchedAt) },
-          d: { B: compressedProfileSampleBase64 },
+          d: { B: payload },
         },
       })
     }
@@ -453,6 +455,23 @@ describe('leaderboard script contracts', () => {
       const content = [exportRow('dup'), exportRow('dup')].join('\n')
 
       await expect(withExportFiles([content], (input) => ingestExport(input, 100))).rejects.toThrow('Duplicate profile UID dup')
+    })
+
+    test('keeps teammate equipment from the same profile when the teammate cannot enter the leaderboard', async () => {
+      const minified = JSON.parse(gunzipBase64Text(compressedProfileSampleBase64)) as MinifiedProfile
+      minified.a.push({ a: Number(Yaoguang.id), q: { t: Number(WhenSheDecidedToSee.id), r: 5 } })
+      const equippedRow = exportRow('equipped', 'U', gzipTextToBase64(JSON.stringify(minified)))
+
+      const ingest = await withExportFiles([[equippedRow, exportRow('other')].join('\n')], (input) => ingestExport(input, 100))
+      const equippedProfile = ingest.profiles.find((profile) => profile.uid === 'equipped')!
+      const otherProfile = ingest.profiles.find((profile) => profile.uid === 'other')!
+
+      expect(equippedProfile.characters.some((character) => String(character.unconverted.avatarId) === Yaoguang.id)).toBe(false)
+      expect(equippedProfile.teammateLightCones?.[Yaoguang.id]).toEqual({
+        lightCone: WhenSheDecidedToSee.id,
+        lightConeSuperimposition: 5,
+      })
+      expect(otherProfile.teammateLightCones?.[Yaoguang.id]).toBeUndefined()
     })
   })
 

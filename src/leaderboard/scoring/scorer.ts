@@ -220,6 +220,7 @@ export async function scoreProfile(input: {
         const variants = expandScoringVariants({
           candidate,
           configType,
+          teammateLightCones: profile.teammateLightCones,
           ...plan,
         })
         expandMs += performance.now() - t0Expand

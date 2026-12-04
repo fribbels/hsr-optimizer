@@ -28,7 +28,9 @@ export function toI18NVisual(ability: TurnAbility, t: TFunction<'optimizerTab', 
   if (!ability || ability === NULL_TURN_ABILITY) return ''
   const { kind } = ability
   const abilityKindVisual = kind === AbilityKind.UNIQUE
-    ? t(($) => $.ComboOptions[ComboOptionsLabelMapping[kind]][id as UniqueAbilityOwner])
+    ? t(($) => $.ComboOptions[ComboOptionsLabelMapping[kind]][id as UniqueAbilityOwner], {
+      defaultValue: t(($) => $.ComboOptions.Unique.Default),
+    })
     : t(($) => $.ComboOptions[ComboOptionsLabelMapping[kind]])
 
   switch (ability.marker) {

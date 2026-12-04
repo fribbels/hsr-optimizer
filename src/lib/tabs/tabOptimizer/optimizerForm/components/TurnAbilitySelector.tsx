@@ -72,26 +72,29 @@ function generateAbilityGroupedOptions(
     })
     const declared = characterConditionals.actionDeclaration ? characterConditionals.actionDeclaration() : []
     const actions = [...new Set([...declared, ...ALWAYS_INCLUDED_KINDS])]
-    return actions.map((kind) => mapKindToGroup(
-      kind,
-      t($ => kind === AbilityKind.UNIQUE
-        ? $.ComboOptions[ComboOptionsLabelMapping[kind]][characterId as UniqueAbilityOwner]
-        : $.ComboOptions[ComboOptionsLabelMapping[kind]]
-      ),
-      t,
-      characterId
-    ));
+    return actions.map((kind) =>
+      mapKindToGroup(
+        kind,
+        t(($) =>
+          kind === AbilityKind.UNIQUE
+            ? $.ComboOptions[ComboOptionsLabelMapping[kind]][characterId as UniqueAbilityOwner]
+            : $.ComboOptions[ComboOptionsLabelMapping[kind]]
+        ),
+        t,
+        characterId,
+      )
+    )
   }
 
-  return ALL_ABILITIES.map((kind) => mapKindToGroup(
-    kind,
-    t($ => kind === AbilityKind.UNIQUE
-      ? $.ComboOptions[ComboOptionsLabelMapping[kind]].Default
-      : $.ComboOptions[ComboOptionsLabelMapping[kind]]
-    ),
-    t,
-    'Default'
-  ));
+  const id = characterId ?? 'Default'
+  return ALL_ABILITIES.map((kind) =>
+    mapKindToGroup(
+      kind,
+      toI18NVisual(createAbility(kind, TurnMarker.DEFAULT), t, id),
+      t,
+      id,
+    )
+  )
 }
 
 export function TurnAbilitySelector({ index, disabled }: { index: number, disabled: boolean }) {
@@ -119,7 +122,7 @@ export function TurnAbilitySelector({ index, disabled }: { index: number, disabl
     <CascaderSelect
       data={options}
       value={value || null}
-      placeholder={t($ => $.ComboOptions.Placeholder)}
+      placeholder={t(($) => $.ComboOptions.Placeholder)}
       variant='unstyled'
       leftSection={<IndexLabel index={index} />}
       leftSectionWidth={24}
@@ -127,12 +130,12 @@ export function TurnAbilitySelector({ index, disabled }: { index: number, disabl
       disabled={disabled}
       onChange={handleChange}
     />
-  );
+  )
 }
 
 export function TurnAbilitySelectorSimple({ value, index, id }: { value: TurnAbilityName, index: number, id: CharacterId | 'Default' }) {
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'ComboFilter' })
-  const options = useMemo(() => generateAbilityGroupedOptions(t, id), [t])
+  const options = useMemo(() => generateAbilityGroupedOptions(t, id), [t, id])
 
   if (value == null) {
     return null
@@ -142,15 +145,15 @@ export function TurnAbilitySelectorSimple({ value, index, id }: { value: TurnAbi
     <CascaderSelect
       data={options}
       value={value}
-      placeholder={t($ => $.ComboOptions.Placeholder)}
+      placeholder={t(($) => $.ComboOptions.Placeholder)}
       variant='unstyled'
       leftSection={<IndexLabel index={index} />}
       leftSectionWidth={24}
       styles={compactInputStyles}
       disabled={true}
-      onChange={() => { }}
+      onChange={() => {}}
     />
-  );
+  )
 }
 
 export function ControlledTurnAbilitySelector({
@@ -187,11 +190,11 @@ export function ControlledTurnAbilitySelector({
       style={style}
       data={options}
       value={value || null}
-      placeholder={t($ => $.ComboOptions.Placeholder)}
+      placeholder={t(($) => $.ComboOptions.Placeholder)}
       styles={{ input: { fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }}
       clearable
       onClear={handleClear}
       onChange={handleChange}
     />
-  );
+  )
 }

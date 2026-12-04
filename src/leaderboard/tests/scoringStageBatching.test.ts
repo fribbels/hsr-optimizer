@@ -1,11 +1,4 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  test,
-  vi,
-} from 'vitest'
+import type { RunScoringStageInput } from 'leaderboard/pipeline/scoringStage'
 import {
   emptyBuildScoreCacheStats,
   emptyMetricsSnapshot,
@@ -17,7 +10,14 @@ import type {
   LeaderboardVersionFile,
   PrivateRankedEntry,
 } from 'leaderboard/shared/types'
-import type { RunScoringStageInput } from 'leaderboard/pipeline/scoringStage'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest'
 
 const workerPoolMocks = vi.hoisted(() => ({
   constructor: vi.fn(),
@@ -181,6 +181,20 @@ describe('runScoringStage per-character batching', () => {
     for (const profile of call.profiles) {
       expect(profile.characters).toHaveLength(1)
     }
+  })
+
+  test('preserves each profile\'s teammate equipment through per-character batching', async () => {
+    const profiles = makeProfiles(CHARACTER_ID, 2)
+    profiles[0].teammateLightCones = { '1502': { lightCone: '23054', lightConeSuperimposition: 5 } }
+    profiles[1].teammateLightCones = { '1502': { lightCone: '21064', lightConeSuperimposition: 2 } }
+    workerPoolMocks.scoreProfiles.mockResolvedValueOnce(scoreResult())
+
+    await runScoringStage(makeInput(profiles))
+
+    const submitted = workerPoolMocks.scoreProfiles.mock.calls[0][0].profiles as LeaderboardScoringProfile[]
+    expect(submitted.map((profile) => [profile.uid, profile.teammateLightCones])).toEqual(
+      profiles.map((profile) => [profile.uid, profile.teammateLightCones]),
+    )
   })
 })
 

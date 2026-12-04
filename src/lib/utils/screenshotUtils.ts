@@ -2,6 +2,8 @@
  * Screenshot Utilities for Character Card Capture
  *
  * Uses `@zumer/snapdom` for DOM-to-image capture with iOS Safari workarounds.
+ * The snapdom patch caches standard CSS property names and per-capture stylesheet checks,
+ * and skips unused CSS counter setup. Re-check patches/@zumer+snapdom+2.12.0.patch on upgrade.
  *
  * ## Architecture Overview
  *
@@ -73,9 +75,9 @@
  *
  * 1. Once for the whole target: load fonts, pre-cache, build image data URI and pre-baked blur caches
  * 2. For L2D/cross-origin containers: hide un-capturable element, inject static portrait as data URL
- * 3. snapdom() capture with retry loop (up to 3x, break when blob > 1.5MB)
- * 4. Restore live DOM (unhide spine, remove injected img)
- * 5. Tiled layout only: repeat 2-4 per tile and draw each tile onto one canvas
+ * 3. Capture each target with snapdom, then restore the live DOM
+ * 4. Encode PNGs while capturing the next target; allow at most 3 attempts per target
+ * 5. Tiled layout only: draw each attempt onto one canvas, then encode the composite PNG
  * 6. Hand blob to download / Web Share / clipboard
  *
  * ## Mobile-specific Handling
@@ -90,21 +92,8 @@
  *   afterClone hook weren't included in the final SVG foreignObject render due to timing issues.
  *   Solution: Modify live DOM before capture instead.
  *
- * - **Cache-busting URLs for restore**: When restoring CSS background-image, iOS would evict
- *   decoded images under memory pressure during snapdom's rasterization. Setting the exact same
- *   URL didn't force re-decode. Solution: Use `#r=${Date.now()}` fragment to change cache key.
- *   (No longer needed since we switched to <img> element)
- *
- * - **Filter toggle for re-composite**: Mobile browsers didn't properly re-render blur filter
- *   after backgroundImage change. Solution: Toggle filter off, force reflow with offsetHeight,
- *   toggle filter back. (No longer needed since we use <img> with translateZ(0))
- *
  * - **Safari XMLSerializer quirk**: Safari's XMLSerializer reads style from element.getAttribute('style')
  *   not element.style properties. When injecting imgs for clone, use setAttribute for styles.
- *
- * - **snapdom safariWarmupAttempts**: Snapdom's iOS warmup loop mutates live element's inline
- *   styles concurrently with our restore, causing style-recalc flushes that could drop our
- *   restore. Setting safariWarmupAttempts: 0 disabled this. (Removed - no longer needed)
  */
 
 import {
@@ -118,11 +107,14 @@ import {
   parentH,
 } from 'lib/constants/constantsUi'
 import { Message } from 'lib/interactions/message.js'
+import { encodePng } from 'lib/utils/pngEncoder'
 
 const FETCH_TIMEOUT_MS = 8000
-const SCREENSHOT_MIME_TYPE = 'image/png'
 const SCREENSHOT_EXPORT_DPR = 2
 const PREBAKE_MAX_DIMENSION = Math.max(cardTotalW, parentH) * SCREENSHOT_EXPORT_DPR
+// Bake heavy blurs at a lower resolution to avoid processing detail the blur removes.
+const PREBAKE_MAX_BLUR_PX = 10
+const BAKED_BLUR_CACHE_LIMIT = 32
 const MAX_CAPTURE_ATTEMPTS = 3
 const CAPTURE_ATTEMPT_TIMEOUT_MS = 8000
 // A capture smaller than this usually rendered without some of its images, so it is retried
@@ -151,11 +143,6 @@ export enum ScreenshotLayout {
 interface CaptureResources {
   corsFailed: Set<string>
   plugins: SnapdomPlugin[]
-}
-
-interface CaptureResult {
-  canvas: HTMLCanvasElement
-  blob: Blob
 }
 
 const DEFAULT_SCREENSHOT_SIZE: ScreenshotSize = { width: cardTotalW, height: parentH }
@@ -226,9 +213,7 @@ async function prepareLiveDomForCapture(root: HTMLElement, corsFailed: Set<strin
     })
 
     try {
-      const response = await withTimeout(fetch(url), FETCH_TIMEOUT_MS)
-      const blob = await response.blob()
-      const dataUrl = await blobToDataUrl(blob)
+      const dataUrl = await fetchOriginalAsDataUrl(url)
 
       // Probe natural dimensions - explicit height required (height:auto = 0 in clones)
       const probe = new Image()
@@ -283,90 +268,67 @@ async function prepareLiveDomForCapture(root: HTMLElement, corsFailed: Set<strin
   }
 }
 
-/**
- * Resolves a data URI for a cross-origin image that tainted the canvas.
- * Tries fetch (works when the server sends CORS headers), then falls back
- * to the same-origin URL from data-fallback-src.
- */
-async function resolveTaintedImage(
-  img: HTMLImageElement,
-  cache: Map<string, string>,
-): Promise<{ dataUrl: string } | { corsFailed: true }> {
-  try {
-    const blob = await withTimeout(fetch(img.src), FETCH_TIMEOUT_MS).then((r) => r.blob())
-    return { dataUrl: await blobToDataUrl(blob) }
-  } catch { /* CORS fetch failed */ }
-
-  const fallbackUrl = img.dataset.fallbackSrc
-    ?? img.closest<HTMLElement>('[data-fallback-src]')?.dataset.fallbackSrc
-
-  if (fallbackUrl && cache.has(fallbackUrl)) {
-    return { dataUrl: cache.get(fallbackUrl)! }
-  }
-
-  if (fallbackUrl) {
-    try {
-      const fallbackImg = new Image()
-      await withTimeout(
-        new Promise<void>((resolve) => {
-          fallbackImg.onload = () => resolve()
-          fallbackImg.onerror = () => resolve()
-          fallbackImg.src = fallbackUrl
-        }),
-        FETCH_TIMEOUT_MS,
-      )
-      if (fallbackImg.naturalWidth) {
-        const c = document.createElement('canvas')
-        const cx = c.getContext('2d')!
-        c.width = fallbackImg.naturalWidth
-        c.height = fallbackImg.naturalHeight
-        cx.drawImage(fallbackImg, 0, 0)
-        return { dataUrl: c.toDataURL() }
-      }
-    } catch { /* best-effort */ }
-  }
-
-  return { corsFailed: true }
+/** Reuses the original image file from the HTTP cache when available, avoiding a larger PNG re-encode. */
+async function fetchOriginalAsDataUrl(src: string): Promise<string> {
+  const response = await withTimeout(fetch(src, { cache: 'force-cache' }), FETCH_TIMEOUT_MS)
+  if (!response.ok) throw new Error(`Image fetch failed with status ${response.status}`)
+  return blobToDataUrl(await response.blob())
 }
 
-/** Convert loaded images to data URIs so snapdom doesn't re-fetch them.
- *  For cross-origin images that taint the canvas, tries fetch() then a
- *  same-origin fallback from data-fallback-src. Tainted images are resolved
- *  in parallel to avoid sequential timeout delays.
- *  Returns the cache and a set of URLs that failed CORS — used by
- *  prepareLiveDomForCapture to decide whether to inject the default portrait. */
+/** Re-encodes the decoded image as PNG. Throws when a cross-origin image has tainted the canvas. */
+function encodeLoadedImage(img: HTMLImageElement): string {
+  const canvas = document.createElement('canvas')
+  canvas.width = img.naturalWidth
+  canvas.height = img.naturalHeight
+  canvas.getContext('2d')!.drawImage(img, 0, 0)
+  return canvas.toDataURL()
+}
+
+/** Loads the same-origin replacement from data-fallback-src for a cross-origin image that could not be read. */
+async function resolveFallbackImage(img: HTMLImageElement): Promise<string | null> {
+  const fallbackUrl = img.dataset.fallbackSrc
+    ?? img.closest<HTMLElement>('[data-fallback-src]')?.dataset.fallbackSrc
+  if (!fallbackUrl) return null
+
+  try {
+    return await fetchOriginalAsDataUrl(fallbackUrl)
+  } catch {
+    return null
+  }
+}
+
+/** Returns null when the image is cross-origin, unreadable, and has no usable fallback. */
+async function resolveImageDataUri(img: HTMLImageElement): Promise<string | null> {
+  try {
+    return await fetchOriginalAsDataUrl(img.src)
+  } catch { /* cross-origin without CORS headers, or the request failed */ }
+
+  try {
+    return encodeLoadedImage(img)
+  } catch { /* tainted canvas */ }
+
+  return resolveFallbackImage(img)
+}
+
+/** Inlines loaded images in parallel and tracks unreadable images that need a default portrait. */
 async function buildImageDataUriCache(root: Element): Promise<{ cache: Map<string, string>, corsFailed: Set<string> }> {
   const cache = new Map<string, string>()
   const corsFailed = new Set<string>()
-  const canvas = document.createElement('canvas')
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return { cache, corsFailed }
 
-  const taintedWork: Array<{ src: string, promise: Promise<{ dataUrl: string } | { corsFailed: true }> }> = []
-
+  const imagesBySrc = new Map<string, HTMLImageElement>()
   for (const img of root.querySelectorAll<HTMLImageElement>('img')) {
-    if (!img.complete || !img.naturalWidth || img.src.startsWith('data:') || cache.has(img.src)) continue
-    try {
-      canvas.width = img.naturalWidth
-      canvas.height = img.naturalHeight
-      ctx.drawImage(img, 0, 0)
-      cache.set(img.src, canvas.toDataURL())
-    } catch {
-      taintedWork.push({ src: img.src, promise: resolveTaintedImage(img, cache) })
-    }
+    if (!img.complete || !img.naturalWidth || img.src.startsWith('data:') || imagesBySrc.has(img.src)) continue
+    imagesBySrc.set(img.src, img)
   }
 
-  const results = await Promise.allSettled(taintedWork.map((w) => w.promise))
-  for (let i = 0; i < results.length; i++) {
-    const result = results[i]
-    if (result.status !== 'fulfilled') continue
-    const value = result.value
-    if ('dataUrl' in value) {
-      cache.set(taintedWork[i].src, value.dataUrl)
+  await Promise.all(Array.from(imagesBySrc, async ([src, img]) => {
+    const dataUrl = await resolveImageDataUri(img)
+    if (dataUrl) {
+      cache.set(src, dataUrl)
     } else {
-      corsFailed.add(taintedWork[i].src)
+      corsFailed.add(src)
     }
-  }
+  }))
 
   return { cache, corsFailed }
 }
@@ -417,7 +379,7 @@ function calculatePreBakedBlurGeometry({
   renderedHeight: number,
   cssBlur: number,
   objectFit: string,
-}): { width: number, height: number, blur: number } | null {
+}): PreBakedBlurGeometry | null {
   if (
     naturalWidth <= 0
     || naturalHeight <= 0
@@ -431,13 +393,15 @@ function calculatePreBakedBlurGeometry({
   const coverScale = objectFit === 'cover'
     ? Math.max(renderedWidth / naturalWidth, renderedHeight / naturalHeight)
     : renderedWidth / naturalWidth
-  const renderedImageWidth = naturalWidth * coverScale
-  const targetScale = Math.min(
+  const resolutionScale = Math.min(
     1,
-    (renderedImageWidth * SCREENSHOT_EXPORT_DPR) / naturalWidth,
+    coverScale * SCREENSHOT_EXPORT_DPR,
     PREBAKE_MAX_DIMENSION / naturalWidth,
     PREBAKE_MAX_DIMENSION / naturalHeight,
   )
+  // Lower the resolution further when the blur would exceed the useful detail in the baked image.
+  const scaledBlur = cssBlur * resolutionScale / coverScale
+  const targetScale = resolutionScale * Math.min(1, PREBAKE_MAX_BLUR_PX / scaledBlur)
   const width = Math.max(1, Math.round(naturalWidth * targetScale))
   const height = Math.max(1, Math.round(naturalHeight * targetScale))
   const displayScale = objectFit === 'cover'
@@ -451,6 +415,12 @@ function calculatePreBakedBlurGeometry({
     height,
     blur: cssBlur / displayScale,
   }
+}
+
+/** A loaded image that can be drawn onto a canvas without tainting it. */
+function isReadableLoadedImage(img: HTMLImageElement): boolean {
+  if (!img.complete || !img.naturalWidth || !img.naturalHeight) return false
+  return img.src.startsWith('data:') || new URL(img.src, location.href).origin === location.origin
 }
 
 async function loadCanvasImage(src: string): Promise<HTMLImageElement | null> {
@@ -473,6 +443,74 @@ async function loadCanvasImage(src: string): Promise<HTMLImageElement | null> {
   return img
 }
 
+interface PreBakedBlurGeometry {
+  width: number
+  height: number
+  blur: number
+}
+
+interface BlurSource {
+  image: CanvasImageSource
+  geometry: PreBakedBlurGeometry
+}
+
+/**
+ * Decodes at the bake size when the original dimensions are known, avoiding a full-size canvas draw.
+ */
+async function decodeBlurSource(
+  img: HTMLImageElement,
+  dataUri: string,
+  geometryFor: (naturalWidth: number, naturalHeight: number) => PreBakedBlurGeometry | null,
+): Promise<BlurSource | null> {
+  const blob = await (await fetch(dataUri)).blob()
+  // Readable page images have the same dimensions as the cached file; fallback images may differ.
+  if (isReadableLoadedImage(img)) {
+    const geometry = geometryFor(img.naturalWidth, img.naturalHeight)
+    if (!geometry) return null
+    const image = await createImageBitmap(blob, {
+      resizeWidth: geometry.width,
+      resizeHeight: geometry.height,
+      resizeQuality: 'high',
+    })
+    return { image, geometry }
+  }
+  const image = await createImageBitmap(blob)
+  const geometry = geometryFor(image.width, image.height)
+  if (!geometry) {
+    image.close()
+    return null
+  }
+  return { image, geometry }
+}
+
+/** Prefers bitmap decoding, with a loaded image as the browser fallback. */
+async function loadBlurSource(
+  img: HTMLImageElement,
+  dataUri: string | undefined,
+  geometryFor: (naturalWidth: number, naturalHeight: number) => PreBakedBlurGeometry | null,
+): Promise<BlurSource | null> {
+  if (dataUri && typeof createImageBitmap === 'function') {
+    try {
+      return await decodeBlurSource(img, dataUri, geometryFor)
+    } catch { /* fall through to the main-thread decode */ }
+  }
+  // Reload cross-origin images from the data URI to keep the canvas readable.
+  const image = isReadableLoadedImage(img) ? img : await loadCanvasImage(dataUri || img.src)
+  if (!image) return null
+  const geometry = geometryFor(image.naturalWidth, image.naturalHeight)
+  return geometry ? { image, geometry } : null
+}
+
+// Reuse blurred JPEGs across screenshots to skip decoding the same portraits again.
+const bakedBlurs = new Map<string, string>()
+
+function rememberBakedBlur(bakeKey: string, blurredDataUri: string): void {
+  bakedBlurs.set(bakeKey, blurredDataUri)
+  if (bakedBlurs.size <= BAKED_BLUR_CACHE_LIMIT) return
+  const oldest = bakedBlurs.keys().next()
+  if (!oldest.done) bakedBlurs.delete(oldest.value)
+}
+
 /**
  * Pre-renders portrait background images with blur baked into the pixels.
  * Keeps the bitmap in source-image coordinates so the clone can preserve the
@@ -487,30 +525,47 @@ async function buildPreBakedBlurCache(
   const ctx = canvas.getContext('2d')
   if (!ctx || !supportsCanvasFilter(ctx)) return blurCache
 
+  // The clone may use either the original URL or the inlined data URI.
+  const cacheBlurredImage = (img: HTMLImageElement, blurredDataUri: string) => {
+    blurCache.set(img.src, blurredDataUri)
+    const cachedDataUri = imageCache.get(img.src)
+    if (cachedDataUri) blurCache.set(cachedDataUri, blurredDataUri)
+  }
+
+  const pending: Promise<{ img: HTMLImageElement, bakeKey: string, source: BlurSource | null }>[] = []
   for (const img of root.querySelectorAll<HTMLImageElement>('[data-portrait-bg] img')) {
-    const filterStyle = img.style.filter || ''
-    const blurMatch = filterStyle.match(/blur\(\s*([\d.]+)px\s*\)/)
+    const blurMatch = img.style.filter.match(/blur\(\s*([\d.]+)px\s*\)/)
     if (!blurMatch) continue
     const cssBlur = parseFloat(blurMatch[1])
     if (!cssBlur || !Number.isFinite(cssBlur)) continue
 
-    const src = imageCache.get(img.src) || img.src
     // Use layout-space dimensions so display-only ancestor transforms do not reduce export quality.
     const layoutSize = getImageLayoutSize(img)
     if (!layoutSize.width || !layoutSize.height) continue
 
-    const canvasImage = await loadCanvasImage(src)
-    if (!canvasImage) continue
+    const bakeKey = `${img.src}|${cssBlur}|${layoutSize.width}x${layoutSize.height}|${img.style.objectFit}`
+    const baked = bakedBlurs.get(bakeKey)
+    if (baked) {
+      cacheBlurredImage(img, baked)
+      continue
+    }
 
-    const geometry = calculatePreBakedBlurGeometry({
-      naturalWidth: canvasImage.naturalWidth,
-      naturalHeight: canvasImage.naturalHeight,
-      renderedWidth: layoutSize.width,
-      renderedHeight: layoutSize.height,
-      cssBlur,
-      objectFit: img.style.objectFit,
-    })
-    if (!geometry) continue
+    const geometryFor = (naturalWidth: number, naturalHeight: number) =>
+      calculatePreBakedBlurGeometry({
+        naturalWidth,
+        naturalHeight,
+        renderedWidth: layoutSize.width,
+        renderedHeight: layoutSize.height,
+        cssBlur,
+        objectFit: img.style.objectFit,
+      })
+    // Start all decodes before drawing them onto the shared canvas.
+    pending.push(loadBlurSource(img, imageCache.get(img.src), geometryFor).then((source) => ({ img, bakeKey, source })))
+  }
+
+  for (const { img, bakeKey, source } of await Promise.all(pending)) {
+    if (!source) continue
+    const { image, geometry } = source
 
     canvas.width = geometry.width
     canvas.height = geometry.height
@@ -518,13 +573,14 @@ async function buildPreBakedBlurCache(
     ctx.save()
     ctx.clearRect(0, 0, geometry.width, geometry.height)
     ctx.filter = `blur(${geometry.blur.toFixed(1)}px)`
-    ctx.drawImage(canvasImage, 0, 0, geometry.width, geometry.height)
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(image, 0, 0, geometry.width, geometry.height)
     ctx.restore()
+    if (typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap) image.close()
     try {
       const blurredDataUri = canvas.toDataURL('image/jpeg', 0.85)
-      blurCache.set(img.src, blurredDataUri)
-      const cachedDataUri = imageCache.get(img.src)
-      if (cachedDataUri) blurCache.set(cachedDataUri, blurredDataUri)
+      cacheBlurredImage(img, blurredDataUri)
+      rememberBakedBlur(bakeKey, blurredDataUri)
     } catch { /* tainted canvas — skip */ }
   }
 
@@ -596,10 +652,6 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   })
 }
 
-function canvasToBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
-  return new Promise((resolve) => canvas.toBlob(resolve, SCREENSHOT_MIME_TYPE))
-}
-
 /** Builds everything a capture needs once for the whole target, so tiles of one screenshot share it. */
 async function prepareCaptureResources(root: HTMLElement): Promise<CaptureResources> {
   await Promise.all([
@@ -607,12 +659,11 @@ async function prepareCaptureResources(root: HTMLElement): Promise<CaptureResour
     document.fonts.load('500 1em "Maven Pro"'),
   ]).catch(() => {/* best-effort */})
 
-  try {
-    await preCache(root)
-  } catch { /* best-effort */ }
+  // Pre-cache fonts and styles while preparing images.
+  const preCacheDone = preCache(root).catch(() => {/* best-effort */})
   const { cache: imageCache, corsFailed } = await buildImageDataUriCache(root)
-
   const blurCache = await buildPreBakedBlurCache(root, imageCache).catch(() => new Map<string, string>())
+  await preCacheDone
 
   const blurPlugin = blurCache.size
     ? buildPreBakedBlurPlugin(blurCache)
@@ -628,53 +679,84 @@ async function prepareCaptureResources(root: HTMLElement): Promise<CaptureResour
   }
 }
 
-/** Captures one element, retrying while the output looks like it is missing images. */
-async function captureElement(
+/** One snapdom capture of the element, rasterized at export resolution. */
+async function rasterizeElement(
   element: HTMLElement,
   size: ScreenshotSize,
   resources: CaptureResources,
-): Promise<CaptureResult> {
-  // Without images there is nothing left to load, so a small output is already complete (e.g. an empty team slot)
-  const expectsImages = element.querySelector('img') != null
+): Promise<HTMLCanvasElement> {
+  const restoreLiveDom = await prepareLiveDomForCapture(element, resources.corsFailed)
+  try {
+    const capture = await withTimeout(
+      snapdom(element, {
+        scale: 1,
+        dpr: SCREENSHOT_EXPORT_DPR,
+        width: size.width,
+        height: size.height,
+        backgroundColor: 'transparent',
+        outerShadows: true,
+        embedFonts: true,
+        fallbackURL: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+        plugins: resources.plugins,
+      }),
+      CAPTURE_ATTEMPT_TIMEOUT_MS,
+    )
+    return await capture.toCanvas()
+  } finally {
+    restoreLiveDom()
+  }
+}
 
-  let result: CaptureResult | null = null
+interface CaptureTarget {
+  element: HTMLElement
+  size: ScreenshotSize
+  /** Draws each attempt immediately, replacing any earlier attempt. */
+  onRasterized?: (canvas: HTMLCanvasElement) => void
+}
+
+/**
+ * Captures targets in order while PNG encoding overlaps the next capture.
+ * Retries incomplete targets after each round, keeping results in target order.
+ */
+async function captureTargets(targets: CaptureTarget[], resources: CaptureResources): Promise<Blob[]> {
+  // Without images there is nothing left to load, so a small output is already complete (e.g. an empty team slot)
+  const expectsImages = targets.map(({ element }) => element.querySelector('img') != null)
+  const blobs: (Blob | null)[] = targets.map(() => null)
   let lastError: unknown = null
-  for (let i = 0; i < MAX_CAPTURE_ATTEMPTS; i++) {
-    let restoreLiveDom: (() => void) | null = null
-    try {
-      restoreLiveDom = await prepareLiveDomForCapture(element, resources.corsFailed)
-      const capture = await withTimeout(
-        snapdom(element, {
-          scale: 1,
-          dpr: SCREENSHOT_EXPORT_DPR,
-          width: size.width,
-          height: size.height,
-          backgroundColor: 'transparent',
-          outerShadows: true,
-          embedFonts: true,
-          fallbackURL: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
-          plugins: resources.plugins,
-        }),
-        CAPTURE_ATTEMPT_TIMEOUT_MS,
-      )
-      const canvas = await capture.toCanvas()
-      const blob = await canvasToBlob(canvas)
-      if (blob) {
-        result = { canvas, blob }
-        if (!expectsImages || blob.size > COMPLETE_CAPTURE_MIN_BYTES) break
+  let remaining = targets.map((_, index) => index)
+
+  for (let attempt = 1; attempt <= MAX_CAPTURE_ATTEMPTS && remaining.length > 0; attempt++) {
+    const retry = new Set<number>()
+    const checks: Promise<void>[] = []
+    for (const index of remaining) {
+      const target = targets[index]
+      let canvas: HTMLCanvasElement
+      try {
+        canvas = await rasterizeElement(target.element, target.size, resources)
+      } catch (e) {
+        lastError = e
+        retry.add(index)
+        continue
       }
-    } catch (e) {
-      lastError = e
-    } finally {
-      restoreLiveDom?.()
+      target.onRasterized?.(canvas)
+
+      checks.push(
+        encodePng(canvas).then((blob) => {
+          if (blob) blobs[index] = blob
+          if (!blob || (expectsImages[index] && blob.size <= COMPLETE_CAPTURE_MIN_BYTES)) retry.add(index)
+        }),
+      )
     }
+    await Promise.all(checks)
+    remaining = remaining.filter((index) => retry.has(index))
   }
 
-  if (!result) {
+  const captured = blobs.filter((blob): blob is Blob => blob != null)
+  if (captured.length !== targets.length) {
     const msg = lastError instanceof Error ? lastError.message : 'unknown error'
     throw new Error(`Screenshot failed after ${MAX_CAPTURE_ATTEMPTS} attempts: ${msg}`)
   }
-  return result
+  return captured
 }
 
 function toLayoutScale(renderedSize: number, layoutSize: number): number {
@@ -718,13 +800,23 @@ async function captureTiledBlob(
   ctx.fillStyle = getComputedStyle(container).backgroundColor
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 
-  // Sequential: snapdom keeps shared global capture state between calls
-  for (const placement of placements) {
-    const { canvas: tileCanvas } = await captureElement(placement.tile, placement.size, resources)
-    ctx.drawImage(tileCanvas, placement.offset.x * SCREENSHOT_EXPORT_DPR, placement.offset.y * SCREENSHOT_EXPORT_DPR)
-  }
+  // Draw each tile immediately instead of retaining every canvas for the composite.
+  const targets: CaptureTarget[] = placements.map((placement) => ({
+    element: placement.tile,
+    size: placement.size,
+    onRasterized: (tileCanvas) => {
+      const x = placement.offset.x * SCREENSHOT_EXPORT_DPR
+      const y = placement.offset.y * SCREENSHOT_EXPORT_DPR
+      // Clear the previous attempt so it cannot show through transparent areas.
+      ctx.clearRect(x, y, tileCanvas.width, tileCanvas.height)
+      ctx.fillRect(x, y, tileCanvas.width, tileCanvas.height)
+      ctx.drawImage(tileCanvas, x, y)
+    },
+  }))
+  // Tiles are captured one at a time: snapdom keeps shared global capture state between calls
+  await captureTargets(targets, resources)
 
-  const blob = await canvasToBlob(canvas)
+  const blob = await encodePng(canvas)
   if (!blob) throw new Error('Tiled screenshot failed to encode')
   return blob
 }
@@ -735,7 +827,7 @@ async function captureBlob(element: HTMLElement, size: ScreenshotSize, layout: S
     case ScreenshotLayout.TILED:
       return captureTiledBlob(element, size, resources)
     case ScreenshotLayout.SINGLE:
-      return (await captureElement(element, size, resources)).blob
+      return (await captureTargets([{ element, size }], resources))[0]
   }
 }
 

@@ -96,7 +96,8 @@ function ResetAllCharactersButton({ focusCharacter, form }: {
   focusCharacter: CharacterId | null | undefined,
   form: UseFormReturnType<ScoringAlgorithmForm>,
 }) {
-  const { t } = useTranslation(['modals', 'common'])
+  const { t } = useTranslation('modals')
+  const { t: tCommon } = useTranslation('common')
 
   const resetAllCharacters = () => {
     useScoringStore.getState().setScoringMetadataOverrides({})
@@ -116,11 +117,7 @@ function ResetAllCharactersButton({ focusCharacter, form }: {
         modals.openConfirmModal({
           title: t($ => $.Scoring.ResetAllConfirm.Title),
           children: t($ => $.Scoring.ResetAllConfirm.Description),
-          labels: { confirm: t($ => $.Yes, {
-            ns: "common"
-          }), cancel: t($ => $.No, {
-            ns: "common"
-          }) },
+          labels: { confirm: tCommon(($) => $.Yes), cancel: tCommon(($) => $.No) },
           centered: true,
           onConfirm: resetAllCharacters,
         })}
@@ -146,7 +143,8 @@ export function ScoringModal() {
 }
 
 function ScoringModalContent({ close }: { close: () => void }) {
-  const { t } = useTranslation(['modals', 'common'])
+  const { t } = useTranslation('modals')
+  const { t: tCommon } = useTranslation('common')
 
   const scoringAlgorithmForm = useForm<ScoringAlgorithmForm>({
     initialValues: {
@@ -235,40 +233,22 @@ function ScoringModalContent({ close }: { close: () => void }) {
               <Flex direction='column' gap={defaultGap * 2} style={{ width: '100%' }}>
                 <Flex direction='column' gap={1}>
                   <div className={classes.partLabel}>
-                    {t($ => $.Parts.Body, {
-                      ns: "common"
-                    })}
+                    {tCommon(($) => $.Parts.Body)}
                   </div>
                   <MultiSelect
                     className={classes.partMultiSelect}
                     clearable
                     style={{ width: selectWidth }}
-                    placeholder={t($ => $.Parts.Body, {
-                      ns: "common"
-                    })}
+                    placeholder={tCommon(($) => $.Parts.Body)}
                     renderOption={statRenderOption}
                     data={[
-                      { value: Stats.HP_P, label: t($ => $.Stats[Stats.HP_P], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.ATK_P, label: t($ => $.Stats[Stats.ATK_P], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.DEF_P, label: t($ => $.Stats[Stats.DEF_P], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.CR, label: t($ => $.Stats[Stats.CR], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.CD, label: t($ => $.Stats[Stats.CD], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.OHB, label: t($ => $.Stats[Stats.OHB], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.EHR, label: t($ => $.Stats[Stats.EHR], {
-                        ns: "common"
-                      }) },
+                      { value: Stats.HP_P, label: tCommon(($) => $.Stats[Stats.HP_P]) },
+                      { value: Stats.ATK_P, label: tCommon(($) => $.Stats[Stats.ATK_P]) },
+                      { value: Stats.DEF_P, label: tCommon(($) => $.Stats[Stats.DEF_P]) },
+                      { value: Stats.CR, label: tCommon(($) => $.Stats[Stats.CR]) },
+                      { value: Stats.CD, label: tCommon(($) => $.Stats[Stats.CD]) },
+                      { value: Stats.OHB, label: tCommon(($) => $.Stats[Stats.OHB]) },
+                      { value: Stats.EHR, label: tCommon(($) => $.Stats[Stats.EHR]) },
                     ]}
                     {...scoringAlgorithmForm.getInputProps(`parts.${Parts.Body}`)}
                   />
@@ -276,31 +256,19 @@ function ScoringModalContent({ close }: { close: () => void }) {
 
                 <Flex direction='column' gap={1}>
                   <div className={classes.partLabel}>
-                    {t($ => $.Parts.Feet, {
-                      ns: "common"
-                    })}
+                    {tCommon(($) => $.Parts.Feet)}
                   </div>
                   <MultiSelect
                     className={classes.partMultiSelect}
                     clearable
                     style={{ width: selectWidth }}
-                    placeholder={t($ => $.Parts.Feet, {
-                      ns: "common"
-                    })}
+                    placeholder={tCommon(($) => $.Parts.Feet)}
                     renderOption={statRenderOption}
                     data={[
-                      { value: Stats.HP_P, label: t($ => $.Stats[Stats.HP_P], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.ATK_P, label: t($ => $.Stats[Stats.ATK_P], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.DEF_P, label: t($ => $.Stats[Stats.DEF_P], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.SPD, label: t($ => $.Stats[Stats.SPD], {
-                        ns: "common"
-                      }) },
+                      { value: Stats.HP_P, label: tCommon(($) => $.Stats[Stats.HP_P]) },
+                      { value: Stats.ATK_P, label: tCommon(($) => $.Stats[Stats.ATK_P]) },
+                      { value: Stats.DEF_P, label: tCommon(($) => $.Stats[Stats.DEF_P]) },
+                      { value: Stats.SPD, label: tCommon(($) => $.Stats[Stats.SPD]) },
                     ]}
                     {...scoringAlgorithmForm.getInputProps(`parts.${Parts.Feet}`)}
                   />
@@ -308,50 +276,26 @@ function ScoringModalContent({ close }: { close: () => void }) {
 
                 <Flex direction='column' gap={1}>
                   <div className={classes.partLabel}>
-                    {t($ => $.Parts.PlanarSphere, {
-                      ns: "common"
-                    })}
+                    {tCommon(($) => $.Parts.PlanarSphere)}
                   </div>
                   <MultiSelect
                     className={classes.partMultiSelect}
                     clearable
                     style={{ width: selectWidth }}
-                    placeholder={t($ => $.Parts.PlanarSphere, {
-                      ns: "common"
-                    })}
+                    placeholder={tCommon(($) => $.Parts.PlanarSphere)}
                     maxDropdownHeight={400}
                     renderOption={statRenderOption}
                     data={[
-                      { value: Stats.HP_P, label: t($ => $.Stats[Stats.HP_P], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.ATK_P, label: t($ => $.Stats[Stats.ATK_P], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.DEF_P, label: t($ => $.Stats[Stats.DEF_P], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.Physical_DMG, label: t($ => $.Stats[Stats.Physical_DMG], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.Fire_DMG, label: t($ => $.Stats[Stats.Fire_DMG], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.Ice_DMG, label: t($ => $.Stats[Stats.Ice_DMG], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.Lightning_DMG, label: t($ => $.Stats[Stats.Lightning_DMG], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.Wind_DMG, label: t($ => $.Stats[Stats.Wind_DMG], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.Quantum_DMG, label: t($ => $.Stats[Stats.Quantum_DMG], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.Imaginary_DMG, label: t($ => $.Stats[Stats.Imaginary_DMG], {
-                        ns: "common"
-                      }) },
+                      { value: Stats.HP_P, label: tCommon(($) => $.Stats[Stats.HP_P]) },
+                      { value: Stats.ATK_P, label: tCommon(($) => $.Stats[Stats.ATK_P]) },
+                      { value: Stats.DEF_P, label: tCommon(($) => $.Stats[Stats.DEF_P]) },
+                      { value: Stats.Physical_DMG, label: tCommon(($) => $.Stats[Stats.Physical_DMG]) },
+                      { value: Stats.Fire_DMG, label: tCommon(($) => $.Stats[Stats.Fire_DMG]) },
+                      { value: Stats.Ice_DMG, label: tCommon(($) => $.Stats[Stats.Ice_DMG]) },
+                      { value: Stats.Lightning_DMG, label: tCommon(($) => $.Stats[Stats.Lightning_DMG]) },
+                      { value: Stats.Wind_DMG, label: tCommon(($) => $.Stats[Stats.Wind_DMG]) },
+                      { value: Stats.Quantum_DMG, label: tCommon(($) => $.Stats[Stats.Quantum_DMG]) },
+                      { value: Stats.Imaginary_DMG, label: tCommon(($) => $.Stats[Stats.Imaginary_DMG]) },
                     ]}
                     {...scoringAlgorithmForm.getInputProps(`parts.${Parts.PlanarSphere}`)}
                   />
@@ -359,34 +303,20 @@ function ScoringModalContent({ close }: { close: () => void }) {
 
                 <Flex direction='column' gap={1}>
                   <div className={classes.partLabel}>
-                    {t($ => $.Parts.LinkRope, {
-                      ns: "common"
-                    })}
+                    {tCommon(($) => $.Parts.LinkRope)}
                   </div>
                   <MultiSelect
                     className={classes.partMultiSelect}
                     clearable
                     style={{ width: selectWidth }}
-                    placeholder={t($ => $.Parts.LinkRope, {
-                      ns: "common"
-                    })}
+                    placeholder={tCommon(($) => $.Parts.LinkRope)}
                     renderOption={statRenderOption}
                     data={[
-                      { value: Stats.HP_P, label: t($ => $.Stats[Stats.HP_P], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.ATK_P, label: t($ => $.Stats[Stats.ATK_P], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.DEF_P, label: t($ => $.Stats[Stats.DEF_P], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.BE, label: t($ => $.Stats[Stats.BE], {
-                        ns: "common"
-                      }) },
-                      { value: Stats.ERR, label: t($ => $.Stats[Stats.ERR], {
-                        ns: "common"
-                      }) },
+                      { value: Stats.HP_P, label: tCommon(($) => $.Stats[Stats.HP_P]) },
+                      { value: Stats.ATK_P, label: tCommon(($) => $.Stats[Stats.ATK_P]) },
+                      { value: Stats.DEF_P, label: tCommon(($) => $.Stats[Stats.DEF_P]) },
+                      { value: Stats.BE, label: tCommon(($) => $.Stats[Stats.BE]) },
+                      { value: Stats.ERR, label: tCommon(($) => $.Stats[Stats.ERR]) },
                     ]}
                     {...scoringAlgorithmForm.getInputProps(`parts.${Parts.LinkRope}`)}
                   />
@@ -426,9 +356,7 @@ function ScoringModalContent({ close }: { close: () => void }) {
       </div>
       <Flex justify='flex-end' gap={8} className={classes.footerActions}>
         <Button key='back' variant='default' onClick={close}>
-          {t($ => $.Cancel, {
-            ns: "common"
-          }) /* Cancel */}
+          {tCommon(($) => $.Cancel) /* Cancel */}
         </Button>
         <Button key='default' variant='default' onClick={handleResetDefault}>
           {t($ => $.Scoring.Footer.Reset) /* Reset to default */}

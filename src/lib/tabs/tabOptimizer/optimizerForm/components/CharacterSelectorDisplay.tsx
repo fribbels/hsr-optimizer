@@ -59,7 +59,8 @@ export function handleResultSortSelectChange(val: SortOptionKey | null) {
 }
 
 export function CharacterSelectorDisplay() {
-  const { t } = useTranslation(['optimizerTab', 'common'])
+  const { t } = useTranslation('optimizerTab')
+  const { t: tCommon } = useTranslation('common')
   const { t: tGameData } = useTranslation('gameData')
   const optimizerTabFocusCharacter = useOptimizerDisplayStore((s) => s.focusCharacterId)
 
@@ -92,22 +93,16 @@ export function CharacterSelectorDisplay() {
   const eidolonOptions = useMemo(() =>
     Array.from({ length: 7 }, (_, i) => ({
       value: i,
-      label: t(($) => $.EidolonNShort, {
-        ns: 'common',
-        eidolon: i,
-      }),
-    })), [t])
+      label: tCommon(($) => $.EidolonNShort, { eidolon: i }),
+    })), [tCommon])
 
   const superimpositionOptions = useMemo(
     () =>
       Array.from({ length: 5 }, (_, i) => ({
         value: i + 1,
-        label: t(($) => $.SuperimpositionNShort, {
-          ns: 'common',
-          superimposition: i + 1,
-        }),
+        label: tCommon(($) => $.SuperimpositionNShort, { superimposition: i + 1 }),
       })),
-    [t],
+    [tCommon],
   )
 
   const resultLimitOptions = useMemo(() =>

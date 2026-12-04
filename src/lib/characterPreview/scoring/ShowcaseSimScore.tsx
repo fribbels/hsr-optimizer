@@ -165,10 +165,12 @@ const CharacterPreviewScoringTeammate = memo(function CharacterPreviewScoringTea
   readonly?: boolean,
   configType?: ScoringConfigType,
 }) {
-  const { t } = useTranslation(['charactersTab', 'modals', 'common'])
+  const { t } = useTranslation('common')
 
   const teammate = simulationMetadata.teammates[index] as SimulationMetadata['teammates'][number] | undefined
   const iconSize = 64
+  const eidolonLabel = t(($) => $.EidolonNShort, { eidolon: teammate?.characterEidolon ?? 0 })
+  const exSuffix = hasExEidolon(teammate?.characterEx, ExEidolon.EX1) ? ' EX1' : ''
 
   return (
     <div
@@ -191,8 +193,7 @@ const CharacterPreviewScoringTeammate = memo(function CharacterPreviewScoringTea
           />
 
           <OverlayText
-            text={`${t($ => $.EidolonNShort, { eidolon: teammate?.characterEidolon ?? 0, ns: 'common' })}${hasExEidolon(teammate?.characterEx, ExEidolon.EX1) ? ' EX1' : ''
-              }`}
+            text={`${eidolonLabel}${exSuffix}`}
             top={-12}
           />
         </div>
@@ -215,10 +216,7 @@ const CharacterPreviewScoringTeammate = memo(function CharacterPreviewScoringTea
           )}
 
           <OverlayText
-            text={t($ => $.SuperimpositionNShort, {
-              ns: "common",
-              superimposition: teammate?.lightConeSuperimposition ?? 0
-            })}
+            text={t(($) => $.SuperimpositionNShort, { superimposition: teammate?.lightConeSuperimposition ?? 0 })}
             top={-18}
           />
         </div>
@@ -332,7 +330,7 @@ const ShowcaseTeamSelectPanel = memo(function ShowcaseTeamSelectPanel({
   onSync: () => void,
   onTeamChange: (team: TeamSelection) => void,
 }) {
-  const { t } = useTranslation(['charactersTab', 'modals', 'common'])
+  const { t } = useTranslation('modals', { keyPrefix: 'ScoreFooter' })
 
   const tabsDisplay = (
     <SegmentedControl
@@ -347,9 +345,7 @@ const ShowcaseTeamSelectPanel = memo(function ShowcaseTeamSelectPanel({
             content: (
               <div className={styles.settingsModalContent}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <HeaderText>{t($ => $.ScoreFooter.ModalTitle, {
-                    ns: "modals"
-                  }) /* Combat sim scoring settings */}</HeaderText>
+                  <HeaderText>{t(($) => $.ModalTitle) /* Combat sim scoring settings */}</HeaderText>
                   <Button
                     leftSection={<IconRefresh size={16} />}
                     onClick={() => {
@@ -357,14 +353,10 @@ const ShowcaseTeamSelectPanel = memo(function ShowcaseTeamSelectPanel({
                       SaveState.delayedSave()
                       if (teamSelection !== DEFAULT_TEAM) onTeamChange(DEFAULT_TEAM)
 
-                      Message.success(t($ => $.ScoreFooter.ResetSuccessMsg, {
-                        ns: "modals"
-                      }) /* Reset to default teams */)
+                      Message.success(t(($) => $.ResetSuccessMsg) /* Reset to default teams */)
                     }}
                   >
-                    {t($ => $.ScoreFooter.ResetButtonText, {
-                      ns: "modals"
-                    }) /* Reset custom team to default */}
+                    {t(($) => $.ResetButtonText) /* Reset custom team to default */}
                   </Button>
                   <Button
                     leftSection={<IconArrowsExchange size={16} />}
@@ -373,14 +365,10 @@ const ShowcaseTeamSelectPanel = memo(function ShowcaseTeamSelectPanel({
                       SaveState.delayedSave()
                       if (teamSelection !== CUSTOM_TEAM) onTeamChange(CUSTOM_TEAM)
 
-                      Message.success(t($ => $.ScoreFooter.SyncSuccessMsg, {
-                        ns: "modals"
-                      }) /* Synced teammates */)
+                      Message.success(t(($) => $.SyncSuccessMsg) /* Synced teammates */)
                     }}
                   >
-                    {t($ => $.ScoreFooter.SyncButtonText, {
-                      ns: "modals"
-                    }) /* Sync imported eidolons / light cones */}
+                    {t(($) => $.SyncButtonText) /* Sync imported eidolons / light cones */}
                   </Button>
                 </div>
               </div>
@@ -397,9 +385,7 @@ const ShowcaseTeamSelectPanel = memo(function ShowcaseTeamSelectPanel({
           value: DEFAULT_TEAM,
           label: (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              {t($ => $.ScoreFooter.TeamOptions.Default, {
-                ns: "modals"
-              }) /* Default */}
+              {t(($) => $.TeamOptions.Default) /* Default */}
             </div>
           ),
         },
@@ -415,9 +401,7 @@ const ShowcaseTeamSelectPanel = memo(function ShowcaseTeamSelectPanel({
           value: CUSTOM_TEAM,
           label: (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-              {t($ => $.ScoreFooter.TeamOptions.Custom, {
-                ns: "modals"
-              }) /* Custom */}
+              {t(($) => $.TeamOptions.Custom) /* Custom */}
             </div>
           ),
         },

@@ -69,7 +69,8 @@ enum Stages {
 }
 
 export function ScannerImportSubmenu() {
-  const { t } = useTranslation(['importSaveTab', 'common'])
+  const { t } = useTranslation('importSaveTab')
+  const { t: tCommon } = useTranslation('common')
   const [currentStage, setCurrentStage] = useState<Stages>(Stages.LOAD_FILE)
   const [currentRelics, setCurrentRelics] = useState<Relic[] | undefined>([])
   const [currentCharacters, setCurrentCharacters] = useState<ParsedCharacter[] | undefined>([])
@@ -493,11 +494,7 @@ export function ScannerImportSubmenu() {
               modals.openConfirmModal({
                 title: t($ => $.Import.Stage2.CharactersImport.WarningTitle),
                 children: t($ => $.Import.Stage2.CharactersImport.WarningDescription),
-                labels: { confirm: t($ => $.Yes, {
-                  ns: "common"
-                }), cancel: t($ => $.Cancel, {
-                  ns: "common"
-                }) },
+                labels: { confirm: tCommon(($) => $.Yes), cancel: tCommon(($) => $.Cancel) },
                 centered: true,
                 onConfirm: mergeCharactersConfirmed,
               })}

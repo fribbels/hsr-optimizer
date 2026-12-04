@@ -4,7 +4,7 @@ import {
   Menu,
 } from '@mantine/core'
 import { IconChevronDown } from '@tabler/icons-react'
-import i18next from 'i18next'
+import type { TFunction } from 'i18next'
 import {
   COMPUTE_ENGINE_CPU,
   COMPUTE_ENGINE_GPU_EXPERIMENTAL,
@@ -21,14 +21,12 @@ import { useTranslation } from 'react-i18next'
 
 type GpuOption = { label: ReactElement, key: ComputeEngine }
 
-function getGpuOptions(computeEngine: ComputeEngine): GpuOption[] {
+function getGpuOptions(computeEngine: ComputeEngine, t: TFunction<'optimizerTab', 'Sidebar.GPUOptions'>): GpuOption[] {
   return [
     {
       label: (
         <div style={{ width: '100%', fontWeight: computeEngine === COMPUTE_ENGINE_GPU_EXPERIMENTAL ? 'bold' : '' }}>
-          {i18next.t($ => $.Sidebar.GPUOptions.Experimental, {
-            ns: "optimizerTab"
-          })}
+          {t(($) => $.Experimental)}
           {/* GPU acceleration enabled (experimental) */}
         </div>
       ),
@@ -37,9 +35,7 @@ function getGpuOptions(computeEngine: ComputeEngine): GpuOption[] {
     {
       label: (
         <div style={{ width: '100%', fontWeight: computeEngine === COMPUTE_ENGINE_GPU_STABLE ? 'bold' : '' }}>
-          {i18next.t($ => $.Sidebar.GPUOptions.Stable, {
-            ns: "optimizerTab"
-          })}
+          {t(($) => $.Stable)}
           {/* GPU acceleration enabled (stable) */}
         </div>
       ),
@@ -48,9 +44,7 @@ function getGpuOptions(computeEngine: ComputeEngine): GpuOption[] {
     {
       label: (
         <div style={{ width: '100%', fontWeight: computeEngine === COMPUTE_ENGINE_CPU ? 'bold' : '' }}>
-          {i18next.t($ => $.Sidebar.GPUOptions.CPU, {
-            ns: "optimizerTab"
-          })}
+          {t(($) => $.CPU)}
           {/* CPU only */}
         </div>
       ),
@@ -99,7 +93,7 @@ export function ComputeEngineSelect() {
         </Button>
       </Menu.Target>
       <Menu.Dropdown>
-        {getGpuOptions(computeEngine).map((option) => (
+        {getGpuOptions(computeEngine, t).map((option) => (
           <Menu.Item key={option.key} onClick={() => handleGpuOptionClick(option.key)}>
             {option.label}
           </Menu.Item>

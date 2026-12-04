@@ -86,7 +86,9 @@ function BuildsModalContent() {
     useCallback((s) => characterId ? s.charactersById[characterId] ?? null : null, [characterId]),
   )
 
-  const { t } = useTranslation(['modals', 'gameData', 'common'])
+  const { t } = useTranslation('modals')
+  const { t: tCharacters } = useTranslation('gameData', { keyPrefix: 'Characters' })
+  const { t: tCommon } = useTranslation('common')
   const [selectedBuild, setSelectedBuild] = useState<string | null>(null)
   const confirm = useConfirmAction()
   const { activeAction: activeScreenshotAction, trigger: screenshot } = useScreenshotAction('buildPreview')
@@ -114,9 +116,7 @@ function BuildsModalContent() {
   }, [closeOverlay])
 
   const handleDeleteAllBuilds = async () => {
-    const characterName = t($ => $.Characters[character.id].Name, {
-      ns: "gameData"
-    })
+    const characterName = tCharacters(($) => $[character.id].Name)
     const result = await confirm(t($ => $.Builds.ConfirmDelete.DeleteAll))
     if (result) {
       setSelectedBuild(null)
@@ -170,9 +170,7 @@ function BuildsModalContent() {
       return
     }
     const charId = character.id
-    screenshot(action, `${t($ => $.Characters[charId].LongName, {
-      ns: "gameData"
-    })}_${selectedBuild}`)
+    screenshot(action, `${tCharacters(($) => $[charId].LongName)}_${selectedBuild}`)
   }
 
   const build = selectedBuild !== null
@@ -216,9 +214,7 @@ function BuildsModalContent() {
           {t($ => $.Builds.DeleteAll)}
         </Button>
         <Button key='back' variant='default' onClick={handleCancel}>
-          {t($ => $.Cancel, {
-            ns: "common"
-          })}
+          {tCommon(($) => $.Cancel)}
         </Button>
       </Flex>
     </>

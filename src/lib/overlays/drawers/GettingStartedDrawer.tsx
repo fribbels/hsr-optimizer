@@ -18,7 +18,8 @@ import { useTranslation } from 'react-i18next'
 import { type HsrOptimizerSaveFormat } from 'types/store'
 
 export function GettingStartedDrawer() {
-  const { t } = useTranslation(['getStartedTab', 'common'])
+  const { t } = useTranslation('getStartedTab')
+  const { t: tCommon } = useTranslation('common')
 
   const { close: closeBeginnerDrawer, isOpen: isOpenBeginnerDrawer } = useOpenClose(OpenCloseIDs.GETTING_STARTED_DRAWER)
 
@@ -50,19 +51,13 @@ export function GettingStartedDrawer() {
             style={{ width: 200 }}
             onClick={() =>
               modals.openConfirmModal({
-                title: t($ => $.Confirm, {
-                  ns: "common"
-                }),
+                title: tCommon(($) => $.Confirm),
                 children: (
                   <Flex style={{ whiteSpace: 'preserve-breaks', textAlign: 'center' }}>
                     {t($ => $.TryOut.description)}
                   </Flex>
                 ),
-                labels: { confirm: t($ => $.Yes, {
-                  ns: "common"
-                }), cancel: t($ => $.Cancel, {
-                  ns: "common"
-                }) },
+                labels: { confirm: tCommon(($) => $.Yes), cancel: tCommon(($) => $.Cancel) },
                 centered: true,
                 onConfirm: tryItOutClicked,
               })}

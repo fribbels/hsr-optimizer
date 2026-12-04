@@ -70,7 +70,9 @@ export function RelicModalContent() {
   const config = useRelicModalStore((s) => s.config)!
   const closeOverlay = useRelicModalStore((s) => s.closeOverlay)
 
-  const { t } = useTranslation(['modals', 'common', 'gameData'])
+  const { t } = useTranslation('modals')
+  const { t: tCommon } = useTranslation('common')
+  const { t: tRelicSets } = useTranslation('gameData', { keyPrefix: 'RelicSets' })
   const { t: tCharacters } = useTranslation('gameData', { keyPrefix: 'Characters' })
 
   const characters = useCharacterStore((s) => s.characters)
@@ -107,25 +109,21 @@ export function RelicModalContent() {
     return Object.entries(SetsRelics)
       .filter((x) => !UnreleasedSets[x[1]])
       .map((entry) => ({
-        label: t($ => $.RelicSets[setToId[entry[1]]].Name, {
-          ns: "gameData"
-        }),
+        label: tRelicSets(($) => $[setToId[entry[1]]].Name),
         value: entry[1],
         icon: Assets.getSetImage(entry[1]),
       }));
-  }, [t])
+  }, [tRelicSets])
 
   const planarOptions: SearchableComboboxOption[] = useMemo(() => {
     return Object.entries(SetsOrnaments)
       .filter((x) => !UnreleasedSets[x[1]])
       .map((entry) => ({
-        label: t($ => $.RelicSets[setToId[entry[1]]].Name, {
-          ns: "gameData"
-        }),
+        label: tRelicSets(($) => $[setToId[entry[1]]].Name),
         value: entry[1],
         icon: Assets.getSetImage(entry[1]),
       }));
-  }, [t])
+  }, [tRelicSets])
 
   function getSetOptions(part?: Parts) {
     if (!part) return relicOptions.concat(planarOptions)
@@ -309,14 +307,10 @@ export function RelicModalContent() {
 
         <Flex gap={10} style={{ width: 180 }}>
           <Button variant='default' onClick={handleCancel} style={{ flex: 1 }}>
-            {t($ => $.Cancel, {
-              ns: "common"
-            })}
+            {tCommon(($) => $.Cancel)}
           </Button>
           <Button onClick={handleOk} style={{ flex: 1 }}>
-            {t($ => $.Submit, {
-              ns: "common"
-            })}
+            {tCommon(($) => $.Submit)}
           </Button>
         </Flex>
       </Flex>

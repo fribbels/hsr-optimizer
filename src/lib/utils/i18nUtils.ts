@@ -171,6 +171,10 @@ export function renderThousandsK(n: number, precision: number = 0) {
   return `${sign}${whole}.${fraction}${suffix}`
 }
 
+export function tNs<Ns extends Namespace, Prefix extends KeyPrefix<Ns> = undefined>(ns: Ns, keyPrefix?: Prefix) {
+  return i18next.getFixedT<Ns, Prefix, Ns>(null, ns, keyPrefix)
+}
+
 const getEmptyT = <
   Ns extends Namespace | null = DefaultNamespace,
   TKPrefix extends KeyPrefix<ActualNs> = undefined,

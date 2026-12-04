@@ -1,17 +1,13 @@
-import type { SelectorParam } from 'i18next'
-import { type Namespaces } from 'lib/i18n/i18n'
+import type { TFunction } from 'i18next'
 import { OutputTag } from 'lib/optimization/engine/config/tag'
 import type Resources from 'types/resources'
 
-interface NamespacedStatLabel<Ns extends Namespaces> {
-  ns: Ns
-  selector: SelectorParam<Ns>
-  args?: Record<string, string>
+type StatLabelTranslators = {
+  common: TFunction<'common'>,
+  stats: TFunction<'optimizerTab', 'ExpandedDataPanel.BuffsAnalysisDisplay.Stats'>,
 }
 
-export type StatLabel =
-  | NamespacedStatLabel<'common'>
-  | NamespacedStatLabel<'optimizerTab'>
+export type StatLabel = (t: StatLabelTranslators) => string
 
 export interface StatConfigEntry {
   hit?: boolean
@@ -21,45 +17,27 @@ export interface StatConfigEntry {
   label: StatLabel
 }
 
-const createI18nKey = <Ns extends Namespaces, K extends string>(
-  ns: Ns,
-  selector: (value: K) => SelectorParam<Ns>,
-  argName?: string,
-) =>
-(value: K): NamespacedStatLabel<Ns> =>
-  argName
-    ? { ns, selector: selector(value), args: { [argName]: value } }
-    : { ns, selector: selector(value) }
+type StatTranslations = Resources['optimizerTab']['ExpandedDataPanel']['BuffsAnalysisDisplay']['Stats']
 
-type Prefixed = Resources['optimizerTab']['ExpandedDataPanel']['BuffsAnalysisDisplay']['Stats']
+function commonReadableStat(stat: keyof Resources['common']['ReadableStats']): StatLabel {
+  return ({ common }) => common(($) => $.ReadableStats[stat])
+}
 
-const commonReadableStat = createI18nKey(
-  'common',
-  (value: keyof Resources['common']['ReadableStats']) =>
-    ($: Parameters<SelectorParam<'common'>>[0]): string => $.ReadableStats[value],
-)
-const optimizerTabMisc = createI18nKey(
-  'optimizerTab',
-  (value: keyof Prefixed['Misc']) =>
-    ($: Parameters<SelectorParam<'optimizerTab'>>[0]): string => $.ExpandedDataPanel.BuffsAnalysisDisplay.Stats.Misc[value],
-)
-const optimizerTabCompositeSuffix = createI18nKey(
-  'optimizerTab',
-  (value: keyof Prefixed['CompositeLabels']['Suffix']) =>
-    ($: Parameters<SelectorParam<'optimizerTab'>>[0]): string => $.ExpandedDataPanel.BuffsAnalysisDisplay.Stats.CompositeLabels.Suffix[value],
-)
-const optimizerTabUnconvertible = createI18nKey(
-  'optimizerTab',
-  (_value: keyof Resources['common']['Stats']) =>
-    ($: Parameters<SelectorParam<'optimizerTab'>>[0]): string => $.ExpandedDataPanel.BuffsAnalysisDisplay.Stats.Unconvertible,
-  'stat',
-)
-const optimizerTabDmgBoost = createI18nKey(
-  'optimizerTab',
-  (_value: keyof Resources['gameData']['Elements']) =>
-    ($: Parameters<SelectorParam<'optimizerTab'>>[0]): string => $.ExpandedDataPanel.BuffsAnalysisDisplay.Stats.ElementalDmgBoost,
-  'element',
-)
+function optimizerTabMisc(stat: keyof StatTranslations['Misc']): StatLabel {
+  return ({ stats }) => stats(($) => $.Misc[stat])
+}
+
+function optimizerTabCompositeSuffix(stat: keyof StatTranslations['CompositeLabels']['Suffix']): StatLabel {
+  return ({ stats }) => stats(($) => $.CompositeLabels.Suffix[stat])
+}
+
+function optimizerTabUnconvertible(stat: keyof Resources['common']['Stats']): StatLabel {
+  return ({ stats }) => stats(($) => $.Unconvertible, { stat })
+}
+
+function optimizerTabDmgBoost(element: keyof Resources['gameData']['Elements']): StatLabel {
+  return ({ stats }) => stats(($) => $.ElementalDmgBoost, { element })
+}
 
 export function getBoostLabel(outputTags?: OutputTag): StatLabel {
   if (outputTags === OutputTag.SHIELD) return optimizerTabMisc('Shield boost')

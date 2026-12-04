@@ -1,4 +1,3 @@
-import i18next from 'i18next'
 import { DAMAGE_TAG_ENTRIES } from 'lib/characterPreview/buffsAnalysis/abilityColors'
 import {
   PILL_SIZE,
@@ -14,7 +13,10 @@ import {
   getBoostLabel,
   newStatsConfig,
 } from 'lib/optimization/engine/config/statsConfig'
-import { currentLocale } from 'lib/utils/i18nUtils'
+import {
+  currentLocale,
+  tNs,
+} from 'lib/utils/i18nUtils'
 import { precisionRound } from 'lib/utils/mathUtils'
 import type { ReactElement } from 'react'
 import type {
@@ -70,33 +72,14 @@ export function translatedBuffLabel(buff: Buff): string {
   return translatedLabel(buff.stat, buff.memo)
 }
 
-export function labelToString(label: StatLabel, isMemo = false) {
-  if (typeof label === 'string') {
-    return isMemo ? i18next.t($ => $.MemospriteLabel, {
-      label
-    }) : label;
-  }
+const statLabelTranslators = {
+  common: tNs('common'),
+  stats: tNs('optimizerTab', 'ExpandedDataPanel.BuffsAnalysisDisplay.Stats'),
+}
 
-  const finalLabel = (() => {
-    switch (label.ns) {
-      case 'common': {
-        return i18next.t($ => label.selector($), {
-          ...label.args,
-          ns: label.ns
-        })
-      }
-      case 'optimizerTab': {
-        return i18next.t($ => label.selector($), {
-          ...label.args,
-          ns: label.ns
-        })
-      }
-      default: return null as never
-    }
-  })()
-  return isMemo ? i18next.t($ => $.MemospriteLabel, {
-    label: finalLabel
-  }) : finalLabel;
+function labelToString(label: StatLabel, isMemo = false): string {
+  const text = label(statLabelTranslators)
+  return isMemo ? statLabelTranslators.common(($) => $.MemospriteLabel, { label: text }) : text
 }
 
 export function formatBuffValue(value: number, percent: boolean): string {

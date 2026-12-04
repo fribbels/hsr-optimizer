@@ -6,6 +6,7 @@ import {
   PreFilterCollector,
   type PreFilterSurvivor,
 } from 'leaderboard/ingest/preFilter'
+import { extractProfileTeammateLightCones } from 'leaderboard/ingest/profileTeammateLightCones'
 import type { LeaderboardExportInput } from 'leaderboard/shared/exportResolution'
 import { logPhaseMemory } from 'leaderboard/shared/metrics'
 import { readGzipLines } from 'leaderboard/shared/nodeFacade'
@@ -133,6 +134,7 @@ async function readSurvivors(
       uid,
       fetchedAt: result.fetchedAt,
       payloadHash: result.payloadHash,
+      teammateLightCones: extractProfileTeammateLightCones(result.characters),
       characters: survivorsByUid.get(uid)!.map((survivor) => ({
         unconverted: result.characters[survivor.characterIndex].unconverted,
         minified: result.characters[survivor.characterIndex].minified,

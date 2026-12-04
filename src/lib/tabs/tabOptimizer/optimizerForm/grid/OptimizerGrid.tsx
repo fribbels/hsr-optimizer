@@ -45,6 +45,7 @@ import {
   useRef,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { UniqueAbilityOwner } from 'types/uniqueAbility'
 
 const defaultHiddenColumns = [
   SortOption.OHB,
@@ -117,11 +118,20 @@ export function OptimizerGrid() {
         const { buffStat } = action
         const isPercentBuff = buffStat != null && !isFlatStat(buffStat)
 
+        let headerName: string
+        if (buffStat != null) {
+          headerName = `${getAKeyName(buffStat)}\nBUFF`
+        } else if (action.actionType === AbilityKind.UNIQUE) {
+          headerName = t(($) => $.Headers.Basic.UNIQUE[context.characterId as UniqueAbilityOwner], {
+            defaultValue: t(($) => $.Headers.Basic.UNIQUE.Default),
+          })
+        } else {
+          headerName = t(`Headers.Basic.${action.actionType}` as any) as string
+        }
+
         columnDefinitions.push({
           field: action.actionName as any,
-          headerName: buffStat != null
-            ? `${getAKeyName(buffStat)}\nBUFF`
-            : t(`Headers.Basic.${action.actionType}` as any) as string,
+          headerName,
           valueFormatter: isPercentBuff ? Renderer.x100Tenths : Renderer.floor,
           cellStyle: Gradient.getOptimizerColumnGradient,
           minWidth: DIGITS_5,

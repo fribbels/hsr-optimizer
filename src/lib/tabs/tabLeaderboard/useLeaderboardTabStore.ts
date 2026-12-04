@@ -3,6 +3,7 @@ import {
   LEADERBOARD_FILTER_ALL,
   type LeaderboardEidolonFilter,
 } from 'leaderboard/shared/eidolonConfig'
+import { PUBLIC_TOP_N } from 'leaderboard/shared/publicBoardLimits'
 import type {
   PublicCharacterData,
   PublicTeamMeta,
@@ -11,7 +12,10 @@ import type { TimelineEvent } from 'leaderboard/timeline/timelineTypes'
 import type { PreviewRelics } from 'lib/characterPreview/characterPreviewController'
 import type { InjectedScoreData } from 'lib/characterPreview/characterPreviewTypes'
 import { createTabAwareStore } from 'lib/stores/infrastructure/createTabAwareStore'
-import { type LeaderboardEntry } from 'lib/tabs/tabLeaderboard/leaderboardTabTypes'
+import {
+  type LeaderboardEntry,
+  LeaderboardExFilter,
+} from 'lib/tabs/tabLeaderboard/leaderboardTabTypes'
 import type { ShowcaseTabCharacter } from 'lib/tabs/tabShowcase/showcaseTabTypes'
 import type { CharacterId } from 'types/character'
 
@@ -26,8 +30,11 @@ export interface LeaderboardTabState {
   activeConfigType: LeaderboardConfigType | null
   activeTeamId: string
   filterCharacterEidolon: LeaderboardEidolonFilter
+  filterCharacterEx: LeaderboardExFilter
 
   characterData: PublicCharacterData | null
+  // Depth every board was searched to
+  topNPublic: number
 
   visibleEntries: LeaderboardEntry[]
   availableTeams: PublicTeamMeta[]
@@ -56,8 +63,10 @@ export const useLeaderboardTabStore = createTabAwareStore<LeaderboardTabState>((
   activeConfigType: null,
   activeTeamId: LEADERBOARD_FILTER_ALL,
   filterCharacterEidolon: LEADERBOARD_FILTER_ALL,
+  filterCharacterEx: LeaderboardExFilter.All,
 
   characterData: null,
+  topNPublic: PUBLIC_TOP_N,
 
   visibleEntries: [],
   availableTeams: [],

@@ -4,9 +4,10 @@ import type { TurnAbilityName } from 'lib/optimization/rotation/turnAbilityConfi
 import type { SortOption } from 'lib/optimization/sortOptions'
 import type { SimulationRequest } from 'lib/simulations/statSimulationTypes'
 import type { SetFilters } from 'lib/stores/optimizerForm/setFilterTypes'
-import type {
-  CharacterId,
-  Eidolon,
+import {
+  type CharacterId,
+  type Eidolon,
+  type ExFlags,
 } from 'types/character'
 import type { ConditionalValueMap } from 'types/conditionals'
 import type {
@@ -35,6 +36,7 @@ export type StatSimType = 'benchmarks' | 'substatRolls'
 export type TeammateState = {
   characterId: CharacterId | undefined,
   characterEidolon: number,
+  characterEx: ExFlags,
   lightCone: LightConeId | undefined,
   lightConeSuperimposition: number,
   teamRelicSet: string | undefined,
@@ -136,6 +138,7 @@ export type OptimizerRequestState = {
   // ── Character & Light Cone ──
   characterId: CharacterId | undefined,
   characterEidolon: Eidolon,
+  characterEx: ExFlags,
   characterLevel: number,
   lightCone: LightConeId | undefined,
   lightConeLevel: number,

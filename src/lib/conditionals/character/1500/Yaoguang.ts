@@ -1,9 +1,12 @@
-import { HuohuoB1 } from 'lib/conditionals/character/1200/HuohuoB1'
-import { SparkleB1 } from 'lib/conditionals/character/1300/SparkleB1'
+import { AeonAha } from 'lib/conditionals/character/1500/AeonAha'
 import { Evanescia } from 'lib/conditionals/character/1500/Evanescia'
 import { Pearl } from 'lib/conditionals/character/1500/Pearl'
 import { Sparxie } from 'lib/conditionals/character/1500/Sparxie'
-import { TrailblazerElationStelle } from 'lib/conditionals/character/8000/TrailblazerElation'
+import {
+  CERTIFIED_BANGER_STACKS_MAX,
+  PUNCHLINE_STACKS_MAX,
+  TEAMMATE_CERTIFIED_BANGER_STACKS_MAX,
+} from 'lib/conditionals/conditionalConstants'
 import {
   AbilityEidolon,
   type Conditionals,
@@ -21,10 +24,7 @@ import {
   gpuDynamicStatConversion,
 } from 'lib/conditionals/evaluation/statConversion'
 import { HitDefinitionBuilder } from 'lib/conditionals/hitDefinitionBuilder'
-import { DanceDanceDance } from 'lib/conditionals/lightcone/4star/DanceDanceDance'
 import { DazzledByAFloweryWorld } from 'lib/conditionals/lightcone/5star/DazzledByAFloweryWorld'
-import { EarthlyEscapade } from 'lib/conditionals/lightcone/5star/EarthlyEscapade'
-import { NightOfFright } from 'lib/conditionals/lightcone/5star/NightOfFright'
 import { WhenSheDecidedToSee } from 'lib/conditionals/lightcone/5star/WhenSheDecidedToSee'
 import {
   ConditionalActivation,
@@ -156,7 +156,7 @@ const conditionals: CharacterConditionalFunction = (e, withContent) => {
       text: t('Content.punchlineStacks.text'),
       content: t('Content.punchlineStacks.content'),
       min: 0,
-      max: 100,
+      max: PUNCHLINE_STACKS_MAX,
     },
     certifiedBangerStacks: {
       id: 'certifiedBangerStacks',
@@ -164,7 +164,7 @@ const conditionals: CharacterConditionalFunction = (e, withContent) => {
       text: t('Content.certifiedBangerStacks.text'),
       content: t('Content.certifiedBangerStacks.content'),
       min: 0,
-      max: 200,
+      max: CERTIFIED_BANGER_STACKS_MAX,
     },
     skillZoneActive: {
       id: 'skillZoneActive',
@@ -240,7 +240,7 @@ const conditionals: CharacterConditionalFunction = (e, withContent) => {
       text: t('TeammateContent.teammateCertifiedBangerStacks.text'),
       content: t('TeammateContent.teammateCertifiedBangerStacks.content'),
       min: 0,
-      max: 200,
+      max: TEAMMATE_CERTIFIED_BANGER_STACKS_MAX,
     },
     skillZoneActive: content.skillZoneActive,
     teammateElationValue: {
@@ -553,10 +553,10 @@ const simulation = (): SimulationMetadata => ({
       lightConeSuperimposition: 1,
     },
     {
-      characterId: TrailblazerElationStelle.id,
-      lightCone: TrailblazerElationStelle.defaultLightCone,
-      characterEidolon: 6,
-      lightConeSuperimposition: 5,
+      characterId: AeonAha.id,
+      lightCone: AeonAha.defaultLightCone,
+      characterEidolon: 0,
+      lightConeSuperimposition: 1,
     },
     {
       characterId: Pearl.id,
@@ -570,8 +570,8 @@ const simulation = (): SimulationMetadata => ({
       deprioritizeBuffs: true,
       teammates: [
         { characterId: Sparxie.id, lightCones: [DazzledByAFloweryWorld.id] },
-        { characterId: SparkleB1.id, lightCones: [EarthlyEscapade.id, DanceDanceDance.id] },
-        { characterId: HuohuoB1.id, lightCones: [NightOfFright.id] },
+        { characterId: AeonAha.id, lightCones: [AeonAha.defaultLightCone] },
+        { characterId: Pearl.id, lightCones: [Pearl.defaultLightCone] },
       ],
     },
   ],

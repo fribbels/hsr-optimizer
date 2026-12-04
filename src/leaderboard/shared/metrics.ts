@@ -1,8 +1,17 @@
+import { memoryUsageBytes } from 'leaderboard/shared/nodeFacade'
 import type {
   LeaderboardBuildScoreCacheStats,
   LeaderboardMetrics,
   LeaderboardMetricsSnapshot,
 } from 'leaderboard/shared/types'
+
+const BYTES_PER_MB = 1024 * 1024
+
+export function logPhaseMemory(phase: string): void {
+  const { rss, heapUsed, arrayBuffers } = memoryUsageBytes()
+  const mb = (bytes: number) => (bytes / BYTES_PER_MB).toFixed(0)
+  console.log(`[mem] after ${phase}: rss ${mb(rss)}MB, heap ${mb(heapUsed)}MB, arrayBuffers ${mb(arrayBuffers)}MB`)
+}
 
 function buildTaggedKey(name: string, tags?: Record<string, string>): string {
   if (!tags || Object.keys(tags).length === 0) return name
@@ -97,9 +106,9 @@ export class ScoringProgressTracker {
       : 0
     console.log(
       `--- [${this.completedCharacters}/${this.totalCharacters} characters] `
-      + `${this.candidatesScored} scored, ${this.candidatesSaved} saved `
-      + `(${pct}% of ${this.totalCandidates}) `
-      + `${this.convergedCount} converged, ${elapsedS}s`,
+        + `${this.candidatesScored} scored, ${this.candidatesSaved} saved `
+        + `(${pct}% of ${this.totalCandidates}) `
+        + `${this.convergedCount} converged, ${elapsedS}s`,
     )
   }
 }
@@ -121,7 +130,9 @@ export class BatchCacheTracker {
     const cacheTotal = this.cacheHits + this.cacheMisses
     const hitRate = cacheTotal > 0 ? `${(100 * this.cacheHits / cacheTotal).toFixed(1)}%` : '-'
     const prefix = this.label ? `[${this.label}] ` : ''
-    console.log(`${prefix}[${this.completedRuns} runs] [${profileIndex + 1}/${this.totalProfiles} profiles] [cache: ${hitRate} hit, ${this.cacheHits}/${cacheTotal}]`)
+    console.log(
+      `${prefix}[${this.completedRuns} runs] [${profileIndex + 1}/${this.totalProfiles} profiles] [cache: ${hitRate} hit, ${this.cacheHits}/${cacheTotal}]`,
+    )
   }
 }
 

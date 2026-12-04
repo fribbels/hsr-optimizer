@@ -5,18 +5,19 @@ import type { StatKeyValue } from 'lib/optimization/engine/config/keys'
 import type { CharacterId } from 'types/character'
 
 // Semver defined optimizer version
-export const CURRENT_OPTIMIZER_VERSION = 'v4.7.3'
+export const CURRENT_OPTIMIZER_VERSION = 'v4.8.1'
 
 // Represents the beta data content version, used for display but not for update notifications
-export const CURRENT_DATA_VERSION = '4.7v3'
+export const CURRENT_DATA_VERSION = '4.8v4'
 
 // Controls downtime messaging
 export const SHOWCASE_DOWNTIME = false
 export const RELIQUARY_DOWNTIME = false
-export const DOWNTIME_VERSION: string = '4.6'
+export const DOWNTIME_VERSION: string = '4.7'
 
 export const CharacterAnnouncementMessages: Partial<Record<CharacterId, string>> = {
-  '1511': `${CURRENT_DATA_VERSION} beta - Numbers may change.`,
+  '1514': `${CURRENT_DATA_VERSION} beta - Numbers may change.`,
+  '1515': `${CURRENT_DATA_VERSION} beta - Numbers may change.`,
 }
 
 export const Stats = {

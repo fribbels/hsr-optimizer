@@ -7,8 +7,6 @@ import {
   TEXT_DIM,
   TEXT_PRIMARY,
 } from 'lib/characterPreview/buffsAnalysis/designContext'
-import type { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
-import { AbilityMeta } from 'lib/optimization/rotation/turnAbilityConfig'
 import type { RotationStepEntry } from 'lib/simulations/combatBuffsAnalysis'
 import {
   getAbilityLabel,
@@ -46,14 +44,12 @@ export function ActionSelector({ rotationSteps, selectedAction, onActionChange, 
 
   const uniqueAbilityName = getUniqueAbilityName(tGameData, id)
   const stepItems: ActionItem[] = rotationSteps.map((step, index) => {
-    const kind = step.actionType as AbilityKind
-    const label = AbilityMeta[kind]
-      ? getAbilityLabel(kind, t, uniqueAbilityName)
-      : step.actionType
+    const { actionType } = step
+    const label = getAbilityLabel(actionType, t, uniqueAbilityName)
 
     return {
       label: `${index + 1}. ${label}`,
-      color: ACTION_COLORS[step.actionType as AbilityKind] ?? ABILITY_COLORS.ALL,
+      color: ACTION_COLORS[actionType] ?? ABILITY_COLORS.ALL,
       isActive: selectedAction === index,
       onClick: () => onActionChange(index),
       index,

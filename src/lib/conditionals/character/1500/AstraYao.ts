@@ -310,25 +310,23 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
     },
     precomputeMutualEffectsContainer: (x: ComputedStatsContainer, action: OptimizerAction, context: OptimizerContext) => {
       const m = action.characterConditionals as Conditionals<typeof teammateContent>
-      const syncopationBoost = talentDmgPerStack * m.syncopationStacks
 
       // Ult vulnerability
       x.buff(StatKey.VULNERABILITY, m.ultZone ? ultVulnerability : 0, x.targets(TargetTag.FullTeam).source(SOURCE_ULT))
 
-      // Talent Basic DMG boost; E2 + Zone applies to all damage
-      if (e >= 2 && m.e2Buffs && m.ultZone) {
-        x.buff(
-          StatKey.BOOST,
-          syncopationBoost,
-          x.targets(TargetTag.FullTeam).source(SOURCE_TALENT),
-        )
-      } else {
-        x.buff(
-          StatKey.BOOST,
-          syncopationBoost,
-          x.targets(TargetTag.FullTeam).damageType(DamageTag.BASIC).source(SOURCE_TALENT),
-        )
-      }
+      // Talent Basic DMG boost
+      x.buff(
+        StatKey.BOOST,
+        talentDmgPerStack * m.syncopationStacks,
+        x.targets(TargetTag.FullTeam).damageType(DamageTag.BASIC).source(SOURCE_TALENT),
+      )
+
+      // E2 team CD per stack (+4%, max 40%)
+      x.buff(
+        StatKey.CD,
+        (e >= 2 && m.e2Buffs) ? Math.min(0.40, 0.04 * m.syncopationStacks) : 0,
+        x.targets(TargetTag.FullTeam).source(SOURCE_E2),
+      )
 
       // Trace team DMG boost (+40%)
       x.buff(

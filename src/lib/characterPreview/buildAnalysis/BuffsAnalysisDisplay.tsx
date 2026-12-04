@@ -41,7 +41,6 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type CharacterId } from 'types/character'
 import { type Form } from 'types/form'
 import type { OptimizerContext } from 'types/optimizer'
 
@@ -126,11 +125,7 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
 
   const statSummary = (
     <DeferCreate>
-      <StatSummaryTable
-        sums={statSums}
-        avatarSrc={summaryAvatarSrc}
-        id={context?.characterId ?? 'Default'}
-      />
+      <StatSummaryTable sums={statSums} avatarSrc={summaryAvatarSrc} />
     </DeferCreate>
   )
 
@@ -156,14 +151,14 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
     </>
   )
 
-  const buffsColumn = <GroupedLayout buffGroups={buffGroups} characterId={context?.characterId ?? 'Default'} />
+  const buffsColumn = <GroupedLayout buffGroups={buffGroups} />
 
   const actionSelector = rotationSteps && (
     <ActionSelector
       rotationSteps={rotationSteps}
       selectedAction={selectedAction}
       onActionChange={setSelectedAction}
-      id={context?.characterId ?? 'Default'}
+      id={context?.characterId}
     />
   )
 
@@ -175,12 +170,7 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
             ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_SPACING }}>
                 {actionSelector}
-                <FilterBar
-                  selectedFilter={selectedFilter}
-                  onFilterChange={toggleFilter}
-                  relevantTags={relevantTags}
-                  id={context?.characterId ?? 'Default'}
-                />
+                <FilterBar selectedFilter={selectedFilter} onFilterChange={toggleFilter} relevantTags={relevantTags} />
                 <div style={{ display: 'flex', gap: GROUP_SPACING, alignItems: 'start' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_SPACING, width: options.panelWidth }}>
                     {statSummary}
@@ -195,20 +185,10 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
             : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_SPACING, width: options.panelWidth }}>
                 {statSummary}
-                <FilterBar
-                  selectedFilter={selectedFilter}
-                  onFilterChange={toggleFilter}
-                  relevantTags={relevantTags}
-                  id={context?.characterId ?? 'Default'}
-                />
+                <FilterBar selectedFilter={selectedFilter} onFilterChange={toggleFilter} relevantTags={relevantTags} />
                 {actionSelector}
                 {buffsColumn}
-                <FilterBar
-                  selectedFilter={selectedFilter}
-                  onFilterChange={toggleFilter}
-                  relevantTags={relevantTags}
-                  id={context?.characterId ?? 'Default'}
-                />
+                <FilterBar selectedFilter={selectedFilter} onFilterChange={toggleFilter} relevantTags={relevantTags} />
                 {hitAndEnemy}
               </div>
             )}
@@ -218,7 +198,7 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
   )
 })
 
-function GroupedLayout({ buffGroups, characterId }: { buffGroups: BuffGroups, characterId: CharacterId | 'Default' }) {
+function GroupedLayout({ buffGroups }: { buffGroups: BuffGroups }) {
   const groups: ReactElement[] = []
 
   for (const buffType of GROUP_ORDER) {
@@ -230,12 +210,7 @@ function GroupedLayout({ buffGroups, characterId }: { buffGroups: BuffGroups, ch
 
       groups.push(
         <DeferCreate key={`${buffType}-${id}`}>
-          <BuffGroup
-            id={id}
-            buffs={buffs}
-            buffType={buffType}
-            characterId={characterId}
-          />
+          <BuffGroup id={id} buffs={buffs} buffType={buffType} />
         </DeferCreate>,
       )
     }

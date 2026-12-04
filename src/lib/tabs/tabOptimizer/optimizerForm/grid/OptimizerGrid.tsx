@@ -38,6 +38,7 @@ import {
 } from 'lib/tabs/tabOptimizer/optimizerForm/grid/optimizerGridColumns'
 import { OptimizerTabController } from 'lib/tabs/tabOptimizer/optimizerTabController'
 import { isRemembrance } from 'lib/tabs/tabOptimizer/sidebar/MemoViewSelect'
+import { getUniqueAbilityName } from 'lib/utils/displayUtils'
 import {
   useCallback,
   useEffect,
@@ -45,7 +46,6 @@ import {
   useRef,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { UniqueAbilityOwner } from 'types/uniqueAbility'
 
 const defaultHiddenColumns = [
   SortOption.OHB,
@@ -70,6 +70,7 @@ const GRID_CONTAINER_STYLE = {
 export function OptimizerGrid() {
   const { getLocaleText, paginationNumberFormatter } = useGridLocale('optimizerTab', 'Grid')
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'Grid' })
+  const { t: tGameData } = useTranslation('gameData')
   const { gridDestroyed } = useGridLocaleRebuild()
   const optimizerGrid = useRef<AgGridReact<OptimizerDisplayDataStatSim> | null>(null)
   const optimizerTabFocusCharacter = useOptimizerDisplayStore((s) => s.focusCharacterId)
@@ -122,9 +123,8 @@ export function OptimizerGrid() {
         if (buffStat != null) {
           headerName = `${getAKeyName(buffStat)}\nBUFF`
         } else if (action.actionType === AbilityKind.UNIQUE) {
-          headerName = t(($) => $.Headers.Basic.UNIQUE[context.characterId as UniqueAbilityOwner], {
-            defaultValue: t(($) => $.Headers.Basic.UNIQUE.Default),
-          })
+          const ability = getUniqueAbilityName(tGameData, context.characterId)
+          headerName = ability ? t(($) => $.UniqueDamageHeader, { ability }) : t(($) => $.Headers.Basic.UNIQUE)
         } else {
           headerName = t(`Headers.Basic.${action.actionType}` as any) as string
         }
@@ -145,7 +145,7 @@ export function OptimizerGrid() {
     }
 
     return columnDefinitions
-  }, [optimizerTabFocusCharacter, statDisplay, memoDisplay, context, t])
+  }, [optimizerTabFocusCharacter, statDisplay, memoDisplay, context, t, tGameData])
 
   const navigateToNextCell = useCallback((params: NavigateToNextCellParams) => {
     return arrowKeyGridNavigation(

@@ -21,9 +21,9 @@ export const ABILITY_COLORS = {
   UNIQUE: '#fadb14',
 } as const
 
-export type AbilityColorKey = keyof typeof ABILITY_COLORS
-export type TagColorEntry = { key: AbilityColorKey, color: string }
-export type DamageTagEntry = TagColorEntry & { tag: DamageTag }
+type DamageTagKey = Exclude<keyof typeof DamageTag, 'None'>
+export type TagColorEntry = { key: DamageTagKey | 'ALL', color: string }
+type DamageTagEntry = { key: DamageTagKey, color: string, tag: DamageTag }
 
 export const DAMAGE_TAG_ENTRIES: DamageTagEntry[] = [
   { tag: DamageTag.BASIC, key: 'BASIC', color: ABILITY_COLORS.BASIC },
@@ -39,7 +39,7 @@ export const DAMAGE_TAG_ENTRIES: DamageTagEntry[] = [
   { tag: DamageTag.ASSIST, key: 'ASSIST', color: ABILITY_COLORS.ASSIST },
 ]
 
-export const DAMAGE_TAG_BY_KEY = new Map<AbilityColorKey, DamageTagEntry>(
+export const DAMAGE_TAG_BY_KEY = new Map<DamageTagKey, DamageTagEntry>(
   DAMAGE_TAG_ENTRIES.map((e) => [e.key, e]),
 )
 

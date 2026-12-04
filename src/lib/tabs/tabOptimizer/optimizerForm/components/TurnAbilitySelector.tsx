@@ -3,7 +3,6 @@ import { CharacterConditionalsResolver } from 'lib/conditionals/resolver/charact
 import {
   AbilityKind,
   ALL_ABILITIES,
-  ComboOptionsLabelMapping,
   createAbility,
   NULL_TURN_ABILITY_NAME,
   type TurnAbilityName,
@@ -16,7 +15,11 @@ import {
   type CascaderGroup,
   CascaderSelect,
 } from 'lib/ui/CascaderSelect'
-import { toI18NVisual } from 'lib/utils/displayUtils'
+import {
+  getAbilityLabel,
+  getUniqueAbilityName,
+  toI18NVisual,
+} from 'lib/utils/displayUtils'
 import {
   type CSSProperties,
   useMemo,
@@ -24,7 +27,6 @@ import {
 import { useTranslation } from 'react-i18next'
 import { type CharacterId } from 'types/character'
 import type { CharacterConditionalsController } from 'types/conditionals'
-import { type UniqueAbilityOwner } from 'types/uniqueAbility'
 
 const compactInputStyles = {
   input: {
@@ -41,14 +43,14 @@ function IndexLabel({ index }: { index: number }) {
   return <span style={{ fontSize: 12, whiteSpace: 'nowrap', width: '100%', textAlign: 'left' }}>{`${index}.`}</span>
 }
 
-function mapKindToGroup(kind: string, groupLabel: string, t: TFunction<'optimizerTab', 'ComboFilter'>, id: CharacterId | 'Default'): CascaderGroup {
+function mapKindToGroup(kind: AbilityKind, t: TFunction<'optimizerTab'>, uniqueAbilityName?: string): CascaderGroup {
   return {
-    label: groupLabel,
+    label: getAbilityLabel(kind, t, uniqueAbilityName),
     options: Object.values(TurnMarker).map((marker) => {
       const turnAbility = createAbility(kind, marker)
       return {
         value: turnAbility.name,
-        label: toI18NVisual(turnAbility, t, id),
+        label: toI18NVisual(turnAbility, t, uniqueAbilityName),
       }
     }),
   }
@@ -59,12 +61,13 @@ function mapKindToGroup(kind: string, groupLabel: string, t: TFunction<'optimize
 const ALWAYS_INCLUDED_KINDS: AbilityKind[] = [AbilityKind.SKILL, AbilityKind.ULT]
 
 function generateAbilityGroupedOptions(
-  t: TFunction<'optimizerTab', 'ComboFilter'>,
-  characterId?: CharacterId | 'Default',
+  t: TFunction<'optimizerTab'>,
+  uniqueAbilityName?: string,
+  characterId?: CharacterId,
   characterEidolon?: number,
   characterEx = 0,
 ): CascaderData {
-  if (characterId && characterEidolon != null && characterId !== 'Default') {
+  if (characterId && characterEidolon != null) {
     const characterConditionals: CharacterConditionalsController = CharacterConditionalsResolver.get({
       characterId: characterId,
       characterEidolon: characterEidolon,
@@ -72,39 +75,23 @@ function generateAbilityGroupedOptions(
     })
     const declared = characterConditionals.actionDeclaration ? characterConditionals.actionDeclaration() : []
     const actions = [...new Set([...declared, ...ALWAYS_INCLUDED_KINDS])]
-    return actions.map((kind) =>
-      mapKindToGroup(
-        kind,
-        t(($) =>
-          kind === AbilityKind.UNIQUE
-            ? $.ComboOptions[ComboOptionsLabelMapping[kind]][characterId as UniqueAbilityOwner]
-            : $.ComboOptions[ComboOptionsLabelMapping[kind]]
-        ),
-        t,
-        characterId,
-      )
-    )
+    return actions.map((kind) => mapKindToGroup(kind, t, uniqueAbilityName))
   }
 
-  const id = characterId ?? 'Default'
-  return ALL_ABILITIES.map((kind) =>
-    mapKindToGroup(
-      kind,
-      toI18NVisual(createAbility(kind, TurnMarker.DEFAULT), t, id),
-      t,
-      id,
-    )
-  )
+  return ALL_ABILITIES.map((kind) => mapKindToGroup(kind, t, uniqueAbilityName))
 }
 
 export function TurnAbilitySelector({ index, disabled }: { index: number, disabled: boolean }) {
-  const { t } = useTranslation('optimizerTab', { keyPrefix: 'ComboFilter' })
+  const { t } = useTranslation('optimizerTab')
+  const { t: tGameData } = useTranslation('gameData')
   const characterId = useOptimizerRequestStore((s) => s.characterId)
   const characterEidolon = useOptimizerRequestStore((s) => s.characterEidolon)
   const characterEx = useOptimizerRequestStore((s) => s.characterEx)
   const value = useOptimizerRequestStore((s) => s.comboTurnAbilities[index])
-  const options = useMemo(() => generateAbilityGroupedOptions(t, characterId, characterEidolon, characterEx), [
+  const uniqueAbilityName = getUniqueAbilityName(tGameData, characterId)
+  const options = useMemo(() => generateAbilityGroupedOptions(t, uniqueAbilityName, characterId, characterEidolon, characterEx), [
     t,
+    uniqueAbilityName,
     characterId,
     characterEidolon,
     characterEx,
@@ -122,7 +109,7 @@ export function TurnAbilitySelector({ index, disabled }: { index: number, disabl
     <CascaderSelect
       data={options}
       value={value || null}
-      placeholder={t(($) => $.ComboOptions.Placeholder)}
+      placeholder={t(($) => $.ComboFilter.ComboOptions.Placeholder)}
       variant='unstyled'
       leftSection={<IndexLabel index={index} />}
       leftSectionWidth={24}
@@ -133,9 +120,9 @@ export function TurnAbilitySelector({ index, disabled }: { index: number, disabl
   )
 }
 
-export function TurnAbilitySelectorSimple({ value, index, id }: { value: TurnAbilityName, index: number, id: CharacterId | 'Default' }) {
-  const { t } = useTranslation('optimizerTab', { keyPrefix: 'ComboFilter' })
-  const options = useMemo(() => generateAbilityGroupedOptions(t, id), [t, id])
+export function TurnAbilitySelectorSimple({ value, index, uniqueAbilityName }: { value: TurnAbilityName, index: number, uniqueAbilityName?: string }) {
+  const { t } = useTranslation('optimizerTab')
+  const options = useMemo(() => generateAbilityGroupedOptions(t, uniqueAbilityName), [t, uniqueAbilityName])
 
   if (value == null) {
     return null
@@ -145,7 +132,7 @@ export function TurnAbilitySelectorSimple({ value, index, id }: { value: TurnAbi
     <CascaderSelect
       data={options}
       value={value}
-      placeholder={t(($) => $.ComboOptions.Placeholder)}
+      placeholder={t(($) => $.ComboFilter.ComboOptions.Placeholder)}
       variant='unstyled'
       leftSection={<IndexLabel index={index} />}
       leftSectionWidth={24}
@@ -165,12 +152,15 @@ export function ControlledTurnAbilitySelector({
   value: TurnAbilityName,
   style?: CSSProperties,
 }) {
-  const { t } = useTranslation('optimizerTab', { keyPrefix: 'ComboFilter' })
+  const { t } = useTranslation('optimizerTab')
+  const { t: tGameData } = useTranslation('gameData')
   const characterId = useOptimizerRequestStore((s) => s.characterId)
   const characterEidolon = useOptimizerRequestStore((s) => s.characterEidolon)
   const characterEx = useOptimizerRequestStore((s) => s.characterEx)
-  const options = useMemo(() => generateAbilityGroupedOptions(t, characterId, characterEidolon, characterEx), [
+  const uniqueAbilityName = getUniqueAbilityName(tGameData, characterId)
+  const options = useMemo(() => generateAbilityGroupedOptions(t, uniqueAbilityName, characterId, characterEidolon, characterEx), [
     t,
+    uniqueAbilityName,
     characterId,
     characterEidolon,
     characterEx,
@@ -190,7 +180,7 @@ export function ControlledTurnAbilitySelector({
       style={style}
       data={options}
       value={value || null}
-      placeholder={t(($) => $.ComboOptions.Placeholder)}
+      placeholder={t(($) => $.ComboFilter.ComboOptions.Placeholder)}
       styles={{ input: { fontSize: 12, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }}
       clearable
       onClear={handleClear}

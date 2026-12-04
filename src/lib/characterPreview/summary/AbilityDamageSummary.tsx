@@ -9,7 +9,10 @@ import { SCORING_CONFIG_REGISTRY } from 'lib/scoring/scoringConfig'
 import { formatSimScore } from 'lib/scoring/simScoringUtils'
 import type { SimulationScore } from 'lib/scoring/simScoringUtils'
 import type { RotationDamageStep } from 'lib/simulations/statSimulationTypes'
-import { toI18NVisual } from 'lib/utils/displayUtils'
+import {
+  getUniqueAbilityName,
+  toI18NVisual,
+} from 'lib/utils/displayUtils'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CharacterId } from 'types/character'
@@ -45,16 +48,18 @@ export function SummaryRows({ entries }: { entries: [string, string][] }) {
 export const AbilityDamageSummary = memo(function AbilityDamageSummary({
   rotationDamage,
   configType,
-  id
+  id,
 }: SynchronousAbilityDamageSummaryProps) {
-  const { t } = useTranslation('optimizerTab', { keyPrefix: 'ComboFilter' })
+  const { t } = useTranslation('optimizerTab')
+  const { t: tGameData } = useTranslation('gameData')
   const thousands = SCORING_CONFIG_REGISTRY[configType].thousands
 
   const displayableSteps = rotationDamage.filter((step) => step.actionType !== AbilityKind.NULL)
   if (displayableSteps.length === 0) return null
 
+  const uniqueAbilityName = getUniqueAbilityName(tGameData, id)
   const entries: [string, string][] = displayableSteps.map((step, idx) => [
-    `${idx + 1}. ${toI18NVisual(toTurnAbility(step.actionName), t, id)}`,
+    `${idx + 1}. ${toI18NVisual(toTurnAbility(step.actionName), t, uniqueAbilityName)}`,
     step.damage ? formatSimScore(step.damage, step.buffStat, 1, thousands) : '',
   ])
 

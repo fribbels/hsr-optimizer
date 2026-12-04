@@ -1,8 +1,5 @@
 import i18next, { type TFunction } from 'i18next'
-import {
-  type AbilityColorKey,
-  DAMAGE_TAG_ENTRIES,
-} from 'lib/characterPreview/buffsAnalysis/abilityColors'
+import { DAMAGE_TAG_ENTRIES } from 'lib/characterPreview/buffsAnalysis/abilityColors'
 import { CardHeader } from 'lib/characterPreview/buffsAnalysis/BuffGroup'
 import {
   getSelectedActions,
@@ -22,29 +19,28 @@ import {
   OutputTag,
 } from 'lib/optimization/engine/config/tag'
 import { DamageFunctionType } from 'lib/optimization/engine/damage/damageCalculator'
+import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
 import {
-  AbilityKind,
-  AbilityMeta,
-} from 'lib/optimization/rotation/turnAbilityConfig'
+  getAbilityLabel,
+  getUniqueAbilityName,
+} from 'lib/utils/displayUtils'
 import {
   Fragment,
   useContext,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type CharacterId } from 'types/character'
 import type { Hit } from 'types/hitConditionalTypes'
 import type {
   OptimizerAction,
   OptimizerContext,
 } from 'types/optimizer'
-import { type UniqueAbilityOwner } from 'types/uniqueAbility'
 
 function pct(v: number): string {
   return `${Math.round(v * 100)}%`
 }
 
 function num(v: number): string {
-  return Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/\.?0+$/, '');
+  return Number.isInteger(v) ? String(v) : v.toFixed(2).replace(/\.?0+$/, '')
 }
 
 type ElementI18nKey = 'Physical' | 'Fire' | 'Ice' | 'Thunder' | 'Wind' | 'Quantum' | 'Imaginary'
@@ -79,55 +75,58 @@ function buildRows(hit: Hit, t: TFunction<'optimizerTab', 'ExpandedDataPanel'>, 
     rows.push({ value: value(v), label })
   }
 
-  add(hit.atkScaling, pct, t($ => $.BuffsAnalysisDisplay.HitDefinition.AtkScaling))
-  add(hit.hpScaling, pct, t($ => $.BuffsAnalysisDisplay.HitDefinition.HpScaling))
-  add(hit.defScaling, pct, t($ => $.BuffsAnalysisDisplay.HitDefinition.DefScaling))
+  add(hit.atkScaling, pct, t(($) => $.BuffsAnalysisDisplay.HitDefinition.AtkScaling))
+  add(hit.hpScaling, pct, t(($) => $.BuffsAnalysisDisplay.HitDefinition.HpScaling))
+  add(hit.defScaling, pct, t(($) => $.BuffsAnalysisDisplay.HitDefinition.DefScaling))
 
   const addElementRow = () => {
     const i18nKey = ELEMENT_I18N_KEYS[hit.damageElement]
-    if (i18nKey) rows.push({
-      value: i18next.t($ => $.Elements[i18nKey], {
-        ns: "gameData"
-      }), label: i18next.t($ => $.Element)
-    })
+    if (i18nKey) {
+      rows.push({
+        value: i18next.t(($) => $.Elements[i18nKey], {
+          ns: 'gameData',
+        }),
+        label: i18next.t(($) => $.Element),
+      })
+    }
   }
 
   switch (hit.damageFunctionType) {
     case DamageFunctionType.Crit:
-      add(hit.beScaling, pct, t($ => $.BuffsAnalysisDisplay.HitDefinition.Crit.BeScaling))
-      add(hit.beCap, num, t($ => $.BuffsAnalysisDisplay.HitDefinition.Crit.BeCap))
-      add(hit.elationAtkScaling, pct, t($ => $.BuffsAnalysisDisplay.HitDefinition.Crit.ElationAtkScaling))
+      add(hit.beScaling, pct, t(($) => $.BuffsAnalysisDisplay.HitDefinition.Crit.BeScaling))
+      add(hit.beCap, num, t(($) => $.BuffsAnalysisDisplay.HitDefinition.Crit.BeCap))
+      add(hit.elationAtkScaling, pct, t(($) => $.BuffsAnalysisDisplay.HitDefinition.Crit.ElationAtkScaling))
       break
     case DamageFunctionType.Dot:
-      add(hit.dotBaseChance, pct, t($ => $.BuffsAnalysisDisplay.HitDefinition.Dot.Chance))
-      add(hit.dotSplit, num, t($ => $.BuffsAnalysisDisplay.HitDefinition.Dot.Split))
-      add(hit.dotStacks, String, t($ => $.BuffsAnalysisDisplay.HitDefinition.Dot.Stacks))
+      add(hit.dotBaseChance, pct, t(($) => $.BuffsAnalysisDisplay.HitDefinition.Dot.Chance))
+      add(hit.dotSplit, num, t(($) => $.BuffsAnalysisDisplay.HitDefinition.Dot.Split))
+      add(hit.dotStacks, String, t(($) => $.BuffsAnalysisDisplay.HitDefinition.Dot.Stacks))
       break
     case DamageFunctionType.Break:
       addElementRow()
-      add(hit.specialScaling, pct, t($ => $.BuffsAnalysisDisplay.HitDefinition.Break.SpecialScaling))
+      add(hit.specialScaling, pct, t(($) => $.BuffsAnalysisDisplay.HitDefinition.Break.SpecialScaling))
       break
     case DamageFunctionType.SuperBreak:
       addElementRow()
-      add(hit.extraSuperBreakModifier, pct, t($ => $.BuffsAnalysisDisplay.HitDefinition.SuperBreak.ExtraModifier))
+      add(hit.extraSuperBreakModifier, pct, t(($) => $.BuffsAnalysisDisplay.HitDefinition.SuperBreak.ExtraModifier))
       break
     case DamageFunctionType.Additional:
-      add(hit.crOverride, pct, t($ => $.BuffsAnalysisDisplay.HitDefinition.Additional.CrOverride))
-      add(hit.cdOverride, pct, t($ => $.BuffsAnalysisDisplay.HitDefinition.Additional.CdOverride))
+      add(hit.crOverride, pct, t(($) => $.BuffsAnalysisDisplay.HitDefinition.Additional.CrOverride))
+      add(hit.cdOverride, pct, t(($) => $.BuffsAnalysisDisplay.HitDefinition.Additional.CdOverride))
       break
     case DamageFunctionType.Elation:
-      add(hit.elationScaling, pct, t($ => $.BuffsAnalysisDisplay.HitDefinition.Elation.Scaling))
+      add(hit.elationScaling, pct, t(($) => $.BuffsAnalysisDisplay.HitDefinition.Elation.Scaling))
       if (abilityKind === AbilityKind.ELATION_SKILL) {
-        add(hit.punchlineStacks, String, t($ => $.BuffsAnalysisDisplay.HitDefinition.Elation.Punchline))
+        add(hit.punchlineStacks, String, t(($) => $.BuffsAnalysisDisplay.HitDefinition.Elation.Punchline))
       } else {
-        add(hit.punchlineStacks, String, t($ => $.BuffsAnalysisDisplay.HitDefinition.Elation.Banger))
+        add(hit.punchlineStacks, String, t(($) => $.BuffsAnalysisDisplay.HitDefinition.Elation.Banger))
       }
       break
   }
 
-  add(hit.trueDmgModifier, pct, t($ => $.BuffsAnalysisDisplay.HitDefinition.TrueDmg))
-  add(hit.toughnessDmg, num, t($ => $.BuffsAnalysisDisplay.HitDefinition.Toughness))
-  add(hit.fixedToughnessDmg, num, t($ => $.BuffsAnalysisDisplay.HitDefinition.FixedToughness))
+  add(hit.trueDmgModifier, pct, t(($) => $.BuffsAnalysisDisplay.HitDefinition.TrueDmg))
+  add(hit.toughnessDmg, num, t(($) => $.BuffsAnalysisDisplay.HitDefinition.Toughness))
+  add(hit.fixedToughnessDmg, num, t(($) => $.BuffsAnalysisDisplay.HitDefinition.FixedToughness))
 
   return rows
 }
@@ -150,7 +149,7 @@ function HitSubHeader({ label }: { label: string }) {
   )
 }
 
-function HitRow({ hit, isLastHit, abilityKind, id }: { hit: Hit, isLastHit: boolean, abilityKind: AbilityKind, id: CharacterId }) {
+function HitRow({ hit, isLastHit, abilityKind }: { hit: Hit, isLastHit: boolean, abilityKind: AbilityKind }) {
   const options = useContext(DesignContext)
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'ExpandedDataPanel' })
   const onFilterChange = useContext(FilterChangeContext)
@@ -160,7 +159,7 @@ function HitRow({ hit, isLastHit, abilityKind, id }: { hit: Hit, isLastHit: bool
 
   const rows = buildRows(hit, t, abilityKind)
   const fnLabel = FUNCTION_LABELS[hit.damageFunctionType]
-    ? t($ => $.BuffsAnalysisDisplay.DamageFunctions[FUNCTION_LABELS[hit.damageFunctionType]!])
+    ? t(($) => $.BuffsAnalysisDisplay.DamageFunctions[FUNCTION_LABELS[hit.damageFunctionType]!])
     : undefined
 
   const tagPills = hit.outputTag === OutputTag.DAMAGE
@@ -171,14 +170,12 @@ function HitRow({ hit, isLastHit, abilityKind, id }: { hit: Hit, isLastHit: bool
         return renderPill(
           String(e.tag),
           e.color,
-          t($ => e.key === 'UNIQUE'
-            ? $.DamageTags[e.key][id as UniqueAbilityOwner]
-            : $.DamageTags[e.key]),
+          t(($) => $.DamageTags[e.key]),
           {
             onClick: () => onFilterChange?.(e.tag),
-            active
-          }
-        );
+            active,
+          },
+        )
       })
     : []
 
@@ -221,26 +218,23 @@ function HitRow({ hit, isLastHit, abilityKind, id }: { hit: Hit, isLastHit: bool
   )
 }
 
-function ActionHitGroup({ action, isLastAction, t, id }: {
+function ActionHitGroup({ action, isLastAction, t, uniqueAbilityName }: {
   action: OptimizerAction,
   isLastAction: boolean,
   t: TFunction<'optimizerTab'>,
-  id: CharacterId
+  uniqueAbilityName?: string,
 }) {
   const hits = action.hits ?? []
   if (hits.length === 0) return null
 
-  const actionType = action.actionType
-  const label = t($ => actionType === AbilityKind.UNIQUE
-    ? $.ComboFilter.ComboOptions[AbilityMeta[AbilityKind.UNIQUE].label][id as UniqueAbilityOwner]
-    : $.ComboFilter.ComboOptions[AbilityMeta[actionType].label])
+  const label = getAbilityLabel(action.actionType, t, uniqueAbilityName)
 
   return (
     <>
       <CardHeader label={label} />
       {hits.map((hit, i) => {
         const fnLabel = FUNCTION_LABELS[hit.damageFunctionType]
-          ? t($ => $.ExpandedDataPanel.BuffsAnalysisDisplay.DamageFunctions[FUNCTION_LABELS[hit.damageFunctionType]!])
+          ? t(($) => $.ExpandedDataPanel.BuffsAnalysisDisplay.DamageFunctions[FUNCTION_LABELS[hit.damageFunctionType]!])
           : undefined
         const subHeader = hits.length > 1 && fnLabel
           ? `${i + 1}. ${fnLabel}`
@@ -252,13 +246,12 @@ function ActionHitGroup({ action, isLastAction, t, id }: {
               hit={hit}
               isLastHit={isLastAction && i === hits.length - 1}
               abilityKind={action.actionType}
-              id={id}
             />
           </Fragment>
         )
       })}
     </>
-  );
+  )
 }
 
 export function HitDefinitionRows({ context, selectedAction }: {
@@ -266,6 +259,8 @@ export function HitDefinitionRows({ context, selectedAction }: {
   selectedAction: number | null,
 }) {
   const { t } = useTranslation('optimizerTab')
+  const { t: tGameData } = useTranslation('gameData')
+  const uniqueAbilityName = getUniqueAbilityName(tGameData, context.characterId)
   const actions = getSelectedActions(context, selectedAction)
   if (!actions.length) return null
 
@@ -277,7 +272,7 @@ export function HitDefinitionRows({ context, selectedAction }: {
           action={action}
           isLastAction={actionIndex === actions.length - 1}
           t={t}
-          id={context.characterId}
+          uniqueAbilityName={uniqueAbilityName}
         />
       ))}
     </>

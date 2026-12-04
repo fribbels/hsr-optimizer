@@ -4,13 +4,8 @@ import {
   OutputTag,
 } from 'lib/optimization/engine/config/tag'
 import type { ComputedStatsContainer } from 'lib/optimization/engine/container/computedStatsContainer'
-import {
-  AbilityKind,
-  AbilityMeta,
-} from 'lib/optimization/rotation/turnAbilityConfig'
-import { type CharacterId } from 'types/character'
+import { getAbilityLabel } from 'lib/utils/displayUtils'
 import type { OptimizerAction } from 'types/optimizer'
-import { type UniqueAbilityOwner } from 'types/uniqueAbility'
 
 // --- Types ---
 
@@ -185,15 +180,10 @@ function formatActionName(
   action: OptimizerAction,
   mode: 'default' | 'rotation',
   t: TFunction<'optimizerTab'>,
-  id: CharacterId | 'Default',
+  uniqueAbilityName?: string,
   comboIndex?: number,
 ): string {
-  const labelKey = AbilityMeta[action.actionType].label
-  const label = t(($) =>
-    labelKey === 'Unique'
-      ? $.ComboFilter.ComboOptions[labelKey][id as UniqueAbilityOwner]
-      : $.ComboFilter.ComboOptions[labelKey]
-  )
+  const label = getAbilityLabel(action.actionType, t, uniqueAbilityName)
 
   if (mode === 'default') {
     return label
@@ -209,7 +199,7 @@ export function extractDamageSplits(
   actions: OptimizerAction[],
   mode: 'default' | 'rotation',
   t: TFunction<'optimizerTab'>,
-  id: CharacterId,
+  uniqueAbilityName?: string,
 ): DamageSplitEntry[] {
   const entries: DamageSplitEntry[] = []
 
@@ -263,7 +253,7 @@ export function extractDamageSplits(
     if (segments.length === 0) continue
 
     entries.push({
-      name: formatActionName(action, mode, t, id, actionIdx),
+      name: formatActionName(action, mode, t, uniqueAbilityName, actionIdx),
       segments,
       total,
     })

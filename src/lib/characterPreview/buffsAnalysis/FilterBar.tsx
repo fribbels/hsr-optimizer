@@ -7,8 +7,6 @@ import classes from 'lib/characterPreview/buffsAnalysis/FilterBar.module.css'
 import type { Buff } from 'lib/optimization/basicStatsArray'
 import type { DamageTag } from 'lib/optimization/engine/config/tag'
 import { useTranslation } from 'react-i18next'
-import { type CharacterId } from 'types/character'
-import { type UniqueAbilityOwner } from 'types/uniqueAbility'
 
 export function computeRelevantTags(allBuffs: Buff[]): Set<DamageTag> {
   const tags = new Set<DamageTag>()
@@ -33,11 +31,10 @@ export function buffMatchesFilter(buff: Buff, filter: DamageTag | null): boolean
   return (buff.damageTags & filter) !== 0
 }
 
-export function FilterBar({ selectedFilter, onFilterChange, relevantTags, id }: {
+export function FilterBar({ selectedFilter, onFilterChange, relevantTags }: {
   selectedFilter: DamageTag | null,
   onFilterChange: (f: DamageTag | null) => void,
   relevantTags: Set<DamageTag>,
-  id: CharacterId | 'Default'
 }) {
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'ExpandedDataPanel.DamageTags' })
   const visibleEntries = DAMAGE_TAG_ENTRIES.filter((e) => relevantTags.has(e.tag))
@@ -46,7 +43,7 @@ export function FilterBar({ selectedFilter, onFilterChange, relevantTags, id }: 
     <div style={{ display: 'flex', justifyContent: 'center' }} className={classes.filterBarOuter}>
       <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', justifyContent: 'center' }}>
         <FilterButton
-          label={t($ => $.ALL)}
+          label={t(($) => $.ALL)}
           color={ABILITY_COLORS.ALL}
           isActive={selectedFilter === null}
           onClick={() => onFilterChange(null)}
@@ -55,9 +52,7 @@ export function FilterBar({ selectedFilter, onFilterChange, relevantTags, id }: 
           (entry) => (
             <FilterButton
               key={entry.tag}
-              label={t($ => entry.key === 'UNIQUE'
-                ? $[entry.key][id as UniqueAbilityOwner]
-                : $[entry.key])}
+              label={t(($) => $[entry.key])}
               color={entry.color}
               isActive={selectedFilter != null && (selectedFilter & entry.tag) !== 0}
               onClick={() => onFilterChange(entry.tag)}
@@ -66,7 +61,7 @@ export function FilterBar({ selectedFilter, onFilterChange, relevantTags, id }: 
         )}
       </div>
     </div>
-  );
+  )
 }
 
 function FilterButton({ label, color, isActive, onClick }: {

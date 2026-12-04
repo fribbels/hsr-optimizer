@@ -33,10 +33,10 @@ import { CharacterSelect } from 'lib/ui/selectors/CharacterSelect'
 import { ExEidolonPill } from 'lib/ui/selectors/ExEidolonPill'
 import { LightConeSelect } from 'lib/ui/selectors/LightConeSelect'
 import { TooltipImage } from 'lib/ui/TooltipImage'
+import { getUniqueAbilityName } from 'lib/utils/displayUtils'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import iconClasses from 'style/icons.module.css'
-import type { UniqueAbilityOwner } from 'types/uniqueAbility'
 import { useShallow } from 'zustand/react/shallow'
 
 const sortKeyToStat: Record<string, string> = {
@@ -60,6 +60,7 @@ export function handleResultSortSelectChange(val: SortOptionKey | null) {
 
 export function CharacterSelectorDisplay() {
   const { t } = useTranslation(['optimizerTab', 'common'])
+  const { t: tGameData } = useTranslation('gameData')
   const optimizerTabFocusCharacter = useOptimizerDisplayStore((s) => s.focusCharacterId)
 
   const optimizerTabFocusCharacterSelectModalOpen = useOptimizerDisplayStore((s) => s.characterSelectModalOpen)
@@ -145,24 +146,21 @@ export function CharacterSelectorDisplay() {
     for (const action of availableActions) {
       const sortKey = AbilityToSortOption[action as AbilityKind]
       if (sortKey) {
-        const sortOption = SortOption[sortKey]
         let label: string
-        if (sortKey === SortOption.BUFF.key) {
+        if (sortKey === AbilityMeta.BUFF.sortKey) {
           label = `Sorted by ${buffStat != null ? getAKeyName(buffStat) : ''} Buff`
-        } else if (sortKey === SortOption.UNIQUE.key) {
-          label = t(($) => $.SortOptions.UNIQUE[optimizerTabFocusCharacter as UniqueAbilityOwner], {
-            defaultValue: t(($) => $.SortOptions.UNIQUE.Default),
-          })
+        } else if (sortKey === AbilityMeta.UNIQUE.sortKey) {
+          const ability = getUniqueAbilityName(tGameData, optimizerTabFocusCharacter)
+          label = ability ? t(($) => $.SortOptions.UniqueNamed, { ability }) : t(($) => $.SortOptions.UNIQUE)
         } else {
-          // @ts-ignore - BUFF key is handled above, not in i18n
-          label = t(($) => $.SortOptions[sortOption.key])
+          label = t(($) => $.SortOptions[sortKey])
         }
 
         const outputTag = AbilityMeta[action as AbilityKind]?.outputTag
         if (outputTag === OutputTag.BUFF) {
-          optimizationOptions.push({ value: sortOption.key, label: label as string })
+          optimizationOptions.push({ value: sortKey, label })
         } else {
-          abilityOptions.push({ value: sortOption.key, label: label as string })
+          abilityOptions.push({ value: sortKey, label })
         }
       }
     }
@@ -202,7 +200,7 @@ export function CharacterSelectorDisplay() {
     })
 
     return { groups, optimizationKeys: new Set(optimizationOptions.map((o) => o.value)) }
-  }, [t, optimizerTabFocusCharacter, characterEidolon, characterEx])
+  }, [t, tGameData, optimizerTabFocusCharacter, characterEidolon, characterEx])
 
   const { groups: resultSortGroups, optimizationKeys } = resultSortOptions
 

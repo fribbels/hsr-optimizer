@@ -77,7 +77,7 @@
  * 2. For L2D/cross-origin containers: hide un-capturable element, inject static portrait as data URL
  * 3. Capture each target with snapdom, then restore the live DOM
  * 4. Encode PNGs while capturing the next target; allow at most 3 attempts per target
- * 5. Tiled layout only: draw each attempt onto one canvas, then encode the composite PNG
+ * 5. Tiled layout only: draw each successfully encoded attempt onto one canvas, then encode the composite PNG
  * 6. Hand blob to download / Web Share / clipboard
  *
  * ## Mobile-specific Handling
@@ -501,7 +501,7 @@ async function loadBlurSource(
   return geometry ? { image, geometry } : null
 }
 
-// Reuse blurred JPEGs across screenshots to skip decoding the same portraits again.
+// Reuse built-in portrait blurs across screenshots to skip decoding them again.
 const bakedBlurs = new Map<string, string>()
 
 function rememberBakedBlur(bakeKey: string, blurredDataUri: string): void {
@@ -532,7 +532,7 @@ async function buildPreBakedBlurCache(
     if (cachedDataUri) blurCache.set(cachedDataUri, blurredDataUri)
   }
 
-  const pending: Promise<{ img: HTMLImageElement, bakeKey: string, source: BlurSource | null }>[] = []
+  const pending: Promise<{ img: HTMLImageElement, bakeKey: string | null, source: BlurSource | null }>[] = []
   for (const img of root.querySelectorAll<HTMLImageElement>('[data-portrait-bg] img')) {
     const blurMatch = img.style.filter.match(/blur\(\s*([\d.]+)px\s*\)/)
     if (!blurMatch) continue
@@ -543,8 +543,9 @@ async function buildPreBakedBlurCache(
     const layoutSize = getImageLayoutSize(img)
     if (!layoutSize.width || !layoutSize.height) continue
 
-    const bakeKey = `${img.src}|${cssBlur}|${layoutSize.width}x${layoutSize.height}|${img.style.objectFit}`
-    const baked = bakedBlurs.get(bakeKey)
+    // Custom portraits can resolve to different fallback images between captures.
+    const bakeKey = img.dataset.fallbackSrc ? null : `${img.src}|${cssBlur}|${layoutSize.width}x${layoutSize.height}|${img.style.objectFit}`
+    const baked = bakeKey ? bakedBlurs.get(bakeKey) : undefined
     if (baked) {
       cacheBlurredImage(img, baked)
       continue
@@ -580,7 +581,7 @@ async function buildPreBakedBlurCache(
     try {
       const blurredDataUri = canvas.toDataURL('image/jpeg', 0.85)
       cacheBlurredImage(img, blurredDataUri)
-      rememberBakedBlur(bakeKey, blurredDataUri)
+      if (bakeKey) rememberBakedBlur(bakeKey, blurredDataUri)
     } catch { /* tainted canvas — skip */ }
   }
 
@@ -710,8 +711,8 @@ async function rasterizeElement(
 interface CaptureTarget {
   element: HTMLElement
   size: ScreenshotSize
-  /** Draws each attempt immediately, replacing any earlier attempt. */
-  onRasterized?: (canvas: HTMLCanvasElement) => void
+  /** Draws a successfully encoded attempt, replacing any earlier successful attempt. */
+  onEncoded?: (canvas: HTMLCanvasElement) => void
 }
 
 /**
@@ -738,12 +739,16 @@ async function captureTargets(targets: CaptureTarget[], resources: CaptureResour
         retry.add(index)
         continue
       }
-      target.onRasterized?.(canvas)
-
       checks.push(
         encodePng(canvas).then((blob) => {
-          if (blob) blobs[index] = blob
+          if (blob) {
+            target.onEncoded?.(canvas)
+            blobs[index] = blob
+          }
           if (!blob || (expectsImages[index] && blob.size <= COMPLETE_CAPTURE_MIN_BYTES)) retry.add(index)
+        }).catch((e: unknown) => {
+          lastError = e
+          retry.add(index)
         }),
       )
     }
@@ -800,11 +805,11 @@ async function captureTiledBlob(
   ctx.fillStyle = getComputedStyle(container).backgroundColor
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 
-  // Draw each tile immediately instead of retaining every canvas for the composite.
+  // Only successfully encoded attempts replace tiles in the composite.
   const targets: CaptureTarget[] = placements.map((placement) => ({
     element: placement.tile,
     size: placement.size,
-    onRasterized: (tileCanvas) => {
+    onEncoded: (tileCanvas) => {
       const x = placement.offset.x * SCREENSHOT_EXPORT_DPR
       const y = placement.offset.y * SCREENSHOT_EXPORT_DPR
       // Clear the previous attempt so it cannot show through transparent areas.

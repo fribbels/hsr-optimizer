@@ -101,7 +101,6 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
     teamDmgBuff: true,
     e1TrueDmg: true,
     e2Buffs: true,
-    e2AdditionalDmg: true,
     e4Buffs: true,
     e6ResPen: true,
   }
@@ -162,13 +161,6 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       id: 'e2Buffs',
       formItem: 'switch',
       text: 'E2 Buffs',
-      content: betaContent,
-      disabled: e < 2,
-    },
-    e2AdditionalDmg: {
-      id: 'e2AdditionalDmg',
-      formItem: 'switch',
-      text: 'E2 Additional DMG buff',
       content: betaContent,
       disabled: e < 2,
     },
@@ -300,13 +292,6 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
 
       // Trace CR buff (+50%)
       x.buff(StatKey.CR, r.crBuff ? 0.50 : 0, x.source(SOURCE_TRACE))
-
-      // E2 Additional DMG boost (+80%)
-      x.buff(
-        StatKey.BOOST,
-        (e >= 2 && r.e2AdditionalDmg && r.ultZone) ? 0.80 : 0,
-        x.target(AstraYaoEntities.AstraYao).damageType(DamageTag.ADDITIONAL).source(SOURCE_E2),
-      )
     },
     precomputeMutualEffectsContainer: (x: ComputedStatsContainer, action: OptimizerAction, context: OptimizerContext) => {
       const m = action.characterConditionals as Conditionals<typeof teammateContent>

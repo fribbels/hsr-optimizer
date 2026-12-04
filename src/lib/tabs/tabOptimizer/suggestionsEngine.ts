@@ -398,17 +398,17 @@ export const ZeroResultRootCauseFixes = {
   [ZeroResultRootCause.MAX_COMBO]: filterFixes(ZeroResultRootCause.MAX_COMBO),
   [ZeroResultRootCause.MIN_COMBO]: filterFixes(ZeroResultRootCause.MIN_COMBO),
   [ZeroResultRootCause.STAT_VIEW]: {
-    descriptionKey: (input: SelectorInput) => {
+    descriptionSelector: (input: SelectorInput) => {
       return input['0Results'].RootCauses.StatView.Description
     },
-    buttonTextKey: (input: SelectorInput) => {
+    buttonTextSelector: (input: SelectorInput) => {
       return input['0Results'].RootCauses.StatView.ButtonText
     },
     applyFix: () => {
       const setStatDisplay = useOptimizerRequestStore.getState().setStatDisplay
       setStatDisplay('combat')
     },
-    successMessageKey: (input: SelectorInput) => {
+    successMessageSelector: (input: SelectorInput) => {
       return input['0Results'].RootCauses.StatView.SuccessMessage
     },
   },

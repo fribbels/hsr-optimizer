@@ -1,9 +1,11 @@
-import i18next from 'i18next'
 import {
   COMPUTE_ENGINE_CPU,
   type ComputeEngine,
 } from 'lib/constants/constants'
-import { localeNumberComma } from 'lib/utils/i18nUtils'
+import {
+  localeNumberComma,
+  tNs,
+} from 'lib/utils/i18nUtils'
 import { msToReadable } from 'lib/utils/miscUtils'
 
 export function calculateProgressText(
@@ -15,10 +17,9 @@ export function calculateProgressText(
   optimizerRunningEngine: ComputeEngine,
   optimizerProgress: number = 0,
 ) {
+  const t = tNs('optimizerTab', 'Sidebar.ProgressText')
   if (!startTime) {
-    return i18next.t($ => $.Sidebar.ProgressText.Progress, {
-      ns: "optimizerTab"
-    }); // Progress
+    return t(($) => $.Progress) // Progress
   }
 
   let endTime = Date.now()
@@ -28,9 +29,7 @@ export function calculateProgressText(
 
   const msDiff = endTime - startTime
   if (!optimizerEndTime && msDiff < 5_000 && optimizerProgress < 0.05 || !permutationsSearched) {
-    return i18next.t($ => $.Sidebar.ProgressText.CalculatingETA, {
-      ns: "optimizerTab"
-    }); // Progress  (calculating ETA..)
+    return t(($) => $.CalculatingETA) // Progress  (calculating ETA..)
   }
 
   // ETA based on dispatch progress (wall-clock proportional) rather than valid-perm progress
@@ -38,14 +37,8 @@ export function calculateProgressText(
     ? Math.max(0, msDiff / optimizerProgress * (1 - optimizerProgress))
     : 0
   const perSecond = permutationsSearched / (msDiff / 1000)
+  const rate = localeNumberComma(Math.floor(perSecond))
   return optimizationInProgress
-    ? i18next.t($ => $.Sidebar.ProgressText.TimeRemaining, {
-    ns: "optimizerTab",
-    rate: localeNumberComma(Math.floor(perSecond)),
-    timeRemaining: msToReadable(msRemaining)
-  })
-    : i18next.t($ => $.Sidebar.ProgressText.Finished, {
-    ns: "optimizerTab",
-    rate: localeNumberComma(Math.floor(perSecond))
-  });
+    ? t(($) => $.TimeRemaining, { rate, timeRemaining: msToReadable(msRemaining) })
+    : t(($) => $.Finished, { rate })
 }

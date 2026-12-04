@@ -1,4 +1,3 @@
-import i18next from 'i18next'
 import {
   Parts,
   SubStatValues,
@@ -17,6 +16,7 @@ import {
   arrayToMap,
   stringArrayToMap,
 } from 'lib/utils/arrayUtils'
+import { tNs } from 'lib/utils/i18nUtils'
 import { precisionRound, truncate10ths } from 'lib/utils/mathUtils'
 import type {
   Relic,
@@ -232,12 +232,9 @@ export function computeFutureScores(
       }
     }
 
-    bestAddedStats.forEach((s, i) => bestAddedStats[i] = i18next.t($ => $.Stats[s], {
-      ns: "common"
-    }) as SubStats)
-    bestUpgradedStats.forEach((s, i) => bestUpgradedStats[i] = i18next.t($ => $.Stats[s], {
-      ns: "common"
-    }) as SubStats)
+    const tStats = tNs('common', 'Stats')
+    bestAddedStats.forEach((s, i) => bestAddedStats[i] = tStats(($) => $[s]) as SubStats)
+    bestUpgradedStats.forEach((s, i) => bestUpgradedStats[i] = tStats(($) => $[s]) as SubStats)
 
     levelupMetadata = {
       bestAddedStats: bestAddedStats,

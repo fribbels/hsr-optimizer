@@ -19,6 +19,7 @@ import {
   currentLocale,
   localeNumber,
   localeNumber_0,
+  tNs,
 } from 'lib/utils/i18nUtils'
 import {
   precisionRound,
@@ -47,6 +48,8 @@ function formatStatValue(stat: string, value: number): string {
   return isFlat(stat) ? localeNumber(Math.floor(value)) : localeNumber_0(truncate10ths(value))
 }
 
+const tCommon = tNs('common')
+
 export const Renderer = {
   floor: <T,>(x: ValueFormatterParams<T, number>) => {
     if (x?.value == null) return ''
@@ -65,16 +68,12 @@ export const Renderer = {
 
   readableStat: (x: ValueFormatterParams<ScoredRelic, StatsValues>) => {
     if (x?.value == null) return ''
-    return i18next.t($ => $.ShortReadableStats[x.value!], {
-      ns: "common"
-    });
+    return tCommon(($) => $.ShortReadableStats[x.value!])
   },
 
   readablePart: (x: ValueFormatterParams<ScoredRelic, Parts>) => {
     if (x?.value == null) return ''
-    return i18next.t($ => $.ReadableParts[x.value!], {
-      ns: "common"
-    });
+    return tCommon(($) => $.ReadableParts[x.value!])
   },
 
   hideZeroesFloor: <T,>(x: ValueFormatterParams<T, number>) => {

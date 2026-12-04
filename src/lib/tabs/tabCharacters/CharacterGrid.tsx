@@ -56,6 +56,7 @@ import { useCharacterTabStore } from 'lib/tabs/tabCharacters/useCharacterTabStor
 import { switchToCharacter } from 'lib/tabs/tabOptimizer/optimizerForm/optimizerFormActions'
 import { showImageOnLoad } from 'lib/utils/frontendUtils'
 import { afterPaint } from 'lib/utils/frontendUtils'
+import { tNs } from 'lib/utils/i18nUtils'
 import {
   OverlayScrollbarsComponent,
   type OverlayScrollbarsComponentRef,
@@ -209,20 +210,16 @@ export function CharacterGrid() {
   }, [])
 
   const handleRemove = useCallback((characterId: CharacterId) => {
-    const t = i18next.getFixedT(null, 'charactersTab')
+    const t = tNs('charactersTab')
+    const tCommon = tNs('common')
     modals.openConfirmModal({
-      title: i18next.t($ => $.Confirm, {
-        ns: "common"
-      }),
+      title: tCommon(($) => $.Confirm),
       children: t($ => $.Messages.DeleteWarning, {
         charId: characterId
       }),
       labels: {
-        confirm: i18next.t($ => $.Confirm, {
-          ns: "common"
-        }), cancel: i18next.t($ => $.Cancel, {
-          ns: "common"
-        })
+        confirm: tCommon(($) => $.Confirm),
+        cancel: tCommon(($) => $.Cancel),
       },
       centered: true,
       confirmProps: { 'data-autofocus': true },

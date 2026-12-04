@@ -1,5 +1,5 @@
 import { Flex } from '@mantine/core'
-import i18next from 'i18next'
+import { tNs } from 'lib/utils/i18nUtils'
 import { Trans } from 'react-i18next'
 import { type ReactElement } from 'types/components'
 
@@ -8,23 +8,17 @@ export type HintContent = {
   content: ReactElement,
 }
 
+const tHint = tNs('hint')
+
 export const Hint = {
   ratingFilters: (): HintContent => {
     return {
-      title: i18next.t($ => $.RatingFilter.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.RatingFilter.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.RatingFilter.p1, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.RatingFilter.p2, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.RatingFilter.p3, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.RatingFilter.p1)}</p>
+          <p>{tHint(($) => $.RatingFilter.p2)}</p>
+          <p>{tHint(($) => $.RatingFilter.p3)}</p>
         </Flex>
         /*
          Title: Rating filters,
@@ -38,17 +32,11 @@ export const Hint = {
 
   comboFilters: (): HintContent => {
     return {
-      title: i18next.t($ => $.ComboFilters.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.ComboFilters.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.ComboFilters.p1, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.ComboFilters.p2, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.ComboFilters.p1)}</p>
+          <p>{tHint(($) => $.ComboFilters.p2)}</p>
         </Flex>
         /*
          Title: Combo rotation,
@@ -61,14 +49,10 @@ export const Hint = {
 
   combatBuffs: (): HintContent => {
     return {
-      title: i18next.t($ => $.CombatBuffs.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.CombatBuffs.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.CombatBuffs.p1, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.CombatBuffs.p1)}</p>
         </Flex>
         /*
          "Title": "Combat buffs",
@@ -80,20 +64,12 @@ export const Hint = {
 
   statFilters: (): HintContent => {
     return {
-      title: i18next.t($ => $.StatFilters.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.StatFilters.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.StatFilters.p1, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.StatFilters.p2, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.StatFilters.p3, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.StatFilters.p1)}</p>
+          <p>{tHint(($) => $.StatFilters.p2)}</p>
+          <p>{tHint(($) => $.StatFilters.p3)}</p>
         </Flex>
         /*
          "Title": "Stat filters",
@@ -107,14 +83,10 @@ export const Hint = {
 
   mainStats: (): HintContent => {
     return {
-      title: i18next.t($ => $.Mainstats.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.Mainstats.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.Mainstats.p1, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.Mainstats.p1)}</p>
         </Flex>
         /*
          "Title": "Main stats",
@@ -126,17 +98,11 @@ export const Hint = {
 
   sets: (): HintContent => {
     return {
-      title: i18next.t($ => $.Sets.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.Sets.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.Sets.p1, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.Sets.p2, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.Sets.p1)}</p>
+          <p>{tHint(($) => $.Sets.p2)}</p>
         </Flex>
         /*
          "Title": "Sets",
@@ -149,14 +115,10 @@ export const Hint = {
 
   character: (): HintContent => {
     return {
-      title: i18next.t($ => $.Character.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.Character.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.Character.p1, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.Character.p1)}</p>
         </Flex>
         /*
          "Title": "Character",
@@ -168,17 +130,11 @@ export const Hint = {
 
   characterPassives: (): HintContent => {
     return {
-      title: i18next.t($ => $.CharacterPassives.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.CharacterPassives.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.CharacterPassives.p1, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.CharacterPassives.p2, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.CharacterPassives.p1)}</p>
+          <p>{tHint(($) => $.CharacterPassives.p2)}</p>
         </Flex>
         /*
          "Title": "Character passives",
@@ -191,17 +147,11 @@ export const Hint = {
 
   lightConePassives: (): HintContent => {
     return {
-      title: i18next.t($ => $.LightconePassives.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.LightconePassives.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.LightconePassives.p1, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.LightconePassives.p2, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.LightconePassives.p1)}</p>
+          <p>{tHint(($) => $.LightconePassives.p2)}</p>
         </Flex>
         /*
          "Title": "Light cone passives",
@@ -214,17 +164,11 @@ export const Hint = {
 
   lightCone: (): HintContent => {
     return {
-      title: i18next.t($ => $.Lightcone.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.Lightcone.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.Lightcone.p1, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.Lightcone.p2, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.Lightcone.p1)}</p>
+          <p>{tHint(($) => $.Lightcone.p2)}</p>
         </Flex>
         /*
          "Title": "Light cone",
@@ -237,23 +181,13 @@ export const Hint = {
 
   actions: (): HintContent => {
     return {
-      title: i18next.t($ => $.Actions.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.Actions.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.Actions.p1, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.Actions.p2, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.Actions.p3, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.Actions.p4, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.Actions.p1)}</p>
+          <p>{tHint(($) => $.Actions.p2)}</p>
+          <p>{tHint(($) => $.Actions.p3)}</p>
+          <p>{tHint(($) => $.Actions.p4)}</p>
         </Flex>
         /*
          "Title": "Actions",
@@ -268,17 +202,11 @@ export const Hint = {
 
   builds: (): HintContent => {
     return {
-      title: i18next.t($ => $.Builds.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.Builds.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.Builds.p1, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.Builds.p2, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.Builds.p1)}</p>
+          <p>{tHint(($) => $.Builds.p2)}</p>
         </Flex>
         /*
           Title: Builds
@@ -291,9 +219,7 @@ export const Hint = {
 
   optimizerOptions: (): HintContent => {
     return {
-      title: i18next.t($ => $.OptimizerOptions.Title, {
-        ns: "hint"
-      }), /* Optimizer options */
+      title: tHint(($) => $.OptimizerOptions.Title), /* Optimizer options */
       content: (
         <Flex direction='column' gap={10}>
           <p>
@@ -353,26 +279,14 @@ export const Hint = {
 
   relics: (): HintContent => {
     return {
-      title: i18next.t($ => $.Relics.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.Relics.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.Relics.p1, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.Relics.p2, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.Relics.p3, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.Relics.p4, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.Relics.p5, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.Relics.p1)}</p>
+          <p>{tHint(($) => $.Relics.p2)}</p>
+          <p>{tHint(($) => $.Relics.p3)}</p>
+          <p>{tHint(($) => $.Relics.p4)}</p>
+          <p>{tHint(($) => $.Relics.p5)}</p>
         </Flex>
         /*
          "Title": "Relics",
@@ -388,23 +302,13 @@ export const Hint = {
 
   optimizationDetails: (): HintContent => {
     return {
-      title: i18next.t($ => $.OptimizationDetails.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.OptimizationDetails.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.OptimizationDetails.p1, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.OptimizationDetails.p2, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.OptimizationDetails.p3, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.OptimizationDetails.p4, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.OptimizationDetails.p1)}</p>
+          <p>{tHint(($) => $.OptimizationDetails.p2)}</p>
+          <p>{tHint(($) => $.OptimizationDetails.p3)}</p>
+          <p>{tHint(($) => $.OptimizationDetails.p4)}</p>
         </Flex>
         /*
          "Title": "Optimization details",
@@ -419,32 +323,16 @@ export const Hint = {
 
   enemyOptions: (): HintContent => {
     return {
-      title: i18next.t($ => $.EnemyOptions.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.EnemyOptions.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.EnemyOptions.p1, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.EnemyOptions.p2, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.EnemyOptions.p3, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.EnemyOptions.p4, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.EnemyOptions.p5, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.EnemyOptions.p6, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.EnemyOptions.p7, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.EnemyOptions.p1)}</p>
+          <p>{tHint(($) => $.EnemyOptions.p2)}</p>
+          <p>{tHint(($) => $.EnemyOptions.p3)}</p>
+          <p>{tHint(($) => $.EnemyOptions.p4)}</p>
+          <p>{tHint(($) => $.EnemyOptions.p5)}</p>
+          <p>{tHint(($) => $.EnemyOptions.p6)}</p>
+          <p>{tHint(($) => $.EnemyOptions.p7)}</p>
         </Flex>
         /* Title: Enemy options
       p1: Level - Enemy level, affects enemy DEF calculations
@@ -460,23 +348,13 @@ export const Hint = {
 
   substatWeightFilter: (): HintContent => {
     return {
-      title: i18next.t($ => $.SubstatWeightFilter.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.SubstatWeightFilter.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.SubstatWeightFilter.p1, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.SubstatWeightFilter.p2, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.SubstatWeightFilter.p3, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.SubstatWeightFilter.p4, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.SubstatWeightFilter.p1)}</p>
+          <p>{tHint(($) => $.SubstatWeightFilter.p2)}</p>
+          <p>{tHint(($) => $.SubstatWeightFilter.p3)}</p>
+          <p>{tHint(($) => $.SubstatWeightFilter.p4)}</p>
         </Flex>
         /*
          "Title": "Substat weight filter",
@@ -491,20 +369,12 @@ export const Hint = {
 
   statDisplay: (): HintContent => {
     return {
-      title: i18next.t($ => $.StatDisplay.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.StatDisplay.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.StatDisplay.p1, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.StatDisplay.p2, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.StatDisplay.p3, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.StatDisplay.p1)}</p>
+          <p>{tHint(($) => $.StatDisplay.p2)}</p>
+          <p>{tHint(($) => $.StatDisplay.p3)}</p>
         </Flex>
         /*
          "Title": "Stat and filter view",
@@ -518,31 +388,17 @@ export const Hint = {
 
   valueColumns: (): HintContent => {
     return {
-      title: i18next.t($ => $.ValueColumns.Title, {
-        ns: "hint"
-      }),
+      title: tHint(($) => $.ValueColumns.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.ValueColumns.p1, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.ValueColumns.p1)}</p>
           <p>
-            <b>{i18next.t($ => $.ValueColumns.p2, {
-              ns: "hint"
-            })}</b>
+            <b>{tHint(($) => $.ValueColumns.p2)}</b>
           </p>
-          <p>{i18next.t($ => $.ValueColumns.p3, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.ValueColumns.p4, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.ValueColumns.p5, {
-            ns: "hint"
-          })}</p>
-          <p>{i18next.t($ => $.ValueColumns.p6, {
-            ns: "hint"
-          })}</p>
+          <p>{tHint(($) => $.ValueColumns.p3)}</p>
+          <p>{tHint(($) => $.ValueColumns.p4)}</p>
+          <p>{tHint(($) => $.ValueColumns.p5)}</p>
+          <p>{tHint(($) => $.ValueColumns.p6)}</p>
         </Flex>
         /*
          "Title": "Value Columns",
@@ -558,11 +414,9 @@ export const Hint = {
   },
 
   relicInsight: (): HintContent => {
-    const t = i18next.getFixedT(null, 'hint', 'RelicInsights')
+    const t = tNs('hint', 'RelicInsights')
     return {
-      title: i18next.t($ => $.RelicInsights.Title, {
-        ns: "hint"
-      }), /* Relic Insight */
+      title: t(($) => $.Title), /* Relic Insight */
       content: (
         <Flex direction='column' gap={10}>
           <p>{t(($) => $.p1) /* When a relic is selected in the table above, you can choose an analysis to view a plot of. */}</p>
@@ -594,41 +448,27 @@ export const Hint = {
 
   relicLocation: (): HintContent => {
     return {
-      title: i18next.t($ => $.RelicLocation.Title, {
-        ns: "hint"
-      }), /* Relic Location */
+      title: tHint(($) => $.RelicLocation.Title), /* Relic Location */
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t($ => $.RelicLocation.p1, {
-            ns: "hint"
-          }) /* When a relic is selected in the grid, its position in the ingame inventory is displayed here. */}</p>
+          <p>{tHint(($) => $.RelicLocation.p1) /* When a relic is selected in the grid, its position in the ingame inventory is displayed here. */}</p>
           <p>
             {
-              i18next.t($ => $.RelicLocation.p2, {
-                ns: "hint"
-              })
+              tHint(($) => $.RelicLocation.p2)
               /* If the set / part filters are active, apply those same filters ingame, then sort by Date Obtained (newest first) to find the relic. */
             }
           </p>
 
           <Flex direction='column'>
-            <div>{i18next.t($ => $.RelicLocation.p3, {
-              ns: "hint"
-            }) /* ⚠️Usage notes⚠️ */}</div>
+            <div>{tHint(($) => $.RelicLocation.p3) /* ⚠️Usage notes⚠️ */}</div>
             <ul>
-              <li>{i18next.t($ => $.RelicLocation.p4, {
-                ns: "hint"
-              }) /* This is only supported with Reliquary Archiver import */}</li>
+              <li>{tHint(($) => $.RelicLocation.p4) /* This is only supported with Reliquary Archiver import */}</li>
               <li>
-                {i18next.t($ => $.RelicLocation.p5, {
-                  ns: "hint"
-                }) /* If new relics were deleted or obtained since the last import, they must be re-scanned and imported */}
+                {tHint(($) => $.RelicLocation.p5) /* If new relics were deleted or obtained since the last import, they must be re-scanned and imported */}
               </li>
               <li>
                 {
-                  i18next.t($ => $.RelicLocation.p6, {
-                    ns: "hint"
-                  })
+                  tHint(($) => $.RelicLocation.p6)
                   /* Select the appropriate Inventory width setting to get accurate locations. The width depends on the ingame screen and menu width */
                 }
               </li>
@@ -641,9 +481,7 @@ export const Hint = {
 
   locatorParams: (): HintContent => {
     return {
-      title: i18next.t($ => $.LocatorParams.Title, {
-        ns: "hint"
-      }), /* Relic Locator Options */
+      title: tHint(($) => $.LocatorParams.Title), /* Relic Locator Options */
       content: (
         <Flex direction='column' gap={8}>
           <p>
@@ -665,13 +503,10 @@ export const Hint = {
   },
 
   showcaseUid: (): HintContent => {
+    const tRelicScorer = tNs('relicScorerTab')
     return {
-      title: i18next.t($ => $.SubmissionBar.Placeholder, {
-        ns: "relicScorerTab"
-      }),
-      content: <p>{i18next.t($ => $.Header.WithoutVersion, {
-        ns: "relicScorerTab"
-      })}</p>,
+      title: tRelicScorer(($) => $.SubmissionBar.Placeholder),
+      content: <p>{tRelicScorer(($) => $.Header.WithoutVersion)}</p>,
     };
   },
 }

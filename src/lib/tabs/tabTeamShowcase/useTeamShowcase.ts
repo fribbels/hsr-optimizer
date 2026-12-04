@@ -7,9 +7,14 @@ import { useCharacterStore } from 'lib/stores/character/characterStore'
 import { useRelicStore } from 'lib/stores/relic/relicStore'
 import { useShowcaseTabStore } from 'lib/tabs/tabShowcase/useShowcaseTabStore'
 import {
+  useSavedTeams,
+  type WorkingTeamState,
+} from 'lib/tabs/tabTeamShowcase/savedTeams/useSavedTeams'
+import {
   GRID_ELEMENT_ID,
   GRID_SIZE,
 } from 'lib/tabs/tabTeamShowcase/teamShowcaseConstants'
+import { ensureRosterCharacters } from 'lib/tabs/tabTeamShowcase/teamShowcaseController'
 import {
   areTeamSlotsEqual,
   autofillTeamSlots,
@@ -20,20 +25,18 @@ import {
   sanitizeTeamSlots,
   TeamBenchmarkOverrideStatus,
 } from 'lib/tabs/tabTeamShowcase/teamShowcaseModel'
-import { ensureRosterCharacters } from 'lib/tabs/tabTeamShowcase/teamShowcaseController'
 import {
   resolveCustomAutofillTeammateIds,
   resolveSlotScoring,
 } from 'lib/tabs/tabTeamShowcase/teamShowcaseScoring'
-import {
-  type WorkingTeamState,
-  useSavedTeams,
-} from 'lib/tabs/tabTeamShowcase/savedTeams/useSavedTeams'
 import type {
   TeamShowcaseState,
   TeamSlots,
 } from 'lib/tabs/tabTeamShowcase/teamShowcaseTypes'
-import type { ScreenshotAction } from 'lib/utils/screenshotUtils'
+import {
+  type ScreenshotAction,
+  ScreenshotLayout,
+} from 'lib/utils/screenshotUtils'
 import {
   useCallback,
   useContext,
@@ -84,9 +87,7 @@ export function useTeamShowcase(): TeamShowcaseState {
   const [workingTeam, setWorkingTeam] = useState<WorkingTeamState>(() => ({
     slots: normalizeTeamSlots([]),
   }))
-  const selectedCharactersById = useCharacterStore(useShallow((state) =>
-    selectSlotCharacters(workingTeam.slots, state.charactersById)
-  ))
+  const selectedCharactersById = useCharacterStore(useShallow((state) => selectSlotCharacters(workingTeam.slots, state.charactersById)))
   const ownedCharacterIds = useCharacterStore(useShallow((s) => s.characters.map((character) => character.id)))
   const slots = useMemo(
     () => sanitizeTeamSlots(workingTeam.slots, selectedCharactersById),
@@ -228,7 +229,7 @@ export function useTeamShowcase(): TeamShowcaseState {
   }, [applyBenchmarkSnapshot, selectedCharacters, tCharacters])
 
   // ----- Screenshot -----
-  const { activeAction: activeScreenshotAction, trigger } = useScreenshotAction(GRID_ELEMENT_ID, GRID_SIZE)
+  const { activeAction: activeScreenshotAction, trigger } = useScreenshotAction(GRID_ELEMENT_ID, GRID_SIZE, ScreenshotLayout.TILED)
   const screenshot = useCallback(
     (action: ScreenshotAction) => trigger(action, t('ScreenshotName')),
     [trigger, t],

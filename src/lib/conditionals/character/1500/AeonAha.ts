@@ -1,4 +1,3 @@
-import i18next from 'i18next'
 import { Evanescia } from 'lib/conditionals/character/1500/Evanescia'
 import { Pearl } from 'lib/conditionals/character/1500/Pearl'
 import { SilverWolfLv999 } from 'lib/conditionals/character/1500/SilverWolfLv999'
@@ -15,6 +14,7 @@ import {
   type Conditionals,
   type ContentDefinition,
   createEnum,
+  getBetaMessage,
 } from 'lib/conditionals/conditionalUtils'
 import { HitDefinitionBuilder } from 'lib/conditionals/hitDefinitionBuilder'
 import { MushyShroomysAdventures } from 'lib/conditionals/lightcone/4star/MushyShroomysAdventures'
@@ -23,7 +23,6 @@ import { WhenSheDecidedToSee } from 'lib/conditionals/lightcone/5star/WhenSheDec
 import {
   ConditionalActivation,
   ConditionalType,
-  CURRENT_DATA_VERSION,
   Parts,
   Sets,
   Stats,
@@ -79,7 +78,7 @@ export const AeonAhaAbilities: AbilityKind[] = [
 ]
 
 const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsController => {
-  const betaContent = i18next.t('BetaMessage', { ns: 'conditionals', Version: CURRENT_DATA_VERSION })
+  const betaContent = getBetaMessage()
 
   const { basic, skill, ult, talent, elationSkill } = AbilityEidolon.ULT_BASIC_ELATION_SKILL_3_SKILL_TALENT_ELATION_SKILL_5
   const {

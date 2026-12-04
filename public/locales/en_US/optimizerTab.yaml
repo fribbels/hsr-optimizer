@@ -59,6 +59,7 @@ SortOptions:
   MEMO_TALENT: Sorted by Memo Talent DMG
   ELATION_SKILL: Sorted by Elation Skill DMG
   UNIQUE: Sorted by Unique DMG
+  UniqueNamed: 'Sorted by {{ability}} DMG'
   DOT: Sorted by DoT DMG
   BREAK: Sorted by Break DMG
   HEAL: Sorted by Heal
@@ -129,6 +130,9 @@ AdvancedOptions:
   CombatBuffsButtonText: 'Extra combat buffs ({{activeCount}})'
   CustomTracesButtonText: Custom stat traces
 Grid:
+  UniqueDamageHeader: |-
+    {{ability}}
+    DMG
   To: to
   Of: of
   Page: Page
@@ -253,9 +257,6 @@ Grid:
       ELATION_SKILL: |-
         ELATION
         SKILL
-      UNIQUE: |-
-        UNIQUE
-        DMG
       DOT: |-
         DOT
         DMG
@@ -774,7 +775,6 @@ ExpandedDataPanel:
     ADDITIONAL: ADDITIONAL
     ELATION: ELATION
     ASSIST: ASSIST
-    UNIQUE: UNIQUE
   DamageSplits:
     Title: Combo Breakdown
     PieTitle: Combo Distribution

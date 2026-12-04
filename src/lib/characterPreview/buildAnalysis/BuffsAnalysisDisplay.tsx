@@ -125,10 +125,7 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
 
   const statSummary = (
     <DeferCreate>
-      <StatSummaryTable
-        sums={statSums}
-        avatarSrc={summaryAvatarSrc}
-      />
+      <StatSummaryTable sums={statSums} avatarSrc={summaryAvatarSrc} />
     </DeferCreate>
   )
 
@@ -161,6 +158,7 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
       rotationSteps={rotationSteps}
       selectedAction={selectedAction}
       onActionChange={setSelectedAction}
+      id={context?.characterId}
     />
   )
 
@@ -212,11 +210,7 @@ function GroupedLayout({ buffGroups }: { buffGroups: BuffGroups }) {
 
       groups.push(
         <DeferCreate key={`${buffType}-${id}`}>
-          <BuffGroup
-            id={id}
-            buffs={buffs}
-            buffType={buffType}
-          />
+          <BuffGroup id={id} buffs={buffs} buffType={buffType} />
         </DeferCreate>,
       )
     }

@@ -1,4 +1,3 @@
-import i18next from 'i18next'
 import { HuohuoB1 } from 'lib/conditionals/character/1200/HuohuoB1'
 import { AstraYao } from 'lib/conditionals/character/1500/AstraYao'
 import { RobinSummeretto } from 'lib/conditionals/character/1500/RobinSummeretto'
@@ -12,6 +11,7 @@ import {
   type Conditionals,
   type ContentDefinition,
   createEnum,
+  getBetaMessage,
 } from 'lib/conditionals/conditionalUtils'
 import { HitDefinitionBuilder } from 'lib/conditionals/hitDefinitionBuilder'
 import { NightOfFright } from 'lib/conditionals/lightcone/5star/NightOfFright'
@@ -19,7 +19,6 @@ import { NoShiftsOnRainyDays } from 'lib/conditionals/lightcone/5star/NoShiftsOn
 import { RiseAndSing } from 'lib/conditionals/lightcone/5star/RiseAndSing'
 import { ShineBrightLikeHer } from 'lib/conditionals/lightcone/5star/ShineBrightLikeHer'
 import {
-  CURRENT_DATA_VERSION,
   Parts,
   Sets,
   Stats,
@@ -75,7 +74,7 @@ export const EllenAbilities: AbilityKind[] = [
 ]
 
 const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsController => {
-  const betaContent = i18next.t('BetaMessage', { ns: 'conditionals', Version: CURRENT_DATA_VERSION })
+  const betaContent = getBetaMessage()
   const { basic, skill, ult, talent } = AbilityEidolon.SKILL_TALENT_3_ULT_BASIC_5
   const {
     SOURCE_SKILL,

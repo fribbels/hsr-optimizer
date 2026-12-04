@@ -1,4 +1,3 @@
-import i18next from 'i18next'
 import { Constants } from 'lib/constants/constants'
 import { SettingOptions } from 'lib/constants/settingsConstants'
 import { Message } from 'lib/interactions/message'
@@ -13,6 +12,7 @@ import {
   useRelicStore,
 } from 'lib/stores/relic/relicStore'
 import { debounceEffect } from 'lib/utils/frontendUtils'
+import { tNs } from 'lib/utils/i18nUtils'
 import type { CharacterId } from 'types/character'
 import type {
   Relic,
@@ -148,7 +148,10 @@ export function switchRelics(fromId: CharacterId, toId: CharacterId): void {
  * Removes a relic: unequips it, then deletes from store.
  */
 export function removeRelic(relicId: RelicId): void {
-  if (!relicId) return Message.error(i18next.t('relicsTab:Messages.UnableToDeleteRelic'))
+  if (!relicId) {
+    const t = tNs('relicsTab', 'Messages')
+    return Message.error(t(($) => $.UnableToDeleteRelic))
+  }
   unequipRelic(relicId)
   useRelicStore.getState().deleteRelic(relicId)
 }

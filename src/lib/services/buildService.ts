@@ -1,4 +1,3 @@
-import i18next from 'i18next'
 import {
   handleTeamSelection,
 } from 'lib/characterPreview/characterPreviewController'
@@ -41,6 +40,7 @@ import {
 import { navigateTo } from 'lib/tabs/navigation/utils'
 import { setCharacter } from 'lib/tabs/tabOptimizer/optimizerForm/optimizerFormActions'
 import { useShowcaseTabStore } from 'lib/tabs/tabShowcase/useShowcaseTabStore'
+import { tNs } from 'lib/utils/i18nUtils'
 import type { CharacterId } from 'types/character'
 import type { LightConeId } from 'types/lightCone'
 import type { ScoringConfigType } from 'types/metadata'
@@ -100,11 +100,12 @@ export function saveBuild(
   const builds = [...(character.builds ?? [])]
   const idx = builds.findIndex((x) => x.name === name)
 
+  const t = tNs('charactersTab', 'Messages')
   if (overwrite) {
-    if (idx === -1) return { error: i18next.t('charactersTab:Messages.NoMatchingBuild', { name }) }
+    if (idx === -1) return { error: t(($) => $.NoMatchingBuild, { name }) }
     builds[idx] = build
   } else {
-    if (idx !== -1) return { error: i18next.t('charactersTab:Messages.BuildAlreadyExists', { name }) }
+    if (idx !== -1) return { error: t(($) => $.BuildAlreadyExists, { name }) }
     builds.push(build)
   }
 

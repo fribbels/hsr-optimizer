@@ -8,6 +8,8 @@ import type {
   OptimizerDisplayData,
   OptimizerDisplayDataStatSim,
 } from 'lib/optimization/bufferPacker'
+import { getAKeyName } from 'lib/optimization/engine/config/keys'
+import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
 import {
   getGridColumn,
   SortOption,
@@ -19,6 +21,7 @@ import {
 } from 'lib/rendering/gridRenderers'
 import { Renderer } from 'lib/rendering/renderer'
 import { uuid } from 'lib/utils/miscUtils'
+import type { OptimizerAction } from 'types/optimizer'
 
 const DIGITS_3 = 46
 const DIGITS_4 = 50
@@ -128,6 +131,21 @@ function buildColumnDefs(mode: DisplayMode, t: TFunction<'optimizerTab', 'Grid'>
       headerName: header('COMBO'),
     },
   ]
+}
+
+export function getActionColumnHeader(
+  { actionType, buffStat }: OptimizerAction,
+  t: TFunction<'optimizerTab', 'Grid'>,
+  uniqueAbilityName?: string,
+): string {
+  if (buffStat != null) return `${getAKeyName(buffStat)}\nBUFF`
+  if (actionType === AbilityKind.UNIQUE && uniqueAbilityName) {
+    return t(($) => $.UniqueDamageHeader, { ability: uniqueAbilityName })
+  }
+  if (actionType === AbilityKind.BUFF || actionType === AbilityKind.NULL) {
+    return `Grid.Headers.Basic.${actionType}`
+  }
+  return t(($) => $.Headers.Basic[actionType])
 }
 
 export function getBasicColumnDefs(t: TFunction<'optimizerTab', 'Grid'>) {

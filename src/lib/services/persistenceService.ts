@@ -1,4 +1,3 @@
-import i18next from 'i18next'
 import {
   Constants,
   Parts,
@@ -56,6 +55,7 @@ import { useRelicsTabStore } from 'lib/tabs/tabRelics/useRelicsTabStore'
 import { useShowcaseTabStore } from 'lib/tabs/tabShowcase/useShowcaseTabStore'
 import { useWarpCalculatorStore } from 'lib/tabs/tabWarp/useWarpCalculatorStore'
 import { normalizeWarpRequest } from 'lib/tabs/tabWarp/warpCalculatorController'
+import { tNs } from 'lib/utils/i18nUtils'
 import type {
   Build,
   Character,
@@ -476,10 +476,11 @@ export function mergePartialRelics(newRelics: Relic[] = [], sourceCharacters: { 
     }
   }
 
+  const t = tNs('importSaveTab', 'PartialImport')
   // Updated stats for ${updatedOldRelics.length} existing relics
   // Added ${addedNewRelics.length} new relics
-  if (updatedOldRelics.length) Message.success(i18next.t('importSaveTab:PartialImport.OldRelics', { count: updatedOldRelics.length }), 8)
-  if (addedNewRelics.length) Message.success(i18next.t('importSaveTab:PartialImport.NewRelics', { count: addedNewRelics.length }), 8)
+  if (updatedOldRelics.length) Message.success(t(($) => $.OldRelics, { count: updatedOldRelics.length }), 8)
+  if (addedNewRelics.length) Message.success(t(($) => $.NewRelics, { count: addedNewRelics.length }), 8)
 }
 
 // ─── Helpers (internal) ────────────────────────────────────────

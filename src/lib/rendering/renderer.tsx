@@ -19,6 +19,7 @@ import {
   currentLocale,
   localeNumber,
   localeNumber_0,
+  tNs,
 } from 'lib/utils/i18nUtils'
 import {
   precisionRound,
@@ -47,6 +48,8 @@ function formatStatValue(stat: string, value: number): string {
   return isFlat(stat) ? localeNumber(Math.floor(value)) : localeNumber_0(truncate10ths(value))
 }
 
+const tCommon = tNs('common')
+
 export const Renderer = {
   floor: <T,>(x: ValueFormatterParams<T, number>) => {
     if (x?.value == null) return ''
@@ -65,12 +68,12 @@ export const Renderer = {
 
   readableStat: (x: ValueFormatterParams<ScoredRelic, StatsValues>) => {
     if (x?.value == null) return ''
-    return i18next.t(`common:ShortReadableStats.${x.value}`)
+    return tCommon(($) => $.ShortReadableStats[x.value!])
   },
 
   readablePart: (x: ValueFormatterParams<ScoredRelic, Parts>) => {
     if (x?.value == null) return ''
-    return i18next.t(`common:ReadableParts.${x.value}`)
+    return tCommon(($) => $.ReadableParts[x.value!])
   },
 
   hideZeroesFloor: <T,>(x: ValueFormatterParams<T, number>) => {
@@ -130,8 +133,7 @@ export const Renderer = {
       return (
         <Tooltip
           openDelay={400}
-          label={i18next.t('Verified4LinerHoverText')}
-          // Relic substats and initial roll count verified by relic scorer (accurate speed decimals + 4 initial substats)
+          label={i18next.t(($) => $.Verified4LinerHoverText)}
         >
           <RingedCircleCheckIcon color={circleColor} />
         </Tooltip>
@@ -142,7 +144,7 @@ export const Renderer = {
       return (
         <Tooltip
           openDelay={400}
-          label={i18next.t('VerifiedRelicHoverText') /* Relic substats verified by relic scorer (speed decimals) */}
+          label={i18next.t(($) => $.VerifiedRelicHoverText)}
         >
           <IconCircleCheckFilled size={16} style={{ ...ICON_BLOCK_STYLE, color: color }} />
         </Tooltip>

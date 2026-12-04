@@ -1,4 +1,3 @@
-import i18next from 'i18next'
 import {
   aoe,
   ashblazingMulti,
@@ -14,11 +13,11 @@ import {
   type Conditionals,
   type ContentDefinition,
   createEnum,
+  getBetaMessage,
 } from 'lib/conditionals/conditionalUtils'
 import { hasExEidolon } from 'lib/conditionals/exEidolons'
 import { HitDefinitionBuilder } from 'lib/conditionals/hitDefinitionBuilder'
 import {
-  CURRENT_DATA_VERSION,
   Parts,
   Sets,
   Stats,
@@ -87,7 +86,7 @@ export function getLightningLordMaxHits(ex: ExFlags): number {
 
 const conditionals = (e: Eidolon, withContent: boolean, ex: ExFlags): CharacterConditionalsController => {
   const ex1 = hasExEidolon(ex, ExEidolon.EX1)
-  const betaContent = i18next.t(($) => $.BetaMessage, { ns: 'conditionals', Version: CURRENT_DATA_VERSION })
+  const betaContent = getBetaMessage()
   const maxLightningLordHits = getLightningLordMaxHits(ex)
   const t = wrappedFixedT(withContent).get(null, 'conditionals', 'Characters.JingYuan')
   const { basic, skill, ult, talent } = AbilityEidolon.ULT_BASIC_3_SKILL_TALENT_5

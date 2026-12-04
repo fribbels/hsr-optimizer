@@ -63,9 +63,7 @@ export const EditImageModal: React.FC<EditImageModalProps> = ({
   open,
   setOpen,
   onOk,
-  title = i18next.t($ => $.EditImage.DefaultTitle, {
-    ns: "modals"
-  }), /* Edit image */
+  title,
   width = 400,
   defaultImageUrl,
 }) => {
@@ -451,7 +449,7 @@ export const EditImageModal: React.FC<EditImageModalProps> = ({
         // It's easy to overshoot the zoom slider and accidentally close modal
         closeOnClickOutside={false}
         onClose={() => setOpen(false)}
-        title={title}
+        title={title ?? t(($) => $.DefaultTitle)}
       >
         <div className={styles.modalContent}>
           {!existingConfig

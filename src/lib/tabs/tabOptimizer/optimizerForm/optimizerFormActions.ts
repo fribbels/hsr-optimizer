@@ -39,6 +39,7 @@ import {
 import { useOptimizerDisplayStore } from 'lib/stores/optimizerUI/useOptimizerDisplayStore'
 import { syncFormToCharacterStore } from 'lib/tabs/tabOptimizer/combo/comboDrawerUtils'
 import { OptimizerTabController } from 'lib/tabs/tabOptimizer/optimizerTabController'
+import { tNs } from 'lib/utils/i18nUtils'
 import { uuid } from 'lib/utils/miscUtils'
 import type {
   Build,
@@ -316,9 +317,8 @@ export function equipClicked(): void {
   const build = OptimizerTabController.calculateRelicIdsFromId(row.id) as Build
 
   equipmentService.equipRelicIds(Object.values(build), characterId)
-  Message.success(i18next.t(($) => $.Sidebar.ResultsGroup.EquipSuccessMessage, {
-    ns: 'optimizerTab',
-  }) /*'Equipped relics'*/)
+  const t = tNs('optimizerTab', 'Sidebar.ResultsGroup')
+  Message.success(t(($) => $.EquipSuccessMessage))
   OptimizerTabController.setTopRow(row)
   useOptimizerDisplayStore.getState().setOptimizerBuild(build)
   SaveState.delayedSave()

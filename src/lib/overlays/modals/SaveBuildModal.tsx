@@ -6,7 +6,6 @@ import {
   TextInput,
   Tooltip,
 } from '@mantine/core'
-import i18next from 'i18next'
 import { useConfirmAction } from 'lib/hooks/useConfirmAction'
 import { Message } from 'lib/interactions/message'
 import { useScrollLock } from 'lib/layout/scrollController'
@@ -21,6 +20,7 @@ import * as buildService from 'lib/services/buildService'
 import { useCharacterStore } from 'lib/stores/character/characterStore'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
 import { useOptimizerDisplayStore } from 'lib/stores/optimizerUI/useOptimizerDisplayStore'
+import { tNs } from 'lib/utils/i18nUtils'
 import {
   useCallback,
   useMemo,
@@ -84,17 +84,11 @@ function SaveBuildModalContent() {
       Message.error(result.error)
       return
     }
-    Message.success(
-      mode === 'overwrite'
-        ? i18next.t($ => $.SaveBuild.ConfirmOverwrite.SuccessMessage, {
-        ns: "modals",
-        name: inputName
-      })
-        : i18next.t($ => $.Messages.SaveSuccess, {
-        ns: "charactersTab",
-        name: inputName
-      }),
-    )
+    const tMessages = tNs('charactersTab', 'Messages')
+    const message = mode === 'overwrite'
+      ? t(($) => $.ConfirmOverwrite.SuccessMessage, { name: inputName })
+      : tMessages(($) => $.SaveSuccess, { name: inputName })
+    Message.success(message)
     closeOverlay()
   }
 

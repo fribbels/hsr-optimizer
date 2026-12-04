@@ -24,6 +24,7 @@ import {
   getAbilityLabel,
   getUniqueAbilityName,
 } from 'lib/utils/displayUtils'
+import { tNs } from 'lib/utils/i18nUtils'
 import {
   Fragment,
   useContext,
@@ -82,10 +83,9 @@ function buildRows(hit: Hit, t: TFunction<'optimizerTab', 'ExpandedDataPanel'>, 
   const addElementRow = () => {
     const i18nKey = ELEMENT_I18N_KEYS[hit.damageElement]
     if (i18nKey) {
+      const tElement = tNs('gameData', 'Elements')
       rows.push({
-        value: i18next.t(($) => $.Elements[i18nKey], {
-          ns: 'gameData',
-        }),
+        value: tElement(($) => $[i18nKey]),
         label: i18next.t(($) => $.Element),
       })
     }

@@ -354,7 +354,7 @@ export function ScannerImportSubmenu() {
                 <Tooltip
                   position='top-end'
                   opened={ingest && !connected ? undefined : false} // Only show tooltip if ingest is enabled but we are haven't been able to connect
-                  label={t($ => $.Import.LiveImport.DisconnectedHint) /* Unable to connect to the scanner. Please check that it is running. */}
+                  label={t(($) => $.Import.LiveImport.DisconnectedHint)}
                 >
                   <Flex gap={10} align='center'>
                     <div>{connected ? t($ => $.Import.LiveImport.Connected) /* Connected */ : t($ => $.Import.LiveImport.Disconnected) /* Disconnected */}</div>
@@ -384,11 +384,7 @@ export function ScannerImportSubmenu() {
                   />
 
                   <Tooltip
-                    label={
-                      t(
-                        $ => $.Import.LiveImport.OnlyExistingCharactersTooltip,
-                      ) /* Prevents live import from adding characters that are not already in the Characters tab. */
-                    }
+                    label={t(($) => $.Import.LiveImport.OnlyExistingCharactersTooltip)}
                   >
                     <div>{t($ => $.Import.LiveImport.OnlyExistingCharacters) /* Only update existing characters */}</div>
                   </Tooltip>

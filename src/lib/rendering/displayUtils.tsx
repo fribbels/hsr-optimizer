@@ -1,6 +1,9 @@
-import i18next, { type TFunction } from 'i18next'
+import type { TFunction } from 'i18next'
 import { Assets } from 'lib/rendering/assets'
-import { currentLocale } from 'lib/utils/i18nUtils'
+import {
+  currentLocale,
+  tNs,
+} from 'lib/utils/i18nUtils'
 import { type ReactNode } from 'react'
 import { type Character } from 'types/character'
 
@@ -56,9 +59,8 @@ export function generateCharacterList(
     .sort(sortAlphabeticEmojiLast('title'))
 
   if (withNobodyOption) {
-    const nobodyLabel = i18next.t($ => $.None, {
-      ns: "common"
-    })
+    const tCommon = tNs('common')
+    const nobodyLabel = tCommon(($) => $.None)
     options.unshift({ value: 'None', label: nobodyLabel, title: nobodyLabel })
   }
 

@@ -126,6 +126,10 @@ export function LeaderboardUserRanksCard() {
               const nameKey = rank.characterId.startsWith('80') ? 'LongName' : 'Name'
               const name = tGame($ => $.Characters[rank.characterId][nameKey])
               const isTeamRank = rank.teamId !== LEADERBOARD_FILTER_ALL
+              const rankTitle = isTeamRank ? t(($) => $.BestTeamRank) : undefined
+              const rankLabel = isTeamRank
+                ? t(($) => $.TeamRankLabel, { rank: rank.rank })
+                : t(($) => $.AllTeamsRankLabel, { rank: rank.rank })
 
               return (
                 <button
@@ -137,12 +141,8 @@ export function LeaderboardUserRanksCard() {
                 >
                   <span
                     className={classes.rankNumber}
-                    title={isTeamRank ? t($ => $.BestTeamRank) : undefined}
-                    aria-label={isTeamRank ? t($ => $.TeamRankLabel, {
-                      rank: rank.rank
-                    }) : t($ => $.AllTeamsRankLabel, {
-                      rank: rank.rank
-                    })}
+                    title={rankTitle}
+                    aria-label={rankLabel}
                   >
                     # {rank.rank}
                     {isTeamRank && ' ᵀ'}

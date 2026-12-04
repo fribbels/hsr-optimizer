@@ -10,10 +10,7 @@ import {
 } from 'lib/hooks/useGridLocale'
 import { arrowKeyGridNavigation } from 'lib/interactions/arrowKeyGridNavigation'
 import type { OptimizerDisplayDataStatSim } from 'lib/optimization/bufferPacker'
-import {
-  getAKeyName,
-  isFlatStat,
-} from 'lib/optimization/engine/config/keys'
+import { isFlatStat } from 'lib/optimization/engine/config/keys'
 import {
   AbilityKind,
   AbilityMeta,
@@ -27,6 +24,7 @@ import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerR
 import { useOptimizerDisplayStore } from 'lib/stores/optimizerUI/useOptimizerDisplayStore'
 import {
   DIGITS_5,
+  getActionColumnHeader,
   getBasicColumnDefs,
   getCombatColumnDefs,
   getMemoBasicColumnDefs,
@@ -112,6 +110,7 @@ export function OptimizerGrid() {
     if (context) {
       // Insert dynamic ability columns before COMBO (last column)
       const comboColumn = columnDefinitions.pop()
+      const uniqueAbilityName = getUniqueAbilityName(tGameData, context.characterId)
 
       for (const action of context.defaultActions) {
         if (!AbilityMeta[action.actionType] || action.actionType === AbilityKind.NULL) continue
@@ -119,19 +118,9 @@ export function OptimizerGrid() {
         const { buffStat } = action
         const isPercentBuff = buffStat != null && !isFlatStat(buffStat)
 
-        let headerName: string
-        if (buffStat != null) {
-          headerName = `${getAKeyName(buffStat)}\nBUFF`
-        } else if (action.actionType === AbilityKind.UNIQUE) {
-          const ability = getUniqueAbilityName(tGameData, context.characterId)
-          headerName = ability ? t(($) => $.UniqueDamageHeader, { ability }) : t(($) => $.Headers.Basic.UNIQUE)
-        } else {
-          headerName = t(`Headers.Basic.${action.actionType}` as any) as string
-        }
-
         columnDefinitions.push({
           field: action.actionName as any,
-          headerName,
+          headerName: getActionColumnHeader(action, t, uniqueAbilityName),
           valueFormatter: isPercentBuff ? Renderer.x100Tenths : Renderer.floor,
           cellStyle: Gradient.getOptimizerColumnGradient,
           minWidth: DIGITS_5,

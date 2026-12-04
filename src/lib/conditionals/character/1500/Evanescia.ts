@@ -1,4 +1,3 @@
-import i18next from 'i18next'
 import {
   aoe,
   ashblazingMulti,
@@ -19,6 +18,7 @@ import {
   type Conditionals,
   type ContentDefinition,
   createEnum,
+  getBetaMessage,
 } from 'lib/conditionals/conditionalUtils'
 import {
   AhaAscension,
@@ -35,7 +35,6 @@ import { WhenSheDecidedToSee } from 'lib/conditionals/lightcone/5star/WhenSheDec
 import {
   ConditionalActivation,
   ConditionalType,
-  CURRENT_DATA_VERSION,
   ELEMENTAL_DMG_KEY,
   Parts,
   Sets,
@@ -96,10 +95,7 @@ export const EvanesciaAbilities: AbilityKind[] = [
 
 const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsController => {
   const t = wrappedFixedT(withContent).get(null, 'conditionals', 'Characters.Evanescia.Content')
-  const betaContent = i18next.t(($) => $.BetaMessage, {
-    ns: 'conditionals',
-    Version: CURRENT_DATA_VERSION,
-  })
+  const betaContent = getBetaMessage()
   const { basic, skill, ult, talent, elationSkill } = AbilityEidolon.ULT_BASIC_ELATION_SKILL_3_SKILL_TALENT_ELATION_SKILL_5
   const {
     SOURCE_BASIC,

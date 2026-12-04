@@ -17,6 +17,7 @@ import type { ScannerConfig } from 'lib/importer/importConfig'
 import { Message } from 'lib/interactions/message'
 import { RelicAugmenter } from 'lib/relics/relicAugmenter'
 import { getGameMetadata } from 'lib/state/gameMetadata'
+import { tNs } from 'lib/utils/i18nUtils'
 import { truncate10000ths } from 'lib/utils/mathUtils'
 import { isVersionOutdated } from 'lib/utils/miscUtils'
 import { isFlat } from 'lib/utils/statUtils'
@@ -374,11 +375,11 @@ function parseMainStat(relic: V4ParserRelic, part: string) {
 function readRelicStats(relic: V4ParserRelic, substatList: V4ParserSubstat[], part: string, grade: number, enhance: number, scanner: KelzFormatParser) {
   const mainStat = parseMainStat(relic, part)
   if (!mainStat) {
-    throw new Error(i18next.t($ => $.Import.ParserError.BadMainstat, {
-      ns: "importSaveTab",
+    const tError = tNs('importSaveTab', 'Import.ParserError')
+    throw new Error(tError(($) => $.BadMainstat, {
       mainstat: relic.mainstat,
-      part
-    }) /* `Could not parse mainstat for relic with mainstat ${relic.mainstat} and part ${part}` */)
+      part,
+    }))
   }
   const partId = mapPartIdToIndex(part)
   const query = `${grade}${partId}`

@@ -41,6 +41,7 @@ import {
 import { SaveState } from 'lib/state/saveState'
 import { recalculatePermutations } from 'lib/tabs/tabOptimizer/optimizerForm/optimizerFormActions'
 import { arrayIncludes } from 'lib/utils/arrayUtils'
+import { tNs } from 'lib/utils/i18nUtils'
 import {
   precisionRound,
   truncate10ths,
@@ -186,9 +187,8 @@ export const RelicModalController = {
 
     equipmentService.upsertRelicWithEquipment(updatedRelic)
 
-    Message.success(i18next.t(($) => $.Relic.Messages.EditSuccess, {
-      ns: 'modals',
-    }) /* Successfully edited relic */)
+    const t = tNs('modals', 'Relic.Messages')
+    Message.success(t(($) => $.EditSuccess) /* Successfully edited relic */)
 
     setTimeout(() => {
       SaveState.delayedSave()

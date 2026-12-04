@@ -286,14 +286,13 @@ function ExpandedRow({ row }: { row: BenchmarkRow }) {
 }
 
 function StatCell({ stat }: { stat: SubStats }) {
+  const { t } = useTranslation('common', { keyPrefix: 'ReadableStats' })
   return (
     <Flex align='center' justify='center' gap={2}>
       <img src={Assets.getStatIcon(stat)} className={styles.statIcon} />
-      <span>{i18next.t($ => $.ReadableStats[stat], {
-        ns: "common"
-      })}</span>
+      <span>{t(($) => $[stat])}</span>
     </Flex>
-  );
+  )
 }
 
 function SetsCell({ row }: { row: BenchmarkRow }) {

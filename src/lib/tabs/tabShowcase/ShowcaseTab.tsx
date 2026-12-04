@@ -149,7 +149,8 @@ function ShowcaseLoaded() {
 
   const setScoringAlgorithmFocusCharacter = useGlobalStore((s) => s.setScoringAlgorithmFocusCharacter)
 
-  const { t } = useTranslation(['relicScorerTab', 'common'])
+  const { t } = useTranslation('relicScorerTab')
+  const { t: tCommon } = useTranslation('common')
 
   // Controlled UID input, synced from store
   const scorerId = useShowcaseTabStore((s) => s.savedSession.scorerId)
@@ -255,9 +256,7 @@ function ShowcaseLoaded() {
             leftSection={<IconSearch size={16} />}
             onClick={handleSubmit}
           >
-            {t($ => $.Submit, {
-              ns: "common"
-            })}
+            {tCommon(($) => $.Submit)}
           </Button>
           {hasCharacters && (
             <Menu>
@@ -266,9 +265,7 @@ function ShowcaseLoaded() {
                   rightSection={<IconChevronDown size={14} />}
                   variant='default'
                 >
-                  {t($ => $.Buttons.Import, {
-                    ns: "relicScorerTab"
-                  })}
+                  {t(($) => $.Buttons.Import)}
                 </Button>
               </Menu.Target>
               <Menu.Dropdown>

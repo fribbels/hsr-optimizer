@@ -41,8 +41,8 @@ npm run leaderboard -- --print-config --worker-threads 1
 | `--worker-threads <n>`               | `12`                                                       | Profile workers. Must be a positive integer                            |
 | `--build-score-cache-db-path <path>` | `~/leaderboard-cache/leaderboard-build-score-cache.sqlite` | SQLite build-score cache                                               |
 | `--prune-build-score-cache`          | off                                                        | Deletes stale cache rows, then runs normally                           |
-| `--fresh-run`                        | off                                                        | Clears the entire build-score cache for a full rebuild                  |
-| `--refresh-character <id>`           | off                                                        | Recomputes one character and replaces its boards, preserving the rest   |
+| `--fresh-run`                        | off                                                        | Clears the entire build-score cache for a full rebuild                 |
+| `--refresh-character <id>`           | off                                                        | Recomputes one character and replaces its boards, preserving the rest  |
 | `--refresh-oldest-character`         | off                                                        | Refreshes the oldest eligible character not completed today            |
 | `--print-config`                     | off                                                        | Prints resolved CLI config and exits before metadata/export/cache work |
 | `--help`                             | off                                                        | Prints usage and exits                                                 |
@@ -123,6 +123,30 @@ Use `--fresh-run` when you want a fully fresh rebuild. It clears the selected SQ
 - Public output: compressed top `--top-n-public` entries per board, keeping only aeons (`AEON_SCORE`, 1.50+). The depth is recorded as `topNPublic`. UIDs and UID hashes are stripped.
 
 Boards are keyed by character, config type, and team. Eidolon is a frontend filter.
+
+## Teammate Light Cones
+
+When a preset teammate is present in the player's exported showcase, leaderboard
+scoring uses that teammate's equipped light cone and actual S1–S5 superimposition.
+For example, a showcased Yao Guang with When She Decided to See S5 supplies its
+14% CRIT Rate and 60% CRIT DMG buffs when scoring Evanescia, rather than the
+signature-light-cone S1 defaults. A known equipped light cone replaces the
+preset candidates for that teammate, even if it is not one of the preset choices;
+the scorer does not select a different, unequipped light cone for a higher score.
+
+Equipment is retained from the full showcase before relic eligibility and
+prefilter selection, then carried through per-character worker batching. Supports
+do not need to qualify for the leaderboard themselves. The resolved equipment is
+included in the simulation metadata, cache key, and published entry's team.
+
+Missing teammates, missing equipment, unknown light cones, or invalid
+superimpositions retain the existing preset light-cone candidates and default
+superimpositions. This is a fallback, not evidence that the player owns those
+light cones. Add the relevant teammates to the in-game showcase and refresh the
+UID before the next leaderboard export to supply their equipment. Teammate
+eidolon tiers, relic-set presets, and character/light-cone level-80 assumptions
+are unchanged; the export stores light-cone identity and superimposition, not
+its upgrade level or the player's selected in-game battle team.
 
 ## Prefilter Analysis
 

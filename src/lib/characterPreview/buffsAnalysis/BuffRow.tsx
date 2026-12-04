@@ -47,25 +47,30 @@ export function BuffRow({ buff, isLast, id }: { buff: Buff, isLast: boolean, id:
   switch (source.buffType) {
     case BUFF_TYPE.CHARACTER:
       if (source.ability === BUFF_ABILITY.CYRENE_ODE_TO) {
-        sourceLabel = tGameData($ => $.Characters[1415].Name)
+        sourceLabel = tGameData(($) => $.Characters[1415].Name)
       } else {
-        sourceLabel = tOptimizerTab($ => source.ability === 'Unique'
-          ? $.Sources[source.ability][id as UniqueAbilityOwner]
-          : $.Sources[source.ability])
+        const ability = source.ability
+        if (ability === BUFF_ABILITY.UNIQUE) {
+          sourceLabel = tOptimizerTab(($) => $.Sources.Unique[source.id as UniqueAbilityOwner], {
+            defaultValue: tOptimizerTab(($) => $.Sources.Unique.Default),
+          })
+        } else {
+          sourceLabel = tOptimizerTab(($) => $.Sources[ability])
+        }
       }
       break
     case BUFF_TYPE.LIGHTCONE:
-      sourceLabel = tOptimizerTab($ => $.Sources.LightCone)
+      sourceLabel = tOptimizerTab(($) => $.Sources.LightCone)
       break
     case BUFF_TYPE.SETS:
-      sourceLabel = tOptimizerTab($ => $.Sources.Set)
+      sourceLabel = tOptimizerTab(($) => $.Sources.Set)
       break
     default:
       sourceLabel = source.label
   }
 
   const value = bool
-    ? tOptimizerTab($ => $.Values[buff.value ? 'BoolTrue' : 'BoolFalse'])
+    ? tOptimizerTab(($) => $.Values[buff.value ? 'BoolTrue' : 'BoolFalse'])
     : formatBuffValue(buff.value, percent)
 
   let rowBackground: string | undefined
@@ -123,9 +128,9 @@ function DamageTagPills({ damageTags, id }: { damageTags?: number, id: Character
   if (damageTags == null) {
     return (
       <div style={{ display: 'flex', gap: 2, flexWrap: 'wrap', flexShrink: 0 }}>
-        {renderPill('ALL', ABILITY_COLORS.ALL, t($ => $.ALL), { onClick: () => onFilterChange?.(null) })}
+        {renderPill('ALL', ABILITY_COLORS.ALL, t(($) => $.ALL), { onClick: () => onFilterChange?.(null) })}
       </div>
-    );
+    )
   }
 
   const pills: ReactElement[] = []
@@ -135,13 +140,15 @@ function DamageTagPills({ damageTags, id }: { damageTags?: number, id: Character
       pills.push(renderPill(
         String(entry.tag),
         entry.color,
-        t($ => entry.key === 'UNIQUE'
-          ? $[entry.key][id as UniqueAbilityOwner]
-          : $[entry.key]),
+        t(($) =>
+          entry.key === 'UNIQUE'
+            ? $[entry.key][id as UniqueAbilityOwner]
+            : $[entry.key]
+        ),
         {
           onClick: () => onFilterChange?.(entry.tag),
-          active
-        }
+          active,
+        },
       ))
     }
   }

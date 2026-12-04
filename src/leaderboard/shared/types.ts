@@ -12,6 +12,7 @@ import type {
   ExFlags,
 } from 'types/character'
 import type { Teammate } from 'types/form'
+import type { LightConeId } from 'types/lightCone'
 import type {
   ScoringConfigType,
   SimulationMetadata,
@@ -72,11 +73,20 @@ export type LeaderboardScoringCharacter = {
   qualityOrder: number,
 }
 
+export type ProfileTeammateLightCone = {
+  lightCone: LightConeId,
+  lightConeSuperimposition: number,
+}
+
+export type ProfileTeammateLightCones = Partial<Record<CharacterId, ProfileTeammateLightCone>>
+
 export type LeaderboardScoringProfile = {
   uid: string,
   fetchedAt: number,
   payloadHash: string,
   characters: LeaderboardScoringCharacter[],
+  // Keep equipment from the full showcase, including characters excluded by the prefilter.
+  teammateLightCones?: ProfileTeammateLightCones,
 }
 
 export type CharacterParseError = {

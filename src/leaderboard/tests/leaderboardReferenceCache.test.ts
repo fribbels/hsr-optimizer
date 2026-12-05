@@ -172,21 +172,17 @@ describe('LeaderboardReferenceCache', () => {
     expect(() => cache.set('key', { ...good, benchmarkSimScore: invalid })).toThrow('finite')
     expect(() => cache.set('key', { ...good, perfectionSimScore: invalid })).toThrow('finite')
     expect(cache.get('key')).toEqual(good)
-    expect(cache.stats().writes).toBe(1)
   })
 
-  test('returns independent objects and counter snapshots', () => {
+  test('returns independent score objects', () => {
     const cache = createCache()
     const input = { benchmarkSimScore: 100, perfectionSimScore: 200 }
     cache.set('key', input)
     input.benchmarkSimScore = 1
     const first = cache.get('key')!
     first.perfectionSimScore = 1
-    const stats = cache.stats()
-    stats.hits = 0
     expect(cache.get('key')).toEqual({ benchmarkSimScore: 100, perfectionSimScore: 200 })
     expect(cache.get('missing')).toBeUndefined()
-    expect(cache.stats()).toEqual({ hits: 2, misses: 1, writes: 1 })
   })
 
   test('closes idempotently', () => {

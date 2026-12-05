@@ -36,7 +36,7 @@ npm run leaderboard -- --print-config --worker-threads 1
 | `--export-path <path>`               | latest server export                                       | DynamoDB export path                                                   |
 | `--private-output-path <path>`       | `~/leaderboard-cache/private-ranked-output.json`           | Private ranked output with full metadata                               |
 | `--public-output-path <path>`        | `./public/leaderboard/leaderboard.json`                    | Public compressed leaderboard output                                   |
-| `--top-n <n>`                        | `100`                                                      | Entries per character for prefilter and private output                 |
+| `--top-n <n>`                        | `100`                                                      | Entries per prefilter ranking and per private board                    |
 | `--top-n-public <n>`                 | `100`, capped by private                                   | Entries emitted per public board                                       |
 | `--worker-threads <n>`               | `12`                                                       | Profile workers. Must be a positive integer                            |
 | `--build-score-cache-db-path <path>` | `~/leaderboard-cache/leaderboard-build-score-cache.sqlite` | SQLite build-score cache                                               |
@@ -55,7 +55,7 @@ Character refresh flags cannot be combined with either cache maintenance flag or
 
 ## Opt-in reference cache
 
-Many builds share the same benchmark and perfection references. `--reference-cache-dir <path>` lets workers share those two scores within one run, so each distinct reference is searched once. Without the flag, every build runs its own searches.
+Many builds share the same benchmark and perfection references. `--reference-cache-dir <path>` lets workers reuse reference scores already computed during the run. Workers that miss the same reference before either writes it can both run the search.
 
 Each run creates a new uniquely named SQLite database under the directory and deletes it once scoring finishes. References therefore never cross runs, code versions, or concurrent beta/main pipelines. A crashed run can leave a `run-*` directory behind; nothing reads it again and it is safe to delete.
 
@@ -107,7 +107,7 @@ Each character is scored in prefilter order, in batches of 15% of its candidates
 
 `--converge-score-threshold <s>` also counts a batch as productive when it adds any entry scoring `s` or more. `--convergence-patience <n>` stops a character only after `n` unproductive batches in a row. Both flags can only make scoring run longer, and leaving them out keeps the default rule. Neither flag can reach builds the prefilter dropped; that depth is set by `--top-n`.
 
-The prefilter ranks each character's builds by weighted substats and keeps the top `--top-n`, once with SPD and once without. A board whose config sets `prefilterWeights` gets its own ranking too, so heal, shield and buffer boards keep their best builds even when the character's weights favour crit.
+Each board uses its configured `prefilterWeights` or falls back to the character's weights. Boards with identical weights share a ranking. For each distinct weight set, the prefilter ranks builds by weighted substats with and without SPD and keeps the top `--top-n` from each list.
 
 ## Worker Model
 

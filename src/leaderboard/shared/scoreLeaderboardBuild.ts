@@ -1,5 +1,6 @@
 import type { LeaderboardReferenceCache } from 'leaderboard/cache/leaderboardReferenceCache'
 import { buildLeaderboardReferenceKey } from 'leaderboard/cache/leaderboardReferenceKey'
+import { isFiniteNumber } from 'leaderboard/shared/typeGuards'
 import type { LeaderboardMetrics } from 'leaderboard/shared/types'
 import type { PreviewRelics } from 'lib/characterPreview/characterPreviewController'
 import type { SimulationFlags } from 'lib/scoring/simScoringUtils'
@@ -108,11 +109,11 @@ async function executeWithReferenceCache(
   await executeOrchestrator(orchestrator, options)
   metrics?.timing('referenceCache.search', performance.now() - searchStart)
 
-  const benchmarkSimScore = orchestrator.benchmarkSimScore!
-  const perfectionSimScore = orchestrator.perfectionSimScore!
+  const benchmarkSimScore = orchestrator.benchmarkSimScore
+  const perfectionSimScore = orchestrator.perfectionSimScore
   // Non-finite scores still go into this build's result, where the scorer handles
   // them as usual, but they are never cached.
-  if (!Number.isFinite(benchmarkSimScore) || !Number.isFinite(perfectionSimScore)) return
+  if (!isFiniteNumber(benchmarkSimScore) || !isFiniteNumber(perfectionSimScore)) return
   const setStart = performance.now()
   referenceCache.set(key, { benchmarkSimScore, perfectionSimScore })
   metrics?.timing('referenceCache.set', performance.now() - setStart)

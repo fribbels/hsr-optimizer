@@ -14,12 +14,6 @@ import { isFiniteNumber } from 'leaderboard/shared/typeGuards'
 
 const REFERENCE_CACHE_TABLE = 'leaderboard_reference_cache'
 
-export type LeaderboardReferenceCacheStats = {
-  hits: number,
-  misses: number,
-  writes: number,
-}
-
 export type LeaderboardReferenceCacheRun = {
   dbPath: string,
   remove(): void,
@@ -61,11 +55,6 @@ export class LeaderboardReferenceCache {
   private readonly select: SqliteStatement<{ value: string }>
   private readonly insert: SqliteStatement
   private closed = false
-  private readonly counters: LeaderboardReferenceCacheStats = {
-    hits: 0,
-    misses: 0,
-    writes: 0,
-  }
 
   constructor(dbPath: string) {
     this.db = openSqliteDatabase(dbPath)
@@ -86,13 +75,7 @@ export class LeaderboardReferenceCache {
 
   get(key: string): LeaderboardReferenceScores | undefined {
     const row = this.select.get(key)
-    const value = row ? parseReferenceScores(row.value) : undefined
-    if (value) {
-      this.counters.hits++
-    } else {
-      this.counters.misses++
-    }
-    return value
+    return row ? parseReferenceScores(row.value) : undefined
   }
 
   set(key: string, value: LeaderboardReferenceScores): void {
@@ -106,11 +89,6 @@ export class LeaderboardReferenceCache {
       perfectionSimScore: encodeScore(value.perfectionSimScore),
     })
     this.insert.run(key, json)
-    this.counters.writes++
-  }
-
-  stats(): LeaderboardReferenceCacheStats {
-    return { ...this.counters }
   }
 
   close(): void {

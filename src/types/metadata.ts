@@ -73,6 +73,8 @@ export type ScoringMetadata = {
 }
 
 export type ScoringParts = Exclude<Parts, typeof Parts.Head | typeof Parts.Hands>
+export type PreFilterWeights = Partial<Record<SubStats, number>>
+
 export type ScoringMetadataOverride = {
   stats?: Partial<Record<SubStats, number>>,
   parts?: Partial<Record<ScoringParts, MainStats[]>>,
@@ -94,14 +96,13 @@ export type SimulationMetadata = {
    */
   substats: SubStats[],
   /**
-   * Substat weights the leaderboard uses to pick which builds to score for this board.
-   * Defaults to the character's `stats`. Set it when the board values different stats,
-   * such as a heal board that ignores crit.
+   * Substat weights for this board's prefilter ranking. Defaults to the character's `stats`.
+   * The prefilter combines candidates from all rankings before scoring.
    *
-   * Flat HP/ATK/DEF follow their percent weights and SPD always counts fully, so only
-   * list the other stats. Affects which builds get scored, never their scores.
+   * Flat HP, ATK, and DEF weights are derived from their percent weights. The prefilter
+   * ranks builds once with SPD at weight 1 and once without SPD.
    */
-  prefilterWeights?: Partial<Record<SubStats, number>>,
+  prefilterWeights?: PreFilterWeights,
   leaderboardEnabled?: boolean,
   errRopeEidolon?: number,
   deprioritizeBuffs?: boolean,

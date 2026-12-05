@@ -154,8 +154,7 @@ describe('runScoringStage per-character batching', () => {
     const profiles = makeProfiles(CHARACTER_ID, 401)
     workerPoolMocks.scoreProfiles
       .mockResolvedValueOnce(scoreResult({ entries: [makeEntry(CHARACTER_ID, 1.8, 'uid-a')] }))
-      // Below the top-1 entry, but still an AEON: productive under the threshold rule.
-      .mockResolvedValueOnce(scoreResult({ entries: [makeEntry(CHARACTER_ID, 1.6, 'uid-b')] }))
+      .mockResolvedValueOnce(scoreResult({ entries: [makeEntry(CHARACTER_ID, 1.5, 'uid-b')] }))
       .mockResolvedValueOnce(scoreResult({ entries: [makeEntry(CHARACTER_ID, 1.4, 'uid-c')] }))
       .mockResolvedValueOnce(scoreResult({ entries: [makeEntry(CHARACTER_ID, 1.55, 'uid-d')] }))
 

@@ -96,11 +96,13 @@ describe('leaderboard reference scoring integration', () => {
     // Full results require materialized search winners, so scalar hits must not
     // short-circuit the full-result orchestrator even when its key is warm.
     searchRunner.mockClear()
-    const beforeFull = referenceCache.stats()
+    const get = vi.spyOn(referenceCache, 'get')
+    const set = vi.spyOn(referenceCache, 'set')
     const full = await scoreLeaderboardBuild({ ...fixture(), referenceCache, searchRunner, scoreOnly: false })
     expect(full).toEqual(fresh)
     expect(searchRunner).toHaveBeenCalled()
-    expect(referenceCache.stats()).toEqual(beforeFull)
+    expect(get).not.toHaveBeenCalled()
+    expect(set).not.toHaveBeenCalled()
   }, 60_000)
 
   test('distinguishes non-finite and signed-zero key inputs that plain JSON would merge', () => {
@@ -138,6 +140,7 @@ describe('leaderboard reference scoring integration', () => {
 
   test('scores a non-finite reference pair normally without caching it', async () => {
     const referenceCache = createCache()
+    const set = vi.spyOn(referenceCache, 'set')
     const benchmark = vi.spyOn(BenchmarkSimulationOrchestrator.prototype, 'calculateBenchmark')
       .mockImplementation(async function(this: BenchmarkSimulationOrchestrator) {
         this.benchmarkSimScore = 100
@@ -152,6 +155,6 @@ describe('leaderboard reference scoring integration', () => {
     expect(first).toEqual(uncached)
     expect(second).toEqual(uncached)
     expect(benchmark).toHaveBeenCalledTimes(3)
-    expect(referenceCache.stats()).toEqual({ hits: 0, misses: 2, writes: 0 })
+    expect(set).not.toHaveBeenCalled()
   })
 })

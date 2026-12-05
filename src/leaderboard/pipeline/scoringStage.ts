@@ -205,9 +205,10 @@ async function processCharacter(input: {
     metrics = sumMetricSnapshots([metrics, result.metrics])
 
     const changedTopK = convergenceTracker.ingestBatch(result.entries)
-    const reachedThreshold = scoreThreshold != null && result.entries.some((entry) => entry.score >= scoreThreshold)
+    const productiveBatch = changedTopK
+      || (scoreThreshold != null && result.entries.some((entry) => entry.score >= scoreThreshold))
 
-    if (changedTopK || reachedThreshold) {
+    if (productiveBatch) {
       unproductiveBatches = 0
     } else {
       unproductiveBatches++

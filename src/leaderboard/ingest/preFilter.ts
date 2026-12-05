@@ -3,23 +3,69 @@ import {
   computePreFilterSubstatScore,
   extractPreFilterSubstats,
 } from 'leaderboard/ingest/preFilterExtractor'
+import { stableJson } from 'leaderboard/shared/hash'
 import type { UnconvertedCharacter } from 'lib/importer/characterConverter'
+import { applyFlatStatScaling } from 'lib/relics/scoring/scoringConstants'
 import { prepareScoringMetadata } from 'lib/relics/scoring/scoringMetadata'
 import type { ScorerMetadata } from 'lib/relics/scoring/types'
 import {
   CONFIG_DISPLAY_ORDER,
   hasConfig,
+  listConfigs,
 } from 'lib/scoring/scoringConfig'
 import { getGameMetadata } from 'lib/state/gameMetadata'
 import type { CharacterId } from 'types/character'
+import type {
+  PreFilterWeights,
+  ScoringMetadata,
+} from 'types/metadata'
 
 type PreFilterCandidate = {
   uid: string,
   rowIndex: number,
   characterIndex: number,
-  charId: CharacterId,
-  substatScore: number,
-  substatScoreNoSpd: number,
+  // Each weight set contributes its score with SPD, followed by its score without SPD.
+  scores: number[],
+}
+
+type RankedCandidate = {
+  candidate: PreFilterCandidate,
+  // Best 1-based rank across every top-N list the candidate made.
+  rank: number,
+}
+
+function mergeTopCandidates(keptByUid: Map<string, RankedCandidate>, sorted: PreFilterCandidate[], topN: number): void {
+  const count = Math.min(topN, sorted.length)
+  for (let i = 0; i < count; i++) {
+    const candidate = sorted[i]
+    const kept = keptByUid.get(candidate.uid)
+    if (!kept) {
+      keptByUid.set(candidate.uid, { candidate, rank: i + 1 })
+    } else if (i + 1 < kept.rank) {
+      kept.rank = i + 1
+    }
+  }
+}
+
+// Returns one weight set per distinct board weighting: the board's prefilterWeights
+// if it has them, otherwise the character's weights. Custom weights get the same
+// flat stat scaling as the character's weights. Boards with identical weights share a set.
+export function resolvePreFilterWeightSets(
+  scoringMetadata: ScoringMetadata,
+  characterStats: PreFilterWeights,
+): PreFilterWeights[] {
+  const sets: PreFilterWeights[] = []
+  const seen = new Set<string>()
+  for (const config of listConfigs(scoringMetadata)) {
+    const customWeights = config.simulation.prefilterWeights
+    const weights = customWeights ? { ...customWeights } : characterStats
+    if (customWeights) applyFlatStatScaling(weights)
+    const key = stableJson(Object.fromEntries(Object.entries(weights).filter(([, weight]) => weight)))
+    if (seen.has(key)) continue
+    seen.add(key)
+    sets.push(weights)
+  }
+  return sets
 }
 
 export type PreFilterSurvivor = {
@@ -39,7 +85,7 @@ export type PreFilterSelection = {
 export class PreFilterCollector {
   private readonly candidatesByChar = new Map<string, PreFilterCandidate[]>()
   private readonly totalCountsByChar = new Map<string, number>()
-  private readonly scoringMetadataCache = new Map<CharacterId, ScorerMetadata>()
+  private readonly weightSetCache = new Map<CharacterId, PreFilterWeights[]>()
   private totalEligible = 0
   private totalSkipped = 0
 
@@ -67,21 +113,27 @@ export class PreFilterCollector {
 
     const substats = extractPreFilterSubstats(unconverted.relicList!)
 
-    let prepared = this.scoringMetadataCache.get(charId)
-    if (!prepared) {
-      prepared = prepareScoringMetadata(charId)
-      this.scoringMetadataCache.set(charId, prepared)
+    let weightSets = this.weightSetCache.get(charId)
+    if (!weightSets) {
+      const prepared: ScorerMetadata = prepareScoringMetadata(charId)
+      weightSets = resolvePreFilterWeightSets(metadata.scoringMetadata, prepared.stats)
+      this.weightSetCache.set(charId, weightSets)
     }
-    const { score: totalScore, scoreNoSpd: totalScoreNoSpd } = computePreFilterSubstatScore(substats, prepared.stats)
+
+    const scores = new Array<number>(weightSets.length * 2)
+    for (let weightSetIndex = 0; weightSetIndex < weightSets.length; weightSetIndex++) {
+      const { score, scoreNoSpd } = computePreFilterSubstatScore(substats, weightSets[weightSetIndex])
+      const scoreIndex = weightSetIndex * 2
+      scores[scoreIndex] = score
+      scores[scoreIndex + 1] = scoreNoSpd
+    }
 
     if (!this.candidatesByChar.has(charId)) this.candidatesByChar.set(charId, [])
     this.candidatesByChar.get(charId)!.push({
       uid,
       rowIndex,
       characterIndex,
-      charId,
-      substatScore: totalScore,
-      substatScoreNoSpd: totalScoreNoSpd,
+      scores,
     })
     this.totalEligible++
   }
@@ -90,42 +142,17 @@ export class PreFilterCollector {
     const survivorsByUid = new Map<string, PreFilterSurvivor[]>()
     let totalSurvivors = 0
 
-    // Keep the top builds with and without speed in the score.
-    // This gives builds that do not need speed a chance to qualify.
-    for (const [, candidates] of this.candidatesByChar) {
-      candidates.sort((a, b) => b.substatScore - a.substatScore)
-      const keptBySpd = candidates.slice(0, topN)
-
-      candidates.sort((a, b) => b.substatScoreNoSpd - a.substatScoreNoSpd)
-      const keptNoSpd = candidates.slice(0, topN)
-
-      const bestRank = new Map<string, number>()
-      const candidateByKey = new Map<string, PreFilterCandidate>()
-
-      for (let i = 0; i < keptBySpd.length; i++) {
-        const key = `${keptBySpd[i].uid}#${keptBySpd[i].charId}`
-        bestRank.set(key, i + 1)
-        candidateByKey.set(key, keptBySpd[i])
+    // A build can qualify through any board weighting, with or without SPD.
+    for (const candidates of this.candidatesByChar.values()) {
+      const keptByUid = new Map<string, RankedCandidate>()
+      const scoreCount = candidates[0].scores.length
+      for (let scoreIndex = 0; scoreIndex < scoreCount; scoreIndex++) {
+        candidates.sort((a, b) => b.scores[scoreIndex] - a.scores[scoreIndex])
+        mergeTopCandidates(keptByUid, candidates, topN)
       }
 
-      for (let i = 0; i < keptNoSpd.length; i++) {
-        const key = `${keptNoSpd[i].uid}#${keptNoSpd[i].charId}`
-        const rank = i + 1
-        const existing = bestRank.get(key)
-        if (existing === undefined || rank < existing) {
-          bestRank.set(key, rank)
-        }
-        if (!candidateByKey.has(key)) {
-          candidateByKey.set(key, keptNoSpd[i])
-        }
-      }
-
-      const merged: { candidate: PreFilterCandidate, rank: number }[] = []
-      for (const [key, candidate] of candidateByKey) {
-        merged.push({ candidate, rank: bestRank.get(key)! })
-      }
-
-      merged.sort((a, b) => a.rank - b.rank)
+      // Tied best ranks stay in the order the builds first qualified.
+      const merged = [...keptByUid.values()].sort((a, b) => a.rank - b.rank)
       totalSurvivors += merged.length
 
       for (let i = 0; i < merged.length; i++) {

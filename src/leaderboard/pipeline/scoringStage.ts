@@ -2,11 +2,10 @@ import {
   boardKeyFromEntry,
   entryReplacementKey,
 } from 'leaderboard/output/privateOutput'
-import { FixedSizeMinQueue } from 'lib/dataStructures/fixedSizeMinQueue'
 import {
-  ScoringProgressTracker,
   emptyBuildScoreCacheStats,
   emptyMetricsSnapshot,
+  ScoringProgressTracker,
   sumBuildScoreCacheStats,
   sumMetricSnapshots,
 } from 'leaderboard/shared/metrics'
@@ -21,10 +20,20 @@ import type {
   PrivateRankedEntry,
 } from 'leaderboard/shared/types'
 import { LeaderboardScoreWorkerPool } from 'leaderboard/workers/profileWorkerPool'
+import { FixedSizeMinQueue } from 'lib/dataStructures/fixedSizeMinQueue'
 
 const BATCH_PERCENT = 15
 const BATCH_MIN = 100
 const BATCH_MAX = 500
+
+export type ScoringConvergenceOptions = {
+  // A batch is productive when it changes any board's top K. With a threshold, a
+  // batch that adds any entry scoring at or above it is also productive, so
+  // scoring continues while it still finds strong builds below the top K.
+  productiveScoreThreshold?: number,
+  // How many unproductive batches in a row stop a character's scoring.
+  patience: number,
+}
 
 export type RunScoringStageInput = {
   profiles: LeaderboardScoringProfile[],
@@ -34,6 +43,7 @@ export type RunScoringStageInput = {
   runtimeConfig: LeaderboardScoreWorkerRuntimeConfig,
   workerScriptUrl: URL,
   topNPublic: number,
+  convergence: ScoringConvergenceOptions,
 }
 
 export type RunScoringStageResult = {
@@ -143,7 +153,6 @@ function computeBatchSize(totalCandidates: number): number {
   return Math.max(BATCH_MIN, Math.min(BATCH_MAX, rawSize))
 }
 
-
 async function processCharacter(input: {
   characterId: string,
   candidates: CharacterCandidate[],
@@ -151,12 +160,15 @@ async function processCharacter(input: {
   versions: LeaderboardVersionFile,
   globalVersion: number,
   topK: number,
+  convergence: ScoringConvergenceOptions,
   progress: ScoringProgressTracker,
 }): Promise<CharacterResult> {
-  const { characterId, candidates, workerPool, versions, globalVersion, topK, progress } = input
+  const { characterId, candidates, workerPool, versions, globalVersion, topK, convergence, progress } = input
   const charStartMs = performance.now()
   const batchSize = computeBatchSize(candidates.length)
   const convergenceTracker = new BoardConvergenceTracker(topK)
+  const scoreThreshold = convergence.productiveScoreThreshold
+  let unproductiveBatches = 0
 
   const allEntries: PrivateRankedEntry[] = []
   let cacheStats = emptyBuildScoreCacheStats()
@@ -184,7 +196,7 @@ async function processCharacter(input: {
     if (result.failures.length > 0) {
       throw new Error(
         `Leaderboard scoring failed for ${characterId}: ${result.failures.length} failures in batch ${batchesRun}\n`
-        + result.failures.map((f) => `  ${f.uid} / ${f.characterId}: ${f.error}`).join('\n'),
+          + result.failures.map((f) => `  ${f.uid} / ${f.characterId}: ${f.error}`).join('\n'),
       )
     }
 
@@ -192,11 +204,18 @@ async function processCharacter(input: {
     cacheStats = sumBuildScoreCacheStats([cacheStats, result.buildScoreCacheStats])
     metrics = sumMetricSnapshots([metrics, result.metrics])
 
-    const batchHitTopK = convergenceTracker.ingestBatch(result.entries)
+    const changedTopK = convergenceTracker.ingestBatch(result.entries)
+    const productiveBatch = changedTopK
+      || (scoreThreshold != null && result.entries.some((entry) => entry.score >= scoreThreshold))
 
-    if (!batchHitTopK) {
-      converged = true
-      break
+    if (productiveBatch) {
+      unproductiveBatches = 0
+    } else {
+      unproductiveBatches++
+      if (unproductiveBatches >= convergence.patience) {
+        converged = true
+        break
+      }
     }
   }
 
@@ -230,7 +249,9 @@ async function runPerCharacterBatchedScoring(
   const minCandidates = candidateCounts[0] ?? 0
   const medianCandidates = candidateCounts[Math.floor(candidateCounts.length / 2)] ?? 0
   const maxCandidates = candidateCounts[candidateCounts.length - 1] ?? 0
-  console.log(`\nPer-character batching: ${candidatesByChar.size} characters, ${totalCandidates} total candidates (min=${minCandidates}, median=${medianCandidates}, max=${maxCandidates})`)
+  console.log(
+    `\nPer-character batching: ${candidatesByChar.size} characters, ${totalCandidates} total candidates (min=${minCandidates}, median=${medianCandidates}, max=${maxCandidates})`,
+  )
 
   const sortedEntries = [...candidatesByChar.entries()].sort((a, b) => a[1].length - b[1].length)
 
@@ -250,6 +271,7 @@ async function runPerCharacterBatchedScoring(
         versions: input.versions,
         globalVersion: input.globalVersion,
         topK: input.topNPublic,
+        convergence: input.convergence,
         progress,
       })
     }
@@ -262,7 +284,9 @@ async function runPerCharacterBatchedScoring(
     : '0'
   const savedPct = totalCandidates > 0 ? Math.round(100 * progress.candidatesSaved / totalCandidates) : 0
 
-  console.log(`\nScoring complete: ${characterResults.length} characters, ${progress.candidatesScored} scored (${savedPct}% saved), converged ${progress.convergedCount}, avg batches ${avgBatches}`)
+  console.log(
+    `\nScoring complete: ${characterResults.length} characters, ${progress.candidatesScored} scored (${savedPct}% saved), converged ${progress.convergedCount}, avg batches ${avgBatches}`,
+  )
 
   return {
     entries: characterResults.flatMap((r) => r.entries),

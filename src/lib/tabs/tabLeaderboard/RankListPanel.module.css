@@ -19,13 +19,18 @@
 /* ── Current Row ── */
 
 .tableRow {
+  --rank-row-height: 56px;
+
   display: grid;
   grid-template-columns: minmax(32px, max-content) minmax(56px, max-content) minmax(58px, max-content) minmax(36px, max-content) max-content;
   column-gap: 8px;
   justify-content: space-between;
   align-items: center;
   box-sizing: border-box;
-  height: 56px;
+  height: var(--rank-row-height);
+  /* Skip layout and paint of offscreen rows; the fixed height keeps offsetTop exact for scroll-to-build. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--rank-row-height);
   padding: 0 12px;
   cursor: pointer;
   border-bottom: 1px solid var(--lb-divider);

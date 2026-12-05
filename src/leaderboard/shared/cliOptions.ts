@@ -3,7 +3,10 @@ import {
   homeDir,
   resolvePath,
 } from 'leaderboard/shared/nodeFacade'
-import { PUBLIC_TOP_N } from 'leaderboard/shared/publicBoardLimits'
+import {
+  AEON_SCORE,
+  PUBLIC_TOP_N,
+} from 'leaderboard/shared/publicBoardLimits'
 
 const FLAG_EXPORT_PATH = '--export-path'
 const FLAG_PRIVATE_OUTPUT_PATH = '--private-output-path'
@@ -12,12 +15,17 @@ const FLAG_TOP_N = '--top-n'
 const FLAG_TOP_N_PUBLIC = '--top-n-public'
 const FLAG_WORKER_THREADS = '--worker-threads'
 const FLAG_BUILD_SCORE_CACHE_DB_PATH = '--build-score-cache-db-path'
+const FLAG_REFERENCE_CACHE_DIR = '--reference-cache-dir'
+const FLAG_CONVERGE_SCORE_THRESHOLD = '--converge-score-threshold'
+const FLAG_CONVERGENCE_PATIENCE = '--convergence-patience'
 const FLAG_PRUNE_BUILD_SCORE_CACHE = '--prune-build-score-cache'
 const FLAG_FRESH_RUN = '--fresh-run'
 const FLAG_REFRESH_CHARACTER = '--refresh-character'
 const FLAG_REFRESH_OLDEST_CHARACTER = '--refresh-oldest-character'
 const FLAG_PRINT_CONFIG = '--print-config'
 const FLAG_HELP = '--help'
+
+const DEFAULT_CONVERGENCE_PATIENCE = 1
 
 export type LeaderboardCliOptions = Readonly<MutableLeaderboardCliOptions>
 
@@ -36,6 +44,9 @@ type MutableLeaderboardCliOptions = {
   topNPublic: number,
   workerThreads: number,
   buildScoreCacheDbPath: string,
+  referenceCacheDir?: string,
+  convergeScoreThreshold?: number,
+  convergencePatience: number,
   pruneBuildScoreCache: boolean,
   freshRun: boolean,
   refreshCharacter?: string,
@@ -52,6 +63,7 @@ function defaultLeaderboardCliOptions(): MutableLeaderboardCliOptions {
     topNPublic: PUBLIC_TOP_N,
     workerThreads: 12,
     buildScoreCacheDbPath: resolvePath(homeDir(), 'leaderboard-cache/leaderboard-build-score-cache.sqlite'),
+    convergencePatience: DEFAULT_CONVERGENCE_PATIENCE,
     pruneBuildScoreCache: false,
     freshRun: false,
     refreshOldestCharacter: false,
@@ -93,6 +105,18 @@ export function parseLeaderboardCliOptions(args: readonly string[]): Leaderboard
         break
       case FLAG_BUILD_SCORE_CACHE_DB_PATH:
         options.buildScoreCacheDbPath = readOptionValue(args, i)
+        i++
+        break
+      case FLAG_REFERENCE_CACHE_DIR:
+        options.referenceCacheDir = readOptionValue(args, i)
+        i++
+        break
+      case FLAG_CONVERGE_SCORE_THRESHOLD:
+        options.convergeScoreThreshold = parsePositiveNumber(readOptionValue(args, i), FLAG_CONVERGE_SCORE_THRESHOLD)
+        i++
+        break
+      case FLAG_CONVERGENCE_PATIENCE:
+        options.convergencePatience = parsePositiveInteger(readOptionValue(args, i), FLAG_CONVERGENCE_PATIENCE)
         i++
         break
       case FLAG_PRUNE_BUILD_SCORE_CACHE:
@@ -152,6 +176,9 @@ export function leaderboardCliUsage(command = 'npm run leaderboard --'): string 
     `  ${FLAG_TOP_N_PUBLIC} <n>`,
     `  ${FLAG_WORKER_THREADS} <n>`,
     `  ${FLAG_BUILD_SCORE_CACHE_DB_PATH} <path>`,
+    `  ${FLAG_REFERENCE_CACHE_DIR} <path>  Opt in to a per-run benchmark/perfection cache under this directory`,
+    `  ${FLAG_CONVERGE_SCORE_THRESHOLD} <score>  Keep scoring a character while a batch adds an entry at or above this score (e.g. ${AEON_SCORE} for AEON)`,
+    `  ${FLAG_CONVERGENCE_PATIENCE} <n>  Consecutive unproductive batches before a character stops (default ${DEFAULT_CONVERGENCE_PATIENCE})`,
     `  ${FLAG_PRUNE_BUILD_SCORE_CACHE}`,
     `  ${FLAG_FRESH_RUN}`,
     `  ${FLAG_REFRESH_CHARACTER} <id>`,
@@ -170,6 +197,14 @@ function readOptionValue(args: readonly string[], optionIndex: number): string {
   }
 
   return value
+}
+
+function parsePositiveNumber(value: string, option: string): number {
+  const parsed = Number(value)
+  if (!/^\d+(\.\d+)?$/.test(value) || !Number.isFinite(parsed) || parsed <= 0) {
+    throw new LeaderboardCliOptionsError(`Invalid positive number for ${option}: ${value}`)
+  }
+  return parsed
 }
 
 function parsePositiveInteger(value: string, option: string): number {

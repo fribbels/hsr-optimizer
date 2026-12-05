@@ -403,6 +403,11 @@ const supportSimulation = (): SimulationMetadata => ({
     Stats.RES,
     Stats.HP_P,
   ],
+  // The ATK buff doesn't scale with crit, so rank buffer builds without the character's crit weights
+  prefilterWeights: {
+    [Stats.ATK_P]: 1,
+    [Stats.RES]: 0.25,
+  },
   buffStat: StatKey.ATK,
   errRopeEidolon: 0,
   comboTurnAbilities: [

@@ -1,11 +1,7 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  test,
-  vi,
-} from 'vitest'
+import type {
+  RunScoringStageInput,
+  ScoringConvergenceOptions,
+} from 'leaderboard/pipeline/scoringStage'
 import {
   emptyBuildScoreCacheStats,
   emptyMetricsSnapshot,
@@ -17,7 +13,14 @@ import type {
   LeaderboardVersionFile,
   PrivateRankedEntry,
 } from 'leaderboard/shared/types'
-import type { RunScoringStageInput } from 'leaderboard/pipeline/scoringStage'
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  test,
+  vi,
+} from 'vitest'
 
 const workerPoolMocks = vi.hoisted(() => ({
   constructor: vi.fn(),
@@ -146,6 +149,50 @@ describe('runScoringStage per-character batching', () => {
     expect(result.entries).toHaveLength(3)
   })
 
+  test('threshold keeps scoring while batches add entries at or above it', async () => {
+    const topNPublic = 1
+    const profiles = makeProfiles(CHARACTER_ID, 401)
+    workerPoolMocks.scoreProfiles
+      .mockResolvedValueOnce(scoreResult({ entries: [makeEntry(CHARACTER_ID, 1.8, 'uid-a')] }))
+      .mockResolvedValueOnce(scoreResult({ entries: [makeEntry(CHARACTER_ID, 1.5, 'uid-b')] }))
+      .mockResolvedValueOnce(scoreResult({ entries: [makeEntry(CHARACTER_ID, 1.4, 'uid-c')] }))
+      .mockResolvedValueOnce(scoreResult({ entries: [makeEntry(CHARACTER_ID, 1.55, 'uid-d')] }))
+
+    const result = await runScoringStage(makeInput(profiles, topNPublic, { productiveScoreThreshold: 1.5, patience: 1 }))
+
+    expect(workerPoolMocks.scoreProfiles).toHaveBeenCalledTimes(3)
+    expect(result.entries.map((entry) => entry.uid)).toEqual(['uid-a', 'uid-b', 'uid-c'])
+  })
+
+  test('default convergence ignores below-top-K entries', async () => {
+    const topNPublic = 1
+    const profiles = makeProfiles(CHARACTER_ID, 301)
+    workerPoolMocks.scoreProfiles
+      .mockResolvedValueOnce(scoreResult({ entries: [makeEntry(CHARACTER_ID, 1.8, 'uid-a')] }))
+      .mockResolvedValueOnce(scoreResult({ entries: [makeEntry(CHARACTER_ID, 1.6, 'uid-b')] }))
+      .mockResolvedValueOnce(scoreResult({ entries: [makeEntry(CHARACTER_ID, 1.55, 'uid-c')] }))
+
+    await runScoringStage(makeInput(profiles, topNPublic))
+
+    expect(workerPoolMocks.scoreProfiles).toHaveBeenCalledTimes(2)
+  })
+
+  test('patience allows consecutive unproductive batches before stopping', async () => {
+    const profiles = makeProfiles(CHARACTER_ID, 501)
+    workerPoolMocks.scoreProfiles
+      .mockResolvedValueOnce(scoreResult({ entries: [makeEntry(CHARACTER_ID, 1.8, 'uid-a')] }))
+      .mockResolvedValueOnce(scoreResult())
+      .mockResolvedValueOnce(scoreResult({ entries: [makeEntry(CHARACTER_ID, 1.9, 'uid-b')] }))
+      .mockResolvedValueOnce(scoreResult())
+      .mockResolvedValueOnce(scoreResult())
+      .mockResolvedValueOnce(scoreResult({ entries: [makeEntry(CHARACTER_ID, 2.0, 'uid-c')] }))
+
+    const result = await runScoringStage(makeInput(profiles, 100, { patience: 2 }))
+
+    expect(workerPoolMocks.scoreProfiles).toHaveBeenCalledTimes(5)
+    expect(result.entries).toHaveLength(2)
+  })
+
   test('processes multiple characters independently', async () => {
     const charA = '1001'
     const charB = '1002'
@@ -193,6 +240,7 @@ const VERSIONS: LeaderboardVersionFile = {
 function makeInput(
   profiles: LeaderboardScoringProfile[],
   topNPublic: number = 100,
+  convergence: ScoringConvergenceOptions = { patience: 1 },
 ): RunScoringStageInput {
   return {
     profiles,
@@ -202,6 +250,7 @@ function makeInput(
     runtimeConfig: {} as LeaderboardScoreWorkerRuntimeConfig,
     workerScriptUrl: WORKER_SCRIPT_URL,
     topNPublic,
+    convergence,
   }
 }
 

@@ -621,6 +621,11 @@ const healSimulation = (): SimulationMetadata => ({
     Stats.RES,
     Stats.CD,
   ],
+  // Heals can't crit, so rank heal builds without the character's crit weights
+  prefilterWeights: {
+    [Stats.HP_P]: 1,
+    [Stats.RES]: 0.50,
+  },
   errRopeEidolon: 0,
   comboTurnAbilities: [
     NULL_TURN_ABILITY_NAME,

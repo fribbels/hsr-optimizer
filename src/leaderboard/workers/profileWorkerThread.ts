@@ -1,4 +1,5 @@
 import { LeaderboardBuildScoreCache } from 'leaderboard/cache/leaderboardBuildScoreCache'
+import { LeaderboardReferenceCache } from 'leaderboard/cache/leaderboardReferenceCache'
 import { scoreProfile } from 'leaderboard/scoring/scorer'
 import { createLeaderboardSearchRunner } from 'leaderboard/scoring/searchRunner'
 import { createLeaderboardMetrics } from 'leaderboard/shared/metrics'
@@ -18,6 +19,7 @@ import { defaultComputeOptimalSimulationSearchRunner } from 'lib/worker/computeO
 type WorkerState = {
   key: string,
   buildScoreCache: LeaderboardBuildScoreCacheContract,
+  referenceCache?: LeaderboardReferenceCache,
 }
 
 const parentPort = getParentMessagePort()
@@ -51,6 +53,7 @@ parentPort.on<LeaderboardScoreWorkerRequest>('message', async (request) => {
       searchRunner,
       metrics,
       buildScoreCache: workerState.buildScoreCache,
+      referenceCache: workerState.referenceCache,
     })
 
     // Refresh success must include the last buffered scores before workers exit.
@@ -91,13 +94,17 @@ function getWorkerState(
   const key = buildLeaderboardScoreWorkerStateKey({ versions, globalVersion, runtimeConfig })
   if (!state || state.key !== key) {
     state?.buildScoreCache.flush()
+    state?.referenceCache?.close()
 
     const buildScoreCache = new LeaderboardBuildScoreCache({
       dbPath: runtimeConfig.buildScoreCacheDbPath,
       leaderboardVersionsHash: runtimeConfig.leaderboardVersionsHash,
     })
 
-    state = { key, buildScoreCache }
+    const referenceCacheDbPath = runtimeConfig.referenceCacheDbPath
+    const referenceCache = referenceCacheDbPath ? new LeaderboardReferenceCache(referenceCacheDbPath) : undefined
+
+    state = { key, buildScoreCache, referenceCache }
   }
 
   return state

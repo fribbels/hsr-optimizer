@@ -1,4 +1,7 @@
-import { Constants, type SubStats } from 'lib/constants/constants'
+import {
+  Constants,
+  type SubStats,
+} from 'lib/constants/constants'
 import {
   gradeConversion,
   statConversion,
@@ -9,10 +12,11 @@ import { substatPotentialUnits } from 'lib/relics/scoring/scoringConstants'
 import { getGameMetadata } from 'lib/state/gameMetadata'
 import { precisionRound } from 'lib/utils/mathUtils'
 import { isFlat } from 'lib/utils/statUtils'
+import type { PreFilterWeights } from 'types/metadata'
 
 export type PreFilterSubstat = {
-  stat: SubStats
-  value: number
+  stat: SubStats,
+  value: number,
 }
 
 export function extractPreFilterSubstats(
@@ -62,7 +66,7 @@ export type PreFilterSubstatScore = {
 // SPD always contributes at weight=1 regardless of metadata weight
 export function computePreFilterSubstatScore(
   substats: PreFilterSubstat[],
-  statWeights: Record<string, number>,
+  statWeights: PreFilterWeights,
 ): PreFilterSubstatScore {
   let score = 0
   let scoreNoSpd = 0

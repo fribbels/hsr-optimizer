@@ -1,4 +1,5 @@
 import { LeaderboardBuildScoreCache } from 'leaderboard/cache/leaderboardBuildScoreCache'
+import { createLeaderboardReferenceCacheRun } from 'leaderboard/cache/leaderboardReferenceCache'
 import { ingestExport } from 'leaderboard/ingest/exportIngest'
 import { diffProfilePayloads } from 'leaderboard/ingest/profileDiff'
 import {
@@ -163,15 +164,28 @@ export async function runLeaderboardPipeline(options: LeaderboardCliOptions, wor
 
     console.log(`Scoring ${totalCandidates} candidates across ${profiles.length} profiles`)
 
-    const scoring = await runScoringStage({
-      profiles,
-      versions,
-      globalVersion,
-      workerCount: options.workerThreads,
-      runtimeConfig,
-      workerScriptUrl,
-      topNPublic,
-    })
+    const referenceCacheRun = options.referenceCacheDir
+      ? createLeaderboardReferenceCacheRun(options.referenceCacheDir)
+      : undefined
+    let scoring: RunScoringStageResult
+    try {
+      scoring = await runScoringStage({
+        profiles,
+        versions,
+        globalVersion,
+        workerCount: options.workerThreads,
+        runtimeConfig: { ...runtimeConfig, referenceCacheDbPath: referenceCacheRun?.dbPath },
+        workerScriptUrl,
+        topNPublic,
+        convergence: {
+          productiveScoreThreshold: options.convergeScoreThreshold,
+          patience: options.convergencePatience,
+        },
+      })
+    } finally {
+      // runScoringStage has terminated every worker by now, on success or failure.
+      referenceCacheRun?.remove()
+    }
 
     printFailures(scoring)
 

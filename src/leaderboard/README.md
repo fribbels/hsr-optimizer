@@ -36,19 +36,32 @@ npm run leaderboard -- --print-config --worker-threads 1
 | `--export-path <path>`               | latest server export                                       | DynamoDB export path                                                   |
 | `--private-output-path <path>`       | `~/leaderboard-cache/private-ranked-output.json`           | Private ranked output with full metadata                               |
 | `--public-output-path <path>`        | `./public/leaderboard/leaderboard.json`                    | Public compressed leaderboard output                                   |
-| `--top-n <n>`                        | `100`                                                      | Entries per character for prefilter and private output                 |
+| `--top-n <n>`                        | `100`                                                      | Entries per prefilter ranking and per private board                    |
 | `--top-n-public <n>`                 | `100`, capped by private                                   | Entries emitted per public board                                       |
 | `--worker-threads <n>`               | `12`                                                       | Profile workers. Must be a positive integer                            |
 | `--build-score-cache-db-path <path>` | `~/leaderboard-cache/leaderboard-build-score-cache.sqlite` | SQLite build-score cache                                               |
+| `--reference-cache-dir <path>`       | off                                                        | Opt-in per-run benchmark/perfection cache under this directory         |
+| `--converge-score-threshold <s>`     | off                                                        | A batch also counts as productive when it adds an entry scoring >= `s` |
+| `--convergence-patience <n>`         | `1`                                                        | Consecutive unproductive batches before a character stops scoring      |
 | `--prune-build-score-cache`          | off                                                        | Deletes stale cache rows, then runs normally                           |
-| `--fresh-run`                        | off                                                        | Clears the entire build-score cache for a full rebuild                  |
-| `--refresh-character <id>`           | off                                                        | Recomputes one character and replaces its boards, preserving the rest   |
+| `--fresh-run`                        | off                                                        | Clears the entire build-score cache for a full rebuild                 |
+| `--refresh-character <id>`           | off                                                        | Recomputes one character and replaces its boards, preserving the rest  |
 | `--refresh-oldest-character`         | off                                                        | Refreshes the oldest eligible character not completed today            |
 | `--print-config`                     | off                                                        | Prints resolved CLI config and exits before metadata/export/cache work |
 | `--help`                             | off                                                        | Prints usage and exits                                                 |
 
 `--fresh-run` and `--prune-build-score-cache` cannot be used together.
 Character refresh flags cannot be combined with either cache maintenance flag or with each other.
+
+## Opt-in reference cache
+
+Many builds share the same benchmark and perfection references. `--reference-cache-dir <path>` lets workers reuse reference scores already computed during the run. Workers that miss the same reference before either writes it can both run the search.
+
+Each run creates a new uniquely named SQLite database under the directory and deletes it once scoring finishes. References therefore never cross runs, code versions, or concurrent beta/main pipelines. A crashed run can leave a `run-*` directory behind; nothing reads it again and it is safe to delete.
+
+The cache key covers everything the searches depend on: the prepared simulation form and metadata, candidate sets, flags, and exact speed targets. Values are not rounded, so only identical inputs share a result. A hit skips only the benchmark and perfection searches; the build's own score and the percentage are still computed. Only the score-only leaderboard path uses the cache, and non-finite scores are never cached.
+
+Whole-build cache hits come first and never consult references, so the reference cache mainly speeds up runs with many whole-build misses. Run metrics include `referenceCache.hit`, `referenceCache.miss`, and key/get/search/set timings.
 
 ## Character Refresh
 
@@ -88,6 +101,14 @@ at 10:00, 16:00, and 22:00 wait if necessary. Registration is a separate step in
 `C:/Users/fribbels/utils-hsr-optimizer/set-leaderboard-schedule.ps1`; the main
 runtime must contain the new CLI before rotation can start.
 
+## Convergence
+
+Each character is scored in prefilter order, in batches of 15% of its candidates (100 to 500). By default, a character stops after the first batch that changes no board's top `--top-n-public`. This can stop too early when strong builds (for example AEON builds scoring 1.5 or more) sit below the public top N.
+
+`--converge-score-threshold <s>` also counts a batch as productive when it adds any entry scoring `s` or more. `--convergence-patience <n>` stops a character only after `n` unproductive batches in a row. Both flags can only make scoring run longer, and leaving them out keeps the default rule. Neither flag can reach builds the prefilter dropped; that depth is set by `--top-n`.
+
+Each board uses its configured `prefilterWeights` or falls back to the character's weights. Boards with identical weights share a ranking. For each distinct weight set, the prefilter ranks builds by weighted substats with and without SPD and keeps the top `--top-n` from each list.
+
 ## Worker Model
 
 The runner uses profile workers only. Each worker scores whole profiles and owns a SQLite-backed `LeaderboardBuildScoreCache` instance.
@@ -96,14 +117,14 @@ Use `--worker-threads 1` for small debug runs. `--worker-threads 0` is invalid.
 
 ## Cache Model
 
-There is one supported scoring cache:
+The default whole-build scoring cache is:
 
 - `LeaderboardBuildScoreCache`
 - SQLite file: `leaderboard-build-score-cache.sqlite`
 - Table: `leaderboard_build_score_cache`
 - Internal L1 `Map` plus SQLite persistence
 
-Warm hits skip the full leaderboard build scoring call for a candidate/config/team build.
+Warm hits skip the full leaderboard build scoring call for a candidate/config/team build. The optional [reference cache](#opt-in-reference-cache) is consulted only after a whole-build miss.
 
 Cache stats split local and SQLite hits:
 

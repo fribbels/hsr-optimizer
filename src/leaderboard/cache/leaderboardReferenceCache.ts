@@ -1,4 +1,3 @@
-import type { LeaderboardReferenceScores } from 'leaderboard/cache/leaderboardReferenceKey'
 import {
   cwd,
   ensureDirectory,
@@ -13,6 +12,12 @@ import {
 import { isFiniteNumber } from 'leaderboard/shared/typeGuards'
 
 const REFERENCE_CACHE_TABLE = 'leaderboard_reference_cache'
+
+type LeaderboardReferenceScores = {
+  benchmarkSimScore: number,
+  // The raw search result, before the per-build score clamps it.
+  perfectionSimScore: number,
+}
 
 export type LeaderboardReferenceCacheRun = {
   dbPath: string,

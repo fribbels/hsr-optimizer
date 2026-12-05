@@ -2,12 +2,6 @@ import { sha256Hex } from 'leaderboard/shared/nodeFacade'
 import type { BenchmarkSimulationOrchestrator } from 'lib/simulations/orchestrator/benchmarkSimulationOrchestrator'
 import { sortKeys } from 'lib/utils/objectUtils'
 
-export type LeaderboardReferenceScores = {
-  benchmarkSimScore: number,
-  // The raw search result, before the per-build score clamps it.
-  perfectionSimScore: number,
-}
-
 /**
  * Identifies the inputs that decide a build's benchmark and perfection scores, so
  * builds with the same inputs can share them. Call it on a fully prepared orchestrator.

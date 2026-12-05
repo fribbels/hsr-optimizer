@@ -106,19 +106,17 @@ export async function scoreLeaderboardCandidateConfig(input: {
     result = cached
   } else {
     const t0Compute = performance.now()
-    const computeScore = () =>
-      scoreLeaderboardBuild({
-        character: converted,
-        configType,
-        simulationMetadata,
-        singleRelicByPart: converted.equipped,
-        showcaseTemporaryOptions: { spdBenchmark: undefined },
-        searchRunner,
-        scoreOnly: true,
-        referenceCache: input.referenceCache,
-        metrics,
-      })
-    result = await computeScore()
+    result = await scoreLeaderboardBuild({
+      character: converted,
+      configType,
+      simulationMetadata,
+      singleRelicByPart: converted.equipped,
+      showcaseTemporaryOptions: { spdBenchmark: undefined },
+      searchRunner,
+      scoreOnly: true,
+      referenceCache: input.referenceCache,
+      metrics,
+    })
     if (result != null) {
       buildScoreCache.set(cacheKey, result)
     }

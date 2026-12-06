@@ -101,6 +101,7 @@ import {
   snapdom,
   type SnapdomPlugin,
 } from '@zumer/snapdom'
+import { alignRollStripesForCapture } from 'lib/characterPreview/scoring/rollStripeGeometry'
 import {
   cardTotalW,
   parentH,
@@ -617,6 +618,13 @@ const hideHoverButtonsPlugin: SnapdomPlugin = {
   },
 }
 
+const alignRollStripesPlugin: SnapdomPlugin = {
+  name: 'align-roll-stripes',
+  afterClone({ element, clone }) {
+    if (clone) alignRollStripesForCapture(element, clone, SCREENSHOT_EXPORT_DPR)
+  },
+}
+
 /** Fallback: boost blur in the clone when pre-bake is unavailable. */
 function buildBlurMultiplierPlugin(blurMultiplier: number): SnapdomPlugin {
   return {
@@ -676,6 +684,7 @@ async function prepareCaptureResources(root: HTMLElement): Promise<CaptureResour
       buildImageInliningPlugin(imageCache),
       blurPlugin,
       hideHoverButtonsPlugin,
+      alignRollStripesPlugin,
     ],
   }
 }

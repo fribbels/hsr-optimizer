@@ -189,3 +189,15 @@
   transition: opacity 0.12s ease-in, transform 0.12s ease-in;
 }
 
+@media (max-width: 1000px) {
+  .wrapper {
+    min-width: 0;
+    contain: inline-size;
+  }
+
+  .mainContent {
+    width: 100%;
+    overflow-x: auto;
+  }
+}
+

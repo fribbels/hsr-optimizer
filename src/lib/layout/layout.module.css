@@ -53,3 +53,11 @@
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
+
+@media (max-width: 600px) {
+  .header {
+    /* Keep the navigation controls from widening the page when they cannot fit in one row. */
+    contain: inline-size;
+    overflow-x: auto;
+  }
+}

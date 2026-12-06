@@ -45,16 +45,22 @@
 /* ── Content flex row ── */
 
 .content {
+  --title-inset: 44px;
+  --content-gap: 12px;
   position: relative;
   z-index: 2;
   height: 100%;
   display: flex;
-  padding: 12px 12px 12px 44px;
-  gap: 12px;
+  padding: 12px 12px 12px var(--title-inset);
+  gap: var(--content-gap);
 }
 
 /* ── Title column ── */
 
+/*
+ * The title never sits closer to the panel beside it than to the header's left edge: the right padding plus the row gap
+ * equals the left inset. A flex item never shrinks below its longest word, so this holds however wide the panels get.
+ */
 .titleColumn {
   flex: 1;
   display: flex;
@@ -62,20 +68,22 @@
   gap: 6px;
   justify-content: center;
   position: relative;
+  padding-right: calc(var(--title-inset) - var(--content-gap));
   padding-bottom: 26px;
 }
 
+/* Compact, so the Your Aeons columns get the width. */
 .title {
-  margin-bottom: 10px;
-  font-size: 36px;
+  margin-bottom: 6px;
+  font-size: 26px;
   font-weight: 700;
   color: var(--lb-text-1);
   text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.12em;
 }
 
 .subtitle {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--lb-text-3);
   line-height: 1.45;
 }
@@ -141,73 +149,6 @@
   color: var(--lb-text-3);
   font-size: 13px;
   text-align: center;
-}
-
-.rankGrid {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
-}
-
-.rankRow {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 42px 24px minmax(0, 1fr) 52px 52px;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 6px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  font: inherit;
-  text-align: left;
-}
-
-.rankRow:hover {
-  background: rgba(255, 255, 255, 0.07);
-}
-
-.rankAvatar {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  object-fit: cover;
-  vertical-align: middle;
-}
-
-.rankName {
-  overflow: hidden;
-  color: inherit;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rankConfig,
-.rankNumber,
-.rankScore {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.rankConfig {
-  color: var(--lb-text-3);
-  text-align: right;
-}
-
-.rankNumber {
-  color: inherit;
-  padding-left: 4px;
-  line-height: 24px;
-}
-
-.rankScore {
-  color: inherit;
-  text-align: right;
 }
 
 /* ── Feed container ── */
@@ -334,4 +275,39 @@
 
 .cellDash {
   color: rgba(255, 255, 255, 0.32);
+}
+
+@media (max-width: 1000px) {
+  .header {
+    height: auto;
+  }
+
+  .content {
+    flex-direction: column;
+    padding: var(--content-gap);
+  }
+
+  .titleColumn {
+    padding: 0 calc(var(--title-inset) - var(--content-gap));
+    overflow-wrap: anywhere;
+  }
+
+  .showcaseButton {
+    position: static;
+    align-self: flex-start;
+  }
+
+  .glassPanel {
+    width: 100%;
+    height: 240px;
+  }
+
+  .userRanksPanel {
+    height: auto;
+    min-height: 120px;
+  }
+
+  .feedGrid {
+    overflow-x: auto;
+  }
 }

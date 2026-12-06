@@ -18,7 +18,7 @@ UserRanks:
     Loading: Finding your leaderboard ranks...
     Unavailable: Ranks are temporarily unavailable.
 Timeline:
-  Header: Global Activity
+  Header: Global Top 100 Activity
   New: NEW
   HoursAgo: '{{count}}h'
   DaysAgo: '{{count}}d'

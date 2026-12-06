@@ -137,7 +137,7 @@ const SuspendedValues = memo(function({ stat, resolvedScore, upgradeByStatMap, s
     if (isStatWithoutScoreUpgrade(stat) && col.type === 'scoreUpgrade') {
       return (
         <Table.Td key={col.key} className={styles.centeredCell}>
-          <>-</>
+          ?
         </Table.Td>
       )
     }

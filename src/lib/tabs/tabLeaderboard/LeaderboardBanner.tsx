@@ -22,6 +22,11 @@ import { useScoringMetadata } from 'lib/hooks/useScoringMetadata'
 import { Assets } from 'lib/rendering/assets'
 import { HeroScoreRuler } from 'lib/tabs/tabLeaderboard/HeroScoreRuler'
 import classes from 'lib/tabs/tabLeaderboard/LeaderboardBanner.module.css'
+import {
+  DEFAULT_EIDOLON_IMAGE,
+  getEidolonCrop,
+  getEidolonCropStyle,
+} from 'lib/tabs/tabLeaderboard/leaderboardEidolonCrop'
 import type {
   LeaderboardEntry,
   LeaderboardTeammate,
@@ -37,31 +42,6 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ExEidolon } from 'types/character'
 import type { LightConeId } from 'types/lightCone'
-
-interface CropConfig {
-  cxPct: number
-  cyPct: number
-  wPct: number
-  hPct: number
-}
-
-const DEFAULT_RANK_IMAGE = 4
-
-const CROP_BY_RANK: Record<number, CropConfig> = {
-  3: { cxPct: 59.11, cyPct: 50.96, wPct: 41.93, hPct: 51.60 },
-  4: { cxPct: 51.17, cyPct: 51.12, wPct: 49.48, hPct: 60.90 },
-  6: { cxPct: 49.48, cyPct: 52.56, wPct: 42.45, hPct: 52.24 },
-}
-
-// 100 * 100 converts "show X% of image" to the CSS percentage needed to size the image
-function cropStyle(config: CropConfig): React.CSSProperties {
-  return {
-    width: `${(100 * 100 / config.wPct).toFixed(1)}%`,
-    height: `${(100 * 100 / config.hPct).toFixed(1)}%`,
-    left: `${((0.5 - config.cxPct / config.wPct) * 100).toFixed(1)}%`,
-    top: `${((0.5 - config.cyPct / config.hPct) * 100).toFixed(1)}%`,
-  }
-}
 
 type ActiveSet = { set: Sets, count: number }
 
@@ -126,7 +106,7 @@ function ResultRow({ rank, scorePercent, aeonStyle, fetchedAt, isAllTeams }: {
 }) {
   const { t } = useTranslation('leaderboardTab', { keyPrefix: 'Banner' })
   const dateStr = fetchedAt ? formatFetchedAt(fetchedAt) : null
-  const rankingLabel = isAllTeams ? t($ => $.AllTeams) : t($ => $.TeamRank)
+  const rankingLabel = isAllTeams ? t(($) => $.AllTeams) : t(($) => $.TeamRank)
 
   return (
     <Flex align='center' gap={15} px={6}>
@@ -172,59 +152,57 @@ function ModuleRow({ selectedEntry, eidolon, lcId, lcSuper, lcName, lcIconSrc, t
       {lcIconSrc && (
         <div className={classes.lcModule}>
           <img src={lcIconSrc} className={classes.lcIcon} />
-          <ModuleStack label={t($ => $.LightConeModule)}>
+          <ModuleStack label={t(($) => $.LightConeModule)}>
             <div className={classes.lcText}>
               <span className={classes.lcSuper}>
-                {`${tCommon($ => $.EidolonNShort, { eidolon })} ${tCommon($ => $.SuperimpositionNShort, { superimposition: lcSuper })}${hasExEidolon(selectedEntry?.characterEx, ExEidolon.EX1) ? ' · EX1' : ''
-                  }`}
-              </span >
+                {`${tCommon(($) => $.EidolonNShort, { eidolon })} ${tCommon(($) => $.SuperimpositionNShort, { superimposition: lcSuper })}${
+                  hasExEidolon(selectedEntry?.characterEx, ExEidolon.EX1) ? ' · EX1' : ''
+                }`}
+              </span>
               <span className={classes.lcName}>{lcName}</span>
-            </div >
-          </ModuleStack >
-        </div >
-      )
-      }
+            </div>
+          </ModuleStack>
+        </div>
+      )}
 
-      {
-        teammates.length > 0 && (
-          <>
-            <div className={classes.vsep} />
-            <ModuleStack label={t($ => $.TeamModule)}>
-              <Flex align='center'>
-                {teammates.map((teammate, index) => (
-                  <img
-                    key={`${teammate.characterId}-${index}`}
-                    src={Assets.getCharacterAvatarById(teammate.characterId)}
-                    className={classes.partyAvatar}
-                  />
-                ))}
-              </Flex>
-            </ModuleStack>
-          </>
-        )
-      }
+      {teammates.length > 0 && (
+        <>
+          <div className={classes.vsep} />
+          <ModuleStack label={t(($) => $.TeamModule)}>
+            <Flex align='center'>
+              {teammates.map((teammate, index) => (
+                <img
+                  key={`${teammate.characterId}-${index}`}
+                  src={Assets.getCharacterAvatarById(teammate.characterId)}
+                  className={classes.partyAvatar}
+                />
+              ))}
+            </Flex>
+          </ModuleStack>
+        </>
+      )}
 
-      {
-        activeSets.length > 0 && (
-          <>
-            <div className={classes.vsep} />
-            <ModuleStack label={t($ => $.SetsModule)}>
-              <Flex align='center' gap={11}>
-                {activeSets.map((s) => (
-                  <div key={s.set} className={classes.setBadge}>
-                    <img src={Assets.getSetImage(s.set)} className={classes.setIcon} />
-                    <span className={classes.setPieces}>{t($ => $.SetPieces, {
-                      count: s.count
-                    })}</span>
-                  </div>
-                ))}
-              </Flex>
-            </ModuleStack>
-          </>
-        )
-      }
-    </div >
-  );
+      {activeSets.length > 0 && (
+        <>
+          <div className={classes.vsep} />
+          <ModuleStack label={t(($) => $.SetsModule)}>
+            <Flex align='center' gap={11}>
+              {activeSets.map((s) => (
+                <div key={s.set} className={classes.setBadge}>
+                  <img src={Assets.getSetImage(s.set)} className={classes.setIcon} />
+                  <span className={classes.setPieces}>
+                    {t(($) => $.SetPieces, {
+                      count: s.count,
+                    })}
+                  </span>
+                </div>
+              ))}
+            </Flex>
+          </ModuleStack>
+        </>
+      )}
+    </div>
+  )
 }
 
 function SubstatColumn({ rolls, tierColors }: {
@@ -245,15 +223,17 @@ function SubstatColumn({ rolls, tierColors }: {
           <div key={roll.stat} className={classes.subRow}>
             <Flex align='center' gap={5}>
               <img src={Assets.getStatIcon(roll.stat)} className={classes.statIcon} />
-              <span className={classes.statName}>{t($ => $.Stats[roll.stat])}</span>
-              <span className={classes.statValue}><RollCountDisplay effective={roll.effective} total={roll.total} leaderboard /></span>
+              <span className={classes.statName}>{t(($) => $.Stats[roll.stat])}</span>
+              <span className={classes.statValue}>
+                <RollCountDisplay effective={roll.effective} total={roll.total} leaderboard />
+              </span>
             </Flex>
             <RollStripeBar entry={roll} colors={tierColors} maxRolls={maxRolls} />
           </div>
         ))}
       </div>
     </>
-  );
+  )
 }
 
 export function LeaderboardBanner() {
@@ -266,12 +246,12 @@ export function LeaderboardBanner() {
 
   const characterId = selectedCharacterId
   const nameKey = characterId?.startsWith('80') ? 'LongName' : 'Name'
-  const characterName = characterId ? tGame($ => $.Characters[characterId][nameKey]) : ''
+  const characterName = characterId ? tGame(($) => $.Characters[characterId][nameKey]) : ''
   const scoringMetadata = useScoringMetadata(characterId)
 
-  const rankImage = scoringMetadata?.eidolonImage ?? DEFAULT_RANK_IMAGE
+  const rankImage = scoringMetadata?.eidolonImage ?? DEFAULT_EIDOLON_IMAGE
   const portraitSrc = characterId ? Assets.getCharacterRankImageById(characterId, rankImage) : ''
-  const portraitCrop = cropStyle(CROP_BY_RANK[rankImage] ?? CROP_BY_RANK[DEFAULT_RANK_IMAGE])
+  const portraitCrop = getEidolonCropStyle(getEidolonCrop(rankImage))
   const activeSets = useActiveSets(previewRelics)
 
   const scoringStats = scoringMetadata?.stats
@@ -305,7 +285,7 @@ export function LeaderboardBanner() {
   const lcId = selectedEntry?.minifiedCharacter.q?.t ? String(selectedEntry.minifiedCharacter.q.t) as LightConeId : null
   const lcSuper = selectedEntry?.minifiedCharacter.q?.r ?? 1
   const lcIconSrc = lcId ? Assets.getLightConeIconById(lcId) : null
-  const lcName = lcId ? tGame($ => $.Lightcones[lcId].Name) : ''
+  const lcName = lcId ? tGame(($) => $.Lightcones[lcId].Name) : ''
 
   return (
     <div className={classes.root}>

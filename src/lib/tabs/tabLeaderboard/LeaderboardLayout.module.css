@@ -10,6 +10,7 @@
 
   /* Sizing */
   --lb-strip-width: 56px;
+  --lb-preview-width: 1100px;
 
   /* Toolbar */
   --lb-toolbar-bg: rgba(0, 0, 0, 0.35);
@@ -148,7 +149,7 @@
 }
 
 .previewColumn {
-  width: 1100px;
+  width: var(--lb-preview-width);
   flex-shrink: 0;
 }
 
@@ -187,5 +188,34 @@
   pointer-events: none;
   transform: translateX(50px);
   transition: opacity 0.12s ease-in, transform 0.12s ease-in;
+}
+
+@media (max-width: 1000px) {
+  .wrapper {
+    min-width: 0;
+    container: leaderboard / inline-size;
+  }
+
+  .mainContent {
+    width: 100%;
+    overflow-x: auto;
+  }
+}
+
+@container leaderboard (min-width: 700px) {
+  .mainContent {
+    /* Keep the sticky sidebar attached to the page when the preview can scroll beside it. */
+    overflow: visible;
+  }
+
+  .previewColumn {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .previewFrame {
+    width: var(--lb-preview-width);
+  }
 }
 

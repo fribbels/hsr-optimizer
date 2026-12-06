@@ -1,6 +1,5 @@
 import { UnstyledButton } from '@mantine/core'
 import { IconChevronLeft } from '@tabler/icons-react'
-import type { CharacterId } from 'types/character'
 import { DefaultScoringProvider } from 'lib/hooks/useScoringMetadata'
 import { TabVisibilityContext } from 'lib/hooks/useTabVisibility'
 import { CharacterListPanel } from 'lib/tabs/tabLeaderboard/CharacterListPanel'
@@ -22,6 +21,7 @@ import {
   useRef,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { CharacterId } from 'types/character'
 
 export function LeaderboardTab() {
   const { isActiveRef, addActivationListener } = useContext(TabVisibilityContext)
@@ -44,7 +44,7 @@ export function LeaderboardTab() {
   const { t: tGame } = useTranslation('gameData')
 
   const nameKey = selectedCharacterId?.startsWith('80') ? 'LongName' : 'Name'
-  const characterName = selectedCharacterId ? tGame($ => $.Characters[selectedCharacterId as CharacterId][nameKey]) : ''
+  const characterName = selectedCharacterId ? tGame(($) => $.Characters[selectedCharacterId as CharacterId][nameKey]) : ''
 
   const browsingClass = characterListExpanded ? classes.panelVisible : classes.panelHidden
   const detailClass = characterListExpanded ? classes.panelHidden : classes.panelVisible

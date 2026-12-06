@@ -18,20 +18,17 @@ export function LeaderboardHeader() {
   return (
     <div className={classes.header}>
       <div className={classes.background}>
-        <img
-          src={Assets.getLeaderboardHeaderBg()}
-          className={classes.backgroundImage}
-        />
+        <img src={Assets.getLeaderboardHeaderBg()} className={classes.backgroundImage} alt='' />
       </div>
 
       <div className={classes.overlay} />
 
       <div className={classes.content}>
         <div className={classes.titleColumn}>
-          <span className={classes.title}>{t($ => $.Title)}</span>
-          <span className={classes.subtitle}>{t($ => $.Subtitle)}</span>
+          <span className={classes.title}>{t(($) => $.Title)}</span>
+          <span className={classes.subtitle}>{t(($) => $.Subtitle)}</span>
           <button type='button' className={classes.showcaseButton} onClick={goToShowcase}>
-            {t($ => $.ShowcaseButton)}
+            {t(($) => $.ShowcaseButton)}
           </button>
         </div>
 
@@ -44,5 +41,5 @@ export function LeaderboardHeader() {
         )}
       </div>
     </div>
-  );
+  )
 }

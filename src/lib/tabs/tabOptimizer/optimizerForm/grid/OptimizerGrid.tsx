@@ -1,5 +1,6 @@
 import type {
   CellClickedEvent,
+  ColDef,
   IHeaderParams,
   IRowNode,
   NavigateToNextCellParams,
@@ -126,17 +127,16 @@ export function OptimizerGrid() {
 
         const { buffStat } = action
         const isPercentBuff = buffStat != null && !isFlatStat(buffStat)
-        const headerName = getActionColumnHeader(action, t, uniqueAbilityName)
-        const hasNamedDamageHeader = action.actionType === AbilityKind.UNIQUE && buffStat == null && uniqueAbilityName != null
+        const { headerName, hasNamedDamageHeader } = getActionColumnHeader(action, t, uniqueAbilityName)
 
         columnDefinitions.push({
           field: action.actionName as any,
           headerName,
-          ...(hasNamedDamageHeader && {
+          ...(hasNamedDamageHeader && ({
             headerClass: classes.uniqueAbilityHeader,
             headerComponentParams: { innerHeaderComponent: UniqueAbilityHeader },
             headerTooltip: headerName.replaceAll('\n', ' '),
-          }),
+          } satisfies ColDef<OptimizerDisplayDataStatSim>)),
           valueFormatter: isPercentBuff ? Renderer.x100Tenths : Renderer.floor,
           cellStyle: Gradient.getOptimizerColumnGradient,
           minWidth: DIGITS_5,

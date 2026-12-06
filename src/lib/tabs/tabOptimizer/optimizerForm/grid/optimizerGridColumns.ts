@@ -137,15 +137,15 @@ export function getActionColumnHeader(
   { actionType, buffStat }: OptimizerAction,
   t: TFunction<'optimizerTab', 'Grid'>,
   uniqueAbilityName?: string,
-): string {
-  if (buffStat != null) return `${getAKeyName(buffStat)}\nBUFF`
+): { headerName: string, hasNamedDamageHeader?: true } {
+  if (buffStat != null) return { headerName: `${getAKeyName(buffStat)}\nBUFF` }
   if (actionType === AbilityKind.UNIQUE && uniqueAbilityName) {
-    return t(($) => $.UniqueDamageHeader, { ability: uniqueAbilityName })
+    return { headerName: t(($) => $.UniqueDamageHeader, { ability: uniqueAbilityName }), hasNamedDamageHeader: true }
   }
   if (actionType === AbilityKind.BUFF || actionType === AbilityKind.NULL) {
-    return `Grid.Headers.Basic.${actionType}`
+    return { headerName: `Grid.Headers.Basic.${actionType}` }
   }
-  return t(($) => $.Headers.Basic[actionType])
+  return { headerName: t(($) => $.Headers.Basic[actionType]) }
 }
 
 export function getBasicColumnDefs(t: TFunction<'optimizerTab', 'Grid'>) {

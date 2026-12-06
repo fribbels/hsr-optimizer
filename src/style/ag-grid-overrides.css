@@ -318,6 +318,10 @@
    #optimizerGridContainer
    ═══════════════════════════════════════════ */
 
+#optimizerGridContainer {
+    --ag-header-column-separator-display: none;
+}
+
 #optimizerGridContainer .ag-header {
     height: 36px !important;
     min-height: 36px !important;

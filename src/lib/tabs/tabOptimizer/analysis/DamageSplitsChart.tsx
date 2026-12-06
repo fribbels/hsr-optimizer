@@ -23,6 +23,7 @@ import {
   Bar,
   BarChart,
   LabelList,
+  Text,
   Tooltip,
   XAxis,
   YAxis,
@@ -51,6 +52,7 @@ const CHART_PADDING = 80
 const CHART_LEFT_MARGIN = 105 // 25 margin + 80 YAxis width
 const CHART_RIGHT_MARGIN = 60
 const PLOT_WIDTH = DAMAGE_SPLITS_CHART_WIDTH - CHART_LEFT_MARGIN - CHART_RIGHT_MARGIN
+const DAMAGE_TICK_LABEL_STYLE = { fontFamily: 'monospace', fontSize: '13px', fontWeight: 300 }
 
 type FlattenedBar = {
   key: string,
@@ -198,26 +200,28 @@ function parseLabel(name: string): { num: string, label: string } {
 function dimNumberLeftTick(props: { x: string | number, y: string | number, payload: { value: string } }) {
   const { x, y, payload } = props
   const tx = Number(x) - 70
+  const labelX = tx + 23
   const { num, label } = parseLabel(payload.value)
-  const words = label.split(' ')
-  const multiline = words.length > 1
-  const lineHeight = 14
-  const startDy = multiline ? -((words.length - 1) * lineHeight) / 2 : 0
-
-  if (!num) {
-    return (
-      <text x={tx} y={y} textAnchor='start' fontSize={13} fontWeight={300} dominantBaseline='central'>
-        <tspan fill='transparent'>0.</tspan>
-        {words.map((word, i) => <tspan key={i} x={tx + 23} dy={i === 0 ? startDy : lineHeight} fill={chartColor}>{word}</tspan>)}
-      </text>
-    )
-  }
 
   return (
-    <text x={tx} y={y} textAnchor='start' fontSize={13} fontWeight={300} dominantBaseline='central'>
-      <tspan fill='#667'>{num}.</tspan>
-      {words.map((word, i) => <tspan key={i} x={tx + 23} dy={i === 0 ? startDy : lineHeight} fill={chartColor}>{word}</tspan>)}
-    </text>
+    <g role='img' aria-label={payload.value}>
+      <title>{payload.value}</title>
+      {num && <text x={tx} y={y} style={DAMAGE_TICK_LABEL_STYLE} dominantBaseline='central' fill='#667'>{num}.</text>}
+      <Text
+        x={labelX}
+        y={y}
+        width={CHART_LEFT_MARGIN - labelX - 8}
+        maxLines={2}
+        lineHeight='14px'
+        capHeight='0px'
+        verticalAnchor='middle'
+        dominantBaseline='central'
+        fill={chartColor}
+        style={DAMAGE_TICK_LABEL_STYLE}
+      >
+        {label}
+      </Text>
+    </g>
   )
 }
 

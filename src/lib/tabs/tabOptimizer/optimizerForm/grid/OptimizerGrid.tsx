@@ -1,8 +1,10 @@
 import type {
   CellClickedEvent,
+  IHeaderParams,
   IRowNode,
   NavigateToNextCellParams,
 } from 'ag-grid-community'
+import { TooltipModule } from 'ag-grid-community'
 import { AgGridReact } from 'ag-grid-react'
 import {
   useGridLocale,
@@ -22,6 +24,7 @@ import { getGameMetadata } from 'lib/state/gameMetadata'
 import { gridStore } from 'lib/stores/gridStore'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
 import { useOptimizerDisplayStore } from 'lib/stores/optimizerUI/useOptimizerDisplayStore'
+import classes from 'lib/tabs/tabOptimizer/optimizerForm/grid/OptimizerGrid.module.css'
 import {
   DIGITS_5,
   getActionColumnHeader,
@@ -49,6 +52,8 @@ const defaultHiddenColumns = [
   SortOption.OHB,
 ]
 
+const optimizerGridModules = [TooltipModule]
+
 const GRID_DIMENSIONS = {
   WIDTH: 1302,
   HEIGHT: 600,
@@ -63,6 +68,10 @@ const GRID_CONTAINER_STYLE = {
   resize: 'vertical' as const,
   overflow: 'hidden' as const,
   boxShadow: 'var(--shadow-card-flat)',
+}
+
+function UniqueAbilityHeader({ displayName }: Pick<IHeaderParams, 'displayName'>) {
+  return displayName.split('\n').map((line, index) => <span key={index} className={classes.headerLine}>{line}</span>)
 }
 
 export function OptimizerGrid() {
@@ -117,10 +126,17 @@ export function OptimizerGrid() {
 
         const { buffStat } = action
         const isPercentBuff = buffStat != null && !isFlatStat(buffStat)
+        const headerName = getActionColumnHeader(action, t, uniqueAbilityName)
+        const hasNamedDamageHeader = action.actionType === AbilityKind.UNIQUE && buffStat == null && uniqueAbilityName != null
 
         columnDefinitions.push({
           field: action.actionName as any,
-          headerName: getActionColumnHeader(action, t, uniqueAbilityName),
+          headerName,
+          ...(hasNamedDamageHeader && {
+            headerClass: classes.uniqueAbilityHeader,
+            headerComponentParams: { innerHeaderComponent: UniqueAbilityHeader },
+            headerTooltip: headerName.replaceAll('\n', ' '),
+          }),
           valueFormatter: isPercentBuff ? Renderer.x100Tenths : Renderer.floor,
           cellStyle: Gradient.getOptimizerColumnGradient,
           minWidth: DIGITS_5,
@@ -159,6 +175,7 @@ export function OptimizerGrid() {
         >
           <AgGridReact
             animateRows={false}
+            modules={optimizerGridModules}
             columnDefs={columnDefs}
             defaultColDef={optimizerGridDefaultColDef}
             gridOptions={optimizerGridOptions}

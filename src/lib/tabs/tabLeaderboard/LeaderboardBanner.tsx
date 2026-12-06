@@ -110,7 +110,9 @@ function PortraitSection({ portraitSrc, portraitCrop, characterName }: {
 
 function formatFetchedAt(fetchedAt: number): string {
   return new Date(fetchedAt * 1000).toLocaleDateString(currentLocale(), {
-    dateStyle: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
     timeZone: 'UTC',
   })
 }

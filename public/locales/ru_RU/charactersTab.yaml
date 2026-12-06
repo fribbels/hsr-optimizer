@@ -137,7 +137,6 @@ CharacterPreview:
         MEMO_SKILL: Урон Навыкаᴹ
         MEMO_TALENT: Урон талантаᴹ
         ELATION_SKILL: Урон навыка Радости
-        UNIQUE: Уникальный урон
         COMBO: СУММАРНЫЙ УРОН
     CombatBuffs:
       Header: Баффы в бою

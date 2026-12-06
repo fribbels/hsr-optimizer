@@ -33,6 +33,7 @@ import { CharacterSelect } from 'lib/ui/selectors/CharacterSelect'
 import { ExEidolonPill } from 'lib/ui/selectors/ExEidolonPill'
 import { LightConeSelect } from 'lib/ui/selectors/LightConeSelect'
 import { TooltipImage } from 'lib/ui/TooltipImage'
+import { getUniqueAbilityName } from 'lib/utils/displayUtils'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import iconClasses from 'style/icons.module.css'
@@ -58,7 +59,9 @@ export function handleResultSortSelectChange(val: SortOptionKey | null) {
 }
 
 export function CharacterSelectorDisplay() {
-  const { t } = useTranslation(['optimizerTab', 'common'])
+  const { t } = useTranslation('optimizerTab')
+  const { t: tCommon } = useTranslation('common')
+  const { t: tGameData } = useTranslation('gameData')
   const optimizerTabFocusCharacter = useOptimizerDisplayStore((s) => s.focusCharacterId)
 
   const optimizerTabFocusCharacterSelectModalOpen = useOptimizerDisplayStore((s) => s.characterSelectModalOpen)
@@ -87,17 +90,30 @@ export function CharacterSelectorDisplay() {
     })),
   )
 
-  const eidolonOptions = useMemo(() => Array.from({ length: 7 }, (_, i) => ({ value: i, label: t('common:EidolonNShort', { eidolon: i }) })), [t])
+  const eidolonOptions = useMemo(() =>
+    Array.from({ length: 7 }, (_, i) => ({
+      value: i,
+      label: tCommon(($) => $.EidolonNShort, { eidolon: i }),
+    })), [tCommon])
 
   const superimpositionOptions = useMemo(
-    () => Array.from({ length: 5 }, (_, i) => ({ value: i + 1, label: t('common:SuperimpositionNShort', { superimposition: i + 1 }) })),
-    [t],
+    () =>
+      Array.from({ length: 5 }, (_, i) => ({
+        value: i + 1,
+        label: tCommon(($) => $.SuperimpositionNShort, { superimposition: i + 1 }),
+      })),
+    [tCommon],
   )
 
   const resultLimitOptions = useMemo(() =>
     Array.from({ length: 11 }, (_, i) => 64 * Math.pow(2, i))
       .filter((v) => v <= 65536)
-      .map((v) => ({ value: v, label: t('ResultLimitN', { limit: v }) })), [t])
+      .map((v) => ({
+        value: v,
+        label: t(($) => $.ResultLimitN, {
+          limit: v,
+        }),
+      })), [t])
 
   const resultSortOptions = useMemo(() => { // `Sorted by ${key}`
     // Get available actions for the selected character
@@ -113,7 +129,7 @@ export function CharacterSelectorDisplay() {
 
     // Optimization group: COMBO always first, then EHP, plus any buff-category actions
     const optimizationOptions: { value: SortOptionKey, label: string }[] = [
-      { value: SortOption.COMBO.key, label: t('SortOptions.COMBO') },
+      { value: SortOption.COMBO.key, label: t(($) => $.SortOptions.COMBO) },
     ]
 
     // Abilities group: individual ability damage/heal/shield options
@@ -125,64 +141,68 @@ export function CharacterSelectorDisplay() {
     for (const action of availableActions) {
       const sortKey = AbilityToSortOption[action as AbilityKind]
       if (sortKey) {
-        const sortOption = SortOption[sortKey]
-        const label = sortKey === SortOption.BUFF.key
-          ? `Sorted by ${buffStat != null ? getAKeyName(buffStat) : ''} Buff`
-          // @ts-ignore - BUFF key is handled above, not in i18n
-          : t(`SortOptions.${sortOption.key}`)
+        let label: string
+        if (sortKey === AbilityMeta.BUFF.sortKey) {
+          label = `Sorted by ${buffStat != null ? getAKeyName(buffStat) : ''} Buff`
+        } else if (sortKey === AbilityMeta.UNIQUE.sortKey) {
+          const ability = getUniqueAbilityName(tGameData, optimizerTabFocusCharacter)
+          label = ability ? t(($) => $.SortOptions.UniqueNamed, { ability }) : t(($) => $.SortOptions.UNIQUE)
+        } else {
+          label = t(($) => $.SortOptions[sortKey])
+        }
 
         const outputTag = AbilityMeta[action as AbilityKind]?.outputTag
         if (outputTag === OutputTag.BUFF) {
-          optimizationOptions.push({ value: sortOption.key, label: label as string })
+          optimizationOptions.push({ value: sortKey, label })
         } else {
-          abilityOptions.push({ value: sortOption.key, label: label as string })
+          abilityOptions.push({ value: sortKey, label })
         }
       }
     }
 
     // EHP always in optimization
-    optimizationOptions.push({ value: SortOption.EHP.key, label: t('SortOptions.EHP') })
+    optimizationOptions.push({ value: SortOption.EHP.key, label: t(($) => $.SortOptions.EHP) })
 
     const groups: { label: string, options: { value: SortOptionKey, label: string }[] }[] = [
       {
-        label: t('SortOptions.StatLabel'),
+        label: t(($) => $.SortOptions.StatLabel),
         options: [
-          { value: SortOption.HP.key, label: t('SortOptions.HP') },
-          { value: SortOption.ATK.key, label: t('SortOptions.ATK') },
-          { value: SortOption.DEF.key, label: t('SortOptions.DEF') },
-          { value: SortOption.SPD.key, label: t('SortOptions.SPD') },
-          { value: SortOption.CR.key, label: t('SortOptions.CR') },
-          { value: SortOption.CD.key, label: t('SortOptions.CD') },
-          { value: SortOption.EHR.key, label: t('SortOptions.EHR') },
-          { value: SortOption.RES.key, label: t('SortOptions.RES') },
-          { value: SortOption.BE.key, label: t('SortOptions.BE') },
-          { value: SortOption.OHB.key, label: t('SortOptions.OHB') },
-          { value: SortOption.ERR.key, label: t('SortOptions.ERR') },
+          { value: SortOption.HP.key, label: t(($) => $.SortOptions.HP) },
+          { value: SortOption.ATK.key, label: t(($) => $.SortOptions.ATK) },
+          { value: SortOption.DEF.key, label: t(($) => $.SortOptions.DEF) },
+          { value: SortOption.SPD.key, label: t(($) => $.SortOptions.SPD) },
+          { value: SortOption.CR.key, label: t(($) => $.SortOptions.CR) },
+          { value: SortOption.CD.key, label: t(($) => $.SortOptions.CD) },
+          { value: SortOption.EHR.key, label: t(($) => $.SortOptions.EHR) },
+          { value: SortOption.RES.key, label: t(($) => $.SortOptions.RES) },
+          { value: SortOption.BE.key, label: t(($) => $.SortOptions.BE) },
+          { value: SortOption.OHB.key, label: t(($) => $.SortOptions.OHB) },
+          { value: SortOption.ERR.key, label: t(($) => $.SortOptions.ERR) },
         ],
       },
     ]
 
     if (abilityOptions.length > 0) {
       groups.push({
-        label: t('SortOptions.AbilityLabel'),
+        label: t(($) => $.SortOptions.AbilityLabel),
         options: abilityOptions,
       })
     }
 
     groups.push({
-      label: t('SortOptions.OptimizationLabel'),
+      label: t(($) => $.SortOptions.OptimizationLabel),
       options: optimizationOptions,
     })
 
     return { groups, optimizationKeys: new Set(optimizationOptions.map((o) => o.value)) }
-  }, [t, optimizerTabFocusCharacter, characterEidolon, characterEx])
+  }, [t, tGameData, optimizerTabFocusCharacter, characterEidolon, characterEx])
 
   const { groups: resultSortGroups, optimizationKeys } = resultSortOptions
 
   return (
     <Flex direction='column' gap={optimizerTabDefaultGap}>
       <Flex justify='space-between' align='center'>
-        <HeaderText>{t('CharacterSelector.Character') /* Character */}</HeaderText>
+        <HeaderText>{t(($) => $.CharacterSelector.Character) /* Character */}</HeaderText>
         <TooltipImage type={Hint.character()} />
       </Flex>
       <Flex direction='column' gap={optimizerTabDefaultGap}>
@@ -215,7 +235,7 @@ export function CharacterSelectorDisplay() {
         />
       </Flex>
       <Flex justify='space-between' align='center'>
-        <HeaderText>{t('CharacterSelector.Lightcone') /* Light cone */}</HeaderText>
+        <HeaderText>{t(($) => $.CharacterSelector.Lightcone) /* Light cone */}</HeaderText>
         <TooltipImage type={Hint.lightCone()} />
       </Flex>
       <Flex direction='column' gap={optimizerTabDefaultGap}>
@@ -237,13 +257,13 @@ export function CharacterSelectorDisplay() {
       </Flex>
 
       <Flex justify='space-between' align='center' style={{ marginTop: 20 }}>
-        <HeaderText>{t('CharacterSelector.Presets') /* Presets */}</HeaderText>
+        <HeaderText>{t(($) => $.CharacterSelector.Presets) /* Presets */}</HeaderText>
       </Flex>
 
       <RecommendedPresetsButton />
 
       <Flex justify='space-between' align='center' style={{ marginTop: 20 }}>
-        <HeaderText>{t('CharacterSelector.Target') /* Optimization target */}</HeaderText>
+        <HeaderText>{t(($) => $.CharacterSelector.Target) /* Optimization target */}</HeaderText>
       </Flex>
 
       <Select
@@ -253,7 +273,7 @@ export function CharacterSelectorDisplay() {
         onChange={(val) => {
           if (val != null) useOptimizerRequestStore.getState().setResultsLimit(Number(val))
         }}
-        placeholder={t('CharacterSelector.ResultsPlaceholder')} // 'Find top results'
+        placeholder={t(($) => $.CharacterSelector.ResultsPlaceholder)} // 'Find top results'
         maxDropdownHeight={800}
       />
 
@@ -284,7 +304,7 @@ export function CharacterSelectorDisplay() {
           width: 'auto',
           styles: { groupLabel: { textAlign: 'center' } },
         }}
-        placeholder={t('CharacterSelector.TargetPlaceholder')} // 'Sorted by'
+        placeholder={t(($) => $.CharacterSelector.TargetPlaceholder)} // 'Sorted by'
       />
     </Flex>
   )

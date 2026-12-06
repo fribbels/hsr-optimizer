@@ -165,10 +165,12 @@ export function LeaderboardFilterControls() {
   const { t: tCommon } = useTranslation('common')
 
   const eidolonOptions = useMemo(() => [
-    { value: LEADERBOARD_FILTER_ALL, label: t('AllEidolons') },
+    { value: LEADERBOARD_FILTER_ALL, label: t(($) => $.AllEidolons) },
     ...EIDOLON_TIERS.map((eidolon, i) => ({
       value: EIDOLON_GROUPS[i],
-      label: tCommon('EidolonNShort', { eidolon }),
+      label: tCommon(($) => $.EidolonNShort, {
+        eidolon,
+      }),
     })),
   ], [t, tCommon])
 
@@ -179,8 +181,10 @@ export function LeaderboardFilterControls() {
     availableTeams,
     filterCharacterEidolon,
     onFilterChange: setLeaderboardFilters,
-    getCharacterName: (characterId) => tCharacters(`${characterId as CharacterId}.Name`),
-    allTeamsLabel: t('AllTeams', { count: availableTeams.length }),
+    getCharacterName: (characterId) => tCharacters(($) => $[characterId as CharacterId].Name),
+    allTeamsLabel: t(($) => $.AllTeams, {
+      count: availableTeams.length,
+    }),
     eidolonOptions,
   }
 
@@ -189,18 +193,18 @@ export function LeaderboardFilterControls() {
   return (
     <div className={classes.filterRows}>
       <div className={classes.labeledFilterRow}>
-        <span className={classes.filterLabel}>{t('EidolonLabel')}</span>
+        <span className={classes.filterLabel}>{t(($) => $.EidolonLabel)}</span>
         {renderCharacterEidolonBar(props)}
       </div>
       {supportsEx && (
         <div className={classes.labeledFilterRow}>
-          <span className={classes.filterLabel}>{t('ExLabel')}</span>
+          <span className={classes.filterLabel}>{t(($) => $.ExLabel)}</span>
           <SegmentedControl
             classNames={{ root: classes.eidolonSegmentedRoot, label: classes.eidolonSegmentedLabel }}
             data={[
-              { value: LeaderboardExFilter.All, label: t('AllEidolons') },
-              { value: LeaderboardExFilter.Off, label: t('ExOff') },
-              { value: LeaderboardExFilter.On, label: t('EX1') },
+              { value: LeaderboardExFilter.All, label: t(($) => $.AllEidolons) },
+              { value: LeaderboardExFilter.Off, label: t(($) => $.ExOff) },
+              { value: LeaderboardExFilter.On, label: t(($) => $.EX1) },
             ]}
             value={filterCharacterEx}
             onChange={(value) => {
@@ -214,7 +218,7 @@ export function LeaderboardFilterControls() {
         </div>
       )}
       <div className={classes.labeledFilterRow}>
-        <span className={classes.filterLabel}>{t('TeamLabel')}</span>
+        <span className={classes.filterLabel}>{t(($) => $.TeamLabel)}</span>
         <TeamPopover {...props} />
       </div>
     </div>

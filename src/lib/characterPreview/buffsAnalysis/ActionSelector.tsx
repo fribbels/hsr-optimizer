@@ -7,10 +7,13 @@ import {
   TEXT_DIM,
   TEXT_PRIMARY,
 } from 'lib/characterPreview/buffsAnalysis/designContext'
-import type { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
-import { AbilityMeta } from 'lib/optimization/rotation/turnAbilityConfig'
 import type { RotationStepEntry } from 'lib/simulations/combatBuffsAnalysis'
+import {
+  getAbilityLabel,
+  getUniqueAbilityName,
+} from 'lib/utils/displayUtils'
 import { useTranslation } from 'react-i18next'
+import type { CharacterId } from 'types/character'
 
 type ActionItem = {
   label: string,
@@ -20,31 +23,33 @@ type ActionItem = {
   index: number,
 }
 
-export function ActionSelector({ rotationSteps, selectedAction, onActionChange }: {
+export function ActionSelector({ rotationSteps, selectedAction, onActionChange, id }: {
   rotationSteps: RotationStepEntry[],
   selectedAction: number | null,
   onActionChange: (action: number | null) => void,
+  id?: CharacterId,
 }) {
-  const { t } = useTranslation('optimizerTab', { keyPrefix: 'ExpandedDataPanel.BuffsAnalysisDisplay' })
-  const { t: tCombo } = useTranslation('optimizerTab', { keyPrefix: 'ComboFilter.ComboOptions' })
+  const { t } = useTranslation('optimizerTab')
+  const { t: tGameData } = useTranslation('gameData')
 
   if (rotationSteps.length <= 1) return null
 
   const defaultItem: ActionItem = {
-    label: t('DefaultAction'),
+    label: t(($) => $.ExpandedDataPanel.BuffsAnalysisDisplay.DefaultAction),
     color: ABILITY_COLORS.ALL,
     isActive: selectedAction === null,
     onClick: () => onActionChange(null),
     index: -1,
   }
 
+  const uniqueAbilityName = getUniqueAbilityName(tGameData, id)
   const stepItems: ActionItem[] = rotationSteps.map((step, index) => {
-    const meta = AbilityMeta[step.actionType as AbilityKind]
-    const label = meta?.label ? tCombo(meta.label) : step.actionType
+    const { actionType } = step
+    const label = getAbilityLabel(actionType, t, uniqueAbilityName)
 
     return {
       label: `${index + 1}. ${label}`,
-      color: ACTION_COLORS[step.actionType as AbilityKind] ?? ABILITY_COLORS.ALL,
+      color: ACTION_COLORS[actionType] ?? ABILITY_COLORS.ALL,
       isActive: selectedAction === index,
       onClick: () => onActionChange(index),
       index,

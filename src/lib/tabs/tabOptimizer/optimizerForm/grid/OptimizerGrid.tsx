@@ -1,8 +1,11 @@
 import type {
   CellClickedEvent,
+  ColDef,
+  IHeaderParams,
   IRowNode,
   NavigateToNextCellParams,
 } from 'ag-grid-community'
+import { TooltipModule } from 'ag-grid-community'
 import { AgGridReact } from 'ag-grid-react'
 import {
   useGridLocale,
@@ -10,10 +13,7 @@ import {
 } from 'lib/hooks/useGridLocale'
 import { arrowKeyGridNavigation } from 'lib/interactions/arrowKeyGridNavigation'
 import type { OptimizerDisplayDataStatSim } from 'lib/optimization/bufferPacker'
-import {
-  getAKeyName,
-  isFlatStat,
-} from 'lib/optimization/engine/config/keys'
+import { isFlatStat } from 'lib/optimization/engine/config/keys'
 import {
   AbilityKind,
   AbilityMeta,
@@ -25,8 +25,10 @@ import { getGameMetadata } from 'lib/state/gameMetadata'
 import { gridStore } from 'lib/stores/gridStore'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
 import { useOptimizerDisplayStore } from 'lib/stores/optimizerUI/useOptimizerDisplayStore'
+import classes from 'lib/tabs/tabOptimizer/optimizerForm/grid/OptimizerGrid.module.css'
 import {
   DIGITS_5,
+  getActionColumnHeader,
   getBasicColumnDefs,
   getCombatColumnDefs,
   getMemoBasicColumnDefs,
@@ -38,6 +40,7 @@ import {
 } from 'lib/tabs/tabOptimizer/optimizerForm/grid/optimizerGridColumns'
 import { OptimizerTabController } from 'lib/tabs/tabOptimizer/optimizerTabController'
 import { isRemembrance } from 'lib/tabs/tabOptimizer/sidebar/MemoViewSelect'
+import { getUniqueAbilityName } from 'lib/utils/displayUtils'
 import {
   useCallback,
   useEffect,
@@ -49,6 +52,8 @@ import { useTranslation } from 'react-i18next'
 const defaultHiddenColumns = [
   SortOption.OHB,
 ]
+
+const optimizerGridModules = [TooltipModule]
 
 const GRID_DIMENSIONS = {
   WIDTH: 1302,
@@ -66,9 +71,14 @@ const GRID_CONTAINER_STYLE = {
   boxShadow: 'var(--shadow-card-flat)',
 }
 
+function UniqueAbilityHeader({ displayName }: Pick<IHeaderParams, 'displayName'>) {
+  return displayName.split('\n').map((line, index) => <span key={index} className={classes.headerLine}>{line}</span>)
+}
+
 export function OptimizerGrid() {
   const { getLocaleText, paginationNumberFormatter } = useGridLocale('optimizerTab', 'Grid')
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'Grid' })
+  const { t: tGameData } = useTranslation('gameData')
   const { gridDestroyed } = useGridLocaleRebuild()
   const optimizerGrid = useRef<AgGridReact<OptimizerDisplayDataStatSim> | null>(null)
   const optimizerTabFocusCharacter = useOptimizerDisplayStore((s) => s.focusCharacterId)
@@ -110,18 +120,23 @@ export function OptimizerGrid() {
     if (context) {
       // Insert dynamic ability columns before COMBO (last column)
       const comboColumn = columnDefinitions.pop()
+      const uniqueAbilityName = getUniqueAbilityName(tGameData, context.characterId)
 
       for (const action of context.defaultActions) {
         if (!AbilityMeta[action.actionType] || action.actionType === AbilityKind.NULL) continue
 
         const { buffStat } = action
         const isPercentBuff = buffStat != null && !isFlatStat(buffStat)
+        const { headerName, hasNamedDamageHeader } = getActionColumnHeader(action, t, uniqueAbilityName)
 
         columnDefinitions.push({
           field: action.actionName as any,
-          headerName: buffStat != null
-            ? `${getAKeyName(buffStat)}\nBUFF`
-            : t(`Headers.Basic.${action.actionType}` as any) as string,
+          headerName,
+          ...(hasNamedDamageHeader && ({
+            headerClass: classes.uniqueAbilityHeader,
+            headerComponentParams: { innerHeaderComponent: UniqueAbilityHeader },
+            headerTooltip: headerName.replaceAll('\n', ' '),
+          } satisfies ColDef<OptimizerDisplayDataStatSim>)),
           valueFormatter: isPercentBuff ? Renderer.x100Tenths : Renderer.floor,
           cellStyle: Gradient.getOptimizerColumnGradient,
           minWidth: DIGITS_5,
@@ -135,7 +150,7 @@ export function OptimizerGrid() {
     }
 
     return columnDefinitions
-  }, [optimizerTabFocusCharacter, statDisplay, memoDisplay, context, t])
+  }, [optimizerTabFocusCharacter, statDisplay, memoDisplay, context, t, tGameData])
 
   const navigateToNextCell = useCallback((params: NavigateToNextCellParams) => {
     return arrowKeyGridNavigation(
@@ -160,6 +175,7 @@ export function OptimizerGrid() {
         >
           <AgGridReact
             animateRows={false}
+            modules={optimizerGridModules}
             columnDefs={columnDefs}
             defaultColDef={optimizerGridDefaultColDef}
             gridOptions={optimizerGridOptions}

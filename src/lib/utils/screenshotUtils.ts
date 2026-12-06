@@ -101,12 +101,12 @@ import {
   snapdom,
   type SnapdomPlugin,
 } from '@zumer/snapdom'
-import i18next from 'i18next'
 import {
   cardTotalW,
   parentH,
 } from 'lib/constants/constantsUi'
 import { Message } from 'lib/interactions/message.js'
+import { tNs } from 'lib/utils/i18nUtils'
 import { encodePng } from 'lib/utils/pngEncoder'
 
 const FETCH_TIMEOUT_MS = 8000
@@ -861,6 +861,7 @@ export async function screenshotElementById(
   }
 
   const mobile = isMobileOrSafari()
+  const tScreenshot = tNs('charactersTab', 'ScreenshotMessages')
 
   function handleBlob(blob: Blob): void {
     const prefix = characterName || 'Hsr-optimizer'
@@ -878,20 +879,20 @@ export async function screenshotElementById(
           navigator.share({ files: [file], title: '', text: '' }).catch((e: unknown) => {
             // Don't show error toast when user cancels the share dialog
             if (e instanceof Error && e.name === 'AbortError') return
-            Message.error(i18next.t('charactersTab:ScreenshotMessages.ScreenshotFailed.Default'))
+            Message.error(tScreenshot(($) => $.ScreenshotFailed.Default))
           })
         } else {
-          Message.error(i18next.t('charactersTab:ScreenshotMessages.ScreenshotFailed.Default'))
+          Message.error(tScreenshot(($) => $.ScreenshotFailed.Default))
         }
       } else {
         const data = [new ClipboardItem({ [blob.type]: blob })]
         void navigator.clipboard.write(data)
-          .then(() => Message.success(i18next.t('charactersTab:ScreenshotMessages.ScreenshotSuccess')))
+          .then(() => Message.success(tScreenshot(($) => $.ScreenshotSuccess)))
           .catch((e) => {
             if (e instanceof DOMException && e.name === 'NotAllowedError') {
-              Message.error(i18next.t('charactersTab:ScreenshotMessages.ScreenshotFailed.NotAllowed'))
+              Message.error(tScreenshot(($) => $.ScreenshotFailed.NotAllowed))
             } else {
-              Message.error(i18next.t('charactersTab:ScreenshotMessages.ScreenshotFailed.Default'))
+              Message.error(tScreenshot(($) => $.ScreenshotFailed.Default))
             }
             console.error(e)
           })
@@ -908,7 +909,7 @@ export async function screenshotElementById(
       anchorElement.click()
       anchorElement.remove()
       window.URL.revokeObjectURL(fileUrl)
-      Message.success(i18next.t('charactersTab:ScreenshotMessages.DownloadSuccess'))
+      Message.success(tScreenshot(($) => $.DownloadSuccess))
     }
   }
 
@@ -916,7 +917,7 @@ export async function screenshotElementById(
   try {
     blob = await captureBlob(element, size, layout)
   } catch (e) {
-    Message.error(i18next.t('charactersTab:ScreenshotMessages.ScreenshotFailed.Default'))
+    Message.error(tScreenshot(($) => $.ScreenshotFailed.Default))
     console.error(e)
     return
   }

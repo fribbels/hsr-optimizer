@@ -1,5 +1,5 @@
 import { Flex } from '@mantine/core'
-import i18next from 'i18next'
+import { tNs } from 'lib/utils/i18nUtils'
 import { Trans } from 'react-i18next'
 import { type ReactElement } from 'types/components'
 
@@ -8,15 +8,17 @@ export type HintContent = {
   content: ReactElement,
 }
 
+const tHint = tNs('hint')
+
 export const Hint = {
   ratingFilters: (): HintContent => {
     return {
-      title: i18next.t('hint:RatingFilter.Title'),
+      title: tHint(($) => $.RatingFilter.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:RatingFilter.p1')}</p>
-          <p>{i18next.t('hint:RatingFilter.p2')}</p>
-          <p>{i18next.t('hint:RatingFilter.p3')}</p>
+          <p>{tHint(($) => $.RatingFilter.p1)}</p>
+          <p>{tHint(($) => $.RatingFilter.p2)}</p>
+          <p>{tHint(($) => $.RatingFilter.p3)}</p>
         </Flex>
         /*
          Title: Rating filters,
@@ -25,16 +27,16 @@ export const Hint = {
          p3: Heal / Shield - Other ability calculations, based on the environmental factors in character passives / light cone passives / enemy options.
          */
       ),
-    }
+    };
   },
 
   comboFilters: (): HintContent => {
     return {
-      title: i18next.t('hint:ComboFilters.Title'),
+      title: tHint(($) => $.ComboFilters.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:ComboFilters.p1')}</p>
-          <p>{i18next.t('hint:ComboFilters.p2')}</p>
+          <p>{tHint(($) => $.ComboFilters.p1)}</p>
+          <p>{tHint(($) => $.ComboFilters.p2)}</p>
         </Flex>
         /*
          Title: Combo rotation,
@@ -42,32 +44,32 @@ export const Hint = {
          p2: The "Presets" option allows you to disable the pre-processor if you so desire.
          */
       ),
-    }
+    };
   },
 
   combatBuffs: (): HintContent => {
     return {
-      title: i18next.t('hint:CombatBuffs.Title'),
+      title: tHint(($) => $.CombatBuffs.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:CombatBuffs.p1')}</p>
+          <p>{tHint(($) => $.CombatBuffs.p1)}</p>
         </Flex>
         /*
          "Title": "Combat buffs",
          "p1": "Additional team buffs to apply to the calculations. Note that buffs from character / light cone self-buffs and passives and traces are already included in calculations."
          */
       ),
-    }
+    };
   },
 
   statFilters: (): HintContent => {
     return {
-      title: i18next.t('hint:StatFilters.Title'),
+      title: tHint(($) => $.StatFilters.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:StatFilters.p1')}</p>
-          <p>{i18next.t('hint:StatFilters.p2')}</p>
-          <p>{i18next.t('hint:StatFilters.p3')}</p>
+          <p>{tHint(($) => $.StatFilters.p1)}</p>
+          <p>{tHint(($) => $.StatFilters.p2)}</p>
+          <p>{tHint(($) => $.StatFilters.p3)}</p>
         </Flex>
         /*
          "Title": "Stat filters",
@@ -76,31 +78,31 @@ export const Hint = {
          "p3": "NOTE: Ingame speed decimals are truncated so you may see speed values ingame higher than shown here. This is because the OCR importer can't detect the hidden decimals."
          */
       ),
-    }
+    };
   },
 
   mainStats: (): HintContent => {
     return {
-      title: i18next.t('hint:Mainstats.Title'),
+      title: tHint(($) => $.Mainstats.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:Mainstats.p1')}</p>
+          <p>{tHint(($) => $.Mainstats.p1)}</p>
         </Flex>
         /*
          "Title": "Main stats",
          "p1": "Select main stats to use for optimization search. Multiple values can be selected for more options"
          */
       ),
-    }
+    };
   },
 
   sets: (): HintContent => {
     return {
-      title: i18next.t('hint:Sets.Title'),
+      title: tHint(($) => $.Sets.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:Sets.p1')}</p>
-          <p>{i18next.t('hint:Sets.p2')}</p>
+          <p>{tHint(($) => $.Sets.p1)}</p>
+          <p>{tHint(($) => $.Sets.p2)}</p>
         </Flex>
         /*
          "Title": "Sets",
@@ -108,31 +110,31 @@ export const Hint = {
          "p2": "Set effects will be accounted for in calculations, use the Conditional set effects menu to customize which effects are active."
          */
       ),
-    }
+    };
   },
 
   character: (): HintContent => {
     return {
-      title: i18next.t('hint:Character.Title'),
+      title: tHint(($) => $.Character.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:Character.p1')}</p>
+          <p>{tHint(($) => $.Character.p1)}</p>
         </Flex>
         /*
          "Title": "Character",
          "p1": "Select the character and eidolon. Character is assumed to be level 80 with maxed traces in optimization calcs."
          */
       ),
-    }
+    };
   },
 
   characterPassives: (): HintContent => {
     return {
-      title: i18next.t('hint:CharacterPassives.Title'),
+      title: tHint(($) => $.CharacterPassives.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:CharacterPassives.p1')}</p>
-          <p>{i18next.t('hint:CharacterPassives.p2')}</p>
+          <p>{tHint(($) => $.CharacterPassives.p1)}</p>
+          <p>{tHint(($) => $.CharacterPassives.p2)}</p>
         </Flex>
         /*
          "Title": "Character passives",
@@ -140,16 +142,16 @@ export const Hint = {
          "p2": "Effects that rely on combat stats or environment state will be applied by default, so only the options that require user input are listed here."
          */
       ),
-    }
+    };
   },
 
   lightConePassives: (): HintContent => {
     return {
-      title: i18next.t('hint:LightconePassives.Title'),
+      title: tHint(($) => $.LightconePassives.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:LightconePassives.p1')}</p>
-          <p>{i18next.t('hint:LightconePassives.p2')}</p>
+          <p>{tHint(($) => $.LightconePassives.p1)}</p>
+          <p>{tHint(($) => $.LightconePassives.p2)}</p>
         </Flex>
         /*
          "Title": "Light cone passives",
@@ -157,16 +159,16 @@ export const Hint = {
          "p2": "Effects that rely on combat stats or environment state will be applied by default, so only the options that require user input are listed here."
          */
       ),
-    }
+    };
   },
 
   lightCone: (): HintContent => {
     return {
-      title: i18next.t('hint:Lightcone.Title'),
+      title: tHint(($) => $.Lightcone.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:Lightcone.p1')}</p>
-          <p>{i18next.t('hint:Lightcone.p2')}</p>
+          <p>{tHint(($) => $.Lightcone.p1)}</p>
+          <p>{tHint(($) => $.Lightcone.p2)}</p>
         </Flex>
         /*
          "Title": "Light cone",
@@ -174,18 +176,18 @@ export const Hint = {
          "p2": "Superimposition and passive effects are applied under the Light cone passives panel."
          */
       ),
-    }
+    };
   },
 
   actions: (): HintContent => {
     return {
-      title: i18next.t('hint:Actions.Title'),
+      title: tHint(($) => $.Actions.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:Actions.p1')}</p>
-          <p>{i18next.t('hint:Actions.p2')}</p>
-          <p>{i18next.t('hint:Actions.p3')}</p>
-          <p>{i18next.t('hint:Actions.p4')}</p>
+          <p>{tHint(($) => $.Actions.p1)}</p>
+          <p>{tHint(($) => $.Actions.p2)}</p>
+          <p>{tHint(($) => $.Actions.p3)}</p>
+          <p>{tHint(($) => $.Actions.p4)}</p>
         </Flex>
         /*
          "Title": "Actions",
@@ -195,16 +197,16 @@ export const Hint = {
          "p4": "Clear pins - Clear all the builds that you pinned to the top of the grid"
          */
       ),
-    }
+    };
   },
 
   builds: (): HintContent => {
     return {
-      title: i18next.t('hint:Builds.Title'),
+      title: tHint(($) => $.Builds.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:Builds.p1')}</p>
-          <p>{i18next.t('hint:Builds.p2')}</p>
+          <p>{tHint(($) => $.Builds.p1)}</p>
+          <p>{tHint(($) => $.Builds.p2)}</p>
         </Flex>
         /*
           Title: Builds
@@ -212,79 +214,79 @@ export const Hint = {
           p2: Load - Load a saved build into the optimizer. This includes teammates, conditionals, and combo settings
         */
       ),
-    }
+    };
   },
 
   optimizerOptions: (): HintContent => {
     return {
-      title: i18next.t('hint:OptimizerOptions.Title'), /* Optimizer options */
+      title: tHint(($) => $.OptimizerOptions.Title), /* Optimizer options */
       content: (
         <Flex direction='column' gap={10}>
           <p>
-            <Trans ns='hint' i18nKey='OptimizerOptions.AllowEquipped'>
+            <Trans ns='hint' i18nKey={$ => $.OptimizerOptions.AllowEquipped}>
               <strong>Allow equipped relics</strong>
               - When enabled, the optimizer will allow using currently equipped by a character for the search. Otherwise equipped relics are excluded
             </Trans>
           </p>
           <p>
-            <Trans ns='hint' i18nKey='OptimizerOptions.PriorityFilter'>
+            <Trans ns='hint' i18nKey={$ => $.OptimizerOptions.PriorityFilter}>
               <strong>Character priority filter</strong>
               - When this option is enabled, the character may only steal relics from lower priority characters. The optimizer will ignore relics equipped by
               higher priority characters on the list. Change character ranks from the priority selector or by dragging them on the Characters page.
             </Trans>
           </p>
           <p>
-            <Trans ns='hint' i18nKey='OptimizerOptions.KeepCurrent'>
+            <Trans ns='hint' i18nKey={$ => $.OptimizerOptions.KeepCurrent}>
               <strong>Keep current relics</strong>
               - The character must use its currently equipped items, and the optimizer will try to fill in empty slots
             </Trans>
           </p>
           <p>
-            <Trans ns='hint' i18nKey='OptimizerOptions.Priority'>
+            <Trans ns='hint' i18nKey={$ => $.OptimizerOptions.Priority}>
               <strong>Priority</strong>
               - See: Character priority filter. Changing this setting will change the character's priority
             </Trans>
           </p>
           <p>
-            <Trans ns='hint' i18nKey='OptimizerOptions.Exclude'>
+            <Trans ns='hint' i18nKey={$ => $.OptimizerOptions.Exclude}>
               <strong>Exclude</strong>
               - Select specific characters' equipped relics to exclude for the search. This setting overrides the priority filter
             </Trans>
           </p>
           <p>
-            <Trans ns='hint' i18nKey='OptimizerOptions.Enhance'>
+            <Trans ns='hint' i18nKey={$ => $.OptimizerOptions.Enhance}>
               <strong>Enhance / rarity</strong>
               - Select the minimum enhance to search for and minimum stars for relics to include
             </Trans>
           </p>
           <p>
-            <Trans ns='hint' i18nKey='OptimizerOptions.BoostMain'>
+            <Trans ns='hint' i18nKey={$ => $.OptimizerOptions.BoostMain}>
               <strong>Boost main stat</strong>
               - Calculates relic mains stats as if they were this level (or their max if they can't reach this level) if they are currently below it. Substats
               are not changed accordingly, so builds with lower level relics may be stronger once you level them.
             </Trans>
           </p>
           <p>
-            <Trans ns='hint' i18nKey='OptimizerOptions.DPSMode'>
+            <Trans ns='hint' i18nKey={$ => $.OptimizerOptions.DPSMode}>
               <strong>DPS mode</strong>
               - Select whether the character should be the primary target for supportive buffs (Main DPS) or not (Sub DPS) for optimizer stat calculations
             </Trans>
           </p>
         </Flex>
       ),
-    }
+    };
   },
 
   relics: (): HintContent => {
     return {
-      title: i18next.t('hint:Relics.Title'),
+      title: tHint(($) => $.Relics.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:Relics.p1')}</p>
-          <p>{i18next.t('hint:Relics.p2')}</p>
-          <p>{i18next.t('hint:Relics.p3')}</p>
-          <p>{i18next.t('hint:Relics.p4')}</p>
-          <p>{i18next.t('hint:Relics.p5')}</p>
+          <p>{tHint(($) => $.Relics.p1)}</p>
+          <p>{tHint(($) => $.Relics.p2)}</p>
+          <p>{tHint(($) => $.Relics.p3)}</p>
+          <p>{tHint(($) => $.Relics.p4)}</p>
+          <p>{tHint(($) => $.Relics.p5)}</p>
         </Flex>
         /*
          "Title": "Relics",
@@ -295,18 +297,18 @@ export const Hint = {
          "p5": "All characters: Max potential - The highest possible potential value of the relic, out of all characters in the game."
          */
       ),
-    }
+    };
   },
 
   optimizationDetails: (): HintContent => {
     return {
-      title: i18next.t('hint:OptimizationDetails.Title'),
+      title: tHint(($) => $.OptimizationDetails.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:OptimizationDetails.p1')}</p>
-          <p>{i18next.t('hint:OptimizationDetails.p2')}</p>
-          <p>{i18next.t('hint:OptimizationDetails.p3')}</p>
-          <p>{i18next.t('hint:OptimizationDetails.p4')}</p>
+          <p>{tHint(($) => $.OptimizationDetails.p1)}</p>
+          <p>{tHint(($) => $.OptimizationDetails.p2)}</p>
+          <p>{tHint(($) => $.OptimizationDetails.p3)}</p>
+          <p>{tHint(($) => $.OptimizationDetails.p4)}</p>
         </Flex>
         /*
          "Title": "Optimization details",
@@ -316,21 +318,21 @@ export const Hint = {
          "p4": "Results - Number of displayed results that satisfy the stat filters"
          */
       ),
-    }
+    };
   },
 
   enemyOptions: (): HintContent => {
     return {
-      title: i18next.t('hint:EnemyOptions.Title'),
+      title: tHint(($) => $.EnemyOptions.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:EnemyOptions.p1')}</p>
-          <p>{i18next.t('hint:EnemyOptions.p2')}</p>
-          <p>{i18next.t('hint:EnemyOptions.p3')}</p>
-          <p>{i18next.t('hint:EnemyOptions.p4')}</p>
-          <p>{i18next.t('hint:EnemyOptions.p5')}</p>
-          <p>{i18next.t('hint:EnemyOptions.p6')}</p>
-          <p>{i18next.t('hint:EnemyOptions.p7')}</p>
+          <p>{tHint(($) => $.EnemyOptions.p1)}</p>
+          <p>{tHint(($) => $.EnemyOptions.p2)}</p>
+          <p>{tHint(($) => $.EnemyOptions.p3)}</p>
+          <p>{tHint(($) => $.EnemyOptions.p4)}</p>
+          <p>{tHint(($) => $.EnemyOptions.p5)}</p>
+          <p>{tHint(($) => $.EnemyOptions.p6)}</p>
+          <p>{tHint(($) => $.EnemyOptions.p7)}</p>
         </Flex>
         /* Title: Enemy options
       p1: Level - Enemy level, affects enemy DEF calculations
@@ -341,18 +343,18 @@ export const Hint = {
       p6: Elemental weakness - Whether the enemy is weak to the character's type. Enabling this sets enemy elemental RES % to 0.
       p7: Weakness broken - Whether the enemy's toughness bar is broken. Affects damage calculations and certain character passives. */
       ),
-    }
+    };
   },
 
   substatWeightFilter: (): HintContent => {
     return {
-      title: i18next.t('hint:SubstatWeightFilter.Title'),
+      title: tHint(($) => $.SubstatWeightFilter.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:SubstatWeightFilter.p1')}</p>
-          <p>{i18next.t('hint:SubstatWeightFilter.p2')}</p>
-          <p>{i18next.t('hint:SubstatWeightFilter.p3')}</p>
-          <p>{i18next.t('hint:SubstatWeightFilter.p4')}</p>
+          <p>{tHint(($) => $.SubstatWeightFilter.p1)}</p>
+          <p>{tHint(($) => $.SubstatWeightFilter.p2)}</p>
+          <p>{tHint(($) => $.SubstatWeightFilter.p3)}</p>
+          <p>{tHint(($) => $.SubstatWeightFilter.p4)}</p>
         </Flex>
         /*
          "Title": "Substat weight filter",
@@ -362,17 +364,17 @@ export const Hint = {
          "p4": "Note that setting the minimum rolls too low may result in some builds not being displayed, if the filter ends up excludes a key relic. Use this filter with caution, but on large searches it makes a large impact on reducing search time."
          */
       ),
-    }
+    };
   },
 
   statDisplay: (): HintContent => {
     return {
-      title: i18next.t('hint:StatDisplay.Title'),
+      title: tHint(($) => $.StatDisplay.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:StatDisplay.p1')}</p>
-          <p>{i18next.t('hint:StatDisplay.p2')}</p>
-          <p>{i18next.t('hint:StatDisplay.p3')}</p>
+          <p>{tHint(($) => $.StatDisplay.p1)}</p>
+          <p>{tHint(($) => $.StatDisplay.p2)}</p>
+          <p>{tHint(($) => $.StatDisplay.p3)}</p>
         </Flex>
         /*
          "Title": "Stat and filter view",
@@ -381,22 +383,22 @@ export const Hint = {
          "p3": "Combat stats - The character's stats with all stat modifiers in combat included: ability buffs, character & light cone passives, teammates, conditional set effects, etc."
          */
       ),
-    }
+    };
   },
 
   valueColumns: (): HintContent => {
     return {
-      title: i18next.t('hint:ValueColumns.Title'),
+      title: tHint(($) => $.ValueColumns.Title),
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:ValueColumns.p1')}</p>
+          <p>{tHint(($) => $.ValueColumns.p1)}</p>
           <p>
-            <b>{i18next.t('hint:ValueColumns.p2')}</b>
+            <b>{tHint(($) => $.ValueColumns.p2)}</b>
           </p>
-          <p>{i18next.t('hint:ValueColumns.p3')}</p>
-          <p>{i18next.t('hint:ValueColumns.p4')}</p>
-          <p>{i18next.t('hint:ValueColumns.p5')}</p>
-          <p>{i18next.t('hint:ValueColumns.p6')}</p>
+          <p>{tHint(($) => $.ValueColumns.p3)}</p>
+          <p>{tHint(($) => $.ValueColumns.p4)}</p>
+          <p>{tHint(($) => $.ValueColumns.p5)}</p>
+          <p>{tHint(($) => $.ValueColumns.p6)}</p>
         </Flex>
         /*
          "Title": "Value Columns",
@@ -408,18 +410,18 @@ export const Hint = {
          "p6": "Potential",
          */
       ),
-    }
+    };
   },
 
   relicInsight: (): HintContent => {
-    const t = i18next.getFixedT(null, 'hint', 'RelicInsights')
+    const t = tNs('hint', 'RelicInsights')
     return {
-      title: i18next.t('hint:RelicInsights.Title'), /* Relic Insight */
+      title: t(($) => $.Title), /* Relic Insight */
       content: (
         <Flex direction='column' gap={10}>
-          <p>{t('p1') /* When a relic is selected in the table above, you can choose an analysis to view a plot of. */}</p>
+          <p>{t(($) => $.p1) /* When a relic is selected in the table above, you can choose an analysis to view a plot of. */}</p>
           <p>
-            <Trans ns='hint' i18nKey='RelicInsights.p2'>
+            <Trans ns='hint' i18nKey={$ => $.RelicInsights.p2}>
               'Buckets' looks at how perfect this relic could be (with the best possible upgrade rolls) for each character, and buckets them into percentages.
               <br />
               If you hover over a character portrait you'll see the new stats and/or rolls necessary to reach the max potential of this relic.
@@ -427,42 +429,46 @@ export const Hint = {
               ⚠️ Relics with missing substats may have misleadingly high buckets, as best-case upgrade analysis assumes the best new substat per character.
             </Trans>
           </p>
-          <p>{t('p4') /* Use the Maximum / Average toggle to switch between maximum and average potential. */}</p>
           <p>
             {
-              t(
-                'p3',
-              ) /* 'Top 10' takes the top 10 characters that this relic could be best for, and shows the range of '% perfection' upgrading this relic could result in. */
+              t(($) => $.p4)
+              /* Use the Maximum / Average toggle to switch between maximum and average potential. */
+            }
+          </p>
+          <p>
+            {
+              t(($) => $.p3)
+              /* 'Top 10' takes the top 10 characters that this relic could be best for, and shows the range of '% perfection' upgrading this relic could result in. */
             }
           </p>
         </Flex>
       ),
-    }
+    };
   },
 
   relicLocation: (): HintContent => {
     return {
-      title: i18next.t('hint:RelicLocation.Title'), /* Relic Location */
+      title: tHint(($) => $.RelicLocation.Title), /* Relic Location */
       content: (
         <Flex direction='column' gap={10}>
-          <p>{i18next.t('hint:RelicLocation.p1') /* When a relic is selected in the grid, its position in the ingame inventory is displayed here. */}</p>
+          <p>{tHint(($) => $.RelicLocation.p1) /* When a relic is selected in the grid, its position in the ingame inventory is displayed here. */}</p>
           <p>
             {
-              i18next.t('hint:RelicLocation.p2')
+              tHint(($) => $.RelicLocation.p2)
               /* If the set / part filters are active, apply those same filters ingame, then sort by Date Obtained (newest first) to find the relic. */
             }
           </p>
 
           <Flex direction='column'>
-            <div>{i18next.t('hint:RelicLocation.p3') /* ⚠️Usage notes⚠️ */}</div>
+            <div>{tHint(($) => $.RelicLocation.p3) /* ⚠️Usage notes⚠️ */}</div>
             <ul>
-              <li>{i18next.t('hint:RelicLocation.p4') /* This is only supported with Reliquary Archiver import */}</li>
+              <li>{tHint(($) => $.RelicLocation.p4) /* This is only supported with Reliquary Archiver import */}</li>
               <li>
-                {i18next.t('hint:RelicLocation.p5') /* If new relics were deleted or obtained since the last import, they must be re-scanned and imported */}
+                {tHint(($) => $.RelicLocation.p5) /* If new relics were deleted or obtained since the last import, they must be re-scanned and imported */}
               </li>
               <li>
                 {
-                  i18next.t('hint:RelicLocation.p6')
+                  tHint(($) => $.RelicLocation.p6)
                   /* Select the appropriate Inventory width setting to get accurate locations. The width depends on the ingame screen and menu width */
                 }
               </li>
@@ -470,22 +476,22 @@ export const Hint = {
           </Flex>
         </Flex>
       ),
-    }
+    };
   },
 
   locatorParams: (): HintContent => {
     return {
-      title: i18next.t('hint:LocatorParams.Title'), /* Relic Locator Options */
+      title: tHint(($) => $.LocatorParams.Title), /* Relic Locator Options */
       content: (
         <Flex direction='column' gap={8}>
           <p>
-            <Trans ns='hint' i18nKey='LocatorParams.p1'>
+            <Trans ns='hint' i18nKey={$ => $.LocatorParams.p1}>
               <strong>Inventory Width</strong>
               - Select the number of columns the inventory has ingame so that the relic locator can find your relic accurately
             </Trans>
           </p>
           <p>
-            <Trans ns='hint' i18nKey='LocatorParams.p2'>
+            <Trans ns='hint' i18nKey={$ => $.LocatorParams.p2}>
               <strong>Auto Filter rows</strong>
               - Maximum number of rows before the relic locator applies a part/set filter to try and bring the searched relic closer to the top of your
               inventory
@@ -493,13 +499,14 @@ export const Hint = {
           </p>
         </Flex>
       ),
-    }
+    };
   },
 
   showcaseUid: (): HintContent => {
+    const tRelicScorer = tNs('relicScorerTab')
     return {
-      title: i18next.t('relicScorerTab:SubmissionBar.Placeholder'),
-      content: <p>{i18next.t('relicScorerTab:Header.WithoutVersion')}</p>,
-    }
+      title: tRelicScorer(($) => $.SubmissionBar.Placeholder),
+      content: <p>{tRelicScorer(($) => $.Header.WithoutVersion)}</p>,
+    };
   },
 }

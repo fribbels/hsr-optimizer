@@ -1,0 +1,34 @@
+.uniqueAbilityHeader :global(.ag-header-cell-label) {
+  width: 100%;
+  padding-inline-end: 10px;
+}
+
+.uniqueAbilityHeader :global(.ag-header-cell-text) {
+  width: 100%;
+}
+
+.uniqueAbilityHeader:has(.headerLine + .headerLine) :global(.ag-header-cell-label) {
+  padding-inline-end: 0;
+}
+
+.uniqueAbilityHeader:has(.headerLine + .headerLine) :global(.ag-sort-indicator-container) {
+  top: 75%;
+  transform: translateY(-50%);
+}
+
+.uniqueAbilityHeader:has(.headerLine + .headerLine) :global(.ag-icon-asc),
+.uniqueAbilityHeader:has(.headerLine + .headerLine) :global(.ag-icon-desc) {
+  margin-top: 0 !important;
+}
+
+.headerLine {
+  display: block;
+  overflow: hidden;
+  padding-inline: 4px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headerLine + .headerLine {
+  padding-inline: 14px;
+}

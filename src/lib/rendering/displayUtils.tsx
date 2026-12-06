@@ -1,6 +1,9 @@
-import i18next, { type TFunction } from 'i18next'
+import type { TFunction } from 'i18next'
 import { Assets } from 'lib/rendering/assets'
-import { currentLocale } from 'lib/utils/i18nUtils'
+import {
+  currentLocale,
+  tNs,
+} from 'lib/utils/i18nUtils'
 import { type ReactNode } from 'react'
 import { type Character } from 'types/character'
 
@@ -45,18 +48,19 @@ export function generateCharacterList(
             style={{ height: 22, marginRight: 4 }}
           />
           {listOptions.longNameLabel
-            ? t(`${character.id}.LongName`)
-            : t(`${character.id}.Name`)}
+            ? t(($) => $[character.id].LongName)
+            : t(($) => $[character.id].Name)}
         </div>
       ),
       title: listOptions.longNameTitle
-        ? t(`${character.id}.LongName`)
-        : t(`${character.id}.Name`),
+        ? t(($) => $[character.id].LongName)
+        : t(($) => $[character.id].Name),
     }))
     .sort(sortAlphabeticEmojiLast('title'))
 
   if (withNobodyOption) {
-    const nobodyLabel = i18next.t('common:None')
+    const tCommon = tNs('common')
+    const nobodyLabel = tCommon(($) => $.None)
     options.unshift({ value: 'None', label: nobodyLabel, title: nobodyLabel })
   }
 

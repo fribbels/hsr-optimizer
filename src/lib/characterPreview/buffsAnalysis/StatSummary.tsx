@@ -1,10 +1,5 @@
-import type {
-  AbilityColorKey,
-  TagColorEntry,
-} from 'lib/characterPreview/buffsAnalysis/abilityColors'
 import {
   ABILITY_COLORS,
-  DAMAGE_TAG_BY_KEY,
   DAMAGE_TAG_ENTRIES,
 } from 'lib/characterPreview/buffsAnalysis/abilityColors'
 import {
@@ -31,7 +26,7 @@ import { HitDefinitionRows } from 'lib/characterPreview/buffsAnalysis/HitDefinit
 import type { Buff } from 'lib/optimization/basicStatsArray'
 import { AKeyNames } from 'lib/optimization/engine/config/keys'
 import {
-  type DamageTag,
+  DamageTag,
   OutputTag,
 } from 'lib/optimization/engine/config/tag'
 import type { BuffGroups } from 'lib/simulations/combatBuffsAnalysis'
@@ -151,31 +146,22 @@ export function computeStatSums(buffs: Buff[], filter: DamageTag | null): StatSu
     .sort((a, b) => (STAT_ORDER.get(a.stat) ?? 999) - (STAT_ORDER.get(b.stat) ?? 999))
 }
 
-function getContributionTagPills(contributions: StatSumContribution[]): TagColorEntry[] {
-  const hasAll = contributions.some((c) => c.damageTags == null)
-  const specificTags = new Set<DamageTag>()
+const ALL_TAG_PILL = { key: 'ALL', color: ABILITY_COLORS.ALL, tag: null } as const
 
-  for (const c of contributions) {
-    if (c.damageTags != null) {
-      for (const entry of DAMAGE_TAG_ENTRIES) {
-        if ((c.damageTags & entry.tag) !== 0) specificTags.add(entry.tag)
-      }
+function getContributionTagPills(contributions: StatSumContribution[]) {
+  let combinedTags = DamageTag.None
+  let hasUntaggedContribution = false
+
+  for (const { damageTags } of contributions) {
+    if (damageTags == null) {
+      hasUntaggedContribution = true
+    } else {
+      combinedTags |= damageTags
     }
   }
 
-  const pills: TagColorEntry[] = []
-  if (hasAll) pills.push({ color: ABILITY_COLORS.ALL, key: 'ALL' })
-  for (const entry of DAMAGE_TAG_ENTRIES) {
-    if (specificTags.has(entry.tag)) pills.push({ color: entry.color, key: entry.key })
-  }
-  return pills
-}
-
-function isPillActive(pillKey: AbilityColorKey, filter: DamageTag | null): boolean {
-  if (pillKey === 'ALL') return true
-  if (filter === null) return false
-  const entry = DAMAGE_TAG_BY_KEY.get(pillKey)
-  return entry != null && (entry.tag & filter) !== 0
+  const taggedPills = DAMAGE_TAG_ENTRIES.filter(({ tag }) => (combinedTags & tag) !== 0)
+  return hasUntaggedContribution ? [ALL_TAG_PILL, ...taggedPills] : taggedPills
 }
 
 function SummaryTagPills(props: { allContributions: StatSumContribution[] }) {
@@ -187,10 +173,13 @@ function SummaryTagPills(props: { allContributions: StatSumContribution[] }) {
 
   return (
     <div style={{ display: 'flex', gap: 2, flexShrink: 0 }}>
-      {pills.map((p) => {
-        const tag = p.key === 'ALL' ? null : DAMAGE_TAG_BY_KEY.get(p.key)?.tag ?? null
-        const active = p.key !== 'ALL' && tag != null && filter != null && (tag & filter) !== 0
-        return renderPill(p.key, p.color, t(p.key), { dimmed: !isPillActive(p.key, filter), onClick: () => onFilterChange?.(tag), active })
+      {pills.map(({ key, color, tag }) => {
+        const active = tag !== null && filter !== null && (tag & filter) !== 0
+        return renderPill(key, color, t(($) => $[key]), {
+          dimmed: tag !== null && !active,
+          onClick: () => onFilterChange?.(tag),
+          active,
+        })
       })}
     </div>
   )
@@ -207,7 +196,7 @@ export function StatSummaryTable(props: {
 
   return (
     <CardShell avatarSrc={props.avatarSrc}>
-      <CardHeader label={t('SummaryLabel')} />
+      <CardHeader label={t(($) => $.SummaryLabel)} />
       {props.sums.map((sum, i) => (
         <div
           key={sum.label}

@@ -74,17 +74,9 @@ export const AbilityMeta = {
   [AbilityKind.BUFF]: { label: 'Buff', sortKey: 'BUFF', outputTag: OutputTag.BUFF },
 } as const satisfies Record<AbilityKind, AbilityMetaEntry>
 
-// Derived union of all combo option label strings (e.g. 'Basic' | 'Skill' | 'Ult' | ...)
-export type ComboOptionLabel = typeof AbilityMeta[AbilityKind]['label']
-
 // =============================================================================
 // DERIVED MAPPINGS
 // =============================================================================
-
-// ComboOptionsLabelMapping - derived from AbilityMeta
-export const ComboOptionsLabelMapping: Record<AbilityKind, ComboOptionLabel> = Object.fromEntries(
-  Object.entries(AbilityMeta).map(([kind, meta]) => [kind, meta.label]),
-) as Record<AbilityKind, ComboOptionLabel>
 
 // AbilityToSortOption - maps AbilityKind to SortOption key (only for abilities with sortKey)
 export const AbilityToSortOption: Partial<Record<AbilityKind, SortOptionKey>> = Object.fromEntries(

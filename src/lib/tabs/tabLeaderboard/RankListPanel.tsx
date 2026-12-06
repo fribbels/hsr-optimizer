@@ -60,7 +60,7 @@ const RankListEntry = memo(function RankListEntry({ entry, isSelected }: {
   const borderColor = ringColor + EIDOLON_BORDER_ALPHA
   const fillColor = ringColor + EIDOLON_FILL_ALPHA
   const hasEx1 = hasExEidolon(entry.characterEx, ExEidolon.EX1)
-  const baseLabel = `${tCommon('EidolonNShort', { eidolon })} ${tCommon('SuperimpositionNShort', { superimposition: lcSuperimpose })}`
+  const baseLabel = `${tCommon(($) => $.EidolonNShort, { eidolon })} ${tCommon(($) => $.SuperimpositionNShort, { superimposition: lcSuperimpose })}`
   const exLabel = `${baseLabel} ${EX1_LABEL}`
 
   return (

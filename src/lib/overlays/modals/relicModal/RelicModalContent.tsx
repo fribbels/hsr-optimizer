@@ -70,7 +70,9 @@ export function RelicModalContent() {
   const config = useRelicModalStore((s) => s.config)!
   const closeOverlay = useRelicModalStore((s) => s.closeOverlay)
 
-  const { t } = useTranslation(['modals', 'common', 'gameData'])
+  const { t } = useTranslation('modals')
+  const { t: tCommon } = useTranslation('common')
+  const { t: tRelicSets } = useTranslation('gameData', { keyPrefix: 'RelicSets' })
   const { t: tCharacters } = useTranslation('gameData', { keyPrefix: 'Characters' })
 
   const characters = useCharacterStore((s) => s.characters)
@@ -107,21 +109,21 @@ export function RelicModalContent() {
     return Object.entries(SetsRelics)
       .filter((x) => !UnreleasedSets[x[1]])
       .map((entry) => ({
-        label: t(`gameData:RelicSets.${setToId[entry[1]]}.Name`),
+        label: tRelicSets(($) => $[setToId[entry[1]]].Name),
         value: entry[1],
         icon: Assets.getSetImage(entry[1]),
-      }))
-  }, [t])
+      }));
+  }, [tRelicSets])
 
   const planarOptions: SearchableComboboxOption[] = useMemo(() => {
     return Object.entries(SetsOrnaments)
       .filter((x) => !UnreleasedSets[x[1]])
       .map((entry) => ({
-        label: t(`gameData:RelicSets.${setToId[entry[1]]}.Name`),
+        label: tRelicSets(($) => $[setToId[entry[1]]].Name),
         value: entry[1],
         icon: Assets.getSetImage(entry[1]),
-      }))
-  }, [t])
+      }));
+  }, [tRelicSets])
 
   function getSetOptions(part?: Parts) {
     if (!part) return relicOptions.concat(planarOptions)
@@ -172,10 +174,10 @@ export function RelicModalContent() {
 
   return (
     <Flex direction='column' gap={5}>
-      {isLiveImport && <Alert color='yellow'>{t('Relic.LiveImportWarning') /* Live import mode is enabled, your changes might be overwritten. */}</Alert>}
+      {isLiveImport && <Alert color='yellow'>{t($ => $.Relic.LiveImportWarning) /* Live import mode is enabled, your changes might be overwritten. */}</Alert>}
       <div className={modalClasses.relicGrid}>
         <Flex direction='column' gap={5}>
-          <HeaderText>{t('Relic.Part') /* Part */}</HeaderText>
+          <HeaderText>{t($ => $.Relic.Part) /* Part */}</HeaderText>
 
           <SegmentedControl
             size='md'
@@ -191,17 +193,17 @@ export function RelicModalContent() {
             ]}
           />
 
-          <HeaderText>{t('Relic.Set') /* Set */}</HeaderText>
+          <HeaderText>{t($ => $.Relic.Set) /* Set */}</HeaderText>
           <SearchableCombobox
             clearable
             dropdownMaxHeight={350}
-            placeholder={t('Relic.Set') /* Set */}
+            placeholder={t($ => $.Relic.Set) /* Set */}
             options={setOptions}
             value={formValues.set}
             onChange={(val) => relicForm.setFieldValue('set', val as RelicForm['set'])}
           />
 
-          <HeaderText>{t('Relic.Enhance') /* Enhance / Grade */}</HeaderText>
+          <HeaderText>{t($ => $.Relic.Enhance) /* Enhance / Grade */}</HeaderText>
 
           <Flex gap={10}>
             <SearchableCombobox
@@ -227,7 +229,7 @@ export function RelicModalContent() {
             />
           </Flex>
 
-          <HeaderText>{t('Relic.Mainstat') /* Main stat */}</HeaderText>
+          <HeaderText>{t($ => $.Relic.Mainstat) /* Main stat */}</HeaderText>
 
           <Flex gap={10}>
             <SearchableCombobox
@@ -245,7 +247,7 @@ export function RelicModalContent() {
         <div />
 
         <Flex direction='column' gap={5}>
-          <HeaderText>{t('Relic.Wearer') /* Equipped by */}</HeaderText>
+          <HeaderText>{t($ => $.Relic.Wearer) /* Equipped by */}</HeaderText>
           <SearchableCombobox
             options={characterOptions.map((opt) => ({
               value: opt.value,
@@ -266,9 +268,9 @@ export function RelicModalContent() {
       </div>
 
       <div className={modalClasses.relicGrid} style={{ rowGap: 5 }}>
-        <HeaderText>{t('Relic.Substat') /* Substats */}</HeaderText>
+        <HeaderText>{t($ => $.Relic.Substat) /* Substats */}</HeaderText>
         <div />
-        <HeaderText>{t('Relic.Upgrades') /* Substat upgrades */}</HeaderText>
+        <HeaderText>{t($ => $.Relic.Upgrades) /* Substat upgrades */}</HeaderText>
 
         <SubstatInput
           index={0}
@@ -305,13 +307,13 @@ export function RelicModalContent() {
 
         <Flex gap={10} style={{ width: 180 }}>
           <Button variant='default' onClick={handleCancel} style={{ flex: 1 }}>
-            {t('common:Cancel')}
+            {tCommon(($) => $.Cancel)}
           </Button>
           <Button onClick={handleOk} style={{ flex: 1 }}>
-            {t('common:Submit')}
+            {tCommon(($) => $.Submit)}
           </Button>
         </Flex>
       </Flex>
     </Flex>
-  )
+  );
 }

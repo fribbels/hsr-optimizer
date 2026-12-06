@@ -23,6 +23,7 @@ import {
   Bar,
   BarChart,
   LabelList,
+  Text,
   Tooltip,
   XAxis,
   YAxis,
@@ -48,9 +49,12 @@ const TOOLTIP_STYLE: CSSProperties = {
 const DAMAGE_SPLITS_CHART_WIDTH = 730
 const BAR_HEIGHT = 48
 const CHART_PADDING = 80
-const CHART_LEFT_MARGIN = 105 // 25 margin + 80 YAxis width
+const CHART_MARGIN_LEFT = 25
+const Y_AXIS_WIDTH = 80
+const PLOT_LEFT = CHART_MARGIN_LEFT + Y_AXIS_WIDTH
 const CHART_RIGHT_MARGIN = 60
-const PLOT_WIDTH = DAMAGE_SPLITS_CHART_WIDTH - CHART_LEFT_MARGIN - CHART_RIGHT_MARGIN
+const PLOT_WIDTH = DAMAGE_SPLITS_CHART_WIDTH - PLOT_LEFT - CHART_RIGHT_MARGIN
+const DAMAGE_TICK_LABEL_STYLE = { fontFamily: 'monospace', fontSize: '13px', fontWeight: 300 }
 
 type FlattenedBar = {
   key: string,
@@ -131,7 +135,7 @@ function createBarLabelRenderer(maxTotal: number) {
     const value = Number(props.value ?? 0)
     if (!value) return null
     // Calculate x position based on value and chart scale, not individual bar width
-    const x = CHART_LEFT_MARGIN + (value / maxTotal) * PLOT_WIDTH
+    const x = PLOT_LEFT + (value / maxTotal) * PLOT_WIDTH
     return (
       <text
         x={x + 8}
@@ -198,26 +202,29 @@ function parseLabel(name: string): { num: string, label: string } {
 function dimNumberLeftTick(props: { x: string | number, y: string | number, payload: { value: string } }) {
   const { x, y, payload } = props
   const tx = Number(x) - 70
+  const labelX = tx + 23
   const { num, label } = parseLabel(payload.value)
-  const words = label.split(' ')
-  const multiline = words.length > 1
-  const lineHeight = 14
-  const startDy = multiline ? -((words.length - 1) * lineHeight) / 2 : 0
-
-  if (!num) {
-    return (
-      <text x={tx} y={y} textAnchor='start' fontSize={13} fontWeight={300} dominantBaseline='central'>
-        <tspan fill='transparent'>0.</tspan>
-        {words.map((word, i) => <tspan key={i} x={tx + 23} dy={i === 0 ? startDy : lineHeight} fill={chartColor}>{word}</tspan>)}
-      </text>
-    )
-  }
 
   return (
-    <text x={tx} y={y} textAnchor='start' fontSize={13} fontWeight={300} dominantBaseline='central'>
-      <tspan fill='#667'>{num}.</tspan>
-      {words.map((word, i) => <tspan key={i} x={tx + 23} dy={i === 0 ? startDy : lineHeight} fill={chartColor}>{word}</tspan>)}
-    </text>
+    <g role='img' aria-label={payload.value}>
+      <title>{payload.value}</title>
+      {num && <text x={tx} y={y} style={DAMAGE_TICK_LABEL_STYLE} dominantBaseline='central' fill='#667'>{num}.</text>}
+      {/* The central baseline already centers each line. Zero cap height removes Recharts' extra offset. */}
+      <Text
+        x={labelX}
+        y={y}
+        width={PLOT_LEFT - labelX - 8}
+        maxLines={2}
+        lineHeight='14px'
+        capHeight='0px'
+        verticalAnchor='middle'
+        dominantBaseline='central'
+        fill={chartColor}
+        style={DAMAGE_TICK_LABEL_STYLE}
+      >
+        {label}
+      </Text>
+    </g>
   )
 }
 
@@ -262,7 +269,7 @@ export function DamageSplitsChart({ data }: { data: DamageSplitEntry[] }) {
       <BarChart
         layout='vertical'
         data={rows}
-        margin={{ top: 15, right: 60, bottom: 20, left: 25 }}
+        margin={{ top: 15, right: CHART_RIGHT_MARGIN, bottom: 20, left: CHART_MARGIN_LEFT }}
         barCategoryGap='10%'
         width={DAMAGE_SPLITS_CHART_WIDTH}
         height={chartHeight}
@@ -281,7 +288,7 @@ export function DamageSplitsChart({ data }: { data: DamageSplitEntry[] }) {
           tickLine={false}
           tick={dimNumberLeftTick}
           tickMargin={15}
-          width={80}
+          width={Y_AXIS_WIDTH}
         />
         {/* Only animate opacity (not position) to prevent fly-in from corner on first render */}
         <Tooltip

@@ -4,6 +4,7 @@ import {
   extractDamageSplits,
 } from 'lib/tabs/tabOptimizer/analysis/damageSplitsExtractor'
 import type { OptimizerResultAnalysis } from 'lib/tabs/tabOptimizer/analysis/expandedDataPanelController'
+import { getUniqueAbilityName } from 'lib/utils/displayUtils'
 import {
   useMemo,
   useState,
@@ -18,8 +19,8 @@ function ModeToggle({ mode, onModeChange }: {
 }) {
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'ExpandedDataPanel.DamageSplits.Mode' })
   const modes: { key: SplitMode, label: string }[] = [
-    { key: 'default', label: t('Default') },
-    { key: 'rotation', label: t('Rotation') },
+    { key: 'default', label: t(($) => $.Default) },
+    { key: 'rotation', label: t(($) => $.Rotation) },
   ]
 
   return (
@@ -52,15 +53,17 @@ export function DamageSplits({ analysis }: {
   analysis: OptimizerResultAnalysis,
 }) {
   const { t } = useTranslation('optimizerTab')
+  const { t: tGameData } = useTranslation('gameData')
   const { newX, context } = analysis
+  const uniqueAbilityName = getUniqueAbilityName(tGameData, context.characterId)
   const hasRotation = context.rotationActions.length > 0
   const [mode, setMode] = useState<SplitMode>(hasRotation ? 'rotation' : 'default')
 
   const actions = mode === 'default' ? context.defaultActions : context.rotationActions
 
   const data = useMemo(
-    () => extractDamageSplits(newX, actions, mode, t),
-    [newX, actions, mode, t],
+    () => extractDamageSplits(newX, actions, mode, t, uniqueAbilityName),
+    [newX, actions, mode, t, uniqueAbilityName],
   )
 
   return (
@@ -79,7 +82,7 @@ export function DamageSplits({ analysis }: {
       }}
     >
       <span style={{ fontSize: 15, color: chartColor, borderBottom: '1px solid var(--border-default)', paddingBottom: 4 }}>
-        {t('ExpandedDataPanel.DamageSplits.Title') /* Combo Breakdown */}
+        {t(($) => $.ExpandedDataPanel.DamageSplits.Title) /* Combo Breakdown */}
       </span>
       <ModeToggle mode={mode} onModeChange={setMode} />
       <DamageSplitsChart data={data} />

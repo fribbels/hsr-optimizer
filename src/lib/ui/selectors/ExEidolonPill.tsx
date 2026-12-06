@@ -26,7 +26,7 @@ export function ExEidolonPill({ characterId, mask, onChange }: {
       miw={46}
       radius='xl'
       variant={selected ? 'filled' : 'default'}
-      aria-label={t('ExEidolon1')}
+      aria-label={t(($) => $.ExEidolon1)}
       aria-pressed={selected}
       onClick={() => onChange(setExEidolon(mask, ExEidolon.EX1, !selected))}
     >

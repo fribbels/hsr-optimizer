@@ -4,7 +4,7 @@ import {
   Menu,
 } from '@mantine/core'
 import { IconChevronDown } from '@tabler/icons-react'
-import i18next from 'i18next'
+import type { TFunction } from 'i18next'
 import {
   COMPUTE_ENGINE_CPU,
   COMPUTE_ENGINE_GPU_EXPERIMENTAL,
@@ -21,12 +21,12 @@ import { useTranslation } from 'react-i18next'
 
 type GpuOption = { label: ReactElement, key: ComputeEngine }
 
-function getGpuOptions(computeEngine: ComputeEngine): GpuOption[] {
+function getGpuOptions(computeEngine: ComputeEngine, t: TFunction<'optimizerTab', 'Sidebar.GPUOptions'>): GpuOption[] {
   return [
     {
       label: (
         <div style={{ width: '100%', fontWeight: computeEngine === COMPUTE_ENGINE_GPU_EXPERIMENTAL ? 'bold' : '' }}>
-          {i18next.t('optimizerTab:Sidebar.GPUOptions.Experimental')}
+          {t(($) => $.Experimental)}
           {/* GPU acceleration enabled (experimental) */}
         </div>
       ),
@@ -35,7 +35,7 @@ function getGpuOptions(computeEngine: ComputeEngine): GpuOption[] {
     {
       label: (
         <div style={{ width: '100%', fontWeight: computeEngine === COMPUTE_ENGINE_GPU_STABLE ? 'bold' : '' }}>
-          {i18next.t('optimizerTab:Sidebar.GPUOptions.Stable')}
+          {t(($) => $.Stable)}
           {/* GPU acceleration enabled (stable) */}
         </div>
       ),
@@ -44,13 +44,13 @@ function getGpuOptions(computeEngine: ComputeEngine): GpuOption[] {
     {
       label: (
         <div style={{ width: '100%', fontWeight: computeEngine === COMPUTE_ENGINE_CPU ? 'bold' : '' }}>
-          {i18next.t('optimizerTab:Sidebar.GPUOptions.CPU')}
+          {t(($) => $.CPU)}
           {/* CPU only */}
         </div>
       ),
       key: COMPUTE_ENGINE_CPU,
     },
-  ]
+  ];
 }
 
 export function ComputeEngineSelect() {
@@ -59,13 +59,13 @@ export function ComputeEngineSelect() {
   const handleGpuOptionClick = (key: GpuOption['key']) => {
     if (key === COMPUTE_ENGINE_CPU) {
       useGlobalStore.getState().setSavedSessionKey(SavedSessionKeys.computeEngine, COMPUTE_ENGINE_CPU)
-      Message.success(t('EngineSwitchSuccessMsg.CPU') /* Switched compute engine to CPU */)
+      Message.success(t($ => $.EngineSwitchSuccessMsg.CPU) /* Switched compute engine to CPU */)
       SaveState.delayedSave()
     } else {
       void verifyWebgpuSupport(true).then((device) => {
         if (device) {
           useGlobalStore.getState().setSavedSessionKey(SavedSessionKeys.computeEngine, key)
-          Message.success(key === COMPUTE_ENGINE_GPU_EXPERIMENTAL ? t('EngineSwitchSuccessMsg.Experimental') : t('EngineSwitchSuccessMsg.Stable'))
+          Message.success(key === COMPUTE_ENGINE_GPU_EXPERIMENTAL ? t($ => $.EngineSwitchSuccessMsg.Experimental) : t($ => $.EngineSwitchSuccessMsg.Stable))
           SaveState.delayedSave()
         }
       })
@@ -80,7 +80,7 @@ export function ComputeEngineSelect() {
             <div style={{ width: 1 }} />
             <div>
               {
-                t(`Display.${computeEngine}`)
+                t($ => $.Display[computeEngine])
                 /*
                   [COMPUTE_ENGINE_GPU_EXPERIMENTAL]: 'GPU acceleration: Enabled',
                   [COMPUTE_ENGINE_GPU_STABLE]: 'GPU acceleration: Enabled',
@@ -93,12 +93,12 @@ export function ComputeEngineSelect() {
         </Button>
       </Menu.Target>
       <Menu.Dropdown>
-        {getGpuOptions(computeEngine).map((option) => (
+        {getGpuOptions(computeEngine, t).map((option) => (
           <Menu.Item key={option.key} onClick={() => handleGpuOptionClick(option.key)}>
             {option.label}
           </Menu.Item>
         ))}
       </Menu.Dropdown>
     </Menu>
-  )
+  );
 }

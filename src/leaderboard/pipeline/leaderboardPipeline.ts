@@ -24,7 +24,6 @@ import {
   writeCharacterRefreshHistory,
 } from 'leaderboard/pipeline/characterRefresh'
 import {
-  printLeaderboardResults,
   printRunSummary,
   printTopNCoverageAnalysis,
 } from 'leaderboard/pipeline/leaderboardReporting'
@@ -232,7 +231,6 @@ export async function runLeaderboardPipeline(options: LeaderboardCliOptions, wor
     }
     console.log(`Timeline: ${timelineResult.timeline.events.length} events, written to ${timelineResult.timelinePath}`)
 
-    printLeaderboardResults(artifacts.privateOutput, topNPublic)
     printTopNCoverageAnalysis(artifacts.privateOutput, topNPublic)
     printRunSummary({
       entries: scoring.entries,

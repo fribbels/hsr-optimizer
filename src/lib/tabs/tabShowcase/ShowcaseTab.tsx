@@ -1,12 +1,16 @@
 import {
+  ActionIcon,
   Button,
   Flex,
   Loader,
   Menu,
+  Popover,
   TextInput,
 } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import {
   IconChevronDown,
+  IconHelpCircle,
   IconSearch,
 } from '@tabler/icons-react'
 import { CharacterPreview } from 'lib/characterPreview/CharacterPreview'
@@ -16,6 +20,12 @@ import {
   DOWNTIME_VERSION,
   SHOWCASE_DOWNTIME,
 } from 'lib/constants/constants'
+import {
+  cardTotalW,
+  defaultGap,
+  middleColumnWidth,
+  parentW,
+} from 'lib/constants/constantsUi'
 import { TabVisibilityContext } from 'lib/hooks/useTabVisibility'
 import { Hint } from 'lib/interactions/hint'
 import { useCharacterModalStore } from 'lib/overlays/modals/characterModalStore'
@@ -48,6 +58,8 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
+  useRef,
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -59,6 +71,9 @@ const PRERENDER_HIDDEN: React.CSSProperties = {
   position: 'absolute',
   pointerEvents: 'none',
 }
+
+const SHOWCASE_PREVIEW_ID = 'relicScorerPreview'
+const MOBILE_DETAIL_SCALE = 0.8
 
 export function ShowcaseTab() {
   const screen = useShowcaseTabStore((s) => s.screen)
@@ -74,14 +89,14 @@ export function ShowcaseTab() {
   useEffect(() => addActivationListener(() => syncShowcaseUrl()), [addActivationListener])
 
   return (
-    <Flex direction='column' align='center' style={{ flex: 1 }}>
+    <Flex direction='column' align='center' className={styles.tab} style={{ flex: 1 }}>
       {screen === ShowcaseScreen.Landing && <RedirectToHome />}
       {screen === ShowcaseScreen.Loading && <ShowcaseLoading />}
 
       {/* Mount ShowcaseLoaded when data exists or screen is Loaded (e.g. after fetch failure) */}
       {(hasData || screen === ShowcaseScreen.Loaded) && (
-        <div style={screen !== ShowcaseScreen.Loaded ? PRERENDER_HIDDEN : undefined}>
-          <ShowcaseLoaded />
+        <div className={styles.loadedWrapper} style={screen !== ShowcaseScreen.Loaded ? PRERENDER_HIDDEN : undefined}>
+          <ShowcaseLoaded isLoaded={screen === ShowcaseScreen.Loaded} />
         </div>
       )}
     </Flex>
@@ -119,22 +134,22 @@ function ShowcaseLoading() {
     <div className={styles.loadingContainer}>
       <Loader size='lg' />
       <div className={styles.loadingText}>
-        {t($ => $.Loading.FetchingShowcase, {
-          scorerId: scorerId ?? ''
+        {t(($) => $.Loading.FetchingShowcase, {
+          scorerId: scorerId ?? '',
         })}
       </div>
       {SHOWCASE_DOWNTIME && (
         <h3 className={styles.downtimeWarning}>
-          {t($ => $.Header.DowntimeWarning, {
-            game_version: DOWNTIME_VERSION
+          {t(($) => $.Header.DowntimeWarning, {
+            game_version: DOWNTIME_VERSION,
           })}
         </h3>
       )}
     </div>
-  );
+  )
 }
 
-function ShowcaseLoaded() {
+function ShowcaseLoaded({ isLoaded }: { isLoaded: boolean }) {
   const selectedCharacter = useShowcaseTabStore((s) => s.availableCharacters?.[s.selectedIndex] ?? null)
 
   const { availableCharacters, selectedIndex, loading, sidebarOpen } = useShowcaseTabStore(
@@ -146,15 +161,44 @@ function ShowcaseLoaded() {
     })),
   )
   const hasCharacters = !!availableCharacters?.length
+  const hasSelectedCharacter = selectedCharacter != null
 
   const setScoringAlgorithmFocusCharacter = useGlobalStore((s) => s.setScoringAlgorithmFocusCharacter)
 
   const { t } = useTranslation('relicScorerTab')
   const { t: tCommon } = useTranslation('common')
+  const isNarrow = useMediaQuery('(max-width: 48em)', undefined, { getInitialValueInEffect: false })
+  const cardScrollRef = useRef<HTMLDivElement>(null)
+  const [cardViewportWidth, setCardViewportWidth] = useState(0)
+  const [fitCard, setFitCard] = useState(false)
+  const cardScale = fitCard && cardViewportWidth > 0 ? cardViewportWidth / cardTotalW : MOBILE_DETAIL_SCALE
 
   // Controlled UID input, synced from store
   const scorerId = useShowcaseTabStore((s) => s.savedSession.scorerId)
   const [uid, setUid] = useState(scorerId ?? '')
+
+  useLayoutEffect(() => {
+    const viewport = cardScrollRef.current
+    if (!isLoaded || !isNarrow || !hasSelectedCharacter || !viewport) return
+
+    function measureWidth() {
+      const width = viewport?.clientWidth
+      if (width) setCardViewportWidth(width)
+    }
+
+    measureWidth()
+    const observer = new ResizeObserver(measureWidth)
+    observer.observe(viewport)
+    return () => observer.disconnect()
+  }, [hasSelectedCharacter, isLoaded, isNarrow])
+
+  useLayoutEffect(() => {
+    const viewport = cardScrollRef.current
+    if (!isLoaded || !isNarrow || !viewport || !cardViewportWidth) return
+    const statsCenter = parentW + defaultGap + middleColumnWidth / 2
+    viewport.scrollLeft = fitCard ? 0 : statsCenter * cardScale - cardViewportWidth / 2
+  }, [cardScale, cardViewportWidth, fitCard, hasSelectedCharacter, isLoaded, isNarrow, scorerId])
+
   useEffect(() => {
     if (scorerId != null) {
       setUid(scorerId)
@@ -216,15 +260,15 @@ function ShowcaseLoaded() {
 
   const importMenuItems = [
     {
-      label: t($ => $.ImportLabels.Relics),
+      label: t(($) => $.ImportLabels.Relics),
       key: 'relics' as const,
     },
     {
-      label: t($ => $.ImportLabels.SingleCharacter),
+      label: t(($) => $.ImportLabels.SingleCharacter),
       key: 'singleCharacter' as const,
     },
     {
-      label: t($ => $.ImportLabels.AllCharacters),
+      label: t(($) => $.ImportLabels.AllCharacters),
       key: 'multiCharacter' as const,
     },
   ]
@@ -234,8 +278,8 @@ function ShowcaseLoaded() {
       <Flex direction='column' align='center' gap={8} className={styles.loadedContainer}>
         {SHOWCASE_DOWNTIME && (
           <h3 className={styles.downtimeWarning}>
-            {t($ => $.Header.DowntimeWarning, {
-              game_version: DOWNTIME_VERSION
+            {t(($) => $.Header.DowntimeWarning, {
+              game_version: DOWNTIME_VERSION,
             })}
           </h3>
         )}
@@ -243,7 +287,8 @@ function ShowcaseLoaded() {
         <Flex className={styles.formRow} justify='center' align='center' gap={10}>
           <TextInput
             className={styles.uidInput}
-            placeholder={t($ => $.SubmissionBar.Placeholder)}
+            inputMode='numeric'
+            placeholder={t(($) => $.SubmissionBar.Placeholder)}
             value={uid}
             onChange={(e) => setUid(e.currentTarget.value)}
             onKeyDown={(e) => {
@@ -277,11 +322,22 @@ function ShowcaseLoaded() {
               </Menu.Dropdown>
             </Menu>
           )}
-          <TooltipImage type={Hint.showcaseUid()} />
+          {isNarrow
+            ? (
+              <Popover width={280} position='bottom-end'>
+                <Popover.Target>
+                  <ActionIcon variant='subtle' size={36} aria-label={t(($) => $.SubmissionBar.Placeholder)}>
+                    <IconHelpCircle size={20} />
+                  </ActionIcon>
+                </Popover.Target>
+                <Popover.Dropdown>{t(($) => $.Header.WithoutVersion)}</Popover.Dropdown>
+              </Popover>
+            )
+            : <TooltipImage type={Hint.showcaseUid()} />}
         </Flex>
 
         {/* DPS Score Disclaimer */}
-        {hasCharacters && <DPSScoreDisclaimer />}
+        {hasCharacters && <DPSScoreDisclaimer collapsible={isNarrow} />}
 
         {/* Portrait row */}
         {hasCharacters && (
@@ -297,19 +353,31 @@ function ShowcaseLoaded() {
           {hasCharacters && (
             <SimulationSidebar
               open={sidebarOpen}
+              isNarrow={isNarrow}
               onToggle={onSidebarToggle}
               onPresetClick={presetClicked}
             />
           )}
+          {isNarrow && selectedCharacter && (
+            <div className={styles.cardControls}>
+              {!fitCard && <span>{t(($) => $.MobileCard.Swipe)}</span>}
+              <Button size='xs' variant='subtle' aria-controls={SHOWCASE_PREVIEW_ID} onClick={() => setFitCard((value) => !value)}>
+                {fitCard ? t(($) => $.MobileCard.Detail) : t(($) => $.MobileCard.Fit)}
+              </Button>
+            </div>
+          )}
           <CharacterPreview
             character={selectedCharacter}
             source={ShowcaseSource.SHOWCASE_TAB}
-            id='relicScorerPreview'
+            id={SHOWCASE_PREVIEW_ID}
+            cardScrollRef={cardScrollRef}
+            cardScale={cardScale}
+            compact={isNarrow}
             setOriginalCharacterModalOpen={setOriginalCharacterModalOpen}
             setOriginalCharacterModalInitialCharacter={setOriginalCharacterModalInitialCharacter}
           />
         </div>
       </Flex>
     </Flex>
-  );
+  )
 }

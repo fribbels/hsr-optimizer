@@ -1,6 +1,8 @@
 import {
+  ActionIcon,
   Button,
   Flex,
+  Menu,
 } from '@mantine/core'
 import {
   IconMenu2,
@@ -10,6 +12,7 @@ import { SavedSessionKeys } from 'lib/constants/constantsSession'
 import { DISCORD_INVITE_URL } from 'lib/constants/constantsUi'
 import {
   OpenCloseIDs,
+  setOpen,
   useOpenClose,
 } from 'lib/hooks/useOpenClose'
 import { LanguageSelector } from 'lib/i18n/LanguageSelector'
@@ -22,6 +25,7 @@ import {
   BASE_PATH,
 } from 'lib/tabs/navigation/constants'
 import { navigateTo } from 'lib/tabs/navigation/utils'
+import { useTranslation } from 'react-i18next'
 
 export const HEADER_HEIGHT = 48
 
@@ -39,7 +43,8 @@ export function LayoutHeader() {
     <header className={classes.header} style={{ height: HEADER_HEIGHT }}>
       <Flex align='center' justify='space-between' className={classes.headerInner}>
         <Flex gap={8} align='center'>
-          <Flex align='center' justify='center' style={{ width: 56, minWidth: 56 }}>
+          <MobileNavigation />
+          <Flex className={classes.desktopMenu} align='center' justify='center' style={{ width: 56, minWidth: 56 }}>
             <Button
               variant='transparent'
               onClick={handleToggleSidebar}
@@ -66,12 +71,34 @@ export function LayoutHeader() {
           </a>
         </Flex>
         <Flex align='center' gap={6}>
-          <a href={DISCORD_INVITE_URL} target='_blank' rel='noreferrer'>
+          <a className={classes.discordLink} href={DISCORD_INVITE_URL} target='_blank' rel='noreferrer'>
             <img src={Assets.getDiscord()} style={{ height: 32, borderRadius: 5, display: 'block' }} />
           </a>
           <LanguageSelector />
         </Flex>
       </Flex>
     </header>
+  )
+}
+
+function MobileNavigation() {
+  const { t } = useTranslation('sidebar')
+
+  return (
+    <div className={classes.mobileMenu}>
+      <Menu position='bottom-start' width={180}>
+        <Menu.Target>
+          <ActionIcon variant='subtle' size={44} aria-label={t(($) => $.Navigation)}>
+            <IconMenu2 size={22} />
+          </ActionIcon>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <Menu.Item onClick={() => navigateTo(AppPages.HOME)}>{t(($) => $.Links.Home)}</Menu.Item>
+          <Menu.Item onClick={() => navigateTo(AppPages.SHOWCASE)}>{t(($) => $.Tools.Showcase)}</Menu.Item>
+          <Menu.Item onClick={() => navigateTo(AppPages.LEADERBOARD)}>{t(($) => $.Tools.Leaderboards)}</Menu.Item>
+          <Menu.Item onClick={() => setOpen(OpenCloseIDs.SETTINGS_DRAWER)}>{t(($) => $.Optimization.Settings)}</Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
+    </div>
   )
 }

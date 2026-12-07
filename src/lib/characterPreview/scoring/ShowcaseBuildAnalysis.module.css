@@ -1,0 +1,6 @@
+.scoringModeControl[data-orientation='vertical']:not(:first-of-type)::before {
+  background-color: var(--border-default);
+  transform: scaleY(0.5);
+  transform-origin: top;
+  transition: none;
+}

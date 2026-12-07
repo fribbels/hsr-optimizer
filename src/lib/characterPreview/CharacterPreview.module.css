@@ -1,0 +1,42 @@
+.preview,
+.responsivePreview {
+  --showcase-panel-gap: 10px;
+
+  display: flex;
+  flex-direction: column;
+  width: var(--preview-width);
+}
+
+.cardViewport,
+.cardFrame,
+.cardSurface {
+  display: contents;
+}
+
+@media (max-width: $mantine-breakpoint-sm) {
+  .responsivePreview {
+    width: 100%;
+    gap: var(--showcase-panel-gap);
+  }
+
+  .responsivePreview .cardViewport {
+    display: block;
+    order: -1;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .responsivePreview .cardFrame {
+    display: block;
+    width: var(--card-display-width);
+    height: var(--card-display-height);
+    overflow: clip;
+  }
+
+  .responsivePreview .cardSurface {
+    display: block;
+    width: var(--preview-width);
+    transform: scale(var(--card-display-scale));
+    transform-origin: top left;
+  }
+}

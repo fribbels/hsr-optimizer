@@ -1,4 +1,7 @@
-/* LayoutHeader */
+.pageContent {
+  display: flex;
+  justify-content: space-around;
+}
 
 .header {
   display: flex;
@@ -14,6 +17,10 @@
 
 .menuButton {
   font-size: 16px;
+}
+
+.mobileMenu {
+  display: none;
 }
 
 .logo {
@@ -54,10 +61,35 @@
   -ms-overflow-style: none;
 }
 
-@media (max-width: 600px) {
-  .header {
-    /* Keep the navigation controls from widening the page when they cannot fit in one row. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .app {
     contain: inline-size;
+  }
+
+  .pageContent {
+    display: block;
+    min-width: 0;
     overflow-x: auto;
+  }
+
+  .desktopMenu,
+  .discordLink,
+  .siderBackground {
+    display: none;
+  }
+
+  .mobileMenu {
+    display: block;
+  }
+
+  .logo {
+    width: 24px;
+    height: 24px;
+    margin-right: 8px;
+  }
+
+  .title {
+    font-size: 14px;
+    line-height: 1.2;
   }
 }

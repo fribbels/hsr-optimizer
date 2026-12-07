@@ -481,3 +481,81 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+@media (max-width: $mantine-breakpoint-sm) {
+  .heroContainer,
+  .container {
+    padding: 0;
+  }
+
+  .hero {
+    height: auto;
+    min-height: 420px;
+    margin: 0 0 16px;
+  }
+
+  .heroContent {
+    position: relative;
+    width: 100%;
+    gap: 32px;
+    padding: 24px 16px;
+  }
+
+  .searchBarContainer {
+    padding: 12px;
+  }
+
+  .searchBarHeader {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .searchBarInputRow input {
+    font-size: 16px;
+  }
+
+  .heroBottomSection {
+    gap: 16px;
+  }
+
+  .featureSection {
+    padding: 12px 0;
+  }
+
+  .featureCard {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .cardContent {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    padding: 24px 16px;
+  }
+
+  .textBlock {
+    max-width: none;
+    gap: 16px;
+  }
+
+  .imageBlock {
+    order: 1;
+    justify-content: center;
+  }
+
+  .overlayLeftHeavy,
+  .overlayRightHeavy {
+    background: linear-gradient(rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.38));
+  }
+
+  .sectionTitle {
+    font-size: 28px;
+  }
+
+  .communityGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 0;
+  }
+}

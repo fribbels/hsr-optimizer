@@ -43,11 +43,18 @@
 }
 
 
-.portraitContainer {
-  cursor: pointer;
+.portraitRow {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
 }
 
-.portraitContainerSelected {
+.portraitButton {
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
 }
 
@@ -61,7 +68,15 @@
   transition: border-color 0.12s ease;
 }
 
-.portraitContainerSelected .portraitImage {
+.profileRoster {
+  display: contents;
+}
+
+.profileRosterLabel {
+  display: none;
+}
+
+.portraitButton[aria-pressed='true'] .portraitImage {
   border-color: rgba(255, 255, 255, 0.50);
 }
 
@@ -94,8 +109,6 @@
 }
 
 .customPresetIcon {
-  width: 80px;
-  height: 80px;
   border-radius: 50%;
   border: 2px dashed rgba(255, 255, 255, 0.25);
   display: flex;
@@ -144,4 +157,118 @@
 .loadingText {
   font-size: 16px;
   color: var(--text-secondary);
+}
+
+@media (max-width: $mantine-breakpoint-sm) {
+  .tab,
+  .loadedWrapper,
+  .outerWrapper,
+  .loadedContainer,
+  .formRow,
+  .cardArea {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .loadingContainer {
+    padding: 48px 12px 0;
+    text-align: center;
+  }
+
+  .formRow {
+    flex-wrap: wrap;
+    margin: 0;
+  }
+
+  .uidInput {
+    flex: 1 1 100px;
+  }
+
+  .uidInput input {
+    font-size: 16px;
+  }
+
+  .submitButton {
+    width: auto;
+  }
+
+  .profileRoster {
+    display: block;
+    width: 100%;
+  }
+
+  .profileRosterLabel {
+    display: block;
+    margin-bottom: 4px;
+    text-align: center;
+  }
+
+  .portraitRow {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .portraitButton {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 44px;
+  }
+
+  .portraitImage {
+    display: block;
+    width: 42px;
+    height: 42px;
+    max-width: 100%;
+  }
+
+  .simPresetStrip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 0;
+  }
+
+  .profileRosterLabel,
+  .simPresetStrip {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .simPresetStrip .simSidebarPanel {
+    width: auto;
+    max-width: 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 3px 0;
+    background: transparent;
+  }
+
+  .simPresetStrip .simSidebarPanel > * {
+    flex-shrink: 0;
+  }
+
+  .cardControls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .cardControls button {
+    min-height: 44px;
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 24em) {
+  .portraitRow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

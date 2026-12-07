@@ -34,6 +34,7 @@ export function ColorizedTitleWithInfo(props: {
   linkIcon?: boolean,
   onClick?: () => void,
   fontSize?: number,
+  compact?: boolean,
 }) {
   return (
     <a href={props.url} target='_blank' onClick={props.onClick} rel='noreferrer'>
@@ -41,8 +42,8 @@ export function ColorizedTitleWithInfo(props: {
         style={{
           textDecoration: props.noUnderline ? '' : 'underline',
           color: 'var(--color-link)',
-          margin: 15,
-          fontSize: props.fontSize ?? 28,
+          margin: props.compact ? '15px 0' : 15,
+          fontSize: props.compact ? 'var(--mantine-font-size-lg)' : props.fontSize ?? 28,
           fontWeight: 600,
         }}
         align='center'

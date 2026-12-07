@@ -22,6 +22,25 @@
   padding: 14px;
 }
 
+summary.header {
+  cursor: pointer;
+}
+
+summary.header::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  margin-left: auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+details[open] > summary.header::after {
+  transform: rotate(225deg);
+}
+
 .bulletList {
   margin: 0;
   padding-left: 20px;

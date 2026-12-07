@@ -9,17 +9,21 @@
   padding-inline-start: 12px;
 }
 
-@media (max-width: $mantine-breakpoint-sm) {
-  .showcaseSidebar {
-    position: static;
-    width: 100%;
-    margin: 0;
-  }
+.compact {
+  position: static;
+  width: 100%;
+  margin: 0;
+}
 
-  .showcaseSidebar .actionButton {
-    aspect-ratio: auto;
-    min-height: 44px;
-  }
+.compactActions button {
+  aspect-ratio: auto;
+  min-height: 44px;
+}
+
+.cardActions {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .helpLink {

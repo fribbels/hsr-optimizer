@@ -52,6 +52,7 @@ CharacterPreview:
     Stats:
       Header: Stats
       GuideLink: Scoring customization guide
+      Options: Options
       ButtonText: Traces
       WeightsButton: Weights
     SpdPrecision:

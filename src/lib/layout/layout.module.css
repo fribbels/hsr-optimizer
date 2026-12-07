@@ -93,3 +93,13 @@
     line-height: 1.2;
   }
 }
+
+@media (max-width: 19.5em) {
+  .title {
+    display: none;
+  }
+
+  .headerInner :global(.mantine-Select-root) {
+    max-width: 50vw;
+  }
+}

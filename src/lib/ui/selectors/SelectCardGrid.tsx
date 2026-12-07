@@ -16,7 +16,6 @@ export function SelectCardGrid<TId extends string>({
   getImageSrc,
   cardImageHeight,
   imageWidth,
-  imageXOffset,
   imageYOffset,
   textRows = 1,
   excludedIds,
@@ -27,7 +26,6 @@ export function SelectCardGrid<TId extends string>({
   getImageSrc: (id: TId) => string,
   cardImageHeight: string,
   imageWidth?: string,
-  imageXOffset?: string,
   imageYOffset?: string,
   textRows?: 1 | 2,
   excludedIds?: Set<TId>,
@@ -45,7 +43,9 @@ export function SelectCardGrid<TId extends string>({
       sortedOptions.map((o) => {
         const modifier = o.id === signatureId && o.rarity === 5
           ? classes.signatureCard
-          : o.deprecated ? classes.deprecatedCard : (rarityClass[o.rarity] ?? '')
+          : o.deprecated
+          ? classes.deprecatedCard
+          : (rarityClass[o.rarity] ?? '')
         return `${classes.card} ${modifier}`
       }),
     [sortedOptions, signatureId],
@@ -72,7 +72,6 @@ export function SelectCardGrid<TId extends string>({
       style={{
         '--card-image-height': cardImageHeight,
         '--card-image-width': imageWidth ?? '150px',
-        '--card-image-x-offset': imageXOffset ?? '-13%',
         '--card-image-y-offset': imageYOffset ?? '10%',
       } as React.CSSProperties}
       onMouseDown={handleGridMouseDown}

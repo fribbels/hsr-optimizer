@@ -1,8 +1,4 @@
-import {
-  SegmentedControl,
-  Stack,
-  Text,
-} from '@mantine/core'
+import { SegmentedControl } from '@mantine/core'
 import { CharacterScoringSummary } from 'lib/characterPreview/buildAnalysis/CharacterScoringSummary'
 import { ShowcaseSource } from 'lib/characterPreview/CharacterPreviewComponents'
 import type {
@@ -84,21 +80,19 @@ export const ShowcaseBuildAnalysis = memo(function ShowcaseBuildAnalysis({
     >
       {compact && <h2 className={sectionStyles.heading}>{tShowcase(($) => $.MobileCard.Analysis)}</h2>}
       {compact && (
-        <Stack gap={4} mb='sm'>
-          <Text size='sm' fw={500}>{scoringModeLabel}</Text>
-          <SegmentedControl
-            key={segmentKey}
-            orientation='vertical'
-            size='sm'
-            fullWidth
-            withItemsBorders
-            classNames={{ control: styles.scoringModeControl }}
-            aria-label={scoringModeLabel}
-            value={String(scoringType)}
-            onChange={handleScoringTypeChange}
-            data={segmentData}
-          />
-        </Stack>
+        <SegmentedControl
+          key={segmentKey}
+          orientation='vertical'
+          size='sm'
+          fullWidth
+          mb='sm'
+          withItemsBorders
+          classNames={{ control: styles.scoringModeControl }}
+          aria-label={scoringModeLabel}
+          value={String(scoringType)}
+          onChange={handleScoringTypeChange}
+          data={segmentData}
+        />
       )}
       {!compact && source !== ShowcaseSource.LEADERBOARD && (
         <div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}>

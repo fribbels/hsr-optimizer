@@ -25,9 +25,11 @@
 }
 
 .cardImage {
+  position: relative;
+  left: 50%;
   width: var(--card-image-width, 135px);
   display: block;
-  transform: translateX(var(--card-image-x-offset, -13%)) translateY(var(--card-image-y-offset, 10%));
+  transform: translate(-50%, var(--card-image-y-offset, 10%));
 }
 
 .textOverlay {
@@ -100,6 +102,7 @@
 }
 
 .modalContent {
+  container: card-picker / inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -115,6 +118,13 @@
 .filterWrapper {
   min-width: 350px;
   flex-grow: 1;
+}
+
+@container card-picker (width < 540px) {
+  .filterWrapper {
+    flex-basis: 100%;
+    min-width: 0;
+  }
 }
 
 .bulkActionButton {

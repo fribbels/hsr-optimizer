@@ -1,3 +1,9 @@
+.tab {
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;
+}
+
 .landingContainer {
   display: flex;
   flex-direction: column;
@@ -24,7 +30,7 @@
 }
 
 .outerWrapper {
-  width: 1407px;
+  width: var(--showcase-desktop-width);
   display: flex;
   justify-content: space-around;
 }
@@ -159,8 +165,7 @@
   color: var(--text-secondary);
 }
 
-@media (max-width: $mantine-breakpoint-sm) {
-  .tab,
+.compact {
   .loadedWrapper,
   .outerWrapper,
   .loadedContainer,
@@ -168,6 +173,10 @@
   .cardArea {
     width: 100%;
     min-width: 0;
+  }
+
+  .loadedContainer {
+    max-width: 1100px;
   }
 
   .loadingContainer {
@@ -251,24 +260,10 @@
   .simPresetStrip .simSidebarPanel > * {
     flex-shrink: 0;
   }
-
-  .cardControls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 4px;
-    font-size: 13px;
-    color: var(--text-secondary);
-  }
-
-  .cardControls button {
-    min-height: 44px;
-    margin-left: auto;
-  }
 }
 
-@media (max-width: 24em) {
-  .portraitRow {
+@container (max-width: 364px) {
+  .compact .portraitRow {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

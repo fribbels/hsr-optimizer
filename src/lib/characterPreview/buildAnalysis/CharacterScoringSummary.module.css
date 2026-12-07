@@ -55,6 +55,7 @@
   width: 100%;
   min-width: 0;
   align-items: stretch;
+  container: scoring-analysis / inline-size;
 }
 
 .compact .mainTitle,
@@ -74,6 +75,35 @@
 .compact .benchmarkViewport > .scoringColumns {
   width: max-content;
   padding: 1px;
+}
+
+.compact .benchmarkViewport {
+  container: benchmark-rail / inline-size;
+}
+
+@container scoring-analysis (width < 330px) {
+  .compact .benchmarkViewport {
+    /* The Showcase page has a 10px gutter and the analysis card adds 9px. */
+    width: calc(100% + 38px);
+    margin-inline: -19px;
+  }
+}
+
+@container benchmark-rail (width < 330px) {
+  .scoringColumns > * {
+    flex: 0 0 calc(100cqi - 2px);
+    min-width: 0;
+  }
+
+  .scoringColumns .columnFilledHeader,
+  .scoringColumns .columnFilledBody {
+    padding-inline: 8px;
+  }
+}
+
+.compact .benchmarkSummary {
+  align-self: center;
+  width: min(100%, 18rem);
 }
 
 .compact .benchmarkLayout {

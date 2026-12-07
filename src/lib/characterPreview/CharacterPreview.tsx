@@ -31,7 +31,10 @@ import {
   resolveShowcaseColor,
   resolveShowcaseTheme,
 } from 'lib/characterPreview/color/showcaseColorService'
-import { ShowcaseCustomizationSidebar } from 'lib/characterPreview/customization/ShowcaseCustomizationSidebar'
+import {
+  ShowcaseCardActions,
+  ShowcaseCustomizationSidebar,
+} from 'lib/characterPreview/customization/ShowcaseCustomizationSidebar'
 import { getCustomPortraitObjectPosition } from 'lib/characterPreview/customPortraitUtils'
 import { useDebugPanelConfig } from 'lib/characterPreview/debugPanelConfig'
 import { DebugSliderPanel } from 'lib/characterPreview/DebugSliderPanel'
@@ -129,6 +132,7 @@ interface CharacterPreviewProps {
   source: ShowcaseSource
   cardScrollRef?: React.Ref<HTMLDivElement>
   cardScale?: number
+  zoomControl?: React.ReactNode
   compact?: boolean
   forceDebug?: boolean
   debugVisualConfig?: DebugVisualConfig
@@ -326,6 +330,7 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
   source,
   cardScrollRef,
   cardScale = 1,
+  zoomControl,
   compact = false,
   character: rawCharacter,
   setOriginalCharacterModalOpen,
@@ -475,15 +480,12 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
     [character, state.setCustomPortrait, state.setEditPortraitModalOpen],
   )
 
-  const handleSetOriginalCharacterModalInitialCharacter = useCallback(
-    (character: Character) => setOriginalCharacterModalInitialCharacter?.(character),
-    [setOriginalCharacterModalInitialCharacter],
-  )
+  const openCharacterEditor = useCallback(() => {
+    setOriginalCharacterModalInitialCharacter?.(character)
+    setOriginalCharacterModalOpen?.(true)
+  }, [character, setOriginalCharacterModalInitialCharacter, setOriginalCharacterModalOpen])
 
-  const handleSetOriginalCharacterModalOpen = useCallback(
-    (open: boolean) => setOriginalCharacterModalOpen?.(open),
-    [setOriginalCharacterModalOpen],
-  )
+  const openPortraitEditor = useCallback(() => state.setEditPortraitModalOpen(true), [state.setEditPortraitModalOpen])
 
   // --- Scoring (useSyncExternalStore for cache reads, effect for cache misses) ---
   const tempOptions = state.showcaseTemporaryOptions ?? EMPTY_OPTIONS
@@ -523,7 +525,7 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
       injectedScoring={injectedScoring}
     >
       <div
-        className={cardScrollRef ? styles.responsivePreview : styles.preview}
+        className={compact ? styles.responsivePreview : styles.preview}
         style={{
           '--preview-width': `${cardTotalW}px`,
           '--card-display-width': `${cardTotalW * cardScale}px`,
@@ -540,6 +542,15 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
         Hidden in forceDebug mode.
       */
         }
+        {compact && source === ShowcaseSource.SHOWCASE_TAB && !forceDebug && (
+          <ShowcaseCardActions
+            id={id}
+            compact
+            zoomControl={zoomControl}
+            onEditCharacter={openCharacterEditor}
+            onEditPortrait={openPortraitEditor}
+          />
+        )}
         {!forceDebug && (
           <ShowcaseCustomizationSidebar
             source={source}
@@ -550,6 +561,8 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
             seedColor={seedColor}
             effectiveColorMode={effectiveColorMode}
             portraitSwatches={state.portraitSwatches ?? EMPTY_SWATCHES}
+            onEditCharacter={!compact && source === ShowcaseSource.SHOWCASE_TAB ? openCharacterEditor : undefined}
+            onEditPortrait={!compact && source === ShowcaseSource.SHOWCASE_TAB ? openPortraitEditor : undefined}
           />
         )}
 
@@ -614,8 +627,7 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
                     setEditPortraitModalOpen={state.setEditPortraitModalOpen}
                     onEditPortraitOk={handleEditPortraitOk}
                     artistName={artistName}
-                    setOriginalCharacterModalInitialCharacter={handleSetOriginalCharacterModalInitialCharacter}
-                    setOriginalCharacterModalOpen={handleSetOriginalCharacterModalOpen}
+                    onEditCharacter={openCharacterEditor}
                   />
 
                   <ShowcaseLightConeSmall
@@ -669,6 +681,7 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
                         <ShowcaseScoreHeader relics={displayRelics} tempOptions={tempOptions} configType={layout.activeConfigType} />
 
                         <ShowcaseSimScorePanel
+                          compact={compact}
                           characterId={showcaseMetadata.characterId}
                           simulationMetadata={layout.activeSimulationMetadata}
                           teamSelection={layout.activeTeamSelection}

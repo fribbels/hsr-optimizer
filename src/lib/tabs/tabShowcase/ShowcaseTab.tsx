@@ -7,7 +7,6 @@ import {
   Popover,
   TextInput,
 } from '@mantine/core'
-import { useMediaQuery } from '@mantine/hooks'
 import {
   IconChevronDown,
   IconHelpCircle,
@@ -74,10 +73,29 @@ const PRERENDER_HIDDEN: React.CSSProperties = {
 
 const SHOWCASE_PREVIEW_ID = 'relicScorerPreview'
 const MOBILE_DETAIL_SCALE = 0.8
+const DESKTOP_SHOWCASE_WIDTH = 1407
 
 export function ShowcaseTab() {
   const screen = useShowcaseTabStore((s) => s.screen)
   const hasData = useShowcaseTabStore((s) => !!s.availableCharacters?.length)
+  const tabRef = useRef<HTMLDivElement>(null)
+  const [contentWidth, setContentWidth] = useState(0)
+  const compact = contentWidth < DESKTOP_SHOWCASE_WIDTH
+
+  useLayoutEffect(() => {
+    const tab = tabRef.current
+    if (!tab) return
+
+    function measureWidth() {
+      const width = tab?.clientWidth
+      if (width) setContentWidth(width)
+    }
+
+    measureWidth()
+    const observer = new ResizeObserver(measureWidth)
+    observer.observe(tab)
+    return () => observer.disconnect()
+  }, [])
 
   const { isActiveRef, addActivationListener } = useContext(TabVisibilityContext)
 
@@ -89,14 +107,20 @@ export function ShowcaseTab() {
   useEffect(() => addActivationListener(() => syncShowcaseUrl()), [addActivationListener])
 
   return (
-    <Flex direction='column' align='center' className={styles.tab} style={{ flex: 1 }}>
+    <Flex
+      ref={tabRef}
+      direction='column'
+      align='center'
+      className={`${styles.tab} ${compact ? styles.compact : ''}`}
+      style={{ '--showcase-desktop-width': `${DESKTOP_SHOWCASE_WIDTH}px` } as React.CSSProperties}
+    >
       {screen === ShowcaseScreen.Landing && <RedirectToHome />}
       {screen === ShowcaseScreen.Loading && <ShowcaseLoading />}
 
       {/* Mount ShowcaseLoaded when data exists or screen is Loaded (e.g. after fetch failure) */}
-      {(hasData || screen === ShowcaseScreen.Loaded) && (
+      {contentWidth > 0 && (hasData || screen === ShowcaseScreen.Loaded) && (
         <div className={styles.loadedWrapper} style={screen !== ShowcaseScreen.Loaded ? PRERENDER_HIDDEN : undefined}>
-          <ShowcaseLoaded isLoaded={screen === ShowcaseScreen.Loaded} />
+          <ShowcaseLoaded isLoaded={screen === ShowcaseScreen.Loaded} isNarrow={compact} />
         </div>
       )}
     </Flex>
@@ -149,7 +173,7 @@ function ShowcaseLoading() {
   )
 }
 
-function ShowcaseLoaded({ isLoaded }: { isLoaded: boolean }) {
+function ShowcaseLoaded({ isLoaded, isNarrow }: { isLoaded: boolean, isNarrow: boolean }) {
   const selectedCharacter = useShowcaseTabStore((s) => s.availableCharacters?.[s.selectedIndex] ?? null)
 
   const { availableCharacters, selectedIndex, loading, sidebarOpen } = useShowcaseTabStore(
@@ -167,11 +191,12 @@ function ShowcaseLoaded({ isLoaded }: { isLoaded: boolean }) {
 
   const { t } = useTranslation('relicScorerTab')
   const { t: tCommon } = useTranslation('common')
-  const isNarrow = useMediaQuery('(max-width: 48em)', undefined, { getInitialValueInEffect: false })
   const cardScrollRef = useRef<HTMLDivElement>(null)
   const [cardViewportWidth, setCardViewportWidth] = useState(0)
   const [fitCard, setFitCard] = useState(false)
-  const cardScale = fitCard && cardViewportWidth > 0 ? cardViewportWidth / cardTotalW : MOBILE_DETAIL_SCALE
+  const fitScale = Math.min(1, cardViewportWidth / cardTotalW)
+  const hasCardOverflow = fitScale < MOBILE_DETAIL_SCALE
+  const cardScale = fitCard && fitScale > 0 ? fitScale : Math.max(fitScale, MOBILE_DETAIL_SCALE)
 
   // Controlled UID input, synced from store
   const scorerId = useShowcaseTabStore((s) => s.savedSession.scorerId)
@@ -358,20 +383,22 @@ function ShowcaseLoaded({ isLoaded }: { isLoaded: boolean }) {
               onPresetClick={presetClicked}
             />
           )}
-          {isNarrow && selectedCharacter && (
-            <div className={styles.cardControls}>
-              {!fitCard && <span>{t(($) => $.MobileCard.Swipe)}</span>}
-              <Button size='xs' variant='subtle' aria-controls={SHOWCASE_PREVIEW_ID} onClick={() => setFitCard((value) => !value)}>
-                {fitCard ? t(($) => $.MobileCard.Detail) : t(($) => $.MobileCard.Fit)}
-              </Button>
-            </div>
-          )}
           <CharacterPreview
             character={selectedCharacter}
             source={ShowcaseSource.SHOWCASE_TAB}
             id={SHOWCASE_PREVIEW_ID}
             cardScrollRef={cardScrollRef}
             cardScale={cardScale}
+            zoomControl={isNarrow && hasCardOverflow && (
+              <Button
+                size='xs'
+                variant='default'
+                aria-controls={SHOWCASE_PREVIEW_ID}
+                onClick={() => setFitCard((value) => !value)}
+              >
+                {fitCard ? t(($) => $.MobileCard.Detail) : t(($) => $.MobileCard.Fit)}
+              </Button>
+            )}
             compact={isNarrow}
             setOriginalCharacterModalOpen={setOriginalCharacterModalOpen}
             setOriginalCharacterModalInitialCharacter={setOriginalCharacterModalInitialCharacter}

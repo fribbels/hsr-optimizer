@@ -28,6 +28,7 @@ import { navigateTo } from 'lib/tabs/navigation/utils'
 import { useTranslation } from 'react-i18next'
 
 export const HEADER_HEIGHT = 48
+const APP_TITLE = 'Fribbels Star Rail Optimizer'
 
 export function LayoutHeader() {
   const { isOpen: isOpenMenuSidebar, toggle: toggleMenuSidebar } = useOpenClose(OpenCloseIDs.MENU_SIDEBAR)
@@ -55,6 +56,7 @@ export function LayoutHeader() {
           </Flex>
           <a
             href={BASE_PATH}
+            aria-label={APP_TITLE}
             style={{ textDecoration: 'none', color: 'inherit' }}
             onClick={(e) => {
               if (e.ctrlKey || e.metaKey || e.shiftKey) return
@@ -63,9 +65,9 @@ export function LayoutHeader() {
             }}
           >
             <Flex align='center'>
-              <img src={Assets.getLogo()} className={classes.logo} />
+              <img src={Assets.getLogo()} className={classes.logo} alt='' />
               <div className={classes.title}>
-                Fribbels Star Rail Optimizer
+                {APP_TITLE}
               </div>
             </Flex>
           </a>

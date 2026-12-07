@@ -2,11 +2,13 @@ import {
   Button,
   ColorInput,
   Flex,
+  Menu,
   SegmentedControl,
 } from '@mantine/core'
 import {
   IconCamera,
   IconCheck,
+  IconChevronDown,
   IconDownload,
   IconSettings,
   IconX,
@@ -86,6 +88,8 @@ interface ShowcaseCustomizationSidebarProps {
   seedColor: string
   effectiveColorMode: ShowcaseColorMode
   portraitSwatches: string[]
+  onEditCharacter?: () => void
+  onEditPortrait?: () => void
 }
 
 export const ShowcaseCustomizationSidebar = memo(function ShowcaseCustomizationSidebar({
@@ -97,6 +101,8 @@ export const ShowcaseCustomizationSidebar = memo(function ShowcaseCustomizationS
   seedColor,
   effectiveColorMode,
   portraitSwatches,
+  onEditCharacter,
+  onEditPortrait,
 }: ShowcaseCustomizationSidebarProps) {
   const { t } = useTranslation('charactersTab', { keyPrefix: 'CharacterPreview.ScoringSidebar.Stats' })
   if (source === ShowcaseSource.BUILDS_MODAL || source === ShowcaseSource.LEADERBOARD || source === ShowcaseSource.TEAM) return null
@@ -104,13 +110,13 @@ export const ShowcaseCustomizationSidebar = memo(function ShowcaseCustomizationS
   return (
     <Flex
       direction='column'
-      className={`${classes.sidebarContainer} ${source === ShowcaseSource.SHOWCASE_TAB ? classes.showcaseSidebar : ''}`}
+      className={`${classes.sidebarContainer} ${compact ? classes.compact : ''}`}
       style={{ '--sidebar-offset': `${cardTotalW + defaultGap}px` } as React.CSSProperties}
     >
-      <ScreenshotPanel id={id} />
+      {!compact && <ShowcaseCardActions id={id} onEditCharacter={onEditCharacter} onEditPortrait={onEditPortrait} />}
       <ShowcaseSection
         section='Stats'
-        defaultOpen={!compact}
+        defaultOpen
         helpLink={
           <a
             href='https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/score-customization.md'
@@ -141,13 +147,21 @@ export const ShowcaseCustomizationSidebar = memo(function ShowcaseCustomizationS
 
 // =============================================================================
 
-const ScreenshotPanel = memo(function ScreenshotPanel({ id }: { id: string }) {
+export const ShowcaseCardActions = memo(function ShowcaseCardActions({ id, onEditCharacter, onEditPortrait, compact = false, zoomControl }: {
+  id: string,
+  onEditCharacter?: () => void,
+  onEditPortrait?: () => void,
+  compact?: boolean,
+  zoomControl?: React.ReactNode,
+}) {
   const { activeAction, trigger: screenshot } = useScreenshotAction(id)
   const { t } = useTranslation('relicScorerTab')
+  const editMenu = onEditCharacter && onEditPortrait && <ShowcaseEditMenu onEditCharacter={onEditCharacter} onEditPortrait={onEditPortrait} />
 
   return (
-    <Flex direction='column' gap={6} style={cardStyle}>
-      <Flex gap={6}>
+    <Flex direction='column' gap={6} style={cardStyle} className={compact ? classes.compactActions : undefined}>
+      {compact && (zoomControl ? <div className={classes.cardActions}>{editMenu}{zoomControl}</div> : editMenu)}
+      <div className={classes.cardActions}>
         <Button
           aria-label={t(($) => $.CopyScreenshot)}
           loading={activeAction === ScreenshotAction.Clipboard}
@@ -168,10 +182,32 @@ const ScreenshotPanel = memo(function ScreenshotPanel({ id }: { id: string }) {
         >
           <IconDownload size={18} />
         </Button>
-      </Flex>
+      </div>
+      {!compact && editMenu}
     </Flex>
   )
 })
+
+function ShowcaseEditMenu({ onEditCharacter, onEditPortrait }: {
+  onEditCharacter: () => void,
+  onEditPortrait: () => void,
+}) {
+  const { t } = useTranslation('relicScorerTab', { keyPrefix: 'MobileCard' })
+  const { t: tCharacter } = useTranslation('charactersTab', { keyPrefix: 'CharacterPreview' })
+  return (
+    <Menu position='bottom-end'>
+      <Menu.Target>
+        <Button size='xs' variant='default' rightSection={<IconChevronDown size={14} />}>
+          {t(($) => $.Edit)}
+        </Button>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Item onClick={onEditCharacter}>{tCharacter(($) => $.EditCharacter)}</Menu.Item>
+        <Menu.Item onClick={onEditPortrait}>{tCharacter(($) => $.EditPortrait)}</Menu.Item>
+      </Menu.Dropdown>
+    </Menu>
+  )
+}
 
 // =============================================================================
 
@@ -284,6 +320,7 @@ const ScoringPanel = memo(function ScoringPanel({ characterId, scoringType, sour
         </>
       )}
 
+      <HeaderText className={classes.headerCenteredMb}>{tScoring(($) => $.Stats.Options)}</HeaderText>
       <Button
         leftSection={<IconSettings size={16} />}
         onClick={() => {

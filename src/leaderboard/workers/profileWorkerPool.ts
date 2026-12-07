@@ -1,5 +1,4 @@
 import {
-  BatchCacheTracker,
   emptyBuildScoreCacheStats,
   emptyMetricsSnapshot,
   sumBuildScoreCacheStats,
@@ -98,19 +97,15 @@ export class LeaderboardScoreWorkerPool {
     metrics: LeaderboardMetricsSnapshot,
   }> {
     const { profiles, versions, globalVersion, label } = input
-    const tracker = new BatchCacheTracker(label ?? '', profiles.length)
 
-    const results = await Promise.all(profiles.map((profile, profileIndex) => {
-      return this.runProfile({
+    const results = await Promise.all(profiles.map((profile, profileIndex) =>
+      this.runProfile({
         profile,
         profileIndex,
         versions,
         globalVersion,
-      }).then((result) => {
-        tracker.onProfileComplete(profileIndex, result.scoringRuns, result.buildScoreCacheStats)
-        return result
       })
-    }))
+    ))
 
     results.sort((a, b) => a.profileIndex - b.profileIndex)
 
@@ -119,7 +114,15 @@ export class LeaderboardScoreWorkerPool {
     const buildScoreCacheStats = sumBuildScoreCacheStats(results.map((result) => result.buildScoreCacheStats))
     const metrics = sumMetricSnapshots(results.map((result) => result.metrics))
 
-    console.log(`Total: ${entries.length} entries, ${failures.length} failures`)
+    const scoringRuns = results.reduce((total, result) => total + result.scoringRuns, 0)
+    const cacheHits = buildScoreCacheStats.l1Hits + buildScoreCacheStats.sqliteHits
+    const cacheLookups = cacheHits + buildScoreCacheStats.misses
+    const hitRate = cacheLookups > 0 ? ` (${(100 * cacheHits / cacheLookups).toFixed(1)}%)` : ''
+    const prefix = label ? `[${label}] ` : ''
+    console.log(
+      `${prefix}${profiles.length} profiles, ${scoringRuns} runs, ${entries.length} entries, ${failures.length} failures `
+        + `[cache: ${cacheHits}/${cacheLookups} hits${hitRate}]`,
+    )
     return { entries, failures, buildScoreCacheStats, metrics }
   }
 

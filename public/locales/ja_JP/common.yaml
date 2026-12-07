@@ -197,3 +197,5 @@ ShortDMGTypes:
   Break: 撃破
   CV: CV
 CurrentVersion: '現在のバージョン：（{{version}}）'
+UniqueAbilityNames:
+  1403: '「天啓」有効'

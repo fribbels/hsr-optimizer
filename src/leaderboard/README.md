@@ -122,7 +122,7 @@ The default whole-build scoring cache is:
 - `LeaderboardBuildScoreCache`
 - SQLite file: `leaderboard-build-score-cache.sqlite`
 - Table: `leaderboard_build_score_cache`
-- Internal L1 `Map` plus SQLite persistence
+- Internal L1 `Map` for locally written scores and SQLite for persisted reads
 
 Warm hits skip the full leaderboard build scoring call for a candidate/config/team build. The optional [reference cache](#opt-in-reference-cache) is consulted only after a whole-build miss.
 

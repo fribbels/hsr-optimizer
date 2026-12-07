@@ -873,7 +873,7 @@ describe('leaderboard script contracts', () => {
     expect(bumpedKey).not.toBe(baseKey)
   })
 
-  test('leaderboard build score cache persists SQLite values across instances', () => {
+  test('leaderboard build score cache keeps local writes and reads persisted values from SQLite', () => {
     const dbPath = tempSqlitePath('leaderboard-build-score-cache')
     const score = makeLeaderboardBuildScore()
 
@@ -882,6 +882,8 @@ describe('leaderboard script contracts', () => {
       leaderboardVersionsHash: 'versions-hash',
     })
     cache.set('build-score-key', score)
+    expect(cache.get('build-score-key')).toEqual(score)
+    expect(cache.stats().l1Hits).toBe(1)
     cache.flush()
 
     const secondCache = new LeaderboardBuildScoreCache({
@@ -889,9 +891,10 @@ describe('leaderboard script contracts', () => {
       leaderboardVersionsHash: 'versions-hash',
     })
     expect(secondCache.get('build-score-key')).toEqual(score)
+    expect(secondCache.get('build-score-key')).toEqual(score)
     expect(secondCache.stats()).toMatchObject({
       l1Hits: 0,
-      sqliteHits: 1,
+      sqliteHits: 2,
       misses: 0,
       writes: 0,
       corruptRowsDeleted: 0,

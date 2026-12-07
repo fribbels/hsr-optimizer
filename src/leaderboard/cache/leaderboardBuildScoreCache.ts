@@ -270,7 +270,6 @@ export class LeaderboardBuildScoreCache implements LeaderboardBuildScoreCacheCon
       return null
     }
 
-    this.l1.set(key, parsed.score)
     this.cacheStats.sqliteHits++
     return parsed.score
   }

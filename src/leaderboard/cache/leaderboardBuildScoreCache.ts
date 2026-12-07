@@ -84,7 +84,7 @@ export class LeaderboardBuildScoreCache implements LeaderboardBuildScoreCacheCon
   private readonly stmtCommit: SqliteStatement
   private readonly stmtRollback: SqliteStatement
 
-  private readonly l1 = new Map<string, LeaderboardBuildScore>()
+  private readonly locallyWrittenScores = new Map<string, LeaderboardBuildScore>()
   private readonly pending = new Map<string, Promise<LeaderboardBuildScore | null>>()
   private readonly cacheStats: LeaderboardBuildScoreCacheStats = emptyBuildScoreCacheStats()
   private readonly writeBuffer: LeaderboardBuildScorePendingWrite[] = []
@@ -123,7 +123,7 @@ export class LeaderboardBuildScoreCache implements LeaderboardBuildScoreCacheCon
   }
 
   set(key: string, score: LeaderboardBuildScore): void {
-    this.l1.set(key, score)
+    this.locallyWrittenScores.set(key, score)
     this.cacheStats.writes++
 
     const createdAt = new Date().toISOString()
@@ -230,7 +230,7 @@ export class LeaderboardBuildScoreCache implements LeaderboardBuildScoreCacheCon
   clear(): LeaderboardBuildScoreCachePruneStats {
     this.writeBuffer.length = 0
     this.pending.clear()
-    this.l1.clear()
+    this.locallyWrittenScores.clear()
     const result = this.stmtClear.run()
     compactDatabase(this.db)
     return { deletedRows: readSqliteChanges(result) }
@@ -238,7 +238,7 @@ export class LeaderboardBuildScoreCache implements LeaderboardBuildScoreCacheCon
 
   prune(pruneOptions: LeaderboardBuildScoreCachePruneOptions): LeaderboardBuildScoreCachePruneStats {
     this.flush()
-    this.l1.clear()
+    this.locallyWrittenScores.clear()
     const result = this.stmtPrune.run(
       pruneOptions.leaderboardVersionsHash,
     )
@@ -251,10 +251,10 @@ export class LeaderboardBuildScoreCache implements LeaderboardBuildScoreCacheCon
   }
 
   private readCachedScore(key: string): LeaderboardBuildScore | null {
-    const l1Score = this.l1.get(key)
-    if (l1Score != null) {
+    const locallyWrittenScore = this.locallyWrittenScores.get(key)
+    if (locallyWrittenScore != null) {
       this.cacheStats.l1Hits++
-      return l1Score
+      return locallyWrittenScore
     }
 
     return this.readSqliteScore(key)
@@ -270,7 +270,6 @@ export class LeaderboardBuildScoreCache implements LeaderboardBuildScoreCacheCon
       return null
     }
 
-    this.l1.set(key, parsed.score)
     this.cacheStats.sqliteHits++
     return parsed.score
   }

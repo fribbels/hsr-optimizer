@@ -5,6 +5,8 @@ import {
   type EligibleConverted,
   isEligibleRaw,
 } from 'leaderboard/ingest/eligibility'
+import { createLeaderboardSearchRunner } from 'leaderboard/scoring/searchRunner'
+import { createLeaderboardMetrics } from 'leaderboard/shared/metrics'
 import { gunzipBase64Text } from 'leaderboard/shared/nodeFacade'
 import {
   expandProfile,
@@ -59,6 +61,7 @@ function createCache() {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   for (const cache of caches) cache.close()
   caches.length = 0
 })
@@ -67,10 +70,22 @@ describe('leaderboard reference scoring integration', () => {
   test('real searches and cache hits agree, while different original relic damage is recalculated', async () => {
     const input = fixture()
     const referenceCache = createCache()
-    const searchRunner = vi.fn(async (workerInput: ComputeOptimalSimulationWorkerInput) => runComputeOptimalSimulationInline(workerInput))
+    const dispatch = vi.fn(async (workerInput: ComputeOptimalSimulationWorkerInput) => runComputeOptimalSimulationInline(workerInput))
+    const searchRunner = vi.fn(createLeaderboardSearchRunner({ metrics: createLeaderboardMetrics(), dispatch }))
+    const stringify = vi.spyOn(JSON, 'stringify')
     const fresh = await scoreLeaderboardBuild({ ...input, referenceCache, searchRunner })
     expect(fresh!.originalSimScore).toBeGreaterThan(0)
-    expect(searchRunner).toHaveBeenCalled()
+    expect(searchRunner.mock.calls.length).toBeGreaterThan(1)
+
+    const sourceContext = searchRunner.mock.calls[0][0].context
+    const contextSerializations = stringify.mock.calls.filter(([value]) => value === sourceContext).length
+    stringify.mockRestore()
+    expect(searchRunner.mock.calls.every(([workerInput]) => workerInput.context === sourceContext)).toBe(true)
+    expect(contextSerializations).toBe(1)
+
+    const dispatchedActions = dispatch.mock.calls.map(([workerInput]) => workerInput.context.rotationActions)
+    expect(new Set(dispatchedActions).size).toBe(searchRunner.mock.calls.length)
+    expect(dispatchedActions).not.toContain(sourceContext.rotationActions)
 
     searchRunner.mockClear()
     const hit = await scoreLeaderboardBuild({ ...fixture(), referenceCache, searchRunner })
@@ -89,8 +104,8 @@ describe('leaderboard reference scoring integration', () => {
     expect(changedHit!.benchmarkSimScore).toBe(fresh!.benchmarkSimScore)
     expect(changedHit!.maximumSimScore).toBe(fresh!.maximumSimScore)
 
-    const independentlyScored = await scoreLeaderboardBuild({ ...changed, searchRunner })
-    expect(searchRunner).toHaveBeenCalled()
+    vi.stubGlobal('SEQUENTIAL_BENCHMARKS', true)
+    const independentlyScored = await scoreLeaderboardBuild(changed)
     expect(changedHit).toEqual(independentlyScored)
 
     // Full results require materialized search winners, so scalar hits must not

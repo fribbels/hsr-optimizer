@@ -25,6 +25,7 @@ const FLAG_REFRESH_OLDEST_CHARACTER = '--refresh-oldest-character'
 const FLAG_PRINT_CONFIG = '--print-config'
 const FLAG_HELP = '--help'
 
+const DEFAULT_WORKER_THREADS = 8
 const DEFAULT_CONVERGENCE_PATIENCE = 1
 
 export type LeaderboardCliOptions = Readonly<MutableLeaderboardCliOptions>
@@ -61,7 +62,7 @@ function defaultLeaderboardCliOptions(): MutableLeaderboardCliOptions {
     publicOutputPath: './public/leaderboard/leaderboard.json',
     topN: 100,
     topNPublic: PUBLIC_TOP_N,
-    workerThreads: 12,
+    workerThreads: DEFAULT_WORKER_THREADS,
     buildScoreCacheDbPath: resolvePath(homeDir(), 'leaderboard-cache/leaderboard-build-score-cache.sqlite'),
     convergencePatience: DEFAULT_CONVERGENCE_PATIENCE,
     pruneBuildScoreCache: false,
@@ -174,7 +175,7 @@ export function leaderboardCliUsage(command = 'npm run leaderboard --'): string 
     `  ${FLAG_PUBLIC_OUTPUT_PATH} <path>`,
     `  ${FLAG_TOP_N} <n>`,
     `  ${FLAG_TOP_N_PUBLIC} <n>`,
-    `  ${FLAG_WORKER_THREADS} <n>`,
+    `  ${FLAG_WORKER_THREADS} <n>  Profile workers (default ${DEFAULT_WORKER_THREADS})`,
     `  ${FLAG_BUILD_SCORE_CACHE_DB_PATH} <path>`,
     `  ${FLAG_REFERENCE_CACHE_DIR} <path>  Opt in to a per-run benchmark/perfection cache under this directory`,
     `  ${FLAG_CONVERGE_SCORE_THRESHOLD} <score>  Keep scoring a character while a batch adds an entry at or above this score (e.g. ${AEON_SCORE} for AEON)`,

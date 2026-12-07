@@ -5,7 +5,7 @@ Builds private and public leaderboard outputs from a DynamoDB export.
 ## Usage
 
 ```bash
-npm run leaderboard -- --worker-threads 12
+npm run leaderboard
 ```
 
 When `--export-path` is omitted, the runner auto-discovers the latest `.json.gz` export under `./exports/`.
@@ -14,7 +14,6 @@ Useful scratch run:
 
 ```bash
 npm run leaderboard -- \
-  --worker-threads 12 \
   --top-n 25 \
   --top-n-public 25 \
   --fresh-run \
@@ -38,7 +37,7 @@ npm run leaderboard -- --print-config --worker-threads 1
 | `--public-output-path <path>`        | `./public/leaderboard/leaderboard.json`                    | Public compressed leaderboard output                                   |
 | `--top-n <n>`                        | `100`                                                      | Entries per prefilter ranking and per private board                    |
 | `--top-n-public <n>`                 | `100`, capped by private                                   | Entries emitted per public board                                       |
-| `--worker-threads <n>`               | `12`                                                       | Profile workers. Must be a positive integer                            |
+| `--worker-threads <n>`               | `8`                                                        | Profile workers. Must be a positive integer                            |
 | `--build-score-cache-db-path <path>` | `~/leaderboard-cache/leaderboard-build-score-cache.sqlite` | SQLite build-score cache                                               |
 | `--reference-cache-dir <path>`       | off                                                        | Opt-in per-run benchmark/perfection cache under this directory         |
 | `--converge-score-threshold <s>`     | off                                                        | A batch also counts as productive when it adds an entry scoring >= `s` |
@@ -122,7 +121,7 @@ The default whole-build scoring cache is:
 - `LeaderboardBuildScoreCache`
 - SQLite file: `leaderboard-build-score-cache.sqlite`
 - Table: `leaderboard_build_score_cache`
-- Internal L1 `Map` plus SQLite persistence
+- Internal L1 `Map` for locally written scores and SQLite for persisted reads
 
 Warm hits skip the full leaderboard build scoring call for a candidate/config/team build. The optional [reference cache](#opt-in-reference-cache) is consulted only after a whole-build miss.
 

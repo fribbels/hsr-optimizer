@@ -23,7 +23,7 @@ describe('leaderboard CLI options', () => {
       publicOutputPath: './public/leaderboard/leaderboard.json',
       topN: 100,
       topNPublic: PUBLIC_TOP_N,
-      workerThreads: 12,
+      workerThreads: 8,
       buildScoreCacheDbPath: resolvePath(homeDir(), 'leaderboard-cache/leaderboard-build-score-cache.sqlite'),
       convergencePatience: 1,
       pruneBuildScoreCache: false,
@@ -56,7 +56,7 @@ describe('leaderboard CLI options', () => {
       '--top-n-public',
       '10',
       '--worker-threads',
-      '8',
+      '12',
       '--build-score-cache-db-path',
       './scratch/cache.sqlite',
       '--prune-build-score-cache',
@@ -70,7 +70,7 @@ describe('leaderboard CLI options', () => {
       publicOutputPath: './scratch/public.json',
       topN: 25,
       topNPublic: 10,
-      workerThreads: 8,
+      workerThreads: 12,
       buildScoreCacheDbPath: './scratch/cache.sqlite',
       pruneBuildScoreCache: true,
       freshRun: false,
@@ -145,7 +145,7 @@ describe('leaderboard CLI options', () => {
   })
 
   test('exports usage text for help output', () => {
-    expect(leaderboardCliUsage()).toContain('--worker-threads <n>')
+    expect(leaderboardCliUsage()).toContain('--worker-threads <n>  Profile workers (default 8)')
     expect(leaderboardCliUsage()).toContain('--fresh-run')
   })
 

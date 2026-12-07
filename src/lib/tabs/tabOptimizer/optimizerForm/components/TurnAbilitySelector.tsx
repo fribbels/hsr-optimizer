@@ -83,12 +83,12 @@ function generateAbilityGroupedOptions(
 
 export function TurnAbilitySelector({ index, disabled }: { index: number, disabled: boolean }) {
   const { t } = useTranslation('optimizerTab')
-  const { t: tGameData } = useTranslation('gameData')
+  const { t: tCommon } = useTranslation('common')
   const characterId = useOptimizerRequestStore((s) => s.characterId)
   const characterEidolon = useOptimizerRequestStore((s) => s.characterEidolon)
   const characterEx = useOptimizerRequestStore((s) => s.characterEx)
   const value = useOptimizerRequestStore((s) => s.comboTurnAbilities[index])
-  const uniqueAbilityName = getUniqueAbilityName(tGameData, characterId)
+  const uniqueAbilityName = getUniqueAbilityName(tCommon, characterId)
   const options = useMemo(() => generateAbilityGroupedOptions(t, uniqueAbilityName, characterId, characterEidolon, characterEx), [
     t,
     uniqueAbilityName,
@@ -138,7 +138,7 @@ export function TurnAbilitySelectorSimple({ value, index, uniqueAbilityName }: {
       leftSectionWidth={24}
       styles={compactInputStyles}
       disabled={true}
-      onChange={() => {}}
+      onChange={() => { }}
     />
   )
 }
@@ -153,11 +153,11 @@ export function ControlledTurnAbilitySelector({
   style?: CSSProperties,
 }) {
   const { t } = useTranslation('optimizerTab')
-  const { t: tGameData } = useTranslation('gameData')
+  const { t: tCommon } = useTranslation('common')
   const characterId = useOptimizerRequestStore((s) => s.characterId)
   const characterEidolon = useOptimizerRequestStore((s) => s.characterEidolon)
   const characterEx = useOptimizerRequestStore((s) => s.characterEx)
-  const uniqueAbilityName = getUniqueAbilityName(tGameData, characterId)
+  const uniqueAbilityName = getUniqueAbilityName(tCommon, characterId)
   const options = useMemo(() => generateAbilityGroupedOptions(t, uniqueAbilityName, characterId, characterEidolon, characterEx), [
     t,
     uniqueAbilityName,

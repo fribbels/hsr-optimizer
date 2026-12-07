@@ -30,7 +30,7 @@ export function ActionSelector({ rotationSteps, selectedAction, onActionChange, 
   id?: CharacterId,
 }) {
   const { t } = useTranslation('optimizerTab')
-  const { t: tGameData } = useTranslation('gameData')
+  const { t: tCommon } = useTranslation('common')
 
   if (rotationSteps.length <= 1) return null
 
@@ -42,7 +42,7 @@ export function ActionSelector({ rotationSteps, selectedAction, onActionChange, 
     index: -1,
   }
 
-  const uniqueAbilityName = getUniqueAbilityName(tGameData, id)
+  const uniqueAbilityName = getUniqueAbilityName(tCommon, id)
   const stepItems: ActionItem[] = rotationSteps.map((step, index) => {
     const { actionType } = step
     const label = getAbilityLabel(actionType, t, uniqueAbilityName)

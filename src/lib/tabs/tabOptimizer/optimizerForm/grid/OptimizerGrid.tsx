@@ -78,7 +78,7 @@ function UniqueAbilityHeader({ displayName }: Pick<IHeaderParams, 'displayName'>
 export function OptimizerGrid() {
   const { getLocaleText, paginationNumberFormatter } = useGridLocale('optimizerTab', 'Grid')
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'Grid' })
-  const { t: tGameData } = useTranslation('gameData')
+  const { t: tCommon } = useTranslation('common')
   const { gridDestroyed } = useGridLocaleRebuild()
   const optimizerGrid = useRef<AgGridReact<OptimizerDisplayDataStatSim> | null>(null)
   const optimizerTabFocusCharacter = useOptimizerDisplayStore((s) => s.focusCharacterId)
@@ -120,7 +120,7 @@ export function OptimizerGrid() {
     if (context) {
       // Insert dynamic ability columns before COMBO (last column)
       const comboColumn = columnDefinitions.pop()
-      const uniqueAbilityName = getUniqueAbilityName(tGameData, context.characterId)
+      const uniqueAbilityName = getUniqueAbilityName(tCommon, context.characterId)
 
       for (const action of context.defaultActions) {
         if (!AbilityMeta[action.actionType] || action.actionType === AbilityKind.NULL) continue
@@ -150,7 +150,7 @@ export function OptimizerGrid() {
     }
 
     return columnDefinitions
-  }, [optimizerTabFocusCharacter, statDisplay, memoDisplay, context, t, tGameData])
+  }, [optimizerTabFocusCharacter, statDisplay, memoDisplay, context, t, tCommon])
 
   const navigateToNextCell = useCallback((params: NavigateToNextCellParams) => {
     return arrowKeyGridNavigation(

@@ -259,8 +259,8 @@ export function HitDefinitionRows({ context, selectedAction }: {
   selectedAction: number | null,
 }) {
   const { t } = useTranslation('optimizerTab')
-  const { t: tGameData } = useTranslation('gameData')
-  const uniqueAbilityName = getUniqueAbilityName(tGameData, context.characterId)
+  const { t: tCommon } = useTranslation('common')
+  const uniqueAbilityName = getUniqueAbilityName(tCommon, context.characterId)
   const actions = getSelectedActions(context, selectedAction)
   if (!actions.length) return null
 

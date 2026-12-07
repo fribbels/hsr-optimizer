@@ -53,9 +53,9 @@ export function DamageSplits({ analysis }: {
   analysis: OptimizerResultAnalysis,
 }) {
   const { t } = useTranslation('optimizerTab')
-  const { t: tGameData } = useTranslation('gameData')
+  const { t: tCommon } = useTranslation('common')
   const { newX, context } = analysis
-  const uniqueAbilityName = getUniqueAbilityName(tGameData, context.characterId)
+  const uniqueAbilityName = getUniqueAbilityName(tCommon, context.characterId)
   const hasRotation = context.rotationActions.length > 0
   const [mode, setMode] = useState<SplitMode>(hasRotation ? 'rotation' : 'default')
 

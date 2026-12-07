@@ -145,7 +145,7 @@ export function CharacterSelectorDisplay() {
         if (sortKey === AbilityMeta.BUFF.sortKey) {
           label = `Sorted by ${buffStat != null ? getAKeyName(buffStat) : ''} Buff`
         } else if (sortKey === AbilityMeta.UNIQUE.sortKey) {
-          const ability = getUniqueAbilityName(tGameData, optimizerTabFocusCharacter)
+          const ability = getUniqueAbilityName(tCommon, optimizerTabFocusCharacter)
           label = ability ? t(($) => $.SortOptions.UniqueNamed, { ability }) : t(($) => $.SortOptions.UNIQUE)
         } else {
           label = t(($) => $.SortOptions[sortKey])

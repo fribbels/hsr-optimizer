@@ -197,3 +197,5 @@ ShortDMGTypes:
   Break: Урон пробития
   CV: КМ
 CurrentVersion: 'Текущая версия: ({{Version}})'
+UniqueAbilityNames:
+  1403: Освящение

@@ -137,19 +137,18 @@ export const RelicContainer = memo(function RelicContainer({ relic, weights, cha
   return (
     <div className={`${styles.card} ${styles.relicPair}`} role={slotLabels ? 'group' : undefined} aria-label={slotLabels?.name}>
       <RelicPreview relic={relic} unhoverable={true} score={score} />
-      <RelicAnalysisCard relic={relic} weights={weights} potential={potential} compact={slotLabels != null} />
+      <RelicAnalysisCard relic={relic} weights={weights} potential={potential} />
     </div>
   )
 })
 
-function RelicAnalysisCard({ relic, weights, potential, compact = false }: {
+function RelicAnalysisCard({ relic, weights, potential }: {
   relic: Relic,
   weights: Record<SubStats, number> | null,
   potential: PotentialResult | null,
-  compact?: boolean,
 }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? 6 : 10, height: compact ? undefined : relicCardH }} className={styles.fullWidth}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, height: relicCardH }} className={styles.fullWidth}>
       <DeferCreate>
         <div style={{ display: 'flex', gap: 10 }} className={styles.metricRow}>
           <EstbpMetricCard relic={relic} weights={weights} />

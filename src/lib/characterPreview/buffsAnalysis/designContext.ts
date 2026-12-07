@@ -1,3 +1,4 @@
+import { rem } from '@mantine/core'
 import { BUFF_TYPE } from 'lib/optimization/buffSource'
 import type { DamageTag } from 'lib/optimization/engine/config/tag'
 import type React from 'react'
@@ -14,6 +15,7 @@ type DesignOptions = {
   fontSize: number,
   borderColor: string,
   cardPadding: number,
+  compact: boolean,
 }
 
 const BORDER_RADIUS = 6
@@ -30,7 +32,7 @@ export const GROUP_ORDER: BUFF_TYPE[] = [
   BUFF_TYPE.LIGHTCONE,
 ]
 
-export const PILL_SIZE = { padding: '0 4px', fontSize: 9, lineHeight: '16px' } as const
+export const PILL_SIZE = { padding: `0 ${rem(4)}`, fontSize: rem(9), lineHeight: rem(16) } as const
 
 export const DEFAULT_OPTIONS: DesignOptions = {
   rowHeight: 26,
@@ -41,17 +43,19 @@ export const DEFAULT_OPTIONS: DesignOptions = {
   fontSize: 12,
   borderColor: '#ffffff0f',
   cardPadding: 3,
+  compact: false,
 }
 
 export const DesignContext = createContext<DesignOptions>(DEFAULT_OPTIONS)
 export const FilterContext = createContext<DamageTag | null>(null)
 export const FilterChangeContext = createContext<((f: DamageTag | null) => void) | null>(null)
 
-export const ellipsisStyle = (fontSize: number): React.CSSProperties => ({
+export const ellipsisStyle = (fontSize: number, wrap = false): React.CSSProperties => ({
   overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  textWrap: 'nowrap',
-  fontSize,
+  textOverflow: wrap ? undefined : 'ellipsis',
+  textWrap: wrap ? 'wrap' : 'nowrap',
+  overflowWrap: wrap ? 'anywhere' : undefined,
+  fontSize: rem(fontSize),
 })
 
 export function getCardStyle(options: DesignOptions, token: { colorBgContainer: string }): React.CSSProperties {
@@ -65,10 +69,28 @@ export function getCardStyle(options: DesignOptions, token: { colorBgContainer: 
 }
 
 export function getRowBaseStyle(options: DesignOptions): React.CSSProperties {
+  if (options.compact) {
+    return {
+      padding: `${rem(3)} ${rem(options.rowPaddingX)}`,
+      minHeight: rem(options.rowHeight),
+      lineHeight: 1.35,
+      flexWrap: 'wrap',
+      rowGap: rem(2),
+    }
+  }
+
   return {
     padding: `0 ${options.rowPaddingX}px`,
-    height: options.rowHeight,
-    lineHeight: `${options.rowHeight}px`,
+    height: rem(options.rowHeight),
+    lineHeight: rem(options.rowHeight),
+  }
+}
+
+export function getValueStyle(options: DesignOptions): React.CSSProperties {
+  return {
+    minWidth: options.compact ? rem(42) : 60,
+    fontSize: rem(options.fontSize),
+    textWrap: 'nowrap',
   }
 }
 
@@ -86,8 +108,8 @@ export function getSourceLabelStyle(options: DesignOptions): React.CSSProperties
   return {
     marginLeft: 'auto',
     color: TEXT_SECONDARY,
-    fontSize: options.fontSize,
-    textWrap: 'nowrap',
-    flexShrink: 0,
+    fontSize: rem(options.fontSize),
+    textWrap: options.compact ? 'wrap' : 'nowrap',
+    flexShrink: options.compact ? 1 : 0,
   }
 }

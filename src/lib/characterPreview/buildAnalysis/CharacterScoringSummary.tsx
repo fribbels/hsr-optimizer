@@ -365,9 +365,7 @@ export const CharacterScoringSummary = memo(function CharacterScoringSummary({
                   compact={compact}
                 />
               </div>
-              <div className={classes.wideDetail}>
-                <DpsScoreGradeRuler configType={configType} />
-              </div>
+              <DpsScoreGradeRuler configType={configType} compact={compact} />
             </div>
           </DeferCreate>
         )}
@@ -379,8 +377,12 @@ export const CharacterScoringSummary = memo(function CharacterScoringSummary({
               <div className={classes.sectionTitle}>
                 {t(($) => $.CharacterPreview.SubstatUpgradeComparisons.Header)}
               </div>
-              <div className={classes.wideDetail}>
-                <DpsScoreSubstatUpgradesTable meta={showcaseMetadata.characterMetadata.scoringMetadata.simulation!} configType={configType} />
+              <div className={classes.wideDetail} tabIndex={compact ? 0 : undefined}>
+                <DpsScoreSubstatUpgradesTable
+                  meta={showcaseMetadata.characterMetadata.scoringMetadata.simulation!}
+                  configType={configType}
+                  compact={compact}
+                />
               </div>
             </div>
           </DeferCreate>
@@ -393,11 +395,12 @@ export const CharacterScoringSummary = memo(function CharacterScoringSummary({
               <div className={classes.sectionTitle}>
                 {t(($) => $.CharacterPreview.SubstatUpgradeComparisons.MainStatHeader)}
               </div>
-              <div className={classes.wideDetail}>
+              <div className={classes.wideDetail} tabIndex={compact ? 0 : undefined}>
                 <DpsScoreMainStatUpgradesTable
                   meta={showcaseMetadata}
                   relics={displayRelics}
                   configType={configType}
+                  compact={compact}
                 />
               </div>
             </div>
@@ -407,7 +410,7 @@ export const CharacterScoringSummary = memo(function CharacterScoringSummary({
         {!isLeaderboard && (
           <DeferCreate>
             <div className={classes.wideDetail}>
-              <DpsScoreTeammateUpgradesTable configType={configType} />
+              <DpsScoreTeammateUpgradesTable configType={configType} compact={compact} />
             </div>
           </DeferCreate>
         )}
@@ -437,9 +440,7 @@ export const CharacterScoringSummary = memo(function CharacterScoringSummary({
         {/* Buffs analysis */}
         {isDps && !isLeaderboard && (
           <DeferCreate>
-            <div className={classes.wideDetail}>
-              <WrappedBuffAnalysisDisplay t={t} configType={configType} />
-            </div>
+            <WrappedBuffAnalysisDisplay t={t} configType={configType} compact={compact} />
           </DeferCreate>
         )}
       </div>
@@ -447,12 +448,16 @@ export const CharacterScoringSummary = memo(function CharacterScoringSummary({
   )
 })
 
-const WrappedBuffAnalysisDisplay = memo(function({ t, configType }: { t: TFunction<'charactersTab', undefined>, configType: ScoringConfigType }) {
+const WrappedBuffAnalysisDisplay = memo(function({ t, configType, compact }: {
+  t: TFunction<'charactersTab', undefined>,
+  configType: ScoringConfigType,
+  compact: boolean,
+}) {
   const preview = useSimPreview(configType)
   if (preview === null) return null
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-      <div className={classes.sectionTitle}>
+      <div className={`${classes.sectionTitle} ${classes.combatBuffsTitle}`}>
         {preview.simForm.deprioritizeBuffs
           ? t(($) => $.CharacterPreview.BuildAnalysis.CombatBuffs.SubDpsHeader)
           : t(($) => $.CharacterPreview.BuildAnalysis.CombatBuffs.Header)}
@@ -461,7 +466,8 @@ const WrappedBuffAnalysisDisplay = memo(function({ t, configType }: { t: TFuncti
         originalSim={preview.originalSim}
         simulationForm={preview.simForm}
         size={BuffDisplaySize.LARGE}
-        twoColumn
+        compact={compact}
+        twoColumn={!compact}
       />
     </div>
   )

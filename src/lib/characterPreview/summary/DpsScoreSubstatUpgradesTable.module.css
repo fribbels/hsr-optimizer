@@ -17,6 +17,10 @@
   margin-right: 10px;
 }
 
+.table {
+  border-radius: 6px;
+}
+
 .table thead {
   background-color: rgba(0, 0, 0, 0.2);
 }

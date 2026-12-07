@@ -4,3 +4,9 @@
   transform-origin: top;
   transition: none;
 }
+
+.compact {
+  --showcase-analysis-heading-size: var(--mantine-font-size-md);
+  --showcase-analysis-content-gap: rem(8px);
+  --showcase-analysis-block-padding: rem(10px);
+}

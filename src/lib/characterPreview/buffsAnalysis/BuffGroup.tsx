@@ -1,8 +1,10 @@
+import { rem } from '@mantine/core'
 import { BuffRow } from 'lib/characterPreview/buffsAnalysis/BuffRow'
 import {
   DesignContext,
   getCardStyle,
   getIconStyle,
+  getRowBaseStyle,
   TEXT_DIM,
   TEXT_SECONDARY,
 } from 'lib/characterPreview/buffsAnalysis/designContext'
@@ -31,7 +33,7 @@ export function CardShell({ avatarSrc, children }: { avatarSrc: string, children
   const token = { colorBgContainer: 'var(--layer-2)' }
   return (
     <div style={{ display: 'flex', alignItems: 'center', ...getCardStyle(options, token) }}>
-      <img src={avatarSrc} style={getIconStyle(options)} />
+      <img src={avatarSrc} style={getIconStyle(options)} alt='' />
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
         {children}
       </div>
@@ -67,13 +69,12 @@ export function CardHeader({ label }: { label: string }) {
   return (
     <span
       style={{
-        padding: `0 ${options.rowPaddingX}px`,
-        height: options.rowHeight,
-        lineHeight: `${options.rowHeight}px`,
+        ...getRowBaseStyle(options),
         overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        whiteSpace: 'nowrap',
-        fontSize: options.fontSize - 1,
+        textOverflow: options.compact ? undefined : 'ellipsis',
+        whiteSpace: options.compact ? 'normal' : 'nowrap',
+        overflowWrap: options.compact ? 'anywhere' : undefined,
+        fontSize: rem(options.fontSize - 1),
         fontWeight: 600,
         color: TEXT_SECONDARY,
         letterSpacing: 0.5,

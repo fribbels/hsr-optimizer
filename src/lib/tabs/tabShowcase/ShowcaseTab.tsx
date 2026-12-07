@@ -193,7 +193,7 @@ function ShowcaseLoaded({ isLoaded, isNarrow }: { isLoaded: boolean, isNarrow: b
   const { t: tCommon } = useTranslation('common')
   const cardScrollRef = useRef<HTMLDivElement>(null)
   const [cardViewportWidth, setCardViewportWidth] = useState(0)
-  const [fitCard, setFitCard] = useState(false)
+  const [fitCard, setFitCard] = useState(true)
   const fitScale = Math.min(1, cardViewportWidth / cardTotalW)
   const hasCardOverflow = fitScale < MOBILE_DETAIL_SCALE
   const cardScale = fitCard && fitScale > 0 ? fitScale : Math.max(fitScale, MOBILE_DETAIL_SCALE)

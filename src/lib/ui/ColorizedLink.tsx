@@ -1,4 +1,7 @@
-import { Flex } from '@mantine/core'
+import {
+  Flex,
+  rem,
+} from '@mantine/core'
 import {
   IconExternalLink,
   IconInfoCircle,
@@ -42,8 +45,8 @@ export function ColorizedTitleWithInfo(props: {
         style={{
           textDecoration: props.noUnderline ? '' : 'underline',
           color: 'var(--color-link)',
-          margin: props.compact ? '15px 0' : 15,
-          fontSize: props.compact ? 'var(--mantine-font-size-lg)' : props.fontSize ?? 28,
+          margin: props.compact ? `${rem(15)} 0` : rem(15),
+          fontSize: props.compact ? 'var(--showcase-analysis-heading-size, var(--mantine-font-size-lg))' : rem(props.fontSize ?? 28),
           fontWeight: 600,
         }}
         align='center'

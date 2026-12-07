@@ -60,8 +60,12 @@
 
 .compact .mainTitle,
 .compact .sectionTitle {
-  font-size: var(--mantine-font-size-lg);
+  font-size: var(--showcase-analysis-heading-size, var(--mantine-font-size-lg));
   text-align: center;
+}
+
+.compact .combatBuffsTitle {
+  font-size: var(--mantine-font-size-lg);
 }
 
 .compact .benchmarkViewport,
@@ -128,13 +132,13 @@
 }
 
 .mainTitle {
-  font-size: 28px;
+  font-size: rem(28px);
   font-weight: 600;
   margin: 0;
 }
 
 .sectionTitle {
-  font-size: 24px;
+  font-size: rem(24px);
   font-weight: 500;
   color: var(--text-secondary);
 }
@@ -148,7 +152,7 @@
 }
 
 .scoringColumnHeader {
-  font-size: 18px;
+  font-size: var(--showcase-analysis-heading-size, var(--mantine-font-size-lg));
   font-weight: 600;
   display: flex;
   justify-content: center;
@@ -166,7 +170,7 @@
 }
 
 .sectionLabel {
-  font-size: 13px;
+  font-size: rem(13px);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -175,7 +179,7 @@
 }
 
 .annotation {
-  font-size: 13px;
+  font-size: rem(13px);
   color: var(--text-secondary);
   margin: 0;
   text-align: center;
@@ -203,10 +207,10 @@
 }
 
 .columnFilledBody {
-  padding: 16px 14px;
+  padding: var(--showcase-analysis-block-padding, rem(16px)) rem(14px);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--showcase-analysis-content-gap, rem(12px));
 }
 
 

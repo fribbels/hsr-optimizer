@@ -19,6 +19,7 @@ import {
   HitDefinitionTable,
   StatSummaryTable,
 } from 'lib/characterPreview/buffsAnalysis/StatSummary'
+import styles from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay.module.css'
 import { getCharacterConfig } from 'lib/conditionals/resolver/characterConfigRegistry'
 import { BUFF_TYPE } from 'lib/optimization/buffSource'
 import { generateContext } from 'lib/optimization/context/calculateContext'
@@ -51,6 +52,7 @@ type BuffsAnalysisProps = {
   size?: BuffDisplaySize,
   context?: OptimizerContext,
   twoColumn?: boolean,
+  compact?: boolean,
 }
 
 export enum BuffDisplaySize {
@@ -65,8 +67,9 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
   size,
   context: contextProp,
   twoColumn,
+  compact = false,
 }: BuffsAnalysisProps) {
-  const { i18n } = useTranslation()
+  const { i18n } = useTranslation('charactersTab')
   const rerunResult = useMemo(
     () => perActionBuffGroupsProp ? null : rerunSim({ originalSim, simulationForm }),
     [perActionBuffGroupsProp, originalSim, simulationForm],
@@ -95,7 +98,9 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
   const options = useMemo(() => ({
     ...DEFAULT_OPTIONS,
     panelWidth: size ?? DEFAULT_OPTIONS.panelWidth,
-  }), [size])
+    compact,
+    iconSize: compact ? 32 : DEFAULT_OPTIONS.iconSize,
+  }), [size, compact])
 
   const byAction = perActionBuffGroups?.byAction
   const rotationSteps = perActionBuffGroups?.rotationSteps
@@ -155,6 +160,7 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
 
   const actionSelector = rotationSteps && (
     <ActionSelector
+      compact={compact}
       rotationSteps={rotationSteps}
       selectedAction={selectedAction}
       onActionChange={setSelectedAction}
@@ -162,15 +168,27 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
     />
   )
 
+  const filterBar = <FilterBar selectedFilter={selectedFilter} onFilterChange={toggleFilter} relevantTags={relevantTags} />
+
   return (
     <DesignContext.Provider value={options}>
       <FilterContext.Provider value={selectedFilter}>
         <FilterChangeContext.Provider value={toggleFilter}>
-          {twoColumn
+          {compact
+            ? (
+              <div className={styles.mobileBuffs}>
+                {actionSelector}
+                {filterBar}
+                {statSummary}
+                {hitAndEnemy}
+                {buffsColumn}
+              </div>
+            )
+            : twoColumn
             ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_SPACING }}>
                 {actionSelector}
-                <FilterBar selectedFilter={selectedFilter} onFilterChange={toggleFilter} relevantTags={relevantTags} />
+                {filterBar}
                 <div style={{ display: 'flex', gap: GROUP_SPACING, alignItems: 'start' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_SPACING, width: options.panelWidth }}>
                     {statSummary}
@@ -185,10 +203,10 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
             : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_SPACING, width: options.panelWidth }}>
                 {statSummary}
-                <FilterBar selectedFilter={selectedFilter} onFilterChange={toggleFilter} relevantTags={relevantTags} />
+                {filterBar}
                 {actionSelector}
                 {buffsColumn}
-                <FilterBar selectedFilter={selectedFilter} onFilterChange={toggleFilter} relevantTags={relevantTags} />
+                {filterBar}
                 {hitAndEnemy}
               </div>
             )}

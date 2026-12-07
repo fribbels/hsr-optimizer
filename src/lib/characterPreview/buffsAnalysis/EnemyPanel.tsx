@@ -8,6 +8,7 @@ import {
   ellipsisStyle,
   getRowBaseStyle,
   getSourceLabelStyle,
+  getValueStyle,
 } from 'lib/characterPreview/buffsAnalysis/designContext'
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -21,14 +22,14 @@ function formatEnemyRows(
   tCommon: TFunction<'common'>,
 ): EnemyRow[] {
   return [
-    { label: t($ => $.Level), value: `${context.enemyLevel}` },
-    { label: t($ => $.Res), value: `${(context.enemyDamageResistance * 100).toFixed(0)}%` },
-    { label: t($ => $.Efres), value: `${(context.enemyEffectResistance * 100).toFixed(0)}%` },
-    { label: t($ => $.Toughness), value: `${context.enemyMaxToughness}` },
-    { label: t($ => $.Targets), value: `${context.enemyCount}` },
-    { label: t($ => $.Weakness), value: context.enemyElementalWeak ? tCommon($ => $.Yes) : tCommon($ => $.No) },
-    { label: t($ => $.Broken), value: context.enemyWeaknessBroken ? tCommon($ => $.Yes) : tCommon($ => $.No) },
-  ];
+    { label: t(($) => $.Level), value: `${context.enemyLevel}` },
+    { label: t(($) => $.Res), value: `${(context.enemyDamageResistance * 100).toFixed(0)}%` },
+    { label: t(($) => $.Efres), value: `${(context.enemyEffectResistance * 100).toFixed(0)}%` },
+    { label: t(($) => $.Toughness), value: `${context.enemyMaxToughness}` },
+    { label: t(($) => $.Targets), value: `${context.enemyCount}` },
+    { label: t(($) => $.Weakness), value: context.enemyElementalWeak ? tCommon(($) => $.Yes) : tCommon(($) => $.No) },
+    { label: t(($) => $.Broken), value: context.enemyWeaknessBroken ? tCommon(($) => $.Yes) : tCommon(($) => $.No) },
+  ]
 }
 
 export function EnemyPanel({ avatarSrc, context }: {
@@ -44,7 +45,7 @@ export function EnemyPanel({ avatarSrc, context }: {
 
   return (
     <CardShell avatarSrc={avatarSrc}>
-      <CardHeader label={t($ => $.Header)} />
+      <CardHeader label={t(($) => $.Header)} />
       {rows.map((row, i) => (
         <div
           key={row.label}
@@ -56,15 +57,15 @@ export function EnemyPanel({ avatarSrc, context }: {
             borderBottom: i < rows.length - 1 ? `1px solid ${options.borderColor}` : undefined,
           }}
         >
-          <span style={{ minWidth: 60, fontSize: options.fontSize, textWrap: 'nowrap' }}>
+          <span style={getValueStyle(options)}>
             {row.value}
           </span>
-          <span style={ellipsisStyle(options.fontSize)}>{row.label}</span>
+          <span style={ellipsisStyle(options.fontSize, options.compact)}>{row.label}</span>
           <span style={sourceLabelStyle}>
-            {t($ => $.Enemy)}
+            {t(($) => $.Enemy)}
           </span>
         </div>
       ))}
     </CardShell>
-  );
+  )
 }

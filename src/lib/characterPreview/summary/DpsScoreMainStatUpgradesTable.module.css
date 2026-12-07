@@ -29,5 +29,41 @@
 }
 
 .arrowText {
-  font-size: 10px;
+  font-size: rem(10px);
+}
+
+.compact {
+  overflow: visible;
+}
+
+.compact :is(th, td) {
+  padding: rem(7px) rem(10px);
+}
+
+.compact thead th {
+  min-width: rem(146px);
+}
+
+.compact thead th:first-child {
+  width: rem(176px);
+  min-width: rem(176px);
+}
+
+.compact .metricHeading {
+  display: block;
+  max-width: rem(80px);
+  margin-inline: auto;
+  text-wrap: balance;
+}
+
+.compact td:not(:first-child) {
+  white-space: nowrap;
+}
+
+.table.compact :is(th, td):first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  padding-inline: rem(12px);
+  background: var(--layer-1);
+  z-index: 1;
 }

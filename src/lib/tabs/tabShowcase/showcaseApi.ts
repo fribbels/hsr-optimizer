@@ -5,8 +5,6 @@ import {
 } from 'lib/importer/characterConverter'
 import { Message } from 'lib/interactions/message'
 import { SaveState } from 'lib/state/saveState'
-import { BASE_PATH } from 'lib/tabs/navigation/constants'
-import { parseHash } from 'lib/tabs/navigation/parseHash'
 import { setHashParams } from 'lib/tabs/navigation/utils'
 import {
   type APIResponse,
@@ -37,7 +35,6 @@ export function submitForm(form: ShowcaseTabForm, options?: { skipCooldown?: boo
   } = useShowcaseTabStore.getState()
 
   const id = form.scorerId.trim()
-  const useFixture = import.meta.env.DEV && parseHash().params.get('fixture') === '1'
 
   if (id.length !== 9) {
     handleFetchFailure()
@@ -45,7 +42,7 @@ export function submitForm(form: ShowcaseTabForm, options?: { skipCooldown?: boo
     return
   }
 
-  if (!useFixture && latestRefreshDate) {
+  if (latestRefreshDate) {
     Message.warning(t(($) => $.ThrottleWarning, /* Please wait {{seconds}} seconds before retrying */ {
       seconds: Math.max(1, Math.ceil(THROTTLE_SECONDS - (new Date().getTime() - latestRefreshDate.getTime()) / 1000)),
     }))
@@ -57,7 +54,7 @@ export function submitForm(form: ShowcaseTabForm, options?: { skipCooldown?: boo
   SaveState.delayedSave()
 
   startFetch()
-  if (!useFixture && !options?.skipCooldown) {
+  if (!options?.skipCooldown) {
     setLatestRefreshDate(new Date())
     setTimeout(() => {
       setLatestRefreshDate(null)
@@ -66,11 +63,7 @@ export function submitForm(form: ShowcaseTabForm, options?: { skipCooldown?: boo
 
   setHashParams([['id', id]])
 
-  const profileUrl = useFixture
-    ? `${BASE_PATH}/plans/scratch/showcase-profile-${encodeURIComponent(id)}.json`
-    : `${API_ENDPOINT}/profile/${id}`
-
-  void fetch(profileUrl, { method: 'GET' })
+  void fetch(`${API_ENDPOINT}/profile/${id}`, { method: 'GET' })
     .then((response) => {
       if (!response.ok) throw new Error(`HTTP Error! Status: ${response.status}`)
       return response.json() as Promise<APIResponse>

@@ -8,10 +8,7 @@ import type {
   ShowcaseMetadata,
 } from 'lib/characterPreview/characterPreviewController'
 import styles from 'lib/characterPreview/summary/DpsScoreMainStatUpgradesTable.module.css'
-import {
-  useScoringPipeline,
-  useSimUpgrades,
-} from 'lib/characterPreview/useSimScoringHooks'
+import { useSimUpgrades } from 'lib/characterPreview/useSimScoringHooks'
 import {
   type MainStatParts,
   type MainStats,
@@ -26,7 +23,6 @@ import { Assets } from 'lib/rendering/assets'
 import type { SimulationScore } from 'lib/scoring/simScoringUtils'
 import { setToId } from 'lib/sets/setConfigRegistry'
 import type { SimulationStatUpgrade } from 'lib/simulations/scoringUpgrades'
-import type { SimulationRequest } from 'lib/simulations/statSimulationTypes'
 import {
   arrowColor,
   arrowDirection,
@@ -38,47 +34,26 @@ import {
 import {
   memo,
   type ReactNode,
-  useEffect,
   useMemo,
-  useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ScoringConfigType } from 'types/metadata'
 
-const nullPromise = Promise.resolve(null)
-
-type MainStatUpgradeItem = {
-  key: string,
-  stat: MainStats,
-  part: Parts,
-  setUpgradeRequest?: SimulationRequest,
-  scorePercentUpgrade: number,
-  scoreValueUpgrade: number,
-  damagePercentUpgrade: number,
-  damageValueUpgrade: number,
-}
-
-export const DpsScoreMainStatUpgradesTable = memo(function DpsScoreMainStatUpgradesTable({ meta, relics, configType }: {
+export const DpsScoreMainStatUpgradesTable = memo(function DpsScoreMainStatUpgradesTable({ meta, relics, configType, compact }: {
   meta: ShowcaseMetadata,
   relics: PreviewRelics,
   configType: ScoringConfigType,
+  compact: boolean,
 }) {
   const { t: tCommon } = useTranslation(['common', 'charactersTab'])
   const { t } = useTranslation('charactersTab', { keyPrefix: 'CharacterPreview.SubstatUpgradeComparisons' })
-  const scoringPipeline = useScoringPipeline(configType)
-  const upgradesPromise = scoringPipeline?.upgradePromise ?? nullPromise
+  const resolvedScore = useSimUpgrades(configType)
 
   const sharedCols = useMemo(() => sharedScoreUpgradeColumns(t), [t])
 
-  const initialRankMapping = useMemo(() => {
+  const orderedUpgrades = useMemo(() => {
     const simMeta = meta.characterMetadata.scoringMetadata.simulation!
-    const rankMapping: Record<MainStatParts, Partial<Record<MainStats, number>>> = {
-      [Parts.Body]: {},
-      [Parts.Feet]: {},
-      [Parts.PlanarSphere]: {},
-      [Parts.LinkRope]: {},
-    }
-    let upgradeCount = 0
+    const candidates: Array<{ part: MainStatParts, stat: MainStats }> = []
     for (const part of PartsArray) {
       if (part === Parts.Head || part === Parts.Hands) continue
       if (relics[part]?.main.stat === Stats.SPD) continue
@@ -88,89 +63,55 @@ export const DpsScoreMainStatUpgradesTable = memo(function DpsScoreMainStatUpgra
         && meta.characterEidolon >= simMeta.errRopeEidolon
         && relics[part]?.main.stat === Stats.ERR
       ) continue
-      ;(simMeta.parts[part] ?? []).forEach((mainstat) => {
-        if (mainstat === relics[part]?.main.stat) return
-        if (mainstat === Stats.SPD) return
-        rankMapping[part][mainstat] = upgradeCount++
-      })
+      for (const stat of simMeta.parts[part] ?? []) {
+        if (stat === relics[part]?.main.stat || stat === Stats.SPD) continue
+        candidates.push({ part, stat })
+      }
     }
-    return rankMapping
-  }, [meta, relics])
 
-  const [sortedRankMapping, setSortedRankMapping] = useState(initialRankMapping)
-  const [resolvedScore, setResolvedScore] = useState<SimulationScore | null>(null)
-
-  // need to resync when changing character
-  useEffect(() => {
-    setSortedRankMapping(initialRankMapping)
-    setResolvedScore(null)
-  }, [initialRankMapping])
-
-  useEffect(() => {
-    let cancelled = false
-    upgradesPromise.then((score) => {
-      if (cancelled) return
-      setResolvedScore(score)
-      if (score === null) return
-      setSortedRankMapping(score.mainUpgrades.reduce((acc, cur, idx) => {
-        if (cur.stat && cur.part) acc[cur.part][cur.stat as MainStats] = idx
-        return acc
-      }, {
-        [Parts.Body]: {},
-        [Parts.Feet]: {},
-        [Parts.PlanarSphere]: {},
-        [Parts.LinkRope]: {},
-      } as Record<MainStatParts, Partial<Record<MainStats, number>>>))
+    const upgrades = resolvedScore?.mainUpgrades ?? []
+    const ranks = new Map(upgrades.map((upgrade, rank) => [`${upgrade.part}-${upgrade.stat}`, rank]))
+    return candidates.sort((a, b) => {
+      const aRank = ranks.get(`${a.part}-${a.stat}`) ?? upgrades.length
+      const bRank = ranks.get(`${b.part}-${b.stat}`) ?? upgrades.length
+      return aRank - bRank
     })
-    return () => {
-      cancelled = true
-    }
-  }, [upgradesPromise])
-
-  const iterator: Array<[MainStatParts, MainStats]> = (Object.keys(initialRankMapping) as MainStatParts[])
-    .flatMap((part) => {
-      return (Object.keys(initialRankMapping[part]) as MainStats[]).map((mainstat) => {
-        return [part, mainstat] as [MainStatParts, MainStats]
-      })
-    })
+  }, [meta, relics, resolvedScore])
 
   return (
     <Table
-      className={styles.table}
+      className={`${styles.table} ${compact ? styles.compact : ''}`}
     >
       <Table.Thead>
         <Table.Tr>
-          <Table.Th className={styles.headerCell}>{t($ => $.MainStatUpgrade)}</Table.Th>
-          {sharedCols.map((col) => <Table.Th key={col.key} className={styles.centeredCell}>{col.title}</Table.Th>)}
+          <Table.Th className={styles.headerCell}>{t(($) => $.MainStatUpgrade)}</Table.Th>
+          {sharedCols.map((col) => (
+            <Table.Th key={col.key} className={styles.centeredCell}>
+              <span className={styles.metricHeading}>{col.title}</span>
+            </Table.Th>
+          ))}
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
         <SetUpgradeRow sharedCols={sharedCols} configType={configType} />
-        {iterator.map(([part, stat]) => {
+        {orderedUpgrades.map(({ part, stat }) => {
           return (
-            <Table.Tr
-              key={part + stat}
-              style={{
-                position: 'relative',
-                top: calculateOffset(initialRankMapping, stat, part, sortedRankMapping),
-                transition: 'top ease-in-out 0.5s',
-              }}
-            >
+            <Table.Tr key={part + stat}>
               <Table.Td className={styles.centeredCell}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                   <img src={Assets.getPart(part)} className={styles.partIcon} style={{ width: iconSize, height: iconSize }} />
                   <span>➔</span>
                   <img src={Assets.getStatIcon(stat)} style={{ width: iconSize, height: iconSize }} />
-                  <span>{`${tCommon($ => $.ShortReadableStats[stat])}`}</span>
+                  <span>{`${tCommon(($) => $.ShortReadableStats[stat])}`}</span>
                 </div>
               </Table.Td>
               <SuspendedValues sharedCols={sharedCols} part={part} stat={stat} resolvedScore={resolvedScore} />
             </Table.Tr>
-          );
+          )
         })}
       </Table.Tbody>
     </Table>
-  );
+  )
 })
 
 const SuspendedValues = memo(function({ sharedCols, part, stat, resolvedScore }: {
@@ -180,13 +121,11 @@ const SuspendedValues = memo(function({ sharedCols, part, stat, resolvedScore }:
   resolvedScore: SimulationScore | null,
 }) {
   const upgrade = resolvedScore?.mainUpgrades.find((u) => u.part === part && u.stat === stat)
-  const data = upgrade
-    ? { key: stat + part, stat, part, ...sharedSimResultComparator(resolvedScore!, upgrade) } as MainStatUpgradeItem
-    : null
+  const data = resolvedScore && upgrade ? sharedSimResultComparator(resolvedScore, upgrade) : null
 
   return sharedCols.map((col) => (
     <Table.Td key={col.key} className={styles.centeredCell}>
-      {data && col.render(data[col.dataIndex as keyof MainStatUpgradeItem] as number, stat)}
+      {data && col.render(data, stat)}
     </Table.Td>
   ))
 })
@@ -199,11 +138,7 @@ const SetUpgradeRow = memo(function({ sharedCols, configType }: { sharedCols: Sh
   if (!result || !setUpgrade) return null
   if ((setUpgrade.percent ?? 0) - result.percent <= 0.001) return null
 
-  const upgrade = {
-    key: 'setUpgrade',
-    request: setUpgrade.simulation.request,
-    ...sharedSimResultComparator(result, setUpgrade),
-  } as unknown as MainStatUpgradeItem
+  const upgrade = sharedSimResultComparator(result, setUpgrade)
 
   const { simRelicSet1, simRelicSet2, simOrnamentSet } = setUpgrade.simulation.request
 
@@ -225,7 +160,7 @@ const SetUpgradeRow = memo(function({ sharedCols, configType }: { sharedCols: Sh
       </Table.Td>
       {sharedCols.map((col) => (
         <Table.Td key={col.key} className={styles.centeredCell}>
-          {col.render(upgrade[col.dataIndex as keyof MainStatUpgradeItem] as number)}
+          {col.render(upgrade)}
         </Table.Td>
       ))}
     </Table.Tr>
@@ -236,23 +171,23 @@ function RelicDoubleImageWithTooltip({ name, width, height }: { name: Sets, heig
   const id = setToId[name]
   const { t } = useTranslation('gameData', { keyPrefix: 'RelicSets' })
   return (
-    <Tooltip label={t($ => $[id].Name)}>
+    <Tooltip label={t(($) => $[id].Name)}>
       <div style={{ display: 'flex', gap: 3 }}>
         <img src={Assets.getSetImage(name)} style={{ width, height }} />
         <img src={Assets.getSetImage(name)} style={{ width, height }} />
       </div>
     </Tooltip>
-  );
+  )
 }
 
 function RelicImageWithTooltip({ name, width, height }: { name: Sets, height: number, width: number }) {
   const id = setToId[name]
   const { t } = useTranslation('gameData', { keyPrefix: 'RelicSets' })
   return (
-    <Tooltip label={t($ => $[id].Name)}>
+    <Tooltip label={t(($) => $[id].Name)}>
       <img src={Assets.getSetImage(name)} style={{ width, height }} />
     </Tooltip>
-  );
+  )
 }
 
 export function sharedSimResultComparator(simScore: SimulationScore, upgrade: SimulationStatUpgrade) {
@@ -271,39 +206,32 @@ export function sharedSimResultComparator(simScore: SimulationScore, upgrade: Si
   }
 }
 
-export type DataIndex = 'scorePercentUpgrade' | 'damagePercentUpgrade' | 'scoreValueUpgrade' | 'damageValueUpgrade'
 export type SharedScoreColumn = {
-  key: DataIndex,
+  key: string,
   title: string,
-  dataIndex: DataIndex,
   type: 'scoreUpgrade' | 'damageUpgrade',
-  render: (value: number | null, stat?: StatsValues) => ReactNode,
+  render: (values: ReturnType<typeof sharedSimResultComparator>, stat?: StatsValues) => ReactNode,
 }
 
 export function sharedScoreUpgradeColumns(t: TFunction<'charactersTab', 'CharacterPreview.SubstatUpgradeComparisons'>): SharedScoreColumn[] {
   return [
     {
       key: 'damagePercentUpgrade',
-      title: t($ => $.ComboDmgPercentUpgrade), // Combo DMG Δ %
-      dataIndex: 'damagePercentUpgrade',
+      title: t(($) => $.ComboDmgPercentUpgrade), // Combo DMG Δ %
       type: 'damageUpgrade',
-      render: (n: number | null) =>
-        n === null
-          ? <>-</>
-          : (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
-              <Arrow up={n >= 0} />
-              {` ${localeNumber_00(n)}%`}
-            </div>
-          ),
+      render: ({ damagePercentUpgrade: n }) => (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
+          <Arrow up={n >= 0} />
+          {` ${localeNumber_00(n)}%`}
+        </div>
+      ),
     },
     {
       key: 'scorePercentUpgrade',
-      title: t($ => $.DpsScorePercentUpgrade), // DPS Score Δ %
-      dataIndex: 'scorePercentUpgrade',
+      title: t(($) => $.DpsScorePercentUpgrade), // DPS Score Δ %
       type: 'scoreUpgrade',
-      render: (n: number | null, stat?: StatsValues) =>
-        n === null || isStatWithoutScoreUpgrade(stat)
+      render: ({ scorePercentUpgrade: n }, stat) =>
+        isStatWithoutScoreUpgrade(stat)
           ? <>-</>
           : (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
@@ -314,40 +242,17 @@ export function sharedScoreUpgradeColumns(t: TFunction<'charactersTab', 'Charact
     },
     {
       key: 'damageValueUpgrade',
-      title: t($ => $.ComboDmgUpgrade), // Combo DMG Δ
-      dataIndex: 'damageValueUpgrade',
+      title: t(($) => $.ComboDmgUpgrade), // Combo DMG Δ
       type: 'damageUpgrade',
-      render: (n: number | null) =>
-        n === null
-          ? <>-</>
-          : (
-            <>
-              {localeNumber_0(n)}
-            </>
-          ),
+      render: ({ damageValueUpgrade: n }) => localeNumber_0(n),
     },
     {
       key: 'scoreValueUpgrade',
-      title: t($ => $.UpgradedDpsScore), // Upgraded DPS Score
-      dataIndex: 'scoreValueUpgrade',
+      title: t(($) => $.UpgradedDpsScore), // Upgraded DPS Score
       type: 'scoreUpgrade',
-      render: (n: number | null, stat?: StatsValues) =>
-        n === null || isStatWithoutScoreUpgrade(stat)
-          ? <>-</>
-          : (
-            <>
-              {`${localeNumber_0(Math.max(0, n))}%`}
-            </>
-          ),
+      render: ({ scoreValueUpgrade: n }, stat) => isStatWithoutScoreUpgrade(stat) ? '-' : `${localeNumber_0(Math.max(0, n))}%`,
     },
-  ];
-}
-
-export const tableStyle = {
-  width: '100%',
-  boxShadow: 'var(--shadow-card)',
-  borderRadius: 6,
-  overflow: 'hidden',
+  ]
 }
 
 function Arrow({ up }: { up: boolean }) {
@@ -360,13 +265,4 @@ function Arrow({ up }: { up: boolean }) {
 
 export function isStatWithoutScoreUpgrade(stat?: StatsValues) {
   return stat === Stats.SPD
-}
-
-export function calculateOffset(
-  initialRanks: Record<MainStatParts, Partial<Record<MainStats, number>>>,
-  stat: MainStats,
-  part: MainStatParts,
-  actualRanks: Record<MainStatParts, Partial<Record<MainStats, number>>>,
-) {
-  return (actualRanks[part][stat]! - initialRanks[part][stat]!) * 37
 }

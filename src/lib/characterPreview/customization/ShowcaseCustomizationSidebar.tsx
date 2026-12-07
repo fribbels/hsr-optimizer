@@ -131,7 +131,7 @@ export const ShowcaseCustomizationSidebar = memo(function ShowcaseCustomizationS
       >
         <ScoringPanel characterId={characterId} scoringType={scoringType} source={source} />
       </ShowcaseSection>
-      <ShowcaseSection section='Customization' defaultOpen={!compact}>
+      <ShowcaseSection section='Customization'>
         <CustomizationPanel
           id={id}
           characterId={characterId}

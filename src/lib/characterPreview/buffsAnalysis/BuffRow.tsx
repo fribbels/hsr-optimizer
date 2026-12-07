@@ -14,7 +14,9 @@ import {
   ellipsisStyle,
   FilterChangeContext,
   FilterContext,
+  getRowBaseStyle,
   getSourceLabelStyle,
+  getValueStyle,
 } from 'lib/characterPreview/buffsAnalysis/designContext'
 import { buffMatchesFilter } from 'lib/characterPreview/buffsAnalysis/FilterBar'
 import type { Buff } from 'lib/optimization/basicStatsArray'
@@ -82,17 +84,15 @@ export function BuffRow({ buff, isLast }: { buff: Buff, isLast: boolean }) {
         display: 'flex',
         alignItems: 'center',
         gap: 6,
-        padding: `0 ${options.rowPaddingX}px`,
-        height: options.rowHeight,
-        lineHeight: `${options.rowHeight}px`,
+        ...getRowBaseStyle(options),
         borderBottom: borderBottomStyle,
         background: rowBackground,
         opacity: dimmed ? 0.15 : 1,
       }}
     >
-      <span style={{ minWidth: 60, textWrap: 'nowrap', fontSize: options.fontSize }}>{value}</span>
+      <span style={getValueStyle(options)}>{value}</span>
 
-      <span style={{ minWidth: 150, ...ellipsisStyle(options.fontSize) }}>
+      <span style={{ minWidth: options.compact ? 0 : 150, ...ellipsisStyle(options.fontSize, options.compact) }}>
         {statLabel}
       </span>
 
@@ -102,7 +102,7 @@ export function BuffRow({ buff, isLast }: { buff: Buff, isLast: boolean }) {
         style={{
           ...getSourceLabelStyle(options),
           textAlign: 'end',
-          ...ellipsisStyle(options.fontSize),
+          ...ellipsisStyle(options.fontSize, options.compact),
         }}
       >
         {sourceLabel}
@@ -112,13 +112,15 @@ export function BuffRow({ buff, isLast }: { buff: Buff, isLast: boolean }) {
 }
 
 function DamageTagPills({ damageTags }: { damageTags?: number }) {
+  const { compact } = useContext(DesignContext)
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'ExpandedDataPanel.DamageTags' })
   const onFilterChange = useContext(FilterChangeContext)
   const selectedFilter = useContext(FilterContext)
 
+  const layoutStyle = { display: 'flex', gap: 2, flexWrap: 'wrap', flexShrink: compact ? 1 : 0 } as const
   if (damageTags == null) {
     return (
-      <div style={{ display: 'flex', gap: 2, flexWrap: 'wrap', flexShrink: 0 }}>
+      <div style={layoutStyle}>
         {renderPill('ALL', ABILITY_COLORS.ALL, t(($) => $.ALL), { onClick: () => onFilterChange?.(null) })}
       </div>
     )
@@ -141,5 +143,5 @@ function DamageTagPills({ damageTags }: { damageTags?: number }) {
   }
 
   if (pills.length === 0) return null
-  return <div style={{ display: 'flex', gap: 2, flexWrap: 'wrap', flexShrink: 0 }}>{pills}</div>
+  return <div style={layoutStyle}>{pills}</div>
 }

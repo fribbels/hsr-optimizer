@@ -1,0 +1,7 @@
+.mobileBuffs {
+  display: flex;
+  flex-direction: column;
+  gap: rem(10px);
+  min-width: 0;
+  width: 100%;
+}

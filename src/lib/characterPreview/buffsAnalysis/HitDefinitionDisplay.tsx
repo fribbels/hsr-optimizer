@@ -1,3 +1,4 @@
+import { rem } from '@mantine/core'
 import i18next, { type TFunction } from 'i18next'
 import { DAMAGE_TAG_ENTRIES } from 'lib/characterPreview/buffsAnalysis/abilityColors'
 import { CardHeader } from 'lib/characterPreview/buffsAnalysis/BuffGroup'
@@ -12,6 +13,7 @@ import {
   FilterContext,
   getRowBaseStyle,
   getSourceLabelStyle,
+  getValueStyle,
   TEXT_DIM,
 } from 'lib/characterPreview/buffsAnalysis/designContext'
 import {
@@ -138,7 +140,7 @@ function HitSubHeader({ label }: { label: string }) {
     <span
       style={{
         ...rowBase,
-        fontSize: options.fontSize - 1,
+        fontSize: rem(options.fontSize - 1),
         color: TEXT_DIM,
         letterSpacing: 0.5,
         borderBottom: `1px solid ${options.borderColor}`,
@@ -194,15 +196,15 @@ function HitRow({ hit, isLastHit, abilityKind }: { hit: Hit, isLastHit: boolean,
               borderBottom: isLastRow ? undefined : `1px solid ${options.borderColor}`,
             }}
           >
-            <span style={{ minWidth: 60, fontSize: options.fontSize, textWrap: 'nowrap', flexShrink: 0 }}>
+            <span style={{ ...getValueStyle(options), flexShrink: 0 }}>
               {row.value}
             </span>
 
-            <span style={{ minWidth: 150, flexShrink: 0, ...ellipsisStyle(options.fontSize) }}>
+            <span style={{ minWidth: options.compact ? 0 : 150, flexShrink: options.compact ? 1 : 0, ...ellipsisStyle(options.fontSize, options.compact) }}>
               {row.label}
             </span>
 
-            <div style={{ display: 'flex', gap: 2, flexShrink: 0 }}>
+            <div style={{ display: 'flex', gap: 2, flexWrap: options.compact ? 'wrap' : undefined, flexShrink: options.compact ? 1 : 0 }}>
               {tagPills}
             </div>
 

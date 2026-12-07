@@ -75,7 +75,7 @@ export const ShowcaseBuildAnalysis = memo(function ShowcaseBuildAnalysis({
 
   return (
     <div
-      className={compact ? sectionStyles.section : undefined}
+      className={compact ? `${sectionStyles.section} ${styles.compact}` : undefined}
       style={{ display: 'flex', flexDirection: 'column', minHeight: compact ? undefined : 1000 }}
     >
       {compact && <h2 className={sectionStyles.heading}>{tShowcase(($) => $.MobileCard.Analysis)}</h2>}

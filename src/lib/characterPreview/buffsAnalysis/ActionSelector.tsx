@@ -23,11 +23,12 @@ type ActionItem = {
   index: number,
 }
 
-export function ActionSelector({ rotationSteps, selectedAction, onActionChange, id }: {
+export function ActionSelector({ rotationSteps, selectedAction, onActionChange, id, compact }: {
   rotationSteps: RotationStepEntry[],
   selectedAction: number | null,
   onActionChange: (action: number | null) => void,
   id?: CharacterId,
+  compact?: boolean,
 }) {
   const { t } = useTranslation('optimizerTab')
   const { t: tGameData } = useTranslation('gameData')
@@ -58,16 +59,22 @@ export function ActionSelector({ rotationSteps, selectedAction, onActionChange, 
   const items = [defaultItem, ...stepItems]
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }} className={classes.selectorBar}>
+    <div
+      style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}
+      className={classes.selectorBar}
+      data-compact={compact || undefined}
+    >
       {items.map((item) => (
-        <span
+        <button
           key={item.index}
+          type='button'
+          aria-pressed={item.isActive}
           onClick={item.onClick}
           className={`${classes.actionItem} ${item.isActive ? classes.actionItemActive : ''}`}
           style={{ color: item.isActive ? TEXT_PRIMARY : TEXT_DIM }}
         >
           {item.label}
-        </span>
+        </button>
       ))}
     </div>
   )

@@ -61,7 +61,6 @@ export function handleResultSortSelectChange(val: SortOptionKey | null) {
 export function CharacterSelectorDisplay() {
   const { t } = useTranslation('optimizerTab')
   const { t: tCommon } = useTranslation('common')
-  const { t: tGameData } = useTranslation('gameData')
   const optimizerTabFocusCharacter = useOptimizerDisplayStore((s) => s.focusCharacterId)
 
   const optimizerTabFocusCharacterSelectModalOpen = useOptimizerDisplayStore((s) => s.characterSelectModalOpen)
@@ -195,7 +194,7 @@ export function CharacterSelectorDisplay() {
     })
 
     return { groups, optimizationKeys: new Set(optimizationOptions.map((o) => o.value)) }
-  }, [t, tGameData, optimizerTabFocusCharacter, characterEidolon, characterEx])
+  }, [t, tCommon, optimizerTabFocusCharacter, characterEidolon, characterEx])
 
   const { groups: resultSortGroups, optimizationKeys } = resultSortOptions
 

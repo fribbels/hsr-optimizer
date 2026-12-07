@@ -61,6 +61,7 @@ function createCache() {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   for (const cache of caches) cache.close()
   caches.length = 0
 })
@@ -103,8 +104,8 @@ describe('leaderboard reference scoring integration', () => {
     expect(changedHit!.benchmarkSimScore).toBe(fresh!.benchmarkSimScore)
     expect(changedHit!.maximumSimScore).toBe(fresh!.maximumSimScore)
 
-    const independentlyScored = await scoreLeaderboardBuild({ ...changed, searchRunner })
-    expect(searchRunner).toHaveBeenCalled()
+    vi.stubGlobal('SEQUENTIAL_BENCHMARKS', true)
+    const independentlyScored = await scoreLeaderboardBuild(changed)
     expect(changedHit).toEqual(independentlyScored)
 
     // Full results require materialized search winners, so scalar hits must not

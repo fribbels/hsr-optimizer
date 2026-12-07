@@ -10,6 +10,7 @@ export function createLeaderboardSearchRunner(input: {
   dispatch: ComputeOptimalSimulationSearchRunner,
 }): ComputeOptimalSimulationSearchRunner {
   const { metrics, dispatch } = input
+  // Benchmark and perfection must leave the shared source context unchanged.
   const serializedContexts = new WeakMap<OptimizerContext, string>()
 
   const searchRunner: ComputeOptimalSimulationSearchRunner = async (workerInput, context) => {

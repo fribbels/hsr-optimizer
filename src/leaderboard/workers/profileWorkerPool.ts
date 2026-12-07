@@ -41,13 +41,12 @@ type ScoreProfileResult = {
 type QueuedProfileTask = {
   id: number,
   profile: LeaderboardScoringProfile,
-  profileIndex: number,
   versions: LeaderboardVersionFile,
   globalVersion: number,
   attempts: number,
   enqueuedAt: number,
   dispatchedAt: number,
-  resolve: (value: ScoreProfileResult & { profileIndex: number }) => void,
+  resolve: (value: ScoreProfileResult) => void,
   reject: (error: Error) => void,
 }
 
@@ -98,16 +97,13 @@ export class LeaderboardScoreWorkerPool {
   }> {
     const { profiles, versions, globalVersion, label } = input
 
-    const results = await Promise.all(profiles.map((profile, profileIndex) =>
+    const results = await Promise.all(profiles.map((profile) =>
       this.runProfile({
         profile,
-        profileIndex,
         versions,
         globalVersion,
       })
     ))
-
-    results.sort((a, b) => a.profileIndex - b.profileIndex)
 
     const entries = results.flatMap((result) => result.entries)
     const failures = results.flatMap((result) => result.failures)
@@ -150,10 +146,9 @@ export class LeaderboardScoreWorkerPool {
 
   private runProfile(input: {
     profile: LeaderboardScoringProfile,
-    profileIndex: number,
     versions: LeaderboardVersionFile,
     globalVersion: number,
-  }): Promise<ScoreProfileResult & { profileIndex: number }> {
+  }): Promise<ScoreProfileResult> {
     if (this.terminated) {
       return Promise.reject(new Error('Leaderboard score worker pool already terminated'))
     }
@@ -164,7 +159,6 @@ export class LeaderboardScoreWorkerPool {
       this.queue.push({
         id: this.taskId++,
         profile: input.profile,
-        profileIndex: input.profileIndex,
         versions: input.versions,
         globalVersion: input.globalVersion,
         attempts: 0,
@@ -229,7 +223,6 @@ export class LeaderboardScoreWorkerPool {
     } else {
       this.completedProfiles++
       task.resolve({
-        profileIndex: task.profileIndex,
         entries: response.entries,
         failures: response.failures,
         scored: response.scored,

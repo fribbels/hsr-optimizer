@@ -344,23 +344,23 @@ function generateTeamGrid(characters: DBMetadataCharacter[]) {
 function SimulationComboDashboard() {
   const characters = Object.values(getGameMetadata().characters)
   const { t } = useTranslation('optimizerTab')
-  const { t: tGameData } = useTranslation('gameData')
+  const { t: tCommon } = useTranslation('common')
   return (
     <Flex direction='column' gap={40}>
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Destruction), t, tGameData)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Hunt), t, tGameData)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Erudition), t, tGameData)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Nihility), t, tGameData)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Remembrance), t, tGameData)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Preservation), t, tGameData)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Harmony), t, tGameData)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Elation), t, tGameData)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Abundance), t, tGameData)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Destruction), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Hunt), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Erudition), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Nihility), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Remembrance), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Preservation), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Harmony), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Elation), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Abundance), t, tCommon)} />
     </Flex>
   )
 }
 
-function generateComboGrid(characters: DBMetadataCharacter[], t: TFunction<'optimizerTab'>, tGameData: TFunction<'gameData'>) {
+function generateComboGrid(characters: DBMetadataCharacter[], t: TFunction<'optimizerTab'>, tCommon: TFunction<'common'>) {
   const comboByCharacter: ReactElement[][] = [[
     <Icon key={0} src={Assets.getPath(characters[0].path)} />,
     <Fragment key={1} />,
@@ -370,7 +370,7 @@ function generateComboGrid(characters: DBMetadataCharacter[], t: TFunction<'opti
     const combo = character.scoringMetadata.simulation?.comboTurnAbilities?.filter((x) => typeof x === 'string')
     if (!combo) continue
 
-    const uniqueAbilityName = getUniqueAbilityName(tGameData, character.id)
+    const uniqueAbilityName = getUniqueAbilityName(tCommon, character.id)
     const text = combo
       .filter((x) => x != NULL_TURN_ABILITY_NAME)
       .map((action) => toI18NVisual(toTurnAbility(action), t, uniqueAbilityName))
@@ -569,8 +569,8 @@ function CharacterColorGridDashboard() {
   const debugVisualConfig = useDebugVisualConfigStore()
 
   // No-op callbacks since we don't need modal functionality in the grid view
-  const setOriginalCharacterModalOpen = useCallback(() => {}, [])
-  const setOriginalCharacterModalInitialCharacter = useCallback(() => {}, [])
+  const setOriginalCharacterModalOpen = useCallback(() => { }, [])
+  const setOriginalCharacterModalInitialCharacter = useCallback(() => { }, [])
 
   if (characters.length === 0) {
     return <div style={{ padding: 20 }}>No characters imported. Import characters to see the color grid.</div>

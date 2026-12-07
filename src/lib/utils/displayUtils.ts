@@ -24,9 +24,9 @@ export function arrowDirection(increase: boolean) {
 
 // ---- Turn ability i18n display ----
 
-export function getUniqueAbilityName(t: TFunction<'gameData'>, characterId?: CharacterId): string | undefined {
+export function getUniqueAbilityName(t: TFunction<'common'>, characterId?: CharacterId): string | undefined {
   if (characterId == null) return undefined
-  const key = characterId as keyof Resources['gameData']['UniqueAbilityNames']
+  const key = characterId as keyof Resources['common']['UniqueAbilityNames']
   return t(($) => $.UniqueAbilityNames[key], { defaultValue: '' }) || undefined
 }
 

@@ -134,7 +134,6 @@ function resetClicked() {
 function ComboBasicDefinition() {
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'ComboFilter' })
   const { t: tCommon } = useTranslation('common')
-  const { t: tGameData } = useTranslation('gameData')
   const {
     comboType,
     characterId,
@@ -154,7 +153,7 @@ function ComboBasicDefinition() {
   const {
     comboTurnAbilities: defaultComboTurnAbilities,
   } = getDefaultComboTurnAbilities(characterId!, characterEidolon)
-  const uniqueAbilityName = getUniqueAbilityName(tGameData, characterId)
+  const uniqueAbilityName = getUniqueAbilityName(tCommon, characterId)
 
   const disabled = comboType === ComboType.SIMPLE
 

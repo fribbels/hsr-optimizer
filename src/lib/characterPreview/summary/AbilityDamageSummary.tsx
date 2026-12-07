@@ -51,13 +51,13 @@ export const AbilityDamageSummary = memo(function AbilityDamageSummary({
   id,
 }: SynchronousAbilityDamageSummaryProps) {
   const { t } = useTranslation('optimizerTab')
-  const { t: tGameData } = useTranslation('gameData')
+  const { t: tCommon } = useTranslation('common')
   const thousands = SCORING_CONFIG_REGISTRY[configType].thousands
 
   const displayableSteps = rotationDamage.filter((step) => step.actionType !== AbilityKind.NULL)
   if (displayableSteps.length === 0) return null
 
-  const uniqueAbilityName = getUniqueAbilityName(tGameData, id)
+  const uniqueAbilityName = getUniqueAbilityName(tCommon, id)
   const entries: [string, string][] = displayableSteps.map((step, idx) => [
     `${idx + 1}. ${toI18NVisual(toTurnAbility(step.actionName), t, uniqueAbilityName)}`,
     step.damage ? formatSimScore(step.damage, step.buffStat, 1, thousands) : '',

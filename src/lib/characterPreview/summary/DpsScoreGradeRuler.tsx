@@ -191,7 +191,7 @@ export const DpsScoreGradeRuler = memo(function DpsScoreGradeRuler({ configType,
   return (
     <div
       className={styles.ruler}
-      style={{ ...gradientVars, width: compact ? '100%' : RULER_WIDTH, height: compact ? BOTTOM_Y + HIGH : CHART_HEIGHT }}
+      style={{ ...gradientVars, width: compact ? '100%' : RULER_WIDTH, height: compact ? CHART_HEIGHT - LIFT : CHART_HEIGHT }}
     >
       <div className={styles.chartArea} style={{ left: chartMargin, right: chartMargin }}>
         <BackgroundGradient transition={transition} />
@@ -213,7 +213,6 @@ export const DpsScoreGradeRuler = memo(function DpsScoreGradeRuler({ configType,
 
         <BenchmarkTick
           percent={benchPercent}
-          bottomLabel={compact ? '100%' : undefined}
           dmgLabel={dmgLabel}
           value={benchmark}
           numberOffset={numberOffset}
@@ -222,13 +221,6 @@ export const DpsScoreGradeRuler = memo(function DpsScoreGradeRuler({ configType,
           buffStat={buffStat}
           thousands={thousands}
         />
-
-        {compact && (
-          <div className={styles.tick} style={{ left: calculateScaledPosition(150, minimum, benchmark, maximum), transition }}>
-            <div className={styles.tickLine} style={{ top: MARGIN_TOP, height: BAR_HEIGHT }} />
-            <span className={styles.bottomLabel} style={{ top: BOTTOM_Y + LOW }}>150%</span>
-          </div>
-        )}
 
         <MaximumTick
           percent={maxPercent}
@@ -241,7 +233,7 @@ export const DpsScoreGradeRuler = memo(function DpsScoreGradeRuler({ configType,
           thousands={thousands}
         />
 
-        {!compact && <GradeTicks minimum={minimum} benchmark={benchmark} maximum={maximum} transition={transition} />}
+        <GradeTicks minimum={minimum} benchmark={benchmark} maximum={maximum} transition={transition} compact={compact} />
       </div>
     </div>
   )
@@ -321,17 +313,19 @@ const MaximumTick = memo(function(props: ReferenceTickProps) {
   return <ReferenceTick {...props} bottomLabel='200%' />
 })
 
-const GradeTicks = memo(function({ minimum, benchmark, maximum, transition }: {
+const GradeTicks = memo(function({ minimum, benchmark, maximum, transition, compact }: {
   minimum: number,
   benchmark: number,
   maximum: number,
   transition: string | undefined,
+  compact: boolean,
 }) {
   return (
     <>
       {sortedGrades.map(([grade, gradeScore]) => {
         const scaledValue = calculateScaledPosition(gradeScore, minimum, benchmark, maximum)
         const base = liftedGrades[grade] ? LIFT : 0
+        const showLabel = !compact || gradeScore === SimScoreGrades.SS || gradeScore === SimScoreGrades.AEON
         return (
           <div
             key={grade}
@@ -339,8 +333,12 @@ const GradeTicks = memo(function({ minimum, benchmark, maximum, transition }: {
             style={{ left: scaledValue, transition }}
           >
             <div className={styles.tickLine} style={{ top: MARGIN_TOP, height: BAR_HEIGHT }} />
-            <span className={styles.bottomLabel} style={{ top: BOTTOM_Y + base + LOW }}>{grade}</span>
-            <span className={styles.bottomLabel} style={{ top: BOTTOM_Y + base + HIGH, fontSize: rem(11) }}>{gradeScore}%</span>
+            {showLabel && (
+              <>
+                <span className={styles.bottomLabel} style={{ top: BOTTOM_Y + base + LOW }}>{grade}</span>
+                <span className={styles.bottomLabel} style={{ top: BOTTOM_Y + base + HIGH, fontSize: rem(11) }}>{gradeScore}%</span>
+              </>
+            )}
           </div>
         )
       })}

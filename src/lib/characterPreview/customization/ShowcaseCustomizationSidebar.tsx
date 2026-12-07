@@ -116,7 +116,6 @@ export const ShowcaseCustomizationSidebar = memo(function ShowcaseCustomizationS
       {!compact && <ShowcaseCardActions id={id} onEditCharacter={onEditCharacter} onEditPortrait={onEditPortrait} />}
       <ShowcaseSection
         section='Stats'
-        defaultOpen
         helpLink={
           <a
             href='https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/score-customization.md'

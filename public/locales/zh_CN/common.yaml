@@ -200,3 +200,5 @@ ShortDMGTypes:
   Break: 击破伤害
   CV: 暴击值
 CurrentVersion: '当前版本: ({{Version}})'
+UniqueAbilityNames:
+  1403: 神启

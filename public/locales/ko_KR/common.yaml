@@ -189,3 +189,5 @@ ShortDMGTypes:
   Break: 격파 피해량
   CV: 치명타 계수
 CurrentVersion: '적용 버전 : ({{Version}}'
+UniqueAbilityNames:
+  1403: '[신의 계시] 상태'

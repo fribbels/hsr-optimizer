@@ -189,3 +189,5 @@ ShortDMGTypes:
   Break: Daño Ruptura
   CV: VC
 CurrentVersion: 'Versión actual: ({{Version}})'
+UniqueAbilityNames:
+  1403: Numinosidad

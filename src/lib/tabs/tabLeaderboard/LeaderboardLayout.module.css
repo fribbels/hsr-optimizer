@@ -42,7 +42,8 @@
   align-self: flex-start;
   z-index: 2;
   width: 460px;
-  height: calc(100dvh - 78px);
+  /* The app header scrolls away, so once pinned the sidebar fills the viewport with a 16px gap above and below. */
+  height: calc(100dvh - 32px);
   max-height: 1171px;
   flex-shrink: 0;
   overflow: hidden;

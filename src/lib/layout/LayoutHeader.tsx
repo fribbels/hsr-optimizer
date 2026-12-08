@@ -12,11 +12,11 @@ import { SavedSessionKeys } from 'lib/constants/constantsSession'
 import { DISCORD_INVITE_URL } from 'lib/constants/constantsUi'
 import {
   OpenCloseIDs,
-  setOpen,
   useOpenClose,
 } from 'lib/hooks/useOpenClose'
 import { LanguageSelector } from 'lib/i18n/LanguageSelector'
 import classes from 'lib/layout/layout.module.css'
+import { primaryMenuItems } from 'lib/layout/navigationItems'
 import { Assets } from 'lib/rendering/assets'
 import { SaveState } from 'lib/state/saveState'
 import { useGlobalStore } from 'lib/stores/app/appStore'
@@ -85,6 +85,7 @@ export function LayoutHeader() {
 
 function MobileNavigation() {
   const { t } = useTranslation('sidebar')
+  const { home, showcase, leaderboards, settings } = primaryMenuItems(t)
 
   return (
     <div className={classes.mobileMenu}>
@@ -95,10 +96,7 @@ function MobileNavigation() {
           </ActionIcon>
         </Menu.Target>
         <Menu.Dropdown>
-          <Menu.Item onClick={() => navigateTo(AppPages.HOME)}>{t(($) => $.Links.Home)}</Menu.Item>
-          <Menu.Item onClick={() => navigateTo(AppPages.SHOWCASE)}>{t(($) => $.Tools.Showcase)}</Menu.Item>
-          <Menu.Item onClick={() => navigateTo(AppPages.LEADERBOARD)}>{t(($) => $.Tools.Leaderboards)}</Menu.Item>
-          <Menu.Item onClick={() => setOpen(OpenCloseIDs.SETTINGS_DRAWER)}>{t(($) => $.Optimization.Settings)}</Menu.Item>
+          {[home, showcase, leaderboards, settings].map((item) => <Menu.Item key={item.key} onClick={item.onClick}>{item.label}</Menu.Item>)}
         </Menu.Dropdown>
       </Menu>
     </div>

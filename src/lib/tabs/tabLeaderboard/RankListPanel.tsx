@@ -113,18 +113,13 @@ export function RankListPanel() {
 
   useEffect(() => {
     if (!scrollToBuildId) return
-    useLeaderboardTabStore.setState({ scrollToBuildId: null })
-
     const idx = entries.findIndex((e) => e.buildId === scrollToBuildId)
-    if (idx <= 0) return
-
-    requestAnimationFrame(() => {
-      const viewport = scrollRef.current?.osInstance()?.elements().viewport
-      const rows = containerRef.current?.querySelectorAll<HTMLElement>(`.${classes.tableRow}`)
-      const row = rows?.[idx]
-      if (!viewport || !row) return
+    const viewport = scrollRef.current?.osInstance()?.elements().viewport
+    const row = containerRef.current?.querySelectorAll<HTMLElement>(`.${classes.tableRow}`)[idx]
+    if (viewport && row) {
       viewport.scrollTo({ top: row.offsetTop - viewport.clientHeight * 0.20 })
-    })
+    }
+    useLeaderboardTabStore.setState({ scrollToBuildId: null })
   }, [scrollToBuildId, entries])
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
@@ -159,7 +154,7 @@ export function RankListPanel() {
 
   return (
     <div className={classes.container} ref={containerRef} onKeyDown={handleKeyDown} onClick={focusContainer} tabIndex={0}>
-      <OverlayScrollbarsComponent ref={scrollRef} className={classes.list} options={OVERLAY_SCROLLBAR_OPTIONS} defer>
+      <OverlayScrollbarsComponent ref={scrollRef} className={classes.list} options={OVERLAY_SCROLLBAR_OPTIONS}>
         {entries.map((entry) => (
           <RankListEntry
             key={entry.buildId}

@@ -14,16 +14,12 @@ import {
   translatedBuffLabel,
 } from 'lib/characterPreview/buffsAnalysis/buffUtils'
 import {
-  DesignContext,
-  ellipsisStyle,
   FilterChangeContext,
   FilterContext,
-  getRowBaseStyle,
-  getSourceLabelStyle,
-  getValueStyle,
   GROUP_ORDER,
 } from 'lib/characterPreview/buffsAnalysis/designContext'
 import { HitDefinitionRows } from 'lib/characterPreview/buffsAnalysis/HitDefinitionDisplay'
+import styles from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay.module.css'
 import type { Buff } from 'lib/optimization/basicStatsArray'
 import { AKeyNames } from 'lib/optimization/engine/config/keys'
 import {
@@ -166,7 +162,6 @@ function getContributionTagPills(contributions: StatSumContribution[]) {
 }
 
 function SummaryTagPills(props: { allContributions: StatSumContribution[] }) {
-  const { compact } = useContext(DesignContext)
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'ExpandedDataPanel.DamageTags' })
   const filter = useContext(FilterContext)
   const onFilterChange = useContext(FilterChangeContext)
@@ -174,7 +169,7 @@ function SummaryTagPills(props: { allContributions: StatSumContribution[] }) {
   if (pills.length === 0) return null
 
   return (
-    <div style={{ display: 'flex', gap: 2, flexWrap: compact ? 'wrap' : undefined, flexShrink: compact ? 1 : 0 }}>
+    <div className={styles.tags}>
       {pills.map(({ key, color, tag }) => {
         const active = tag !== null && filter !== null && (tag & filter) !== 0
         return renderPill(key, color, t(($) => $[key]), {
@@ -191,38 +186,25 @@ export function StatSummaryTable(props: {
   sums: StatSum[],
   avatarSrc: string,
 }) {
-  const options = useContext(DesignContext)
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'ExpandedDataPanel.BuffsAnalysisDisplay' })
-  const rowBase = getRowBaseStyle(options)
-  const sourceLabelStyle = getSourceLabelStyle(options)
 
   return (
     <CardShell avatarSrc={props.avatarSrc}>
       <CardHeader label={t(($) => $.SummaryLabel)} />
-      {props.sums.map((sum, i) => (
-        <div
-          key={sum.label}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            ...rowBase,
-            borderBottom: i < props.sums.length - 1 ? `1px solid ${options.borderColor}` : undefined,
-            opacity: sum.total === 0 ? 0.15 : 1,
-          }}
-        >
-          <span style={getValueStyle(options)}>
+      {props.sums.map((sum) => (
+        <div key={sum.label} className={styles.row} style={{ opacity: sum.total === 0 ? 0.15 : 1 }}>
+          <span className={styles.value}>
             {formatBuffValue(sum.total, sum.percent)}
           </span>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 3, minWidth: options.compact ? 0 : 150, overflow: 'hidden' }}>
-            <span style={{ ...ellipsisStyle(options.fontSize), flexShrink: 0, position: 'relative', top: -1 }}>∑</span>
-            <span style={ellipsisStyle(options.fontSize, options.compact)}>{sum.label}</span>
+          <div className={`${styles.summaryName} ${styles.statName}`}>
+            <span style={{ flexShrink: 0, position: 'relative', top: -1 }}>∑</span>
+            <span className={styles.label}>{sum.label}</span>
           </div>
 
           <SummaryTagPills allContributions={sum.allContributions} />
 
-          <span style={sourceLabelStyle}>
+          <span className={styles.source}>
             {'x' + sum.count}
           </span>
         </div>

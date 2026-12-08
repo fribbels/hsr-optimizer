@@ -31,10 +31,7 @@ import {
   resolveShowcaseColor,
   resolveShowcaseTheme,
 } from 'lib/characterPreview/color/showcaseColorService'
-import {
-  ShowcaseCardActions,
-  ShowcaseCustomizationSidebar,
-} from 'lib/characterPreview/customization/ShowcaseCustomizationSidebar'
+import { ShowcaseCustomizationSidebar } from 'lib/characterPreview/customization/ShowcaseCustomizationSidebar'
 import { getCustomPortraitObjectPosition } from 'lib/characterPreview/customPortraitUtils'
 import { useDebugPanelConfig } from 'lib/characterPreview/debugPanelConfig'
 import { DebugSliderPanel } from 'lib/characterPreview/DebugSliderPanel'
@@ -535,22 +532,6 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
           'minHeight': compact ? undefined : getPreviewMinHeight(source, forceDebug),
         } as React.CSSProperties}
       >
-        {
-          /*
-        Will only render (<></>) if source == ShowcaseSource.BUILDS_MODAL
-        It still needs to be mounted in order to provide colour to the build modals opened from the optimizer tab.
-        Hidden in forceDebug mode.
-      */
-        }
-        {compact && source === ShowcaseSource.SHOWCASE_TAB && !forceDebug && (
-          <ShowcaseCardActions
-            id={id}
-            compact
-            zoomControl={zoomControl}
-            onEditCharacter={openCharacterEditor}
-            onEditPortrait={openPortraitEditor}
-          />
-        )}
         {!forceDebug && (
           <ShowcaseCustomizationSidebar
             source={source}
@@ -561,8 +542,9 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
             seedColor={seedColor}
             effectiveColorMode={effectiveColorMode}
             portraitSwatches={state.portraitSwatches ?? EMPTY_SWATCHES}
-            onEditCharacter={!compact && source === ShowcaseSource.SHOWCASE_TAB ? openCharacterEditor : undefined}
-            onEditPortrait={!compact && source === ShowcaseSource.SHOWCASE_TAB ? openPortraitEditor : undefined}
+            zoomControl={zoomControl}
+            onEditCharacter={source === ShowcaseSource.SHOWCASE_TAB ? openCharacterEditor : undefined}
+            onEditPortrait={source === ShowcaseSource.SHOWCASE_TAB ? openPortraitEditor : undefined}
           />
         )}
 

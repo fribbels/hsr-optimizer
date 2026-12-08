@@ -1,4 +1,5 @@
 .wrapper {
+  container: leaderboard / inline-size;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -32,6 +33,7 @@
 .mainContent {
   display: flex;
   gap: 16px;
+  width: 100%;
 }
 
 .sidebar {
@@ -190,24 +192,13 @@
   transition: opacity 0.12s ease-in, transform 0.12s ease-in;
 }
 
-@media (max-width: 1000px) {
-  .wrapper {
-    min-width: 0;
-    container: leaderboard / inline-size;
-  }
-
+@container leaderboard (width < 700px) {
   .mainContent {
-    width: 100%;
     overflow-x: auto;
   }
 }
 
 @container leaderboard (min-width: 700px) {
-  .mainContent {
-    /* Keep the sticky sidebar attached to the page when the preview can scroll beside it. */
-    overflow: visible;
-  }
-
   .previewColumn {
     flex: 1;
     min-width: 0;

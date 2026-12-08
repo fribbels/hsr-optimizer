@@ -38,13 +38,13 @@ export const RelicStatRow = memo(
     displayValue += isFlat(stat.stat) ? '' : '%'
 
     return (
-      <div className={styles.row} style={isPreview ? { opacity: 0.4 } : undefined}>
+      <div className={styles.row} data-substat={main ? undefined : stat.stat} style={isPreview ? { opacity: 0.4 } : undefined}>
         <div className={styles.statLabel}>
           <img
             src={Assets.getStatIcon(stat.stat)}
             className={iconClasses.statIcon}
           />
-          {t($ => $.ReadableStats[stat.stat])}
+          {t(($) => $.ReadableStats[stat.stat])}
         </div>
         {!main
           ? (

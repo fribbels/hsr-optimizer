@@ -1,6 +1,11 @@
 .pageContent {
+  --page-gutter: 10px;
   display: flex;
   justify-content: space-around;
+  padding: 10px var(--page-gutter) 0;
+  margin: 0 auto;
+  min-height: 280px;
+  width: 100%;
 }
 
 .header {

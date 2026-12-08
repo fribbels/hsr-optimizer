@@ -10,15 +10,11 @@ import {
   translatedBuffLabel,
 } from 'lib/characterPreview/buffsAnalysis/buffUtils'
 import {
-  DesignContext,
-  ellipsisStyle,
   FilterChangeContext,
   FilterContext,
-  getRowBaseStyle,
-  getSourceLabelStyle,
-  getValueStyle,
 } from 'lib/characterPreview/buffsAnalysis/designContext'
 import { buffMatchesFilter } from 'lib/characterPreview/buffsAnalysis/FilterBar'
+import styles from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay.module.css'
 import type { Buff } from 'lib/optimization/basicStatsArray'
 import {
   BUFF_ABILITY,
@@ -28,8 +24,7 @@ import type { ReactElement } from 'react'
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 
-export function BuffRow({ buff, isLast }: { buff: Buff, isLast: boolean }) {
-  const options = useContext(DesignContext)
+export function BuffRow({ buff }: { buff: Buff }) {
   const activeFilter = useContext(FilterContext)
   const dimmed = !buffMatchesFilter(buff, activeFilter)
 
@@ -69,42 +64,23 @@ export function BuffRow({ buff, isLast }: { buff: Buff, isLast: boolean }) {
   let rowBackground: string | undefined
   const tintColor = getPrimaryDamageTagColor(buff.damageTags)
   if (tintColor !== 'transparent') {
-    const hex = Math.round(options.tintIntensity).toString(16).padStart(2, '0')
-    const c = `${tintColor}${hex}`
+    const c = `${tintColor}0f`
     const c0 = `${tintColor}00`
 
     rowBackground = `linear-gradient(to right, ${c0} 0px, ${c} 5px, ${c} calc(100% - 5px), ${c0} 100%)`
   }
 
-  const borderBottomStyle = isLast ? undefined : `1px solid ${options.borderColor}`
-
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 6,
-        ...getRowBaseStyle(options),
-        borderBottom: borderBottomStyle,
-        background: rowBackground,
-        opacity: dimmed ? 0.15 : 1,
-      }}
-    >
-      <span style={getValueStyle(options)}>{value}</span>
+    <div className={styles.row} style={{ background: rowBackground, opacity: dimmed ? 0.15 : 1 }}>
+      <span className={styles.value}>{value}</span>
 
-      <span style={{ minWidth: options.compact ? 0 : 150, ...ellipsisStyle(options.fontSize, options.compact) }}>
+      <span className={`${styles.statName} ${styles.label}`}>
         {statLabel}
       </span>
 
       <DamageTagPills damageTags={buff.damageTags} />
 
-      <span
-        style={{
-          ...getSourceLabelStyle(options),
-          textAlign: 'end',
-          ...ellipsisStyle(options.fontSize, options.compact),
-        }}
-      >
+      <span className={`${styles.source} ${styles.label}`} style={{ textAlign: 'end' }}>
         {sourceLabel}
       </span>
     </div>
@@ -112,15 +88,14 @@ export function BuffRow({ buff, isLast }: { buff: Buff, isLast: boolean }) {
 }
 
 function DamageTagPills({ damageTags }: { damageTags?: number }) {
-  const { compact } = useContext(DesignContext)
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'ExpandedDataPanel.DamageTags' })
   const onFilterChange = useContext(FilterChangeContext)
   const selectedFilter = useContext(FilterContext)
 
-  const layoutStyle = { display: 'flex', gap: 2, flexWrap: 'wrap', flexShrink: compact ? 1 : 0 } as const
+  const className = `${styles.tags} ${styles.wrappingTags}`
   if (damageTags == null) {
     return (
-      <div style={layoutStyle}>
+      <div className={className}>
         {renderPill('ALL', ABILITY_COLORS.ALL, t(($) => $.ALL), { onClick: () => onFilterChange?.(null) })}
       </div>
     )
@@ -143,5 +118,5 @@ function DamageTagPills({ damageTags }: { damageTags?: number }) {
   }
 
   if (pills.length === 0) return null
-  return <div style={layoutStyle}>{pills}</div>
+  return <div className={className}>{pills}</div>
 }

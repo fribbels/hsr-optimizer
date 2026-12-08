@@ -277,7 +277,7 @@
   color: rgba(255, 255, 255, 0.32);
 }
 
-@media (max-width: 1000px) {
+@container leaderboard (max-width: 1000px) {
   .header {
     height: auto;
   }

@@ -1,4 +1,5 @@
 .tab {
+  --showcase-outer-inset: var(--page-gutter);
   flex: 1;
   min-width: 0;
   container-type: inline-size;
@@ -42,6 +43,10 @@
 
 .uidInput {
   width: 150px;
+}
+
+.uidHelp > p {
+  margin: 0;
 }
 
 .submitButton {

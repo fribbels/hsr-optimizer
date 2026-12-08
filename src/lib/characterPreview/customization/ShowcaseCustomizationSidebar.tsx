@@ -83,6 +83,7 @@ interface ShowcaseCustomizationSidebarProps {
   id: string
   source: ShowcaseSource
   compact: boolean
+  zoomControl?: React.ReactNode
   characterId: CharacterId
   scoringType: ScoringType
   seedColor: string
@@ -96,6 +97,7 @@ export const ShowcaseCustomizationSidebar = memo(function ShowcaseCustomizationS
   id,
   source,
   compact,
+  zoomControl,
   characterId,
   scoringType,
   seedColor,
@@ -113,7 +115,7 @@ export const ShowcaseCustomizationSidebar = memo(function ShowcaseCustomizationS
       className={`${classes.sidebarContainer} ${compact ? classes.compact : ''}`}
       style={{ '--sidebar-offset': `${cardTotalW + defaultGap}px` } as React.CSSProperties}
     >
-      {!compact && <ShowcaseCardActions id={id} onEditCharacter={onEditCharacter} onEditPortrait={onEditPortrait} />}
+      <ShowcaseCardActions id={id} compact={compact} zoomControl={zoomControl} onEditCharacter={onEditCharacter} onEditPortrait={onEditPortrait} />
       <ShowcaseSection
         section='Stats'
         helpLink={
@@ -146,11 +148,11 @@ export const ShowcaseCustomizationSidebar = memo(function ShowcaseCustomizationS
 
 // =============================================================================
 
-export const ShowcaseCardActions = memo(function ShowcaseCardActions({ id, onEditCharacter, onEditPortrait, compact = false, zoomControl }: {
+const ShowcaseCardActions = memo(function ShowcaseCardActions({ id, onEditCharacter, onEditPortrait, compact, zoomControl }: {
   id: string,
   onEditCharacter?: () => void,
   onEditPortrait?: () => void,
-  compact?: boolean,
+  compact: boolean,
   zoomControl?: React.ReactNode,
 }) {
   const { activeAction, trigger: screenshot } = useScreenshotAction(id)

@@ -279,7 +279,7 @@
   line-height: 1.2;
 }
 
-@media (max-width: 1000px) {
+@container leaderboard (max-width: 1000px) {
   .lineup {
     height: 320px;
     max-width: min(840px, 100%);

@@ -3,14 +3,7 @@ import {
   CardHeader,
   CardShell,
 } from 'lib/characterPreview/buffsAnalysis/BuffGroup'
-import {
-  DesignContext,
-  ellipsisStyle,
-  getRowBaseStyle,
-  getSourceLabelStyle,
-  getValueStyle,
-} from 'lib/characterPreview/buffsAnalysis/designContext'
-import { useContext } from 'react'
+import styles from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay.module.css'
 import { useTranslation } from 'react-i18next'
 import type { OptimizerContext } from 'types/optimizer'
 
@@ -38,30 +31,18 @@ export function EnemyPanel({ avatarSrc, context }: {
 }) {
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'ExpandedDataPanel.BuffsAnalysisDisplay.EnemyConfiguration' })
   const { t: tCommon } = useTranslation('common')
-  const options = useContext(DesignContext)
-  const rowBase = getRowBaseStyle(options)
-  const sourceLabelStyle = getSourceLabelStyle(options)
   const rows = formatEnemyRows(context, t, tCommon)
 
   return (
     <CardShell avatarSrc={avatarSrc}>
       <CardHeader label={t(($) => $.Header)} />
-      {rows.map((row, i) => (
-        <div
-          key={row.label}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            ...rowBase,
-            borderBottom: i < rows.length - 1 ? `1px solid ${options.borderColor}` : undefined,
-          }}
-        >
-          <span style={getValueStyle(options)}>
+      {rows.map((row) => (
+        <div key={row.label} className={styles.row}>
+          <span className={styles.value}>
             {row.value}
           </span>
-          <span style={ellipsisStyle(options.fontSize, options.compact)}>{row.label}</span>
-          <span style={sourceLabelStyle}>
+          <span className={styles.label}>{row.label}</span>
+          <span className={styles.source}>
             {t(($) => $.Enemy)}
           </span>
         </div>

@@ -191,6 +191,7 @@ function ShowcaseLoaded({ isLoaded, isNarrow }: { isLoaded: boolean, isNarrow: b
 
   const { t } = useTranslation('relicScorerTab')
   const { t: tCommon } = useTranslation('common')
+  const uidHint = Hint.showcaseUid()
   const cardScrollRef = useRef<HTMLDivElement>(null)
   const [cardViewportWidth, setCardViewportWidth] = useState(0)
   const [fitCard, setFitCard] = useState(true)
@@ -351,14 +352,14 @@ function ShowcaseLoaded({ isLoaded, isNarrow }: { isLoaded: boolean, isNarrow: b
             ? (
               <Popover width={280} position='bottom-end'>
                 <Popover.Target>
-                  <ActionIcon variant='subtle' size={36} aria-label={t(($) => $.SubmissionBar.Placeholder)}>
+                  <ActionIcon variant='subtle' size={36} aria-label={uidHint.title}>
                     <IconHelpCircle size={20} />
                   </ActionIcon>
                 </Popover.Target>
-                <Popover.Dropdown>{t(($) => $.Header.WithoutVersion)}</Popover.Dropdown>
+                <Popover.Dropdown className={styles.uidHelp}>{uidHint.content}</Popover.Dropdown>
               </Popover>
             )
-            : <TooltipImage type={Hint.showcaseUid()} />}
+            : <TooltipImage type={uidHint} />}
         </Flex>
 
         {/* DPS Score Disclaimer */}

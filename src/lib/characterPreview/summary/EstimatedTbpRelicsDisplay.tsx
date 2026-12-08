@@ -83,6 +83,7 @@ export const EstimatedTbpRelicsDisplay = memo(function EstimatedTbpRelicsDisplay
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }} className={styles.fullWidth}>
       <div
         className={compact ? `${styles.grid} ${styles.compact}` : styles.grid}
+        data-testid='tbp-relic-grid'
         role={compact ? 'region' : undefined}
         aria-label={compact ? tShowcase(($) => $.MobileCard.RelicAnalysis) : undefined}
         tabIndex={compact ? 0 : undefined}
@@ -333,7 +334,7 @@ function RollLine({ substat, weights }: { substat: RelicSubstatMetadata | null, 
   for (let i = 0; i < low; i++) display.push(<LowRoll key={key++} />)
 
   return (
-    <div className={styles.rollLine} style={(weight || weights === null) ? undefined : { opacity: 0.05 }}>
+    <div className={styles.rollLine} data-substat={substat.stat} style={(weight || weights === null) ? undefined : { opacity: 0.05 }}>
       <div className={styles.rollLineInner}>
         <img
           className={iconClasses.statIconWide}

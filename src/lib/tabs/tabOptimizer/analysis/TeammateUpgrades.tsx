@@ -105,10 +105,10 @@ export const TeammateUpgrades = memo(function TeammateUpgrades({ groupedUpgrades
         <Table.Tr>
           <Table.Th className={classes.substatHeader}>{t(($) => $.Ornaments)}</Table.Th>
           <Table.Th className={classes.columnHeader}>
-            <span className={styles.metricHeading}>{compact ? tUpgrade(($) => $.ComboDmgPercentUpgrade) : t(($) => $.COMBO_DMG_P)}</span>
+            <span className={styles.metricHeading}>{isCharactersTab ? tUpgrade(($) => $.ComboDmgPercentUpgrade) : t(($) => $.COMBO_DMG_P)}</span>
           </Table.Th>
           <Table.Th className={classes.columnHeader}>
-            <span className={styles.metricHeading}>{compact ? tUpgrade(($) => $.ComboDmgUpgrade) : t(($) => $.COMBO_DMG)}</span>
+            <span className={styles.metricHeading}>{isCharactersTab ? tUpgrade(($) => $.ComboDmgUpgrade) : t(($) => $.COMBO_DMG)}</span>
           </Table.Th>
         </Table.Tr>
       </Table.Thead>

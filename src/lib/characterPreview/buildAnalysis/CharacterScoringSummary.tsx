@@ -1,8 +1,5 @@
 import type { TFunction } from 'i18next'
-import {
-  BuffDisplaySize,
-  BuffsAnalysisDisplay,
-} from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay'
+import { BuffsAnalysisDisplay } from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay'
 import classes from 'lib/characterPreview/buildAnalysis/CharacterScoringSummary.module.css'
 import {
   BaselineScoringColumn,
@@ -465,9 +462,8 @@ const WrappedBuffAnalysisDisplay = memo(function({ t, configType, compact }: {
       <BuffsAnalysisDisplay
         originalSim={preview.originalSim}
         simulationForm={preview.simForm}
-        size={BuffDisplaySize.LARGE}
+        showcase
         compact={compact}
-        twoColumn={!compact}
       />
     </div>
   )

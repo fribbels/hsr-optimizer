@@ -1,6 +1,7 @@
 /* Homepage Layout */
 
 .root {
+  container: home / inline-size;
   width: 100%;
   min-height: 100vh;
   background-color: var(--layer-0);
@@ -151,6 +152,7 @@
 }
 
 .heroBottomSection {
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -183,7 +185,6 @@
 .featureCard {
   position: relative;
   width: 100%;
-  min-width: 900px;
   border-radius: 20px;
   overflow: hidden;
   min-height: 850px;
@@ -461,7 +462,7 @@
   }
 }
 
-@media (max-width: 1300px) {
+@container home (max-width: 1300px) {
   .cardContent {
     padding: 60px 48px;
   }
@@ -482,7 +483,7 @@
   }
 }
 
-@media (max-width: $mantine-breakpoint-sm) {
+@container home (max-width: 48rem) {
   .heroContainer,
   .container {
     padding: 0;
@@ -523,7 +524,6 @@
   }
 
   .featureCard {
-    min-width: 0;
     min-height: 0;
   }
 

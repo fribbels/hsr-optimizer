@@ -87,9 +87,9 @@
 
 @container scoring-analysis (width < 330px) {
   .compact .benchmarkViewport {
-    /* The Showcase page has a 10px gutter and the analysis card adds 9px. */
-    width: calc(100% + 38px);
-    margin-inline: -19px;
+    --rail-outset: calc(var(--showcase-outer-inset, 0px) + var(--section-padding, 0px) + var(--section-border, 0px));
+    width: auto;
+    margin-inline: calc(-1 * var(--rail-outset));
   }
 }
 

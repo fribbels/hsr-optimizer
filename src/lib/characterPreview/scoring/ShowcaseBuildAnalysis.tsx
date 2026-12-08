@@ -79,44 +79,21 @@ export const ShowcaseBuildAnalysis = memo(function ShowcaseBuildAnalysis({
       style={{ display: 'flex', flexDirection: 'column', minHeight: compact ? undefined : 1000 }}
     >
       {compact && <h2 className={sectionStyles.heading}>{tShowcase(($) => $.MobileCard.Analysis)}</h2>}
-      {compact && (
-        <SegmentedControl
-          key={segmentKey}
-          orientation='vertical'
-          size='sm'
-          fullWidth
-          mb='sm'
-          withItemsBorders
-          classNames={{ control: styles.scoringModeControl }}
-          aria-label={scoringModeLabel}
-          value={String(scoringType)}
-          onChange={handleScoringTypeChange}
-          data={segmentData}
-        />
-      )}
-      {!compact && source !== ShowcaseSource.LEADERBOARD && (
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}>
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              borderRadius: 6,
-              height: 40,
-              marginTop: 10,
-              marginBottom: 10,
-              backgroundColor: 'color-mix(in srgb, var(--layer-0) 52%, transparent)',
-              alignItems: 'center',
-            }}
-          >
-            <SegmentedControl
-              key={segmentKey}
-              size='sm'
-              styles={{ control: { width: 165 } }}
-              onChange={handleScoringTypeChange}
-              value={String(scoringType)}
-              data={segmentData}
-            />
-          </div>
+      {source !== ShowcaseSource.LEADERBOARD && (
+        <div className={compact ? undefined : styles.wideScoringMode}>
+          <SegmentedControl
+            key={segmentKey}
+            orientation={compact ? 'vertical' : 'horizontal'}
+            size='sm'
+            fullWidth={compact}
+            mb={compact ? 'sm' : undefined}
+            withItemsBorders={compact}
+            classNames={{ control: styles.scoringModeControl }}
+            aria-label={scoringModeLabel}
+            value={String(scoringType)}
+            onChange={handleScoringTypeChange}
+            data={segmentData}
+          />
         </div>
       )}
       {isSimScoreMode(scoringType) && activeConfigType != null && (
@@ -145,8 +122,6 @@ function StatScoringSummary({ displayRelics, showcaseMetadata, compact }: {
   showcaseMetadata: ShowcaseMetadata,
   compact: boolean,
 }) {
-  const { t } = useTranslation('charactersTab', { keyPrefix: 'CharacterPreview.EST-TBP' })
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       <ColorizedTitleWithInfo

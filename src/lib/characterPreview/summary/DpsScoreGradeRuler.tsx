@@ -329,6 +329,7 @@ const GradeTicks = memo(function({ minimum, benchmark, maximum, transition, comp
         return (
           <div
             key={grade}
+            data-grade={grade}
             className={styles.tick}
             style={{ left: scaledValue, transition }}
           >

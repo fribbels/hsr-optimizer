@@ -49,15 +49,7 @@ export function App() {
             <LayoutHeader />
             <div style={{ display: 'flex', flex: 1 }}>
               <LayoutSider />
-              <div
-                className={layoutClasses.pageContent}
-                style={{
-                  padding: '10px 10px 0 10px',
-                  margin: '0 auto',
-                  minHeight: 280,
-                  width: '100%',
-                }}
-              >
+              <div className={layoutClasses.pageContent}>
                 <Tabs />
               </div>
             </div>

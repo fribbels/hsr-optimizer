@@ -103,7 +103,7 @@
 /*
  * Portrait and light cone strip at one shared width (--art-w): the largest that fits the slot. Portrait height is
  * w * 248 / 200; the strip (the showcase light cone box, --lc-aspect = 422 / 150) adds w / --lc-aspect, plus the
- * constant 9px gap between them.
+ * 9px gap between them.
  */
 .artStack {
   --art-w: min(100cqw - 10px, (100cqh - 9px) / (248 / 200 + 1 / var(--lc-aspect)));
@@ -280,8 +280,107 @@
 }
 
 @container leaderboard (max-width: 1000px) {
+  .lightConeStrip .lightConeLabel {
+    right: 1px;
+    bottom: 1px;
+    min-width: 0;
+    padding: 2px 4px;
+    font-size: 0.5rem;
+    line-height: 1.1;
+  }
+
   .lineup {
     height: 320px;
     max-width: min(840px, 100%);
+  }
+
+  .lineup:not([data-aeons='original']) {
+    --trial-column: 5rem;
+    --trial-portrait: 4rem;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    padding: 0.875rem 0.75rem;
+  }
+
+  .lineup:not([data-aeons='original']) .columns {
+    width: max-content;
+    min-width: 100%;
+    height: auto;
+    justify-content: center;
+  }
+
+  .lineup:not([data-aeons='original']) .column {
+    flex: none;
+    width: var(--trial-column);
+    height: auto;
+    padding: 0.25rem 0 0.375rem;
+  }
+
+  .lineup:not([data-aeons='original']) .column > :not(.artwork) {
+    translate: none;
+  }
+
+  .lineup:not([data-aeons='original']) .artwork {
+    flex: none;
+    container-type: normal;
+  }
+
+  .lineup:not([data-aeons='original']) .artStack {
+    --art-w: min(var(--trial-portrait), 92%);
+    gap: 0.25rem;
+  }
+
+  .lineup:not([data-aeons='original']) .score {
+    margin-bottom: 0.25rem;
+    font-size: 1rem;
+  }
+
+  .lineup:not([data-aeons='original']) .rank {
+    margin-top: 0.375rem;
+    font-size: 1rem;
+  }
+
+  .lineup[data-aeons='gallery'] {
+    --trial-column: 8rem;
+    --trial-portrait: 6.75rem;
+  }
+
+  .lineup[data-aeons='gallery'] .rail {
+    scroll-snap-type: x proximity;
+  }
+
+  .lineup[data-aeons='gallery'] .columns {
+    gap: 0.5rem;
+  }
+
+  .lineup[data-aeons='gallery'] .column {
+    background: rgb(15 18 28 / 65%);
+    border: 1px solid var(--lb-divider);
+    scroll-snap-align: center;
+  }
+
+  .lineup[data-aeons='grid'] .columns {
+    --grid-columns: min(var(--column-count), 4);
+    display: grid;
+    width: min(100%, calc(var(--grid-columns) * 6rem));
+    min-width: 0;
+    margin-inline: auto;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    gap: 0.375rem 0.1875rem;
+  }
+
+  .lineup[data-aeons='grid'] .column {
+    width: 100%;
+    background: rgb(15 18 28 / 52%);
+  }
+
+  .lineup[data-aeons='grid'] .name {
+    padding-inline: 2px;
+    font-size: 0.8125rem;
+  }
+
+  .lineup[data-aeons='grid'] .score {
+    font-size: 0.875rem;
   }
 }

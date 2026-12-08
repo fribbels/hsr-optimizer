@@ -13,6 +13,8 @@ export const cardBorderRadius = 6
 export const parentH = relicCardH * 3 + defaultGap * 2
 export const parentW = relicCardW * 2 + defaultGap // portrait width (symmetric with relics)
 export const cardTotalW = parentW + defaultGap + middleColumnWidth + defaultGap + parentW
+export const cardDetailScale = 0.8
+export const cardStatsCenter = parentW + defaultGap + middleColumnWidth / 2
 
 export const newLcMargin = 8
 export const newLcHeight = 150

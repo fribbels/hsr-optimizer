@@ -1,6 +1,7 @@
 import { Assets } from 'lib/rendering/assets'
 import type { LeaderboardTeammate } from 'lib/tabs/tabLeaderboard/leaderboardTabTypes'
 import classes from 'lib/tabs/tabLeaderboard/LeaderboardTeamDisplay.module.css'
+import { useTranslation } from 'react-i18next'
 
 interface LeaderboardTeamDisplayProps {
   teammates: LeaderboardTeammate[]
@@ -8,13 +9,18 @@ interface LeaderboardTeamDisplayProps {
 }
 
 export function LeaderboardTeamDisplay({ teammates, maxDisplay = 3 }: LeaderboardTeamDisplayProps) {
+  const { t } = useTranslation('gameData', { keyPrefix: 'Characters' })
   const displayed = teammates.slice(0, maxDisplay)
 
   return (
     <span className={classes.avatars}>
-      {displayed.map((t, i) => (
-        <span key={i} className={classes.teamIconWrap}>
-          <img className={classes.teamIcon} src={Assets.getCharacterAvatarById(t.characterId)} />
+      {displayed.map(({ characterId }) => (
+        <span key={characterId} className={classes.teamIconWrap}>
+          <img
+            className={classes.teamIcon}
+            src={Assets.getCharacterAvatarById(characterId)}
+            alt={t(($) => $[characterId][characterId.startsWith('80') ? 'LongName' : 'Name'])}
+          />
         </span>
       ))}
     </span>

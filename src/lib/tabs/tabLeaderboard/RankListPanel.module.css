@@ -159,3 +159,95 @@
 .eidolonSizer {
   visibility: hidden;
 }
+
+@container leaderboard (width < 700px) {
+  [data-lb-rows='original'] .tableRow {
+    --lb-rank-team-icon-size: clamp(1.5rem, 8cqi, 2rem);
+    grid-template-columns: minmax(1.5rem, max-content) minmax(3rem, max-content) max-content var(--lb-rank-team-icon-size) max-content;
+    column-gap: 0.25rem;
+    padding-inline: 0.5rem;
+  }
+
+  [data-lb-rows='original'] .lcIcon {
+    width: var(--lb-rank-team-icon-size);
+    height: var(--lb-rank-team-icon-size);
+  }
+
+  [data-lb-rows='original'] :is(.rankBadge, .rankNumber, .scoreValue) {
+    font-size: 0.8125rem;
+  }
+
+  [data-lb-rows='original'] .eidolonTag {
+    font-size: 0.75rem;
+    letter-spacing: normal;
+    padding-inline: 0.3125rem;
+  }
+}
+
+[data-lb-rows='tight'] .container {
+  container: leaderboard-rank-list / inline-size;
+}
+
+[data-lb-rows='tight'] .tableRow {
+  --lb-rank-team-icon-size: 32px;
+  --rank-row-height: 46px;
+  grid-template-columns: minmax(24px, max-content) minmax(45px, max-content) max-content 32px max-content;
+  column-gap: 4px;
+  padding-inline: 6px;
+}
+
+[data-lb-rows='tight'] .eidolonTag {
+  padding-inline: 4px;
+  letter-spacing: normal;
+}
+
+[data-lb-rows='tight'] .lcIcon {
+  width: 32px;
+  height: 32px;
+}
+
+@container leaderboard-rank-list (width < 17.5rem) {
+  [data-lb-rows='tight'] .tableRow {
+    --lb-rank-team-icon-size: 24px;
+    grid-template-columns: minmax(22px, max-content) minmax(41px, max-content) max-content 26px max-content;
+    column-gap: 2px;
+    padding-inline: 3px;
+  }
+
+  [data-lb-rows='tight'] .eidolonTag {
+    padding-inline: 2px;
+    font-size: 12px;
+  }
+
+  [data-lb-rows='tight'] .lcIcon {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+[data-lb-rows='twoLine'] .tableRow {
+  --rank-row-height: 74px;
+  --lb-rank-team-icon-size: 30px;
+  grid-template-columns: 32px minmax(max-content, 1fr) minmax(max-content, 1fr);
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas:
+    'rank score eidolon'
+    'rank lightcone team';
+  padding: 3px 8px;
+}
+
+[data-lb-rows='twoLine'] .colRank { grid-area: rank; }
+[data-lb-rows='twoLine'] .colScore { grid-area: score; }
+[data-lb-rows='twoLine'] .colEidolon { grid-area: eidolon; }
+[data-lb-rows='twoLine'] .colLightCone { grid-area: lightcone; }
+[data-lb-rows='twoLine'] .colTeam { grid-area: team; }
+
+[data-lb-rows='twoLine'] .lcIcon {
+  width: 30px;
+  height: 30px;
+}
+
+.container:focus-visible .tableRowSelected {
+  outline: 2px solid var(--lb-select-accent);
+  outline-offset: -2px;
+}

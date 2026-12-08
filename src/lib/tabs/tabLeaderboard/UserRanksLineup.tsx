@@ -8,6 +8,7 @@ import {
   getEidolonCropStyle,
 } from 'lib/tabs/tabLeaderboard/leaderboardEidolonCrop'
 import headerClasses from 'lib/tabs/tabLeaderboard/LeaderboardHeader.module.css'
+import { useLeaderboardTrials } from 'lib/tabs/tabLeaderboard/trials/leaderboardTrials'
 import {
   LIGHT_CONE_STRIP_ASPECT,
   type LightConeStripTransform,
@@ -131,6 +132,7 @@ export function UserRanksLineup({ columns, title }: {
   title: string,
 }) {
   const lineupRef = useRef<HTMLDivElement>(null)
+  const { aeons } = useLeaderboardTrials()
 
   useLayoutEffect(() => {
     const lineup = lineupRef.current
@@ -147,6 +149,7 @@ export function UserRanksLineup({ columns, title }: {
     <div
       ref={lineupRef}
       className={classes.lineup}
+      data-aeons={aeons}
       style={{ '--column-count': columns.length, '--portrait-zoom': PORTRAIT_ZOOM, '--lc-aspect': LIGHT_CONE_STRIP_ASPECT } as CSSProperties}
     >
       <span className={`${headerClasses.feedHeader} ${classes.heading}`}>{title}</span>

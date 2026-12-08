@@ -20,10 +20,9 @@ import {
   SHOWCASE_DOWNTIME,
 } from 'lib/constants/constants'
 import {
+  cardDetailScale,
+  cardStatsCenter,
   cardTotalW,
-  defaultGap,
-  middleColumnWidth,
-  parentW,
 } from 'lib/constants/constantsUi'
 import { TabVisibilityContext } from 'lib/hooks/useTabVisibility'
 import { Hint } from 'lib/interactions/hint'
@@ -72,7 +71,6 @@ const PRERENDER_HIDDEN: React.CSSProperties = {
 }
 
 const SHOWCASE_PREVIEW_ID = 'relicScorerPreview'
-const MOBILE_DETAIL_SCALE = 0.8
 const DESKTOP_SHOWCASE_WIDTH = 1407
 
 export function ShowcaseTab() {
@@ -196,8 +194,8 @@ function ShowcaseLoaded({ isLoaded, isNarrow }: { isLoaded: boolean, isNarrow: b
   const [cardViewportWidth, setCardViewportWidth] = useState(0)
   const [fitCard, setFitCard] = useState(true)
   const fitScale = Math.min(1, cardViewportWidth / cardTotalW)
-  const hasCardOverflow = fitScale < MOBILE_DETAIL_SCALE
-  const cardScale = fitCard && fitScale > 0 ? fitScale : Math.max(fitScale, MOBILE_DETAIL_SCALE)
+  const hasCardOverflow = fitScale < cardDetailScale
+  const cardScale = fitCard && fitScale > 0 ? fitScale : Math.max(fitScale, cardDetailScale)
 
   // Controlled UID input, synced from store
   const scorerId = useShowcaseTabStore((s) => s.savedSession.scorerId)
@@ -221,8 +219,7 @@ function ShowcaseLoaded({ isLoaded, isNarrow }: { isLoaded: boolean, isNarrow: b
   useLayoutEffect(() => {
     const viewport = cardScrollRef.current
     if (!isLoaded || !isNarrow || !viewport || !cardViewportWidth) return
-    const statsCenter = parentW + defaultGap + middleColumnWidth / 2
-    viewport.scrollLeft = fitCard ? 0 : statsCenter * cardScale - cardViewportWidth / 2
+    viewport.scrollLeft = fitCard ? 0 : cardStatsCenter * cardScale - cardViewportWidth / 2
   }, [cardScale, cardViewportWidth, fitCard, hasSelectedCharacter, isLoaded, isNarrow, scorerId])
 
   useEffect(() => {

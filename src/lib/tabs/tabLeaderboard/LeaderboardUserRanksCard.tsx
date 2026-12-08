@@ -8,6 +8,11 @@ import {
   lookupUserLeaderboardRanks,
   type UserLeaderboardRank,
 } from 'lib/tabs/tabLeaderboard/leaderboardUidLookup'
+import {
+  useLeaderboardTrials,
+  useOpenTrialBuild,
+} from 'lib/tabs/tabLeaderboard/trials/leaderboardTrials'
+import { sampleUserRanks } from 'lib/tabs/tabLeaderboard/trials/sampleUserRanks'
 import { useLeaderboardTabStore } from 'lib/tabs/tabLeaderboard/useLeaderboardTabStore'
 import { getUserRankBuildDetails } from 'lib/tabs/tabLeaderboard/userRankBuildDetails'
 import {
@@ -58,6 +63,8 @@ const STATUS_MESSAGE_KEYS: Record<Exclude<UserRanksStatus, UserRanksStatus.READY
 }
 
 export function LeaderboardUserRanksCard() {
+  const { sample, aeons } = useLeaderboardTrials()
+  const openTrialBuild = useOpenTrialBuild()
   const scorerId = useShowcaseTabStore((state) => state.savedSession.scorerId)
   const { availableCharacters, loading, topNPublic } = useLeaderboardTabStore(useShallow((state) => ({
     availableCharacters: state.availableCharacters,
@@ -71,6 +78,13 @@ export function LeaderboardUserRanksCard() {
   const { t: tCommon } = useTranslation('common')
 
   useEffect(() => {
+    if (import.meta.env.DEV && sample !== 'saved') {
+      const count = { zero: 0, one: 1, two: 2, eight: 8 }[sample]
+      setState(
+        loading ? { status: UserRanksStatus.LOADING } : { status: UserRanksStatus.READY, ranks: sampleUserRanks(availableCharacters, count, topNPublic) },
+      )
+      return
+    }
     if (!scorerId) {
       setState({ status: UserRanksStatus.NO_UID })
       return
@@ -110,23 +124,22 @@ export function LeaderboardUserRanksCard() {
     return () => {
       cancelled = true
     }
-  }, [availableCharacters, loading, scorerId, topNPublic])
+  }, [availableCharacters, loading, sample, scorerId, topNPublic])
 
-  if (state.status !== UserRanksStatus.READY) {
-    const messageKey = STATUS_MESSAGE_KEYS[state.status]
+  if (state.status !== UserRanksStatus.READY || state.ranks.length === 0) {
+    if (state.status === UserRanksStatus.READY && aeons === 'original') return null
+    const message = state.status === UserRanksStatus.READY ? tCommon(($) => $.NoResults) : t(($) => $.Status[STATUS_MESSAGE_KEYS[state.status]])
     return (
-      <div className={`${classes.glassPanel} ${classes.userRanksPanel}`}>
+      <div className={`${classes.glassPanel} ${classes.userRanksPanel}`} data-aeons={aeons}>
         <div className={classes.rankContainer}>
           <div className={classes.rankHeaderRow}>
             <span className={classes.feedHeader}>{t(($) => $.Header)}</span>
           </div>
-          <div className={classes.rankState}>{t(($) => $.Status[messageKey])}</div>
+          <div className={classes.rankState}>{message}</div>
         </div>
       </div>
     )
   }
-
-  if (state.ranks.length === 0) return null
 
   const columns: UserRankColumn[] = state.ranks.map((rank) => {
     const isTeamRank = rank.teamId !== LEADERBOARD_FILTER_ALL
@@ -148,7 +161,10 @@ export function LeaderboardUserRanksCard() {
         tCommon(($) => $.SuperimpositionNShort, { superimposition: build.superimposition })
       }`,
       lightConeStrip: build.lightConeStrip,
-      onSelect: () => selectRank(rank),
+      onSelect: () => {
+        selectRank(rank)
+        openTrialBuild()
+      },
     }
   })
 

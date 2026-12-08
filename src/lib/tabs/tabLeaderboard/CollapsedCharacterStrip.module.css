@@ -43,3 +43,13 @@
   border-radius: 50%;
   object-fit: cover;
 }
+
+:is([data-lb-strip='top'], [data-lb-strip='picker']) .container {
+  flex: 0 1 auto;
+  flex-direction: row;
+  gap: 4px;
+  width: 100%;
+  padding: 3px 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}

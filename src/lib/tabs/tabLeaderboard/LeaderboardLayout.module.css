@@ -210,3 +210,79 @@
   }
 }
 
+.wrapper:not([data-lb-flow='original']) .mainContent {
+  flex-direction: column;
+  overflow: visible;
+}
+
+.wrapper:not([data-lb-flow='original']) .sidebar {
+  position: relative;
+  top: auto;
+  width: 100%;
+  height: clamp(22rem, 76dvh, 52rem);
+}
+
+.wrapper[data-build-open] .sidebar,
+.stripColumn[hidden],
+.previewColumn[hidden] {
+  display: none;
+}
+
+.wrapper[data-lb-flow='panels']:not([data-browsing]) .sidebar {
+  height: clamp(19rem, 43dvh, 30rem);
+}
+
+.wrapper[data-lb-flow='stack']:not([data-browsing]) .sidebar {
+  height: min(86dvh, 46rem);
+}
+
+.wrapper:not([data-lb-flow='original']) .previewColumn {
+  flex: none;
+  min-width: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+.wrapper:not([data-lb-flow='original']) .previewFrame {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.wrapper:not([data-lb-preview='original']) .previewFrame {
+  width: 100%;
+  min-width: 0;
+}
+
+.wrapper[data-lb-flow='original']:not([data-lb-preview='original']) .previewColumn {
+  max-width: 100%;
+}
+
+.wrapper:is([data-lb-strip='top'], [data-lb-strip='picker']) .rankView {
+  flex-direction: column;
+}
+
+.wrapper:is([data-lb-strip='top'], [data-lb-strip='picker']) .stripColumn {
+  width: 100%;
+  height: 52px;
+  border-right: 0;
+  border-bottom: 1px solid var(--lb-divider);
+}
+
+.wrapper:not([data-lb-filters='original']) .toolbarSlot {
+  position: relative;
+  z-index: 3;
+  overflow: visible;
+}
+
+.pickerToggle {
+  color: var(--lb-select-text);
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--lb-divider);
+  text-align: left;
+}
+

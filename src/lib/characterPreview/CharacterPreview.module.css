@@ -32,6 +32,12 @@
   overflow: clip;
 }
 
+.responsivePreview .cardHeader {
+  width: var(--preview-width);
+  padding-bottom: var(--showcase-panel-gap);
+  zoom: var(--card-display-scale);
+}
+
 .responsivePreview .cardSurface {
   display: block;
   width: var(--preview-width);

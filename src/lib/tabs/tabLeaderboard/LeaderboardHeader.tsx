@@ -4,6 +4,7 @@ import { navigateTo } from 'lib/tabs/navigation/utils'
 import classes from 'lib/tabs/tabLeaderboard/LeaderboardHeader.module.css'
 import { LeaderboardUserRanksCard } from 'lib/tabs/tabLeaderboard/LeaderboardUserRanksCard'
 import { TimelineFeed } from 'lib/tabs/tabLeaderboard/TimelineFeed'
+import { useLeaderboardTrials } from 'lib/tabs/tabLeaderboard/trials/leaderboardTrials'
 import { useLeaderboardTabStore } from 'lib/tabs/tabLeaderboard/useLeaderboardTabStore'
 import { useTranslation } from 'react-i18next'
 
@@ -12,11 +13,11 @@ function goToShowcase() {
 }
 
 export function LeaderboardHeader() {
-  const timelineEvents = useLeaderboardTabStore((s) => s.timelineEvents)
+  const { header, activity } = useLeaderboardTrials()
   const { t } = useTranslation('leaderboardTab', { keyPrefix: 'Header' })
 
   return (
-    <div className={classes.header}>
+    <div className={classes.header} data-header={header}>
       <div className={classes.background}>
         <img src={Assets.getLeaderboardHeaderBg()} className={classes.backgroundImage} alt='' />
       </div>
@@ -34,12 +35,19 @@ export function LeaderboardHeader() {
 
         <LeaderboardUserRanksCard />
 
-        {timelineEvents.length > 0 && (
-          <div className={classes.glassPanel}>
-            <TimelineFeed events={timelineEvents} />
-          </div>
-        )}
+        {activity !== 'below' && <LeaderboardActivity />}
       </div>
+    </div>
+  )
+}
+
+export function LeaderboardActivity() {
+  const events = useLeaderboardTabStore((s) => s.timelineEvents)
+  const { activity } = useLeaderboardTrials()
+  if (!events.length) return null
+  return (
+    <div className={classes.glassPanel} data-activity={activity}>
+      <TimelineFeed events={events} />
     </div>
   )
 }

@@ -229,3 +229,25 @@
 .growingAvatar {
   filter: grayscale(0.6);
 }
+
+:is([data-lb-flow='detail'], [data-lb-flow='stack'], [data-lb-flow='panels']) .container {
+  container: leaderboard-character-list / inline-size;
+}
+
+@container leaderboard-character-list (width < 28rem) {
+  .header,
+  .row {
+    grid-template-columns: 24px minmax(0, 1fr) 54px 72px;
+    column-gap: 4px;
+    padding-inline: 6px;
+  }
+
+  .nameCell {
+    gap: 4px;
+  }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+  }
+}

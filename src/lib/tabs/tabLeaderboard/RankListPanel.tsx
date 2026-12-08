@@ -4,6 +4,7 @@ import { selectLeaderboardEntry } from 'lib/tabs/tabLeaderboard/leaderboardTabCo
 import type { LeaderboardEntry } from 'lib/tabs/tabLeaderboard/leaderboardTabTypes'
 import { LeaderboardTeamDisplay } from 'lib/tabs/tabLeaderboard/LeaderboardTeamDisplay'
 import classes from 'lib/tabs/tabLeaderboard/RankListPanel.module.css'
+import { useOpenTrialBuild } from 'lib/tabs/tabLeaderboard/trials/leaderboardTrials'
 import { useLeaderboardTabStore } from 'lib/tabs/tabLeaderboard/useLeaderboardTabStore'
 import { OVERLAY_SCROLLBAR_OPTIONS } from 'lib/ui/selectors/selectConstants'
 import { percentageToLocaleString } from 'lib/utils/i18nUtils'
@@ -20,6 +21,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ExEidolon } from 'types/character'
+import type { LightConeId } from 'types/lightCone'
 
 const MEDAL_COLORS: Record<number, string> = {
   1: '#e0b420',
@@ -43,17 +45,19 @@ const EIDOLON_FILL_ALPHA = '15'
 const EX1_LABEL = 'EX1'
 
 // Selection changes only re-render the two affected rows
-const RankListEntry = memo(function RankListEntry({ entry, isSelected }: {
+const RankListEntry = memo(function RankListEntry({ entry, isSelected, onActivate }: {
   entry: LeaderboardEntry,
   isSelected: boolean,
+  onActivate: (buildId: string) => void,
 }) {
   const { t: tCommon } = useTranslation('common')
+  const { t: tGame } = useTranslation('gameData')
   const medalColor = MEDAL_COLORS[entry.rank]
   const rowBackground = rowColorBackground(entry.rank)
   const rowColorKeep = isSelected && medalColor ? ` ${classes.rowColorKeep}` : ''
   const scorePercent = entry.score * 100
   const eidolon = entry.characterEidolon
-  const lcId = entry.minifiedCharacter.q?.t ? String(entry.minifiedCharacter.q.t) : null
+  const lcId = entry.minifiedCharacter.q?.t ? String(entry.minifiedCharacter.q.t) as LightConeId : null
   const lcSuperimpose = entry.minifiedCharacter.q?.r ?? 1
   const colorKey = eidolon >= 6 ? 6 : eidolon >= 2 ? 2 : eidolon
   const ringColor = EIDOLON_COLORS[colorKey] ?? EIDOLON_COLORS[0]
@@ -65,8 +69,11 @@ const RankListEntry = memo(function RankListEntry({ entry, isSelected }: {
 
   return (
     <div
+      id={`leaderboard-rank-${entry.buildId}`}
+      role='option'
+      aria-selected={isSelected}
       className={`${classes.tableRow} ${isSelected ? classes.tableRowSelected : ''}${rowColorKeep}`}
-      onClick={() => selectLeaderboardEntry(entry.buildId)}
+      onClick={() => onActivate(entry.buildId)}
       style={{ '--eidolon-ring': ringColor, '--eidolon-border': borderColor, '--eidolon-fill': fillColor, 'background': rowBackground } as React.CSSProperties}
     >
       <span className={classes.colRank}>
@@ -86,7 +93,7 @@ const RankListEntry = memo(function RankListEntry({ entry, isSelected }: {
       </span>
 
       <span className={classes.colLightCone}>
-        {lcId && <img className={classes.lcIcon} src={Assets.getLightConeIconById(lcId)} />}
+        {lcId && <img className={classes.lcIcon} src={Assets.getLightConeIconById(lcId)} alt={tGame(($) => $.Lightcones[lcId].Name)} />}
       </span>
 
       <span className={classes.colTeam}>
@@ -97,12 +104,20 @@ const RankListEntry = memo(function RankListEntry({ entry, isSelected }: {
 })
 
 export function RankListPanel() {
+  const { t } = useTranslation('leaderboardTab')
+  const openTrialBuild = useOpenTrialBuild()
   const entries = useLeaderboardTabStore((s) => s.visibleEntries)
   const selectedBuildId = useLeaderboardTabStore((s) => s.selectedBuildId)
   const selectedCharacterId = useLeaderboardTabStore((s) => s.selectedCharacterId)
   const scrollToBuildId = useLeaderboardTabStore((s) => s.scrollToBuildId)
   const containerRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<OverlayScrollbarsComponentRef>(null)
+
+  const activateEntry = useCallback((buildId: string) => {
+    containerRef.current?.focus({ preventScroll: true })
+    selectLeaderboardEntry(buildId)
+    openTrialBuild()
+  }, [openTrialBuild])
 
   useEffect(() => {
     const viewport = scrollRef.current?.osInstance()?.elements().viewport
@@ -123,6 +138,11 @@ export function RankListPanel() {
   }, [scrollToBuildId, entries])
 
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      if (useLeaderboardTabStore.getState().selectedBuildId) openTrialBuild()
+      return
+    }
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
     e.preventDefault()
 
@@ -142,24 +162,37 @@ export function RankListPanel() {
 
     selectLeaderboardEntry(list[nextIdx].buildId)
 
-    const rows = containerRef.current?.querySelectorAll<HTMLElement>(`.${classes.tableRow}`)
-    rows?.[nextIdx]?.scrollIntoView({ block: 'nearest' })
-  }, [])
+    const viewport = scrollRef.current?.osInstance()?.elements().viewport
+    const row = containerRef.current?.querySelectorAll<HTMLElement>(`.${classes.tableRow}`)[nextIdx]
+    if (!viewport || !row) return
 
-  const focusContainer = useCallback(() => containerRef.current?.focus({ preventScroll: true }), [])
+    const bounds = viewport.getBoundingClientRect()
+    const item = row.getBoundingClientRect()
+    if (item.top < bounds.top) viewport.scrollTop += item.top - bounds.top
+    else if (item.bottom > bounds.bottom) viewport.scrollTop += item.bottom - bounds.bottom
+  }, [openTrialBuild])
 
   if (entries.length === 0) {
     return <div className={classes.container} />
   }
 
   return (
-    <div className={classes.container} ref={containerRef} onKeyDown={handleKeyDown} onClick={focusContainer} tabIndex={0}>
+    <div
+      className={classes.container}
+      ref={containerRef}
+      role='listbox'
+      aria-label={t(($) => $.Header.Title)}
+      aria-activedescendant={selectedBuildId ? `leaderboard-rank-${selectedBuildId}` : undefined}
+      onKeyDown={handleKeyDown}
+      tabIndex={0}
+    >
       <OverlayScrollbarsComponent ref={scrollRef} className={classes.list} options={OVERLAY_SCROLLBAR_OPTIONS}>
         {entries.map((entry) => (
           <RankListEntry
             key={entry.buildId}
             entry={entry}
             isSelected={entry.buildId === selectedBuildId}
+            onActivate={activateEntry}
           />
         ))}
       </OverlayScrollbarsComponent>

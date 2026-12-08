@@ -10,7 +10,7 @@ declare module 'react' {
       mfrac: MathMLProps
       mi: MathMLProps
       mn: MathMLProps
-      mo: MathMLProps
+      mo: MathMLProps & { lspace?: string, rspace?: string }
       mrow: MathMLProps
       msub: MathMLProps
       mtext: MathMLProps

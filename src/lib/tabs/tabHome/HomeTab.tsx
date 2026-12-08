@@ -5,7 +5,6 @@ import {
 import {
   IconBrandDiscord,
   IconBrandGithub,
-  IconChevronDown,
   IconHistory,
   IconLayoutKanban,
   IconSearch,
@@ -13,9 +12,9 @@ import {
 import { DISCORD_INVITE_URL } from 'lib/constants/constantsUi'
 import { Message } from 'lib/interactions/message'
 import { Assets } from 'lib/rendering/assets'
-import { BASE_PATH } from 'lib/tabs/navigation/constants'
 import {
   AppPages,
+  BASE_PATH,
   PageToHash,
 } from 'lib/tabs/navigation/constants'
 import { navigateTo } from 'lib/tabs/navigation/utils'
@@ -23,12 +22,12 @@ import classes from 'lib/tabs/tabHome/HomeTab.module.css'
 import { useShowcaseTabStore } from 'lib/tabs/tabShowcase/useShowcaseTabStore'
 import { validateUuid } from 'lib/utils/miscUtils'
 import {
+  type SubmitEvent,
   useEffect,
   useRef,
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import type Resources from 'types/resources'
 
 export function HomeTab() {
   return (
@@ -37,42 +36,7 @@ export function HomeTab() {
         <HeroSection />
       </div>
       <div className={classes.container}>
-        <FeatureCard
-          feature='Showcase'
-          background='blackswan'
-          image='showcase'
-          align='left'
-        />
-        <FeatureCard
-          feature='Optimizer'
-          background='nous'
-          image='optimizer'
-          align='right'
-        />
-        <FeatureCard
-          feature='Warp'
-          background='ruanmeibloom'
-          image='warp'
-          align='left'
-        />
-        <FeatureCard
-          feature='DamageCalculator'
-          background='sparkle'
-          image='damage'
-          align='right'
-        />
-        <FeatureCard
-          feature='Benchmarks'
-          background='silverwolf'
-          image='benchmark'
-          align='left'
-        />
-        <FeatureCard
-          feature='RarityAnalysis'
-          background='ciphergem'
-          image='rarity'
-          align='right'
-        />
+        {HOME_FEATURES.map((entry) => <FeatureCard key={entry.feature} {...entry} />)}
         <CommunitySection />
       </div>
     </div>
@@ -84,7 +48,8 @@ function HeroSection() {
   const inputRef = useRef<HTMLInputElement>(null)
   const scorerId = useShowcaseTabStore((s) => s.savedSession.scorerId)
 
-  function handleSearchSubmit() {
+  function handleSearchSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
     const uuid = inputRef.current?.value
     if (!uuid) return
 
@@ -93,7 +58,7 @@ function HeroSection() {
       return Message.warning(t(($) => $.SearchBar.Message))
     }
 
-    navigateTo(AppPages.SHOWCASE, new URLSearchParams(`id=${uuid}`))
+    navigateTo(AppPages.SHOWCASE, new URLSearchParams({ id: validated }))
   }
 
   return (
@@ -108,61 +73,38 @@ function HeroSection() {
       </div>
 
       <div className={classes.heroContent}>
-        <div>
+        <div className={classes.heroHeading}>
           <p className={classes.heroWelcome}>{t(($) => $.Hero.Welcome)}</p>
           <h1 className={classes.heroTitle}>{t(($) => $.Hero.Title)}</h1>
         </div>
 
-        <div className={classes.heroBottomSection}>
-          <div className={classes.searchBarContainer}>
-            <div className={classes.searchBarHeader}>
-              <span className={classes.searchBarLabel}>
-                {t(($) => $.SearchBar.Label)}
-              </span>
-              <span className={classes.searchBarApi}>
-                <a href='https://enka.network/?hsr' target='_blank' rel='noreferrer'>
-                  {t(($) => $.SearchBar.Api)}
-                </a>
-              </span>
-            </div>
-            <div className={classes.searchBarInputRow}>
-              <Button
-                size='md'
-                aria-label={t(($) => $.SearchBar.Search)}
-                onClick={handleSearchSubmit}
-                style={{
-                  borderTopRightRadius: 0,
-                  borderBottomRightRadius: 0,
-                }}
-              >
-                <IconSearch size={20} />
-              </Button>
-              <TextInput
-                ref={inputRef}
-                inputMode='numeric'
-                placeholder={t(($) => $.SearchBar.Placeholder)}
-                size='md'
-                style={{ flex: 1 }}
-                styles={{
-                  input: {
-                    fontSize: 16,
-                    borderTopLeftRadius: 0,
-                    borderBottomLeftRadius: 0,
-                  },
-                }}
-                defaultValue={scorerId ?? ''}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleSearchSubmit()
-                }}
-              />
-            </div>
+        <form className={classes.searchBarContainer} onSubmit={handleSearchSubmit}>
+          <div className={classes.searchBarHeader}>
+            <label className={classes.searchBarLabel} htmlFor='home-showcase-uid'>
+              {t(($) => $.SearchBar.Label)}
+            </label>
+            <span className={classes.searchBarApi}>
+              <a href='https://enka.network/?hsr' target='_blank' rel='noreferrer'>
+                {t(($) => $.SearchBar.Api)}
+              </a>
+            </span>
           </div>
-
-          <div className={classes.scrollIndicator}>
-            <span>{t(($) => $.ScrollToExplore)}</span>
-            <IconChevronDown size={20} />
+          <div className={classes.searchBarInputRow}>
+            <TextInput
+              id='home-showcase-uid'
+              ref={inputRef}
+              inputMode='numeric'
+              enterKeyHint='search'
+              placeholder={t(($) => $.SearchBar.Placeholder)}
+              size='md'
+              className={classes.uidField}
+              defaultValue={scorerId ?? ''}
+            />
+            <Button type='submit' size='md' className={classes.uidSubmit} aria-label={t(($) => $.SearchBar.Search)}>
+              <IconSearch size={20} />
+            </Button>
           </div>
-        </div>
+        </form>
       </div>
     </section>
   )
@@ -205,18 +147,21 @@ function FadeSection({ children, className = '' }: FadeSectionProps) {
   )
 }
 
-interface FeatureCardProps {
-  feature: keyof Resources['hometab']['FeatureCard']
-  background: string
-  image: string
-  align: 'left' | 'right'
-}
-
 const EMPTY_FEATURES: string[] = []
 
-function FeatureCard({ feature, background, image, align }: FeatureCardProps) {
-  const { t } = useTranslation('hometab', { keyPrefix: `FeatureCard.${feature}`! })
-  const isLeft = align === 'left'
+const HOME_FEATURES = [
+  { feature: 'Showcase', background: 'blackswan', image: 'showcase', width: 1095, height: 874 },
+  { feature: 'Optimizer', background: 'nous', image: 'optimizer', width: 1295, height: 1019 },
+  { feature: 'Warp', background: 'ruanmeibloom', image: 'warp', width: 922, height: 927 },
+  { feature: 'DamageCalculator', background: 'sparkle', image: 'damage', width: 1099, height: 1147 },
+  { feature: 'Benchmarks', background: 'silverwolf', image: 'benchmark', width: 1139, height: 1164 },
+  { feature: 'RarityAnalysis', background: 'ciphergem', image: 'rarity', width: 1093, height: 938 },
+] as const
+
+type HomeFeature = typeof HOME_FEATURES[number]
+
+function FeatureCard({ feature, background, image, width, height }: HomeFeature) {
+  const { t } = useTranslation('hometab', { keyPrefix: `FeatureCard.${feature}` })
   const translatedFeatures = t(($) => $.Features, {
     returnObjects: true,
   })
@@ -224,49 +169,30 @@ function FeatureCard({ feature, background, image, align }: FeatureCardProps) {
     ? translatedFeatures
     : EMPTY_FEATURES
 
-  const textBlock = (
-    <div className={classes.textBlock}>
-      <h2 className={classes.sectionTitle}>{t(($) => $.Title)}</h2>
-      <p className={classes.sectionDescription}>{t(($) => $.Description)}</p>
-      <FeatureList features={features} />
-    </div>
-  )
-
-  const imageBlock = (
-    <div className={`${classes.imageBlock} ${isLeft ? classes.imageBlockLeft : classes.imageBlockRight}`}>
-      <img src={Assets.getHomeFeature(image)} alt={feature} className={classes.sectionImage} loading='lazy' />
-    </div>
-  )
-
   return (
     <section className={classes.featureSection}>
-      <FadeSection>
-        <div className={classes.featureCard}>
-          <div
-            className={classes.cardBackground}
-            style={{ backgroundImage: `url(${Assets.getHomeBackground(background)})` }}
-          />
-          <div className={isLeft ? classes.overlayLeftHeavy : classes.overlayRightHeavy} />
-          <div className={classes.cardContent}>
-            {isLeft ? textBlock : imageBlock}
-            {isLeft ? imageBlock : textBlock}
-          </div>
+      <div className={classes.featureCard}>
+        <div className={classes.featureHeader} style={{ backgroundImage: `url(${Assets.getHomeBackground(background)})` }}>
+          <h2 className={classes.sectionTitle}>{t(($) => $.Title)}</h2>
         </div>
-      </FadeSection>
+        <p className={classes.sectionDescription}>{t(($) => $.Description)}</p>
+        <FeatureList features={features} />
+        <img src={Assets.getHomeFeature(image)} alt='' width={width} height={height} loading='lazy' className={classes.sectionImage} />
+      </div>
     </section>
   )
 }
 
 function FeatureList({ features }: { features: string[] }) {
   return (
-    <div className={classes.featureBulletDividers}>
+    <ul className={classes.featureBulletDividers}>
       {features.map((text) => (
-        <div key={text} className={classes.featureBulletDividerItem}>
-          <span className={classes.bullet}>•</span>
+        <li key={text} className={classes.featureBulletDividerItem}>
+          <span aria-hidden='true' className={classes.bullet}>•</span>
           <span>{text}</span>
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }
 

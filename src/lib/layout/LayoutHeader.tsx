@@ -1,9 +1,8 @@
 import {
-  ActionIcon,
   Button,
   Flex,
-  Menu,
 } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import {
   IconMenu2,
   IconX,
@@ -16,7 +15,7 @@ import {
 } from 'lib/hooks/useOpenClose'
 import { LanguageSelector } from 'lib/i18n/LanguageSelector'
 import classes from 'lib/layout/layout.module.css'
-import { primaryMenuItems } from 'lib/layout/navigationItems'
+import { MobileNavigation } from 'lib/layout/MobileNavigation'
 import { Assets } from 'lib/rendering/assets'
 import { SaveState } from 'lib/state/saveState'
 import { useGlobalStore } from 'lib/stores/app/appStore'
@@ -25,12 +24,12 @@ import {
   BASE_PATH,
 } from 'lib/tabs/navigation/constants'
 import { navigateTo } from 'lib/tabs/navigation/utils'
-import { useTranslation } from 'react-i18next'
 
 export const HEADER_HEIGHT = 48
 const APP_TITLE = 'Fribbels Star Rail Optimizer'
 
 export function LayoutHeader() {
+  const mobile = useMediaQuery('(max-width: 48em)', undefined, { getInitialValueInEffect: false })
   const { isOpen: isOpenMenuSidebar, toggle: toggleMenuSidebar } = useOpenClose(OpenCloseIDs.MENU_SIDEBAR)
 
   const handleToggleSidebar = () => {
@@ -43,8 +42,8 @@ export function LayoutHeader() {
   return (
     <header className={classes.header} style={{ height: HEADER_HEIGHT }}>
       <Flex align='center' justify='space-between' className={classes.headerInner}>
-        <Flex gap={8} align='center'>
-          <MobileNavigation />
+        <Flex gap={8} align='center' className={classes.brandGroup}>
+          {mobile && <MobileNavigation />}
           <Flex className={classes.desktopMenu} align='center' justify='center' style={{ width: 56, minWidth: 56 }}>
             <Button
               variant='transparent'
@@ -56,6 +55,7 @@ export function LayoutHeader() {
           </Flex>
           <a
             href={BASE_PATH}
+            className={classes.brandLink}
             aria-label={APP_TITLE}
             style={{ textDecoration: 'none', color: 'inherit' }}
             onClick={(e) => {
@@ -80,25 +80,5 @@ export function LayoutHeader() {
         </Flex>
       </Flex>
     </header>
-  )
-}
-
-function MobileNavigation() {
-  const { t } = useTranslation('sidebar')
-  const { home, showcase, leaderboards, settings } = primaryMenuItems(t)
-
-  return (
-    <div className={classes.mobileMenu}>
-      <Menu position='bottom-start' width={180}>
-        <Menu.Target>
-          <ActionIcon variant='subtle' size={44} aria-label={t(($) => $.Navigation)}>
-            <IconMenu2 size={22} />
-          </ActionIcon>
-        </Menu.Target>
-        <Menu.Dropdown>
-          {[home, showcase, leaderboards, settings].map((item) => <Menu.Item key={item.key} onClick={item.onClick}>{item.label}</Menu.Item>)}
-        </Menu.Dropdown>
-      </Menu>
-    </div>
   )
 }

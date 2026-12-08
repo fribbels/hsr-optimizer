@@ -20,21 +20,26 @@
   width: 100%;
 }
 
+.brandGroup,
+.brandLink {
+  min-width: 0;
+}
+
 .menuButton {
   font-size: 16px;
 }
 
-.mobileMenu {
-  display: none;
-}
-
 .logo {
+  flex-shrink: 0;
   width: 30px;
   height: 30px;
   margin-right: 15px;
 }
 
 .title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 500;
   font-size: 18px;
   color: rgba(255, 255, 255, 0.9);
@@ -83,10 +88,6 @@
     display: none;
   }
 
-  .mobileMenu {
-    display: block;
-  }
-
   .logo {
     width: 24px;
     height: 24px;
@@ -96,15 +97,5 @@
   .title {
     font-size: 14px;
     line-height: 1.2;
-  }
-}
-
-@media (max-width: 19.5em) {
-  .title {
-    display: none;
-  }
-
-  .headerInner :global(.mantine-Select-root) {
-    max-width: 50vw;
   }
 }

@@ -1,4 +1,3 @@
-import { IconChevronDown } from '@tabler/icons-react'
 import type { TFunction } from 'i18next'
 import { AEON_SCORE } from 'leaderboard/shared/publicBoardLimits'
 import {
@@ -10,20 +9,15 @@ import { Assets } from 'lib/rendering/assets'
 import classes from 'lib/tabs/tabLeaderboard/LeaderboardHeader.module.css'
 import { getLeaderboardRankColor } from 'lib/tabs/tabLeaderboard/leaderboardRankColor'
 import { selectLeaderboardBuild } from 'lib/tabs/tabLeaderboard/leaderboardTabController'
-import {
-  useLeaderboardTrials,
-  useOpenTrialBuild,
-} from 'lib/tabs/tabLeaderboard/trials/leaderboardTrials'
+import { useRevealLeaderboardBuild } from 'lib/tabs/tabLeaderboard/revealLeaderboardBuild'
 import {
   type Languages,
   percentageToLocaleString,
 } from 'lib/utils/i18nUtils'
 import { truncate10ths } from 'lib/utils/mathUtils'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 const MS_PER_HOUR = 1000 * 60 * 60
-const DIGEST_EVENTS = 2
 
 type TimelineTFunction = TFunction<'leaderboardTab', 'Timeline'>
 
@@ -79,9 +73,7 @@ function getTimeColWidth(resolvedLanguage?: string) {
 }
 
 export function TimelineFeed({ events }: { events: TimelineEvent[] }) {
-  const openTrialBuild = useOpenTrialBuild()
-  const { activity } = useLeaderboardTrials()
-  const [expanded, setExpanded] = useState(false)
+  const revealBuild = useRevealLeaderboardBuild()
   const { t: tGame, i18n } = useTranslation('gameData')
   const { t } = useTranslation('leaderboardTab', { keyPrefix: 'Timeline' })
   const displayed = events.slice(0, TIMELINE_MAX_EVENTS)
@@ -92,17 +84,9 @@ export function TimelineFeed({ events }: { events: TimelineEvent[] }) {
 
   return (
     <div className={classes.feedContainer}>
-      {activity === 'digest' && displayed.length > DIGEST_EVENTS
-        ? (
-          <button type='button' className={classes.digestToggle} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-            <span className={classes.feedHeader}>{t(($) => $.Header)}</span>
-            <span>{expanded ? displayed.length : `${DIGEST_EVENTS} / ${displayed.length}`}</span>
-            <IconChevronDown size={15} />
-          </button>
-        )
-        : <span className={classes.feedHeader}>{t(($) => $.Header)}</span>}
+      <span className={classes.feedHeader}>{t(($) => $.Header)}</span>
       <div className={classes.feedGrid}>
-        {(activity === 'digest' && !expanded ? displayed.slice(0, DIGEST_EVENTS) : displayed).map((event) => {
+        {displayed.map((event) => {
           const characterId = event.characterId
           const nameKey = characterId.startsWith('80') ? 'LongName' : 'Name'
           const name = tGame(($) => $.Characters[characterId][nameKey])
@@ -116,7 +100,7 @@ export function TimelineFeed({ events }: { events: TimelineEvent[] }) {
               style={{ color: getLeaderboardRankColor(event.rank) }}
               onClick={() => {
                 handleRowClick(event)
-                openTrialBuild()
+                revealBuild()
               }}
             >
               <span className={classes.cellTime}>{formatRelativeTime(event.date, t)}</span>

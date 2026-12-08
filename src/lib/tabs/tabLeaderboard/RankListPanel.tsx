@@ -4,7 +4,7 @@ import { selectLeaderboardEntry } from 'lib/tabs/tabLeaderboard/leaderboardTabCo
 import type { LeaderboardEntry } from 'lib/tabs/tabLeaderboard/leaderboardTabTypes'
 import { LeaderboardTeamDisplay } from 'lib/tabs/tabLeaderboard/LeaderboardTeamDisplay'
 import classes from 'lib/tabs/tabLeaderboard/RankListPanel.module.css'
-import { useOpenTrialBuild } from 'lib/tabs/tabLeaderboard/trials/leaderboardTrials'
+import { useRevealLeaderboardBuild } from 'lib/tabs/tabLeaderboard/revealLeaderboardBuild'
 import { useLeaderboardTabStore } from 'lib/tabs/tabLeaderboard/useLeaderboardTabStore'
 import { OVERLAY_SCROLLBAR_OPTIONS } from 'lib/ui/selectors/selectConstants'
 import { percentageToLocaleString } from 'lib/utils/i18nUtils'
@@ -105,7 +105,7 @@ const RankListEntry = memo(function RankListEntry({ entry, isSelected, onActivat
 
 export function RankListPanel() {
   const { t } = useTranslation('leaderboardTab')
-  const openTrialBuild = useOpenTrialBuild()
+  const revealBuild = useRevealLeaderboardBuild()
   const entries = useLeaderboardTabStore((s) => s.visibleEntries)
   const selectedBuildId = useLeaderboardTabStore((s) => s.selectedBuildId)
   const selectedCharacterId = useLeaderboardTabStore((s) => s.selectedCharacterId)
@@ -116,8 +116,8 @@ export function RankListPanel() {
   const activateEntry = useCallback((buildId: string) => {
     containerRef.current?.focus({ preventScroll: true })
     selectLeaderboardEntry(buildId)
-    openTrialBuild()
-  }, [openTrialBuild])
+    revealBuild()
+  }, [revealBuild])
 
   useEffect(() => {
     const viewport = scrollRef.current?.osInstance()?.elements().viewport
@@ -140,7 +140,7 @@ export function RankListPanel() {
   const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault()
-      if (useLeaderboardTabStore.getState().selectedBuildId) openTrialBuild()
+      if (useLeaderboardTabStore.getState().selectedBuildId) revealBuild()
       return
     }
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
@@ -170,7 +170,7 @@ export function RankListPanel() {
     const item = row.getBoundingClientRect()
     if (item.top < bounds.top) viewport.scrollTop += item.top - bounds.top
     else if (item.bottom > bounds.bottom) viewport.scrollTop += item.bottom - bounds.bottom
-  }, [openTrialBuild])
+  }, [revealBuild])
 
   if (entries.length === 0) {
     return <div className={classes.container} />

@@ -1,5 +1,4 @@
 import { UnstyledButton } from '@mantine/core'
-import { useSessionStorage } from '@mantine/hooks'
 import { IconChevronLeft } from '@tabler/icons-react'
 import { DefaultScoringProvider } from 'lib/hooks/useScoringMetadata'
 import { TabVisibilityContext } from 'lib/hooks/useTabVisibility'
@@ -8,78 +7,40 @@ import { CollapsedCharacterStrip } from 'lib/tabs/tabLeaderboard/CollapsedCharac
 import { LeaderboardBanner } from 'lib/tabs/tabLeaderboard/LeaderboardBanner'
 import { LeaderboardCharacterPreview } from 'lib/tabs/tabLeaderboard/LeaderboardCharacterPreview'
 import { LeaderboardFilterControls } from 'lib/tabs/tabLeaderboard/LeaderboardFilterControls'
-import {
-  LeaderboardActivity,
-  LeaderboardHeader,
-} from 'lib/tabs/tabLeaderboard/LeaderboardHeader'
+import { LeaderboardHeader } from 'lib/tabs/tabLeaderboard/LeaderboardHeader'
 import classes from 'lib/tabs/tabLeaderboard/LeaderboardLayout.module.css'
 import {
   expandCharacterList,
   getHashParam,
   initializeLeaderboardTab,
-  selectLeaderboardCharacter,
 } from 'lib/tabs/tabLeaderboard/leaderboardTabController'
 import { RankListPanel } from 'lib/tabs/tabLeaderboard/RankListPanel'
-import {
-  LeaderboardTrialPanel,
-  type TrialDestination,
-} from 'lib/tabs/tabLeaderboard/trials/LeaderboardTrialPanel'
-import {
-  type LeaderboardTrials,
-  preferredTrials,
-  TrialOpenBuildContext,
-  TrialSettingsContext,
-  useLeaderboardTrials,
-} from 'lib/tabs/tabLeaderboard/trials/leaderboardTrials'
+import { RevealLeaderboardBuildContext } from 'lib/tabs/tabLeaderboard/revealLeaderboardBuild'
 import { useLeaderboardTabStore } from 'lib/tabs/tabLeaderboard/useLeaderboardTabStore'
 import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CharacterId } from 'types/character'
 
+// At or below this tab width the rank list stacks above the build. Matches the `leaderboard` container
+// queries that adapt the header and Your Aeons.
+const STACKED_MAX_WIDTH = 1000
+
 export function LeaderboardTab() {
-  return import.meta.env.DEV ? <LeaderboardTrialWorkspace /> : <LeaderboardPage />
-}
-
-function LeaderboardTrialWorkspace() {
-  const [settings, setSettings] = useSessionStorage<LeaderboardTrials>({
-    key: 'leaderboard-layout-trials-v1',
-    defaultValue: preferredTrials,
-    getInitialValueInEffect: false,
-  })
-  const [width, setWidth] = useSessionStorage({
-    key: 'leaderboard-trial-width',
-    defaultValue: 0,
-    getInitialValueInEffect: false,
-  })
-  return (
-    <TrialSettingsContext value={settings}>
-      <LeaderboardPage
-        previewWidth={width}
-        renderControls={(jump) => <LeaderboardTrialPanel settings={settings} onChange={setSettings} width={width} onWidthChange={setWidth} onJump={jump} />}
-      />
-    </TrialSettingsContext>
-  )
-}
-
-function LeaderboardPage({ previewWidth, renderControls }: {
-  previewWidth?: number,
-  renderControls?: (jump: (destination: TrialDestination) => void) => React.ReactNode,
-}) {
   const { isActiveRef, addActivationListener } = useContext(TabVisibilityContext)
   const initializationStartedRef = useRef(false)
-  const trials = useLeaderboardTrials()
-  const page = useRef<HTMLDivElement>(null)
-  const board = useRef<HTMLDivElement>(null)
-  const build = useRef<HTMLDivElement>(null)
-  const [buildOpen, setBuildOpen] = useState(false)
-  const [pickerOpen, setPickerOpen] = useState(false)
-  const openedByLink = useRef(Boolean(getHashParam('b')))
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const buildRef = useRef<HTMLDivElement>(null)
+  const openedByLinkRef = useRef(Boolean(getHashParam('b')))
+  const [width, setWidth] = useState(0)
+  const measured = width > 0
+  const stacked = measured && width <= STACKED_MAX_WIDTH
 
   useEffect(() => {
     const initializeOnce = () => {
@@ -93,11 +54,25 @@ function LeaderboardPage({ previewWidth, renderControls }: {
     return addActivationListener(initializeOnce)
   }, [addActivationListener, isActiveRef])
 
+  useLayoutEffect(() => {
+    const wrapper = wrapperRef.current
+    if (!wrapper) return
+
+    // A hidden tab measures 0; keep the last layout until it is shown again.
+    function measureWidth() {
+      const nextWidth = wrapper?.clientWidth
+      if (nextWidth) setWidth(nextWidth)
+    }
+
+    measureWidth()
+    const observer = new ResizeObserver(measureWidth)
+    observer.observe(wrapper)
+    return () => observer.disconnect()
+  }, [])
+
   const characterListExpanded = useLeaderboardTabStore((s) => s.characterListExpanded)
   const selectedCharacterId = useLeaderboardTabStore((s) => s.selectedCharacterId)
   const selectedEntry = useLeaderboardTabStore((s) => s.selectedEntry)
-  const separateBuild = trials.flow === 'detail' && buildOpen && !!selectedEntry && !characterListExpanded
-  const adapted = trials.flow !== 'original'
   const { t: tGame } = useTranslation('gameData')
 
   const nameKey = selectedCharacterId?.startsWith('80') ? 'LongName' : 'Name'
@@ -106,62 +81,28 @@ function LeaderboardPage({ previewWidth, renderControls }: {
   const browsingClass = characterListExpanded ? classes.panelVisible : classes.panelHidden
   const detailClass = characterListExpanded ? classes.panelHidden : classes.panelVisible
 
-  const showBuild = useCallback(() => {
-    if (trials.flow === 'original' || !useLeaderboardTabStore.getState().selectedEntry) return
-    setBuildOpen(true)
-    requestAnimationFrame(() => {
-      if (trials.flow === 'panels') board.current?.scrollIntoView({ block: 'start' })
-      else build.current?.scrollIntoView({ block: 'start' })
-    })
-  }, [trials.flow])
+  const revealBuild = useCallback(() => {
+    if (!stacked || !useLeaderboardTabStore.getState().selectedEntry) return
+    requestAnimationFrame(() => buildRef.current?.scrollIntoView({ block: 'start' }))
+  }, [stacked])
 
+  // A shared build link opens with its build in view, once the first measurement has chosen the layout.
   useEffect(() => {
-    if (!selectedEntry || !openedByLink.current || !isActiveRef.current) return
-    openedByLink.current = false
-    showBuild()
-  }, [selectedEntry, showBuild, isActiveRef])
-
-  function showRanks() {
-    setBuildOpen(false)
-    requestAnimationFrame(() => board.current?.scrollIntoView({ block: 'start' }))
-  }
-
-  function jump(destination: TrialDestination) {
-    if (destination === 'header') {
-      page.current?.scrollIntoView({ block: 'start' })
-      return
-    }
-    const state = useLeaderboardTabStore.getState()
-    if (state.characterListExpanded || !state.selectedEntry) {
-      const id = state.selectedCharacterId ?? state.sortedCharacters.find((id) => state.topScores[id])
-      if (id) selectLeaderboardCharacter(id, state.selectedBuildId ? { buildId: state.selectedBuildId } : undefined)
-    }
-    if (destination === 'ranks') {
-      if (board.current) board.current.scrollLeft = 0
-      showRanks()
-    } else if (adapted) {
-      showBuild()
-    } else {
-      requestAnimationFrame(() => build.current?.scrollIntoView({ block: 'start', inline: 'start' }))
-    }
-  }
+    if (!measured || !selectedEntry || !openedByLinkRef.current || !isActiveRef.current) return
+    openedByLinkRef.current = false
+    revealBuild()
+  }, [measured, selectedEntry, revealBuild, isActiveRef])
 
   return (
-    <TrialOpenBuildContext value={showBuild}>
+    <RevealLeaderboardBuildContext value={revealBuild}>
       <div
-        ref={page}
+        ref={wrapperRef}
         className={classes.wrapper}
-        data-lb-flow={trials.flow}
-        data-lb-strip={trials.strip}
-        data-lb-rows={trials.rows}
-        data-lb-filters={trials.filters}
-        data-lb-preview={trials.preview}
-        data-build-open={separateBuild || undefined}
+        data-stacked={stacked || undefined}
         data-browsing={characterListExpanded || undefined}
-        style={previewWidth ? { maxWidth: `calc(${previewWidth}px - 2 * var(--page-gutter))` } : undefined}
       >
         <LeaderboardHeader />
-        <div ref={board} className={classes.mainContent}>
+        <div className={classes.mainContent}>
           <div className={classes.sidebar}>
             <div className={`${classes.panel} ${classes.panelBrowsing} ${browsingClass}`} inert={!characterListExpanded}>
               <CharacterListPanel />
@@ -179,18 +120,8 @@ function LeaderboardPage({ previewWidth, renderControls }: {
               </div>
 
               <div className={classes.rankView}>
-                {trials.strip === 'picker' && (
-                  <button
-                    type='button'
-                    className={classes.pickerToggle}
-                    aria-expanded={pickerOpen}
-                    onClick={() => setPickerOpen(!pickerOpen)}
-                  >
-                    {pickerOpen ? 'Close character switcher' : 'Switch character'}
-                  </button>
-                )}
-                <div className={classes.stripColumn} hidden={trials.strip === 'picker' && !pickerOpen}>
-                  <CollapsedCharacterStrip onSelect={() => setPickerOpen(false)} />
+                <div className={classes.stripColumn}>
+                  <CollapsedCharacterStrip horizontal={stacked} />
                 </div>
                 <div className={classes.rankColumn}>
                   <RankListPanel />
@@ -199,22 +130,17 @@ function LeaderboardPage({ previewWidth, renderControls }: {
             </div>
           </div>
 
-          <div
-            ref={build}
-            className={classes.previewColumn}
-            hidden={adapted && (!selectedEntry || characterListExpanded || (trials.flow === 'detail' && !separateBuild))}
-          >
+          {/* Stacked, the build appears below the list only once a rank is open. */}
+          <div ref={buildRef} className={classes.previewColumn} hidden={stacked && (!selectedEntry || characterListExpanded)}>
             <DefaultScoringProvider value={true}>
               <div className={classes.previewFrame}>
-                {!adapted && trials.preview === 'original' && <LeaderboardBanner />}
-                <LeaderboardCharacterPreview compact={adapted || trials.preview !== 'original'} />
+                {!stacked && <LeaderboardBanner />}
+                <LeaderboardCharacterPreview compact={stacked} />
               </div>
             </DefaultScoringProvider>
           </div>
         </div>
-        {trials.activity === 'below' && <LeaderboardActivity />}
       </div>
-      {renderControls?.(jump)}
-    </TrialOpenBuildContext>
+    </RevealLeaderboardBuildContext>
   )
 }

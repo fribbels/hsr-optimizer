@@ -143,38 +143,3 @@
 .teamPopDropdown .teamNamedRowActive:hover {
   background: rgba(255, 255, 255, 0.10);
 }
-
-:is([data-lb-filters='stacked'], [data-lb-filters='inline']) .filterLabel {
-  width: auto;
-  line-height: 1.2;
-}
-
-:is([data-lb-filters='stacked'], [data-lb-filters='inline']) .eidolonSegmentedLabel {
-  padding-inline: 4px;
-  white-space: normal;
-}
-
-:is([data-lb-filters='stacked'], [data-lb-filters='inline']) .teamPopDropdown .teamNamedText {
-  min-width: 0;
-  padding-block: 3px;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-
-[data-lb-filters='stacked'] .labeledFilterRow {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
-}
-
-[data-lb-filters='inline'] .filterRows {
-  display: grid;
-  grid-template-columns: fit-content(25%) minmax(0, 1fr);
-  gap: 6px 8px;
-}
-
-[data-lb-filters='inline'] .labeledFilterRow {
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  column-gap: inherit;
-}

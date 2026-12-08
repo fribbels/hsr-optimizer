@@ -44,7 +44,7 @@
   object-fit: cover;
 }
 
-:is([data-lb-strip='top'], [data-lb-strip='picker']) .container {
+.container.horizontal {
   flex: 0 1 auto;
   flex-direction: row;
   gap: 4px;

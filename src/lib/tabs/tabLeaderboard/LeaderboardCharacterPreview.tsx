@@ -19,7 +19,6 @@ import {
 } from 'lib/constants/constantsUi'
 import { LeaderboardBanner } from 'lib/tabs/tabLeaderboard/LeaderboardBanner'
 import type { LeaderboardTeammate } from 'lib/tabs/tabLeaderboard/leaderboardTabTypes'
-import { useLeaderboardTrials } from 'lib/tabs/tabLeaderboard/trials/leaderboardTrials'
 import { useLeaderboardTabStore } from 'lib/tabs/tabLeaderboard/useLeaderboardTabStore'
 import {
   useDeferredValue,
@@ -32,9 +31,9 @@ import { useTranslation } from 'react-i18next'
 import { ScoringConfigType } from 'types/metadata'
 
 export function LeaderboardCharacterPreview({ compact }: { compact: boolean }) {
-  const { preview } = useLeaderboardTrials()
   const { t } = useTranslation('relicScorerTab', { keyPrefix: 'MobileCard' })
-  const [override, setOverride] = useState<{ buildId: string, preview: typeof preview, zoomed: boolean } | null>(null)
+  // Each build opens fitted; Detail applies only to the build it was chosen for.
+  const [zoomedBuildId, setZoomedBuildId] = useState<string | null>(null)
   const viewport = useRef<HTMLDivElement>(null)
   const revealOnFit = useRef(false)
   const size = useElementSize<HTMLDivElement>()
@@ -51,7 +50,7 @@ export function LeaderboardCharacterPreview({ compact }: { compact: boolean }) {
   const deferredScoreData = useDeferredValue(leaderboardScoreData)
   const deferredConfigType = useDeferredValue(activeConfigType)
   const buildId = deferredEntry?.buildId
-  const zoomed = override && override.buildId === buildId && override.preview === preview ? override.zoomed : preview === 'zoom'
+  const zoomed = buildId !== undefined && zoomedBuildId === buildId
   const scale = zoomed ? Math.max(cardDetailScale, fit) : fit || 1
 
   useLayoutEffect(() => {
@@ -90,7 +89,7 @@ export function LeaderboardCharacterPreview({ compact }: { compact: boolean }) {
             aria-controls={`leaderboard-${selectedCharacterId}`}
             onClick={() => {
               revealOnFit.current = zoomed
-              setOverride({ buildId, preview, zoomed: !zoomed })
+              setZoomedBuildId(zoomed ? null : buildId)
             }}
           >
             {zoomed ? t(($) => $.Fit) : t(($) => $.Detail)}

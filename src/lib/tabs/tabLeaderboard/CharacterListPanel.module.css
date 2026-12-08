@@ -1,4 +1,5 @@
 .container {
+  container: leaderboard-character-list / inline-size;
   display: flex;
   flex-direction: column;
   border: none;
@@ -228,10 +229,6 @@
 
 .growingAvatar {
   filter: grayscale(0.6);
-}
-
-:is([data-lb-flow='detail'], [data-lb-flow='stack'], [data-lb-flow='panels']) .container {
-  container: leaderboard-character-list / inline-size;
 }
 
 @container leaderboard-character-list (width < 28rem) {

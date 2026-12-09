@@ -123,7 +123,7 @@ export const ShowcaseCustomizationSidebar = memo(function ShowcaseCustomizationS
       <ShowcaseSection title={t(($) => $.ScoringSidebar.Stats.Header)} openByDefault={!compact} helpLink={<ScoringGuideLink />}>
         <ScoringPanel characterId={characterId} scoringType={scoringType} source={source} />
       </ShowcaseSection>
-      <ShowcaseSection title={t(($) => $.CustomizationSidebar.Label)} openByDefault={!compact}>
+      <ShowcaseSection title={t(($) => $.CustomizationSidebar.Label)} openByDefault={false}>
         <CustomizationPanel
           id={id}
           characterId={characterId}

@@ -51,6 +51,7 @@ CharacterPreview:
   ScoringSidebar:
     Stats:
       Header: 統計
+      Options: 選項
       ButtonText: 行跡
       WeightsButton: 權重
     SpdPrecision:
@@ -177,7 +178,6 @@ CharacterPreview:
         MEMO_SKILL: 憶靈技伤害
         MEMO_TALENT: 憶靈天賦傷害
         ELATION_SKILL: 歡愉技傷害
-        UNIQUE: 特殊傷害
         COMBO: 連招傷害
         BUFF: 增益
         COMBO_HEAL: 連招治療量

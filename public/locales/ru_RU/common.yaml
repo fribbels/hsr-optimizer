@@ -193,8 +193,9 @@ ShortDMGTypes:
   Memo_Skill: Урон навыкаᴹ
   Memo_Talent: Урон талантаᴹ
   Elation_Skill: Урон навыка Радости
-  Unique: Уникальный урон
   Dot: Периодический урон
   Break: Урон пробития
   CV: КМ
 CurrentVersion: 'Текущая версия: ({{Version}})'
+UniqueAbilityNames:
+  1403: Освящение

@@ -16,6 +16,7 @@ SubmissionBar:
   Placeholder: crwdns43440:0crwdne43440:0
   AlgorithmButton: crwdns43442:0crwdne43442:0
 CopyScreenshot: crwdns43444:0crwdne43444:0
+DownloadScreenshot: crwdns48187:0crwdne48187:0
 ImportLabels:
   Relics: crwdns46764:0crwdne46764:0
   SingleCharacter: crwdns43448:0crwdne43448:0
@@ -26,6 +27,18 @@ Loading:
   FetchingShowcase: 'crwdns46734:0{{scorerId}}crwdne46734:0'
 Buttons:
   Import: crwdns46736:0crwdne46736:0
+MobileCard:
+  Edit: crwdns48189:0crwdne48189:0
+  Fit: crwdns48191:0crwdne48191:0
+  Detail: crwdns48193:0crwdne48193:0
+  ProfileCharacters: crwdns48195:0crwdne48195:0
+  ExperimentalBuilds: crwdns48197:0crwdne48197:0
+  CustomBuild: crwdns48199:0crwdne48199:0
+  Analysis: crwdns48201:0crwdne48201:0
+  EmptyRelicSlot: crwdns48203:0crwdne48203:0
+  RelicAnalysis: crwdns48205:0crwdne48205:0
+  BenchmarkComparison: crwdns48207:0crwdne48207:0
+  ScoringMode: crwdns48209:0crwdne48209:0
 DPSScoreDisclaimer:
   Title: crwdns47088:0crwdne47088:0
   Body:

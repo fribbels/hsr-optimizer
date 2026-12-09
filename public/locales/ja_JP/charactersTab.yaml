@@ -49,6 +49,7 @@ CharacterPreview:
   ScoringSidebar:
     Stats:
       Header: ステータス
+      Options: オプション
       ButtonText: 軌跡
       WeightsButton: 重み
     SpdPrecision:

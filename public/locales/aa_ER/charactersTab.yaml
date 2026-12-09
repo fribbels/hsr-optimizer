@@ -51,6 +51,8 @@ CharacterPreview:
   ScoringSidebar:
     Stats:
       Header: crwdns44470:0crwdne44470:0
+      GuideLink: crwdns48163:0crwdne48163:0
+      Options: crwdns48165:0crwdne48165:0
       ButtonText: crwdns44472:0crwdne44472:0
       WeightsButton: crwdns46718:0crwdne46718:0
     SpdPrecision:
@@ -73,6 +75,10 @@ CharacterPreview:
       Low: crwdns44883:0crwdne44883:0
   CustomizationSidebar:
     Label: crwdns39656:0crwdne39656:0
+    CardColor: crwdns48167:0crwdne48167:0
+    CardStyle: crwdns48169:0crwdne48169:0
+    CardBrightness: crwdns48171:0crwdne48171:0
+    ColorMode: crwdns48173:0crwdne48173:0
     Modes:
       Auto: crwdns39658:0crwdne39658:0
       Custom: crwdns39660:0crwdne39660:0

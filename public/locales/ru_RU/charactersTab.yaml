@@ -44,6 +44,7 @@ CharacterPreview:
   ScoringSidebar:
     Stats:
       Header: Статы
+      Options: Опции
       ButtonText: Следы
     SpdPrecision:
       Header: Точность СКР

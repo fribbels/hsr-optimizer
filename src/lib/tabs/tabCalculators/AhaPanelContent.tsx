@@ -176,7 +176,7 @@ function BaseIntegratedRow({ form, ahaSpeed, ahaBase, t }: {
         clearable={false}
         allowDeselect={false}
       />
-      <div className={classes.rowTrack} data-testid='aha-base-speed-track'>
+      <div className={classes.rowTrack}>
         <div
           className={classes.rowSegment}
           style={{

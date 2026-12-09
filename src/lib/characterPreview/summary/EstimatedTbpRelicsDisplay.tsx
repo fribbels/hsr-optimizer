@@ -83,7 +83,6 @@ export const EstimatedTbpRelicsDisplay = memo(function EstimatedTbpRelicsDisplay
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }} className={styles.fullWidth}>
       <div
         className={compact ? `${styles.grid} ${styles.compact}` : styles.grid}
-        data-testid='tbp-relic-grid'
         role={compact ? 'region' : undefined}
         aria-label={compact ? tShowcase(($) => $.MobileCard.RelicAnalysis) : undefined}
         tabIndex={compact ? 0 : undefined}

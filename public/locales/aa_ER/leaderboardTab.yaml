@@ -17,6 +17,7 @@ UserRanks:
     InvalidUid: crwdns47753:0crwdne47753:0
     Loading: crwdns47755:0crwdne47755:0
     Unavailable: crwdns47757:0crwdne47757:0
+    NoRanks: crwdns48175:0crwdne48175:0
 Timeline:
   Header: crwdns48133:0crwdne48133:0
   New: crwdns47761:0crwdne47761:0
@@ -24,6 +25,7 @@ Timeline:
   DaysAgo: 'crwdns47765:0{{count}}crwdne47765:0'
 CharacterList:
   SearchPlaceholder: crwdns47767:0crwdne47767:0
+  Back: crwdns48177:0crwdne48177:0
   TabLabel: 'crwdns47769:0{{label}}crwdnd47769:0{{count}}crwdne47769:0'
   Columns:
     Rank: 'crwdns47771:0crwdne47771:0'
@@ -47,3 +49,9 @@ Banner:
   TeamModule: crwdns47797:0crwdne47797:0
   SetsModule: crwdns47799:0crwdne47799:0
   SetPieces: 'crwdns47801:0{{count}}crwdne47801:0'
+Build:
+  Region: 'crwdns48179:0{{name}}crwdne48179:0'
+RankList:
+  Label: 'crwdns48181:0{{character}}crwdnd48181:0{{role}}crwdne48181:0'
+  Option: 'crwdns48183:0{{rank}}crwdnd48183:0{{score}}crwdnd48183:0{{build}}crwdnd48183:0{{lightCone}}crwdnd48183:0{{team}}crwdne48183:0'
+  OptionWithoutLightCone: 'crwdns48185:0{{rank}}crwdnd48185:0{{score}}crwdnd48185:0{{build}}crwdnd48185:0{{team}}crwdne48185:0'

@@ -74,14 +74,17 @@ const PRERENDER_HIDDEN: React.CSSProperties = {
 }
 
 const SHOWCASE_PREVIEW_ID = 'relicScorerPreview'
-// The desktop layout's fixed width (.outerWrapper). Below it, the tab switches to the compact layout.
+// The desktop layout's fixed width (.outerWrapper).
 const DESKTOP_SHOWCASE_WIDTH = 1407
+// Phones and tablets get the compact layout. Laptops narrower than the desktop layout keep it and scroll sideways,
+// because a 1280px window with the menu open still leaves the tab about 1100px wide.
+const COMPACT_BELOW_WIDTH = 1024
 
 export function ShowcaseTab() {
   const screen = useShowcaseTabStore((s) => s.screen)
   const hasData = useShowcaseTabStore((s) => !!s.availableCharacters?.length)
   const tabRef = useRef<HTMLDivElement>(null)
-  const layout = useWidthLayout(tabRef, DESKTOP_SHOWCASE_WIDTH)
+  const layout = useWidthLayout(tabRef, COMPACT_BELOW_WIDTH)
   const compact = layout !== WidthLayout.WIDE
 
   const { isActiveRef, addActivationListener } = useContext(TabVisibilityContext)
@@ -97,7 +100,6 @@ export function ShowcaseTab() {
     <Flex
       ref={tabRef}
       direction='column'
-      align='center'
       className={`${styles.tab} ${compact ? styles.compact : ''}`}
       style={{ '--showcase-desktop-width': `${DESKTOP_SHOWCASE_WIDTH}px` } as React.CSSProperties}
     >

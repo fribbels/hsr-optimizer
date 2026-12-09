@@ -13,8 +13,6 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const NOT_ZOOMED = Symbol('NOT_ZOOMED')
-
 export interface CardZoom {
   /** Goes on CharacterPreview's cardScrollRef. */
   viewportRef: (viewport: HTMLDivElement | null) => void
@@ -36,15 +34,21 @@ function resolveCardScale(fitScale: number, zoomed: boolean): number {
 
 /**
  * Fit and Detail for the compact build card. Fit shows the whole card. Detail draws it at a readable scale with the
- * stats column centered in the scrolling viewport. Zoom applies to the content it was chosen for, so a new contentKey
- * opens fitted.
+ * stats column centered in the scrolling viewport. Changing contentKey resets to Fit, so every card opens fitted,
+ * including one that was zoomed earlier.
  */
 export function useCardZoom(enabled: boolean, contentKey: unknown): CardZoom {
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null)
   const [viewportWidth, setViewportWidth] = useState(0)
-  const [zoomedKey, setZoomedKey] = useState<unknown>(NOT_ZOOMED)
+  const [zoomed, setZoomed] = useState(false)
+  const [zoomedContentKey, setZoomedContentKey] = useState(contentKey)
 
-  const zoomed = zoomedKey === contentKey
+  // Reset during render, so the new card's first frame is already fitted.
+  if (zoomedContentKey !== contentKey) {
+    setZoomedContentKey(contentKey)
+    setZoomed(false)
+  }
+
   const fitScale = Math.min(1, viewportWidth / cardTotalW)
   // Zooming only helps when fitting shrinks the card below the readable scale.
   const canZoom = enabled && fitScale > 0 && fitScale < cardDetailScale
@@ -60,10 +64,7 @@ export function useCardZoom(enabled: boolean, contentKey: unknown): CardZoom {
     viewport.scrollLeft = zoomed ? cardStatsCenter * scale - viewportWidth / 2 : 0
   }, [enabled, viewport, viewportWidth, zoomed, scale])
 
-  const toggleZoom = useCallback(
-    () => setZoomedKey((current: unknown) => current === contentKey ? NOT_ZOOMED : contentKey),
-    [contentKey],
-  )
+  const toggleZoom = useCallback(() => setZoomed((current) => !current), [])
 
   // Keeps its identity until a value changes, so callers can memoize elements built from it.
   return useMemo(

@@ -1,6 +1,9 @@
+/* Safe centering starts the desktop layout at the left edge when it is wider than the tab, so the overflow stays
+   scrollable instead of spilling past the left side. */
 .tab {
   --showcase-outer-inset: var(--page-gutter);
   flex: 1;
+  align-items: safe center;
   container-type: inline-size;
 }
 

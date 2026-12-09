@@ -12,6 +12,7 @@ import {
   type Preset,
   presetCharacters,
 } from 'lib/tabs/tabShowcase/showcaseTabController'
+import { characterNameKey } from 'lib/utils/i18nUtils'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CharacterId } from 'types/character'
@@ -110,7 +111,7 @@ function CharacterPresetButton({ characterId, size, onClick }: { characterId: Ch
     <Button
       variant='transparent'
       p={0}
-      aria-label={t(($) => $.Characters[characterId].Name)}
+      aria-label={t(($) => $.Characters[characterId][characterNameKey(characterId)])}
       onClick={onClick}
       style={{ width: size, height: size, minWidth: size, display: 'inline-flex' }}
     >

@@ -1,6 +1,7 @@
 import { Assets } from 'lib/rendering/assets'
 import styles from 'lib/tabs/tabShowcase/ShowcaseTab.module.css'
 import type { ShowcaseTabCharacter } from 'lib/tabs/tabShowcase/showcaseTabTypes'
+import { characterNameKey } from 'lib/utils/i18nUtils'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -25,7 +26,7 @@ export const ShowcasePortraitRow = memo(function ShowcasePortraitRow({
             key={char.id + '-' + index}
             type='button'
             className={styles.portraitButton}
-            aria-label={t(($) => $.Characters[char.id].Name)}
+            aria-label={t(($) => $.Characters[char.id][characterNameKey(char.id)])}
             aria-pressed={index === selectedIndex}
             onClick={() => onSelect(index)}
           >

@@ -48,6 +48,8 @@ import type { CharacterId } from 'types/character'
 const CONFIG_DISPLAY_ORDER = LEADERBOARD_CONFIG_TYPES
 const BUILD_HASH_PARAM = 'b'
 
+type LeaderboardBuildFallback = { characterId: CharacterId, configType: LeaderboardConfigType }
+
 const CLEARED_DETAIL_STATE = {
   characterData: null,
   visibleEntries: [],
@@ -247,7 +249,7 @@ function resolveBoardTeamId(buildId: string, match: BuildIndexEntry): string {
 
 export function selectLeaderboardBuild(
   buildId: string,
-  fallback?: { characterId: CharacterId, configType: string },
+  fallback?: LeaderboardBuildFallback,
 ) {
   const match = getBuildIndex()?.get(buildId)
 
@@ -282,8 +284,17 @@ export function openLeaderboardEntry(buildId: string) {
   requestLeaderboardBuildReveal()
 }
 
-export function openLeaderboardBuild(buildId: string, fallback?: { characterId: CharacterId, configType: string }) {
+export function openLeaderboardBuild(buildId: string, fallback?: LeaderboardBuildFallback) {
   selectLeaderboardBuild(buildId, fallback)
+  requestLeaderboardBuildReveal()
+}
+
+// Opens a build on its own board (its team or all teams), not the board the build index would pick.
+export function openLeaderboardBoardBuild(
+  characterId: CharacterId,
+  board: { configType: LeaderboardConfigType, teamId: string, buildId: string },
+) {
+  selectLeaderboardCharacter(characterId, board)
   requestLeaderboardBuildReveal()
 }
 

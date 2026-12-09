@@ -4,7 +4,6 @@
 
 .actionItem {
   padding: rem(4px) rem(12px);
-  font-family: inherit;
   font-size: var(--mantine-font-size-xs);
   font-weight: 600;
   cursor: pointer;
@@ -16,7 +15,7 @@
   background: transparent;
 }
 
-.selectorBar[data-compact] .actionItem {
+.selectorBar.compact .actionItem {
   padding-inline: rem(6px);
   min-height: rem(34px);
   max-width: 100%;

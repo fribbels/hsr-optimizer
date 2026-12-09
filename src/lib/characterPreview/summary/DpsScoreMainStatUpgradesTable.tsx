@@ -32,12 +32,35 @@ import {
   localeNumber_00,
 } from 'lib/utils/i18nUtils'
 import {
+  type CSSProperties,
   memo,
   type ReactNode,
   useMemo,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ScoringConfigType } from 'types/metadata'
+
+export type ScoreUpgradeValues = {
+  scorePercentUpgrade: number,
+  scoreValueUpgrade: number,
+  damagePercentUpgrade: number,
+  damageValueUpgrade: number,
+}
+
+export type SharedScoreColumn = {
+  key: keyof ScoreUpgradeValues,
+  title: string,
+  type: 'scoreUpgrade' | 'damageUpgrade',
+  render: (values: ScoreUpgradeValues) => ReactNode,
+}
+
+/**
+ * Desktop keeps upgrade rows in their initial order and slides each one by `shift` rows to its ranked position once the
+ * upgrades resolve. Compact renders the rows already sorted instead, because wrapped labels can make row heights unequal.
+ */
+export function rankShiftStyle(shift: number): CSSProperties {
+  return { transform: `translateY(${shift * 100}%)`, transition: 'transform ease-in-out 0.5s' }
+}
 
 export const DpsScoreMainStatUpgradesTable = memo(function DpsScoreMainStatUpgradesTable({ meta, relics, configType, compact }: {
   meta: ShowcaseMetadata,
@@ -51,7 +74,7 @@ export const DpsScoreMainStatUpgradesTable = memo(function DpsScoreMainStatUpgra
 
   const sharedCols = useMemo(() => sharedScoreUpgradeColumns(t), [t])
 
-  const orderedUpgrades = useMemo(() => {
+  const { initialRows, sortedRows, sortedIndex } = useMemo(() => {
     const simMeta = meta.characterMetadata.scoringMetadata.simulation!
     const candidates: Array<{ part: MainStatParts, stat: MainStats }> = []
     for (const part of PartsArray) {
@@ -71,11 +94,11 @@ export const DpsScoreMainStatUpgradesTable = memo(function DpsScoreMainStatUpgra
 
     const upgrades = resolvedScore?.mainUpgrades ?? []
     const ranks = new Map(upgrades.map((upgrade, rank) => [`${upgrade.part}-${upgrade.stat}`, rank]))
-    return candidates.sort((a, b) => {
-      const aRank = ranks.get(`${a.part}-${a.stat}`) ?? upgrades.length
-      const bRank = ranks.get(`${b.part}-${b.stat}`) ?? upgrades.length
-      return aRank - bRank
-    })
+    const rankOf = ({ part, stat }: { part: MainStatParts, stat: MainStats }) => ranks.get(`${part}-${stat}`) ?? upgrades.length
+    const initialRows = candidates.map((candidate) => ({ ...candidate, key: `${candidate.part}-${candidate.stat}`, upgrade: upgrades.at(rankOf(candidate)) }))
+    const sortedRows = [...initialRows].sort((a, b) => rankOf(a) - rankOf(b))
+    const sortedIndex = new Map(sortedRows.map((row, index) => [row.key, index]))
+    return { initialRows, sortedRows, sortedIndex }
   }, [meta, relics, resolvedScore])
 
   return (
@@ -94,9 +117,9 @@ export const DpsScoreMainStatUpgradesTable = memo(function DpsScoreMainStatUpgra
       </Table.Thead>
       <Table.Tbody>
         <SetUpgradeRow sharedCols={sharedCols} configType={configType} />
-        {orderedUpgrades.map(({ part, stat }) => {
+        {(compact ? sortedRows : initialRows).map(({ key, part, stat, upgrade }, index) => {
           return (
-            <Table.Tr key={part + stat}>
+            <Table.Tr key={key} style={compact ? undefined : rankShiftStyle((sortedIndex.get(key) ?? index) - index)}>
               <Table.Td className={styles.centeredCell}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
                   <img src={Assets.getPart(part)} className={styles.partIcon} style={{ width: iconSize, height: iconSize }} />
@@ -105,7 +128,7 @@ export const DpsScoreMainStatUpgradesTable = memo(function DpsScoreMainStatUpgra
                   <span>{`${tCommon(($) => $.ShortReadableStats[stat])}`}</span>
                 </div>
               </Table.Td>
-              <SuspendedValues sharedCols={sharedCols} part={part} stat={stat} resolvedScore={resolvedScore} />
+              <SuspendedValues sharedCols={sharedCols} upgrade={upgrade} resolvedScore={resolvedScore} />
             </Table.Tr>
           )
         })}
@@ -114,18 +137,16 @@ export const DpsScoreMainStatUpgradesTable = memo(function DpsScoreMainStatUpgra
   )
 })
 
-const SuspendedValues = memo(function({ sharedCols, part, stat, resolvedScore }: {
+const SuspendedValues = memo(function({ sharedCols, upgrade, resolvedScore }: {
   sharedCols: SharedScoreColumn[],
-  part: MainStatParts,
-  stat: MainStats,
+  upgrade: SimulationStatUpgrade | undefined,
   resolvedScore: SimulationScore | null,
 }) {
-  const upgrade = resolvedScore?.mainUpgrades.find((u) => u.part === part && u.stat === stat)
   const data = resolvedScore && upgrade ? sharedSimResultComparator(resolvedScore, upgrade) : null
 
   return sharedCols.map((col) => (
     <Table.Td key={col.key} className={styles.centeredCell}>
-      {data && col.render(data, stat)}
+      {data && col.render(data)}
     </Table.Td>
   ))
 })
@@ -190,7 +211,7 @@ function RelicImageWithTooltip({ name, width, height }: { name: Sets, height: nu
   )
 }
 
-export function sharedSimResultComparator(simScore: SimulationScore, upgrade: SimulationStatUpgrade) {
+export function sharedSimResultComparator(simScore: SimulationScore, upgrade: SimulationStatUpgrade): ScoreUpgradeValues {
   // Cleans up floating point error ranges within 1.0f
   const scoreDiff = upgrade.simulationResult.simScore - simScore.originalSimScore
   const adjustedScoreDiff = Math.abs(scoreDiff) < 1 ? 0 : scoreDiff
@@ -204,13 +225,6 @@ export function sharedSimResultComparator(simScore: SimulationScore, upgrade: Si
     damagePercentUpgrade: simScore.originalSimScore === 0 ? 0 : adjustedScoreDiff / simScore.originalSimScore * 100,
     damageValueUpgrade: adjustedScoreDiff,
   }
-}
-
-export type SharedScoreColumn = {
-  key: string,
-  title: string,
-  type: 'scoreUpgrade' | 'damageUpgrade',
-  render: (values: ReturnType<typeof sharedSimResultComparator>, stat?: StatsValues) => ReactNode,
 }
 
 export function sharedScoreUpgradeColumns(t: TFunction<'charactersTab', 'CharacterPreview.SubstatUpgradeComparisons'>): SharedScoreColumn[] {
@@ -230,15 +244,12 @@ export function sharedScoreUpgradeColumns(t: TFunction<'charactersTab', 'Charact
       key: 'scorePercentUpgrade',
       title: t(($) => $.DpsScorePercentUpgrade), // DPS Score Δ %
       type: 'scoreUpgrade',
-      render: ({ scorePercentUpgrade: n }, stat) =>
-        isStatWithoutScoreUpgrade(stat)
-          ? <>-</>
-          : (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
-              <Arrow up={n >= 0} />
-              {` ${localeNumber_00(n)}%`}
-            </div>
-          ),
+      render: ({ scorePercentUpgrade: n }) => (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
+          <Arrow up={n >= 0} />
+          {` ${localeNumber_00(n)}%`}
+        </div>
+      ),
     },
     {
       key: 'damageValueUpgrade',
@@ -250,7 +261,7 @@ export function sharedScoreUpgradeColumns(t: TFunction<'charactersTab', 'Charact
       key: 'scoreValueUpgrade',
       title: t(($) => $.UpgradedDpsScore), // Upgraded DPS Score
       type: 'scoreUpgrade',
-      render: ({ scoreValueUpgrade: n }, stat) => isStatWithoutScoreUpgrade(stat) ? '-' : `${localeNumber_0(Math.max(0, n))}%`,
+      render: ({ scoreValueUpgrade: n }) => `${localeNumber_0(Math.max(0, n))}%`,
     },
   ]
 }

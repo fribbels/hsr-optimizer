@@ -40,8 +40,8 @@ export type NavGroup = {
   items: NavItem[],
 }
 
-function pageMenuItem(page: AppPages, label: string) {
-  return { key: page, label, onClick: () => navigateTo(page) }
+function pageMenuItem(page: AppPages, label: string, icon: React.ReactNode): NavItem {
+  return { key: page, label, icon, onClick: () => navigateTo(page) }
 }
 
 export function navigationGroups(t: TFunction<'sidebar'>): NavGroup[] {
@@ -49,20 +49,20 @@ export function navigationGroups(t: TFunction<'sidebar'>): NavGroup[] {
     {
       label: t(($) => $.Tools.Title),
       items: [
-        { ...pageMenuItem(AppPages.SHOWCASE, t(($) => $.Tools.Showcase)), icon: <IconStarFilled size={16} /> },
-        { ...pageMenuItem(AppPages.LEADERBOARD, t(($) => $.Tools.Leaderboards)), icon: <IconTrophy size={16} />, newFeatureKey: NewFeatureKey.LEADERBOARD },
-        { ...pageMenuItem(AppPages.BENCHMARKS, t(($) => $.Tools.Benchmarks)), icon: <IconLayoutGrid size={16} /> },
-        { ...pageMenuItem(AppPages.CALCULATORS, t(($) => $.Tools.Calculators)), icon: <IconCalculator size={16} /> },
-        { ...pageMenuItem(AppPages.WARP, t(($) => $.Tools.WarpPlanner)), icon: <IconDiamond size={16} /> },
+        pageMenuItem(AppPages.SHOWCASE, t(($) => $.Tools.Showcase), <IconStarFilled size={16} />),
+        { ...pageMenuItem(AppPages.LEADERBOARD, t(($) => $.Tools.Leaderboards), <IconTrophy size={16} />), newFeatureKey: NewFeatureKey.LEADERBOARD },
+        pageMenuItem(AppPages.BENCHMARKS, t(($) => $.Tools.Benchmarks), <IconLayoutGrid size={16} />),
+        pageMenuItem(AppPages.CALCULATORS, t(($) => $.Tools.Calculators), <IconCalculator size={16} />),
+        pageMenuItem(AppPages.WARP, t(($) => $.Tools.WarpPlanner), <IconDiamond size={16} />),
       ],
     },
     {
       label: t(($) => $.Optimization.Title),
       items: [
-        { ...pageMenuItem(AppPages.OPTIMIZER, t(($) => $.Optimization.Optimizer)), icon: <IconTrendingUp size={16} /> },
-        { ...pageMenuItem(AppPages.CHARACTERS, t(($) => $.Optimization.Characters)), icon: <IconUser size={16} /> },
-        { ...pageMenuItem(AppPages.RELICS, t(($) => $.Optimization.Relics)), icon: <IconChartRadar size={16} /> },
-        { ...pageMenuItem(AppPages.IMPORT, t(($) => $.Optimization.Import)), icon: <IconUpload size={16} /> },
+        pageMenuItem(AppPages.OPTIMIZER, t(($) => $.Optimization.Optimizer), <IconTrendingUp size={16} />),
+        pageMenuItem(AppPages.CHARACTERS, t(($) => $.Optimization.Characters), <IconUser size={16} />),
+        pageMenuItem(AppPages.RELICS, t(($) => $.Optimization.Relics), <IconChartRadar size={16} />),
+        pageMenuItem(AppPages.IMPORT, t(($) => $.Optimization.Import), <IconUpload size={16} />),
         {
           key: OpenCloseIDs.SETTINGS_DRAWER,
           label: t(($) => $.Optimization.Settings),
@@ -80,8 +80,8 @@ export function navigationGroups(t: TFunction<'sidebar'>): NavGroup[] {
     {
       label: t(($) => $.Links.Title),
       items: [
-        { ...pageMenuItem(AppPages.HOME, t(($) => $.Links.Home)), icon: <IconHome size={16} /> },
-        { ...pageMenuItem(AppPages.CHANGELOG, t(($) => $.Links.Changelog)), icon: <IconList size={16} /> },
+        pageMenuItem(AppPages.HOME, t(($) => $.Links.Home), <IconHome size={16} />),
+        pageMenuItem(AppPages.CHANGELOG, t(($) => $.Links.Changelog), <IconList size={16} />),
         { key: 'link donate', label: t(($) => $.Links.Kofi), icon: <CoffeeIcon />, href: 'https://ko-fi.com/fribbels' },
         { key: 'link discord', label: t(($) => $.Links.Discord), icon: <DiscordIcon />, href: DISCORD_INVITE_URL },
         { key: 'link github', label: t(($) => $.Links.Github), icon: <GithubIcon />, href: 'https://github.com/fribbels/hsr-optimizer' },

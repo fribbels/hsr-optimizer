@@ -264,32 +264,13 @@ function FormulaSummary({ rows, ahaSpeed, ahaBase, t }: {
 
   return (
     <math display='block' className={`${classes.formula} ${classes.wrappingEquation}`}>
+      {/* The equation is a wrapping flex row. Each mrow is one term, so lines only break between terms. */}
       <mrow>
         <mtext>{t(($) => $.Calculator.Formula.Aha)}</mtext>
         <mo lspace='5px' rspace='5px'>=</mo>
         <mn>{ahaBase}</mn>
       </mrow>
-      {byRank.map((row, rank) => {
-        const denom = getDenominator(rank)
-        return (
-          <mrow key={rank}>
-            <mo lspace='0' rspace='0.3em'>+</mo>
-            <mo>(</mo>
-            <mfrac>
-              {row != null && typeof row.speed === 'number'
-                ? <mn style={{ color: row.color }}>{localeNumber_000(row.speed)}</mn>
-                : (
-                  <msub style={{ color: '#8b8b8b' }}>
-                    <mi>{t(($) => $.Calculator.Formula.TeammateSymbol)}</mi>
-                    <mn>{rank + 1}</mn>
-                  </msub>
-                )}
-              <mn>{denom}</mn>
-            </mfrac>
-            <mo>)</mo>
-          </mrow>
-        )
-      })}
+      {byRank.map((row, rank) => <AhaFormulaTerm key={rank} row={row} rank={rank} t={t} />)}
       <mrow>
         <mo lspace='0' rspace='0.3em'>=</mo>
         <mn style={{ fontSize: 26, fontWeight: 750, color: 'rgba(255, 255, 255, 0.92)' }}>
@@ -300,6 +281,33 @@ function FormulaSummary({ rows, ahaSpeed, ahaBase, t }: {
         </mtext>
       </mrow>
     </math>
+  )
+}
+
+function AhaFormulaTerm({ row, rank, t }: {
+  row: TeammateRow | null,
+  rank: number,
+  t: TFunction<'calculatorsTab', 'AHA'>,
+}) {
+  const numerator = row != null && typeof row.speed === 'number'
+    ? <mn style={{ color: row.color }}>{localeNumber_000(row.speed)}</mn>
+    : (
+      <msub style={{ color: '#8b8b8b' }}>
+        <mi>{t(($) => $.Calculator.Formula.TeammateSymbol)}</mi>
+        <mn>{rank + 1}</mn>
+      </msub>
+    )
+
+  return (
+    <mrow>
+      <mo lspace='0' rspace='0.3em'>+</mo>
+      <mo>(</mo>
+      <mfrac>
+        {numerator}
+        <mn>{getDenominator(rank)}</mn>
+      </mfrac>
+      <mo>)</mo>
+    </mrow>
   )
 }
 

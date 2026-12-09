@@ -4,7 +4,8 @@ import {
   FilterChangeContext,
   FilterContext,
   GROUP_ORDER,
-} from 'lib/characterPreview/buffsAnalysis/designContext'
+} from 'lib/characterPreview/buffsAnalysis/buffsAnalysisContext'
+import styles from 'lib/characterPreview/buffsAnalysis/buffsAnalysisStyles.module.css'
 import { EnemyPanel } from 'lib/characterPreview/buffsAnalysis/EnemyPanel'
 import {
   computeRelevantTags,
@@ -16,7 +17,6 @@ import {
   HitDefinitionTable,
   StatSummaryTable,
 } from 'lib/characterPreview/buffsAnalysis/StatSummary'
-import styles from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay.module.css'
 import { getCharacterConfig } from 'lib/conditionals/resolver/characterConfigRegistry'
 import { BUFF_TYPE } from 'lib/optimization/buffSource'
 import { generateContext } from 'lib/optimization/context/calculateContext'
@@ -59,7 +59,7 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
   showcase = false,
   compact = false,
 }: BuffsAnalysisProps) {
-  const { i18n } = useTranslation('charactersTab')
+  const { i18n } = useTranslation()
   const rerunResult = useMemo(
     () => perActionBuffGroupsProp ? null : rerunSim({ originalSim, simulationForm }),
     [perActionBuffGroupsProp, originalSim, simulationForm],
@@ -158,7 +158,7 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
       <FilterChangeContext.Provider value={toggleFilter}>
         {showcase
           ? (
-            <div className={styles.showcase} data-compact={compact || undefined}>
+            <div className={`${styles.showcase} ${compact ? styles.compact : ''}`}>
               {actionSelector}
               {filterBar}
               <div className={styles.panels}>

@@ -1,7 +1,6 @@
 .tab {
   --showcase-outer-inset: var(--page-gutter);
   flex: 1;
-  min-width: 0;
   container-type: inline-size;
 }
 
@@ -177,7 +176,6 @@
   .formRow,
   .cardArea {
     width: 100%;
-    min-width: 0;
   }
 
   .loadedContainer {
@@ -227,7 +225,6 @@
   .portraitButton {
     display: grid;
     place-items: center;
-    min-width: 0;
     min-height: 44px;
   }
 

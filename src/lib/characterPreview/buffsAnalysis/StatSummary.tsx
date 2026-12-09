@@ -7,19 +7,19 @@ import {
   CardShell,
 } from 'lib/characterPreview/buffsAnalysis/BuffGroup'
 import {
+  FilterChangeContext,
+  FilterContext,
+  GROUP_ORDER,
+} from 'lib/characterPreview/buffsAnalysis/buffsAnalysisContext'
+import styles from 'lib/characterPreview/buffsAnalysis/buffsAnalysisStyles.module.css'
+import {
   formatBuffValue,
   getStatConfig,
   isOutputBoost,
   renderPill,
   translatedBuffLabel,
 } from 'lib/characterPreview/buffsAnalysis/buffUtils'
-import {
-  FilterChangeContext,
-  FilterContext,
-  GROUP_ORDER,
-} from 'lib/characterPreview/buffsAnalysis/designContext'
 import { HitDefinitionRows } from 'lib/characterPreview/buffsAnalysis/HitDefinitionDisplay'
-import styles from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay.module.css'
 import type { Buff } from 'lib/optimization/basicStatsArray'
 import { AKeyNames } from 'lib/optimization/engine/config/keys'
 import {

@@ -2,7 +2,7 @@ import { DAMAGE_TAG_ENTRIES } from 'lib/characterPreview/buffsAnalysis/abilityCo
 import {
   PILL_SIZE,
   TEXT_DIM,
-} from 'lib/characterPreview/buffsAnalysis/designContext'
+} from 'lib/characterPreview/buffsAnalysis/buffsAnalysisContext'
 import type { Buff } from 'lib/optimization/basicStatsArray'
 import { type AKeyType } from 'lib/optimization/engine/config/keys'
 import type {

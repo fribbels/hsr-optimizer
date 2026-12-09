@@ -36,7 +36,8 @@ export function ColorizedTitleWithInfo(props: {
   noUnderline?: boolean,
   linkIcon?: boolean,
   onClick?: () => void,
-  fontSize?: number,
+  /** A number is in px. A string is any CSS font size. */
+  fontSize?: number | string,
   compact?: boolean,
 }) {
   return (
@@ -46,7 +47,7 @@ export function ColorizedTitleWithInfo(props: {
           textDecoration: props.noUnderline ? '' : 'underline',
           color: 'var(--color-link)',
           margin: props.compact ? `${rem(15)} 0` : rem(15),
-          fontSize: props.compact ? 'var(--showcase-analysis-heading-size, var(--mantine-font-size-lg))' : rem(props.fontSize ?? 28),
+          fontSize: typeof props.fontSize === 'string' ? props.fontSize : rem(props.fontSize ?? 28),
           fontWeight: 600,
         }}
         align='center'

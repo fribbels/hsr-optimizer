@@ -60,14 +60,14 @@ export const ShowcaseSimScorePanel = memo(function ShowcaseSimScorePanel({
   simulationMetadata,
   teamSelection: teamSelectionProp,
   source,
-  compact = false,
+  compact,
   configType = ScoringConfigType.DPS,
 }: {
   characterId: CharacterId,
   simulationMetadata: SimulationMetadata,
   teamSelection: TeamSelection,
   source: ShowcaseSource,
-  compact?: boolean,
+  compact: boolean,
   configType?: ScoringConfigType,
 }) {
   const readonly = source === ShowcaseSource.BUILDS_MODAL

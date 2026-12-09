@@ -3,7 +3,7 @@ import {
   CardHeader,
   CardShell,
 } from 'lib/characterPreview/buffsAnalysis/BuffGroup'
-import styles from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay.module.css'
+import styles from 'lib/characterPreview/buffsAnalysis/buffsAnalysisStyles.module.css'
 import { useTranslation } from 'react-i18next'
 import type { OptimizerContext } from 'types/optimizer'
 

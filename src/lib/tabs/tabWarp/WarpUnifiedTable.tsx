@@ -164,13 +164,13 @@ export function WarpUnifiedTable(props: {
 
           <Flex className={classes.addActions} gap={8} py={4} wrap='wrap'>
             <Button variant='subtle' size='xs' leftSection={<IconPlus size={14} />} onClick={addCharAndSig.open}>
-              {t(($) => $.AddCharacterAndSignature) /* Add character and signature */}
+              {t(($) => $.AddCharacterAndSignature)}
             </Button>
             <Button variant='subtle' size='xs' leftSection={<IconPlus size={14} />} onClick={addChar.open}>
-              {t(($) => $.AddCharacter) /* Add character */}
+              {t(($) => $.AddCharacter)}
             </Button>
             <Button variant='subtle' size='xs' leftSection={<IconPlus size={14} />} onClick={addLc.open}>
-              {t(($) => $.AddLightCone) /* Add light cone */}
+              {t(($) => $.AddLightCone)}
             </Button>
             <HiddenSelectHost>
               <CharacterSelect

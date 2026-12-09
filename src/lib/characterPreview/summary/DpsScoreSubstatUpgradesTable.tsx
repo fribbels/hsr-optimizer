@@ -1,17 +1,19 @@
 import { Table } from '@mantine/core'
 import {
   isStatWithoutScoreUpgrade,
+  rankShiftStyle,
   type SharedScoreColumn,
   sharedScoreUpgradeColumns,
   sharedSimResultComparator,
 } from 'lib/characterPreview/summary/DpsScoreMainStatUpgradesTable'
-import layoutStyles from 'lib/characterPreview/summary/DpsScoreMainStatUpgradesTable.module.css'
+import upgradeTableStyles from 'lib/characterPreview/summary/DpsScoreMainStatUpgradesTable.module.css'
 import styles from 'lib/characterPreview/summary/DpsScoreSubstatUpgradesTable.module.css'
 import { useSimUpgrades } from 'lib/characterPreview/useSimScoringHooks'
 import type { SubStats } from 'lib/constants/constants'
 import { iconSize } from 'lib/constants/constantsUi'
 import { Assets } from 'lib/rendering/assets'
 import { type SimulationScore } from 'lib/scoring/simScoringUtils'
+import type { SimulationStatUpgrade } from 'lib/simulations/scoringUpgrades'
 import {
   memo,
   useMemo,
@@ -32,8 +34,8 @@ export const DpsScoreSubstatUpgradesTable = memo(function({ meta, configType, co
   const sharedCols = useMemo(() => sharedScoreUpgradeColumns(t), [t])
   const { t: tCommon } = useTranslation('common', { keyPrefix: 'ShortSpacedStats' })
 
-  const { orderedStats, upgradeByStatMap } = useMemo(() => {
-    const upgradeByStatMap = new Map<SubStats, SimulationScore['substatUpgrades'][number]>()
+  const { orderedStats, sortedIndex, upgradeByStatMap } = useMemo(() => {
+    const upgradeByStatMap = new Map<SubStats, SimulationStatUpgrade>()
     const ranks = new Map<SubStats, number>()
     const upgrades = resolvedScore?.substatUpgrades ?? []
     for (const [rank, upgrade] of upgrades.entries()) {
@@ -42,33 +44,38 @@ export const DpsScoreSubstatUpgradesTable = memo(function({ meta, configType, co
       upgradeByStatMap.set(stat, upgrade)
       ranks.set(stat, rank)
     }
-    const orderedStats = [...meta.substats].sort((a, b) => (ranks.get(a) ?? upgrades.length) - (ranks.get(b) ?? upgrades.length))
-    return { orderedStats, upgradeByStatMap }
+    const rankOf = (stat: SubStats) => ranks.get(stat) ?? upgrades.length
+    const orderedStats = [...meta.substats].sort((a, b) => rankOf(a) - rankOf(b))
+    const sortedIndex = new Map(orderedStats.map((stat, index) => [stat, index]))
+    return { orderedStats, sortedIndex, upgradeByStatMap }
   }, [meta.substats, resolvedScore])
 
   return (
     <Table
-      className={`${layoutStyles.table} ${styles.table} ${compact ? layoutStyles.compact : ''}`}
+      className={`${upgradeTableStyles.table} ${compact ? upgradeTableStyles.compact : ''}`}
     >
       <Table.Thead>
         <Table.Tr>
-          <Table.Th className={styles.headerCell}>{t(($) => $.SubStatUpgrade)}</Table.Th>
+          <Table.Th className={upgradeTableStyles.headerCell}>{t(($) => $.SubStatUpgrade)}</Table.Th>
           {sharedCols.map((col) => (
-            <Table.Th key={col.key} className={styles.centeredCell}>
-              <span className={layoutStyles.metricHeading}>{col.title}</span>
+            <Table.Th key={col.key} className={upgradeTableStyles.centeredCell}>
+              <span className={upgradeTableStyles.metricHeading}>{col.title}</span>
             </Table.Th>
           ))}
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
-        {orderedStats.map((stat) => (
-          <Table.Tr key={stat}>
-            <Table.Td className={styles.centeredCell}>
+        {(compact ? orderedStats : meta.substats).map((stat, index) => (
+          <Table.Tr key={stat} style={compact ? undefined : rankShiftStyle((sortedIndex.get(stat) ?? index) - index)}>
+            <Table.Td className={upgradeTableStyles.centeredCell}>
               <div style={{ display: 'flex' }}>
                 <img src={Assets.getStatIcon(stat)} className={styles.statIcon} style={{ width: iconSize, height: iconSize }} />
                 <span className={styles.statLabel}>
-                  {t(($) => $.AddedRoll, {
-                    stat: tCommon(($) => $[stat]),
+                  {t(($) =>
+                    $.AddedRoll, {
+                    stat: tCommon(($) =>
+                      $[stat]
+                    ),
                   })}
                 </span>
               </div>
@@ -84,7 +91,7 @@ export const DpsScoreSubstatUpgradesTable = memo(function({ meta, configType, co
 const SuspendedValues = memo(function({ stat, resolvedScore, upgradeByStatMap, sharedCols }: {
   stat: SubStats,
   resolvedScore: SimulationScore | null,
-  upgradeByStatMap: Map<SubStats, SimulationScore['substatUpgrades'][number]>,
+  upgradeByStatMap: Map<SubStats, SimulationStatUpgrade>,
   sharedCols: SharedScoreColumn[],
 }) {
   const upgrade = upgradeByStatMap.get(stat)
@@ -93,15 +100,15 @@ const SuspendedValues = memo(function({ stat, resolvedScore, upgradeByStatMap, s
   return sharedCols.map((col) => {
     if (isStatWithoutScoreUpgrade(stat) && col.type === 'scoreUpgrade') {
       return (
-        <Table.Td key={col.key} className={styles.centeredCell}>
+        <Table.Td key={col.key} className={upgradeTableStyles.centeredCell}>
           ?
         </Table.Td>
       )
     }
 
     return (
-      <Table.Td key={col.key} className={styles.centeredCell}>
-        {data && col.render(data, stat)}
+      <Table.Td key={col.key} className={upgradeTableStyles.centeredCell}>
+        {data && col.render(data)}
       </Table.Td>
     )
   })

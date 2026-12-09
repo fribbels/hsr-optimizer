@@ -43,16 +43,16 @@ export function WarpSettingsPanel({ form }: { form: UseFormReturnType<WarpReques
       <Flex direction='column'>
         <Title>
           <Flex justify='center' gap={10}>
-            {t(($) => $.Settings) /* Settings */}
+            {t(($) => $.Settings)}
           </Flex>
         </Title>
 
         <div className={classes.settingsGrid}>
-          <ResourceNumberField label={t(($) => $.Jades) /* Jades */} icon={Assets.getJade()} field='jades' form={form} />
-          <ResourceNumberField label={t(($) => $.Passes) /* Passes */} icon={Assets.getPass()} field='passes' form={form} />
+          <ResourceNumberField label={t(($) => $.Jades)} icon={Assets.getJade()} field='jades' form={form} />
+          <ResourceNumberField label={t(($) => $.Passes)} icon={Assets.getPass()} field='passes' form={form} />
 
           <Flex className={classes.wideResource} direction='column' gap={HEADER_LABEL_GAP}>
-            <HeaderText>{t(($) => $.Starlight) /* Starlight */}</HeaderText>
+            <HeaderText>{t(($) => $.Starlight)}</HeaderText>
             <Select
               leftSection={resourceIcon(Assets.getStarlight())}
               leftSectionWidth={34}
@@ -68,7 +68,7 @@ export function WarpSettingsPanel({ form }: { form: UseFormReturnType<WarpReques
           </Flex>
 
           <Flex className={classes.wideResource} direction='column' gap={HEADER_LABEL_GAP} style={{ overflow: 'hidden' }}>
-            <HeaderText>{t(($) => $.AdditionalResources) /* Additional resources */}</HeaderText>
+            <HeaderText>{t(($) => $.AdditionalResources)}</HeaderText>
             <MultiSelectPills
               placeholder={tCommon(($) => $.None)}
               clearable
@@ -93,15 +93,15 @@ export function WarpSettingsPanel({ form }: { form: UseFormReturnType<WarpReques
 
       <Flex direction='column'>
         <Flex>
-          <Title flex={1}>{t(($) => $.Character) /* Character */}</Title>
-          <Title flex={1}>{t(($) => $.LightCone) /* Light Cone */}</Title>
+          <Title flex={1}>{t(($) => $.Character)}</Title>
+          <Title flex={1}>{t(($) => $.LightCone)}</Title>
         </Flex>
 
         <div className={classes.settingsGrid}>
-          <PityField label={tPity(($) => $.PityCounter) /* Pity counter */} field='pityCharacter' max={89} form={form} />
-          <PityField label={tPity(($) => $.PityCounter) /* Pity counter */} field='pityLightCone' max={79} form={form} />
-          <GuaranteedField label={tPity(($) => $.Guaranteed) /* Guaranteed */} field='guaranteedCharacter' form={form} />
-          <GuaranteedField label={tPity(($) => $.Guaranteed) /* Guaranteed */} field='guaranteedLightCone' form={form} />
+          <PityField label={tPity(($) => $.PityCounter)} field='pityCharacter' max={89} form={form} />
+          <PityField label={tPity(($) => $.PityCounter)} field='pityLightCone' max={79} form={form} />
+          <GuaranteedField label={tPity(($) => $.Guaranteed)} field='guaranteedCharacter' form={form} />
+          <GuaranteedField label={tPity(($) => $.Guaranteed)} field='guaranteedLightCone' form={form} />
         </div>
       </Flex>
     </div>

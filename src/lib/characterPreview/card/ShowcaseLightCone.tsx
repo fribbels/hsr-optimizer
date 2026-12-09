@@ -12,22 +12,17 @@ import { computeLcTransform } from 'lib/rendering/lcImageTransform'
 import { LoadingBlurredImage } from 'lib/ui/LoadingBlurredImage'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type Character } from 'types/character'
 
 type ShowcaseLightConeProps = {
-  character: Character,
   displayDimensions: ShowcaseDisplayDimensions,
   showcaseMetadata: ShowcaseMetadata,
   source?: ShowcaseSource,
-  setOriginalCharacterModalInitialCharacter?: (c: Character) => void,
-  setOriginalCharacterModalOpen?: (b: boolean) => void,
+  onEditCharacter: () => void,
 }
 
 export const ShowcaseLightConeSmall = memo(function ShowcaseLightConeSmall({
-  character,
   displayDimensions,
-  setOriginalCharacterModalInitialCharacter,
-  setOriginalCharacterModalOpen,
+  onEditCharacter,
   showcaseMetadata,
   source,
 }: ShowcaseLightConeProps) {
@@ -69,9 +64,11 @@ export const ShowcaseLightConeSmall = memo(function ShowcaseLightConeSmall({
               boxShadow: showcaseShadow,
             }}
           >
-            {`${t($ => $.SuperimpositionNShort, {
-              superimposition: lightConeSuperimposition
-            })} - ${lightConeName}`}
+            {`${
+              t(($) => $.SuperimpositionNShort, {
+                superimposition: lightConeSuperimposition,
+              })
+            } - ${lightConeName}`}
           </div>
         </div>
       )}
@@ -84,12 +81,7 @@ export const ShowcaseLightConeSmall = memo(function ShowcaseLightConeSmall({
           boxShadow: showcaseShadow,
           cursor: source === ShowcaseSource.LEADERBOARD || source === ShowcaseSource.TEAM ? 'default' : undefined,
         }}
-        onClick={source !== ShowcaseSource.LEADERBOARD && source !== ShowcaseSource.TEAM
-          ? () => {
-            setOriginalCharacterModalInitialCharacter?.(character)
-            setOriginalCharacterModalOpen?.(true)
-          }
-          : undefined}
+        onClick={source !== ShowcaseSource.LEADERBOARD && source !== ShowcaseSource.TEAM ? onEditCharacter : undefined}
       >
         <LoadingBlurredImage
           src={lightConeSrc}
@@ -100,5 +92,5 @@ export const ShowcaseLightConeSmall = memo(function ShowcaseLightConeSmall({
         />
       </div>
     </div>
-  );
+  )
 })

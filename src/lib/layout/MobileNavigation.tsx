@@ -13,6 +13,7 @@ import {
   type NavItem,
 } from 'lib/layout/navigationItems'
 import { useGlobalStore } from 'lib/stores/app/appStore'
+import type { AppPages } from 'lib/tabs/navigation/constants'
 import {
   useMemo,
   useRef,
@@ -23,7 +24,7 @@ import { useTranslation } from 'react-i18next'
 export function MobileNavigation() {
   const { t } = useTranslation('sidebar')
   const groups = useMemo(() => navigationGroups(t), [t])
-  const active = useGlobalStore((s) => s.activeKey)
+  const activeKey = useGlobalStore((s) => s.activeKey)
   const [opened, setOpened] = useState(false)
   const pendingAction = useRef<(() => void) | undefined>(undefined)
   const title = t(($) => $.Navigation)
@@ -54,7 +55,7 @@ export function MobileNavigation() {
         classNames={{ content: classes.sheet, header: classes.heading, title: classes.title, body: classes.body }}
       >
         <nav aria-label={title}>
-          {groups.map((group) => <NavigationGroup key={group.label} group={group} active={active} onSelect={select} onLeave={() => setOpened(false)} />)}
+          {groups.map((group) => <NavigationGroup key={group.label} group={group} activeKey={activeKey} onSelect={select} onLeave={() => setOpened(false)} />)}
         </nav>
       </Drawer>
     </>
@@ -62,8 +63,8 @@ export function MobileNavigation() {
 }
 
 type NavigationTargetProps = {
-  active: string,
-  /** Opens a page in the app once the sheet has closed. */
+  activeKey: AppPages,
+  /** Runs the item's action (switching page, or opening a drawer) once the sheet has finished closing. */
   onSelect: (item: NavItem) => void,
   /** Closes the sheet as an external link opens in a new tab. */
   onLeave: () => void,
@@ -80,7 +81,7 @@ function NavigationGroup({ group, ...targetProps }: NavigationTargetProps & { gr
   )
 }
 
-function NavigationItem({ item, active, onSelect, onLeave }: NavigationTargetProps & { item: NavItem }) {
+function NavigationItem({ item, activeKey, onSelect, onLeave }: NavigationTargetProps & { item: NavItem }) {
   const content = (
     <>
       <span className={classes.icon}>{item.icon}</span>
@@ -98,7 +99,7 @@ function NavigationItem({ item, active, onSelect, onLeave }: NavigationTargetPro
   }
 
   return (
-    <button type='button' className={classes.item} aria-current={item.key === active ? 'page' : undefined} onClick={() => onSelect(item)}>
+    <button type='button' className={classes.item} aria-current={item.key === activeKey ? 'page' : undefined} onClick={() => onSelect(item)}>
       {content}
     </button>
   )

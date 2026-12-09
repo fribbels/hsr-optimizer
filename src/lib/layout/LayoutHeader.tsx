@@ -1,6 +1,7 @@
 import {
   Button,
   Flex,
+  useMantineTheme,
 } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import {
@@ -29,7 +30,9 @@ export const HEADER_HEIGHT = 48
 const APP_TITLE = 'Fribbels Star Rail Optimizer'
 
 export function LayoutHeader() {
-  const mobile = useMediaQuery('(max-width: 48em)', undefined, { getInitialValueInEffect: false })
+  // Same boundary as layout.module.css ($mantine-breakpoint-sm), which hides the desktop menu below it.
+  const { breakpoints } = useMantineTheme()
+  const mobile = useMediaQuery(`(max-width: ${breakpoints.sm})`, undefined, { getInitialValueInEffect: false })
   const { isOpen: isOpenMenuSidebar, toggle: toggleMenuSidebar } = useOpenClose(OpenCloseIDs.MENU_SIDEBAR)
 
   const handleToggleSidebar = () => {
@@ -57,7 +60,6 @@ export function LayoutHeader() {
             href={BASE_PATH}
             className={classes.brandLink}
             aria-label={APP_TITLE}
-            style={{ textDecoration: 'none', color: 'inherit' }}
             onClick={(e) => {
               if (e.ctrlKey || e.metaKey || e.shiftKey) return
               e.preventDefault()

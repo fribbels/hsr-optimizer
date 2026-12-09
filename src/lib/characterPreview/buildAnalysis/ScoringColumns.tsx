@@ -25,6 +25,7 @@ import {
 } from 'lib/constants/constants'
 import { defaultGap } from 'lib/constants/constantsUi'
 import { toBasicStatsObject } from 'lib/optimization/basicStatsArray'
+import type { ComputedStatsObjectExternal } from 'lib/optimization/engine/container/computedStatsContainer'
 import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
 import { Assets } from 'lib/rendering/assets'
 import {
@@ -108,6 +109,16 @@ function isAsyncProps(props: ScoringColumnProps): props is AsynchronousScoringCo
   return props.type === ScoringColumnKind.BENCHMARK || props.type === ScoringColumnKind.PERFECT
 }
 
+function buildCombatStats(props: SynchronousScoringColumnProps): ComputedStatsObjectExternal {
+  const { x } = props.originalSimResult
+  const combatStats = x.toComputedStatsObject()
+  combatStats[props.elementalDmgValue] = getElementalDmgFromContainer(x, props.element)
+  if (props.characterMetadata.path === PathNames.Elation) {
+    combatStats[Stats.Elation] = x.getSelfValue(StatsToStatKey[Stats.Elation])
+  }
+  return combatStats
+}
+
 const ScoringColumn = memo(function ScoringColumn(props: ScoringColumnProps) {
   const { t } = useTranslation(['charactersTab', 'common'])
 
@@ -185,15 +196,6 @@ const ScoringColumn = memo(function ScoringColumn(props: ScoringColumnProps) {
     </div>
   )
 
-  const combatStats = isAsyncProps(props) ? null : props.originalSimResult.x.toComputedStatsObject()
-  if (!isAsyncProps(props)) {
-    const indexedCombatStats = combatStats as Record<string, number>
-    indexedCombatStats[props.elementalDmgValue] = getElementalDmgFromContainer(props.originalSimResult.x, props.element)
-    if (props.characterMetadata.path === PathNames.Elation) {
-      combatStats![Stats.Elation] = props.originalSimResult.x.getSelfValue(StatsToStatKey[Stats.Elation])
-    }
-  }
-
   const combatStatsBlock = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: defaultGap }} className={classes.statPreviewSection}>
       <div className={classes.sectionLabel} style={{ color: highlight ? highlightColor : '' }}>
@@ -217,7 +219,7 @@ const ScoringColumn = memo(function ScoringColumn(props: ScoringColumnProps) {
         : (
           <CharacterStatSummary
             characterId={props.characterId}
-            finalStats={combatStats!}
+            finalStats={buildCombatStats(props)}
             elementalDmgValue={props.elementalDmgValue}
             simScore={props.simulation.result!.simScore}
             configType={props.configType}
@@ -291,8 +293,8 @@ const ScoringColumn = memo(function ScoringColumn(props: ScoringColumnProps) {
     const syncRotationDamage = !isAsyncProps(props) ? (props.simulation.result?.rotationDamage ?? []) : null
     const hasSyncAbilityData = syncRotationDamage != null && syncRotationDamage.some((step) => step.actionType !== AbilityKind.NULL)
 
-    abilityBlock = isAsyncProps(props)
-      ? (
+    if (isAsyncProps(props)) {
+      abilityBlock = (
         <Suspense>
           <AsyncAbilityDamageSummary
             promise={props.simulation}
@@ -304,14 +306,14 @@ const ScoringColumn = memo(function ScoringColumn(props: ScoringColumnProps) {
           />
         </Suspense>
       )
-      : hasSyncAbilityData
-      ? (
+    } else if (hasSyncAbilityData) {
+      abilityBlock = (
         <div style={{ display: 'flex', flexDirection: 'column', gap: defaultGap }} className={classes.abilityDamageSection}>
           {abilityHeader}
           <AbilityDamageSummary rotationDamage={syncRotationDamage!} configType={props.configType} id={props.characterId} />
         </div>
       )
-      : null
+    }
   } else {
     const entry = SCORING_CONFIG_REGISTRY[props.configType]
     const buffStat = getScoringMetadata(props.characterId)[CONFIG_FIELD_MAP[props.configType]]?.buffStat

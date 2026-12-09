@@ -56,12 +56,14 @@ export function LeaderboardCharacterPreview({ compact }: { compact: boolean }) {
   }
 
   const previewId = `leaderboard-${selectedCharacterId}`
+  // fitScale is 0 until the card viewport is measured. Until then the card draws at cardDetailScale, so the banner matches.
+  const bannerScale = cardZoom.fitScale || cardDetailScale
 
   return (
     <>
       {compact
         ? (
-          <div className={classes.compactBanner} style={{ '--banner-scale': cardZoom.fitScale || cardDetailScale } as CSSProperties}>
+          <div className={classes.compactBanner} style={{ '--banner-scale': bannerScale } as CSSProperties}>
             <LeaderboardBanner />
           </div>
         )

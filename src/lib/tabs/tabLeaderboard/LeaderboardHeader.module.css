@@ -255,14 +255,13 @@
 
 /* ── Stacked (data-stacked is set on the tab wrapper by LeaderboardTab) ── */
 
+/* Auto height, so the header grows when Global Activity arrives after the first paint. */
 [data-stacked] .header {
   height: auto;
 }
 
-/* Auto height, so the header grows when Global Activity arrives after the first paint. */
 [data-stacked] .content {
   flex-direction: column;
-  height: auto;
   padding: var(--content-gap);
 }
 

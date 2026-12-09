@@ -1,25 +1,20 @@
 import { IconChevronDown } from '@tabler/icons-react'
 import styles from 'lib/characterPreview/ShowcaseSection.module.css'
-import {
-  type ReactNode,
-  useState,
-} from 'react'
-import { useTranslation } from 'react-i18next'
+import type { ReactNode } from 'react'
 
-export function ShowcaseSection({ section, defaultOpen = false, helpLink, children }: {
-  section: 'Stats' | 'Customization',
-  defaultOpen?: boolean,
+// The browser owns the open state after mount. React only writes openByDefault again when it changes, such as on a
+// resize across the compact breakpoint.
+export function ShowcaseSection({ title, openByDefault, helpLink, children }: {
+  title: string,
+  openByDefault: boolean,
   helpLink?: ReactNode,
   children: ReactNode,
 }) {
-  const { t } = useTranslation('relicScorerTab', { keyPrefix: 'MobileCard' })
-  const [open, setOpen] = useState(defaultOpen)
-
   return (
-    <details className={styles.section} open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <details className={styles.section} open={openByDefault}>
       <summary className={styles.summary}>
         <span className={styles.summaryTitle}>
-          <span>{t(($) => $[section])}</span>
+          <span>{title}</span>
           {helpLink}
         </span>
         <IconChevronDown size={16} aria-hidden='true' />

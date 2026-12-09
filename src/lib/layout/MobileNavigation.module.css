@@ -45,7 +45,6 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  min-width: 0;
   min-height: 44px;
   padding: 7px 10px;
   border: var(--border-subtle);

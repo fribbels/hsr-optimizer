@@ -45,7 +45,7 @@ export function App() {
       <ModalsProvider>
         <Notifications position='top-right' />
         <ConfirmModalProvider>
-          <div className={layoutClasses.app} style={{ minHeight: '100%', display: 'flex', flexDirection: 'column' }}>
+          <div className={layoutClasses.app}>
             <LayoutHeader />
             <div style={{ display: 'flex', flex: 1 }}>
               <LayoutSider />

@@ -1,3 +1,4 @@
+import { minifiedLightConeId } from 'leaderboard/shared/profileCompression'
 import { hasExEidolon } from 'lib/conditionals/exEidolons'
 import { Assets } from 'lib/rendering/assets'
 import {
@@ -27,7 +28,6 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ExEidolon } from 'types/character'
-import type { LightConeId } from 'types/lightCone'
 
 const MEDAL_COLORS: Record<number, string> = {
   1: '#e0b420',
@@ -78,8 +78,7 @@ const RankListEntry = memo(function RankListEntry({ entry, isSelected }: {
   const rowColorKeep = isSelected && medalColor ? ` ${classes.rowColorKeep}` : ''
   const score = percentageToLocaleString(truncate10ths(entry.score * 100), 1)
   const eidolon = entry.characterEidolon
-  // Minified builds store the light cone id as a number.
-  const lcId = entry.minifiedCharacter.q?.t ? String(entry.minifiedCharacter.q.t) as LightConeId : null
+  const lcId = minifiedLightConeId(entry.minifiedCharacter)
   const lcName = lcId ? tGame(($) => $.Lightcones[lcId].Name) : null
   const lcSuperimpose = entry.minifiedCharacter.q?.r ?? 1
   const colorKey = eidolon >= 6 ? 6 : eidolon >= 2 ? 2 : eidolon
@@ -89,11 +88,11 @@ const RankListEntry = memo(function RankListEntry({ entry, isSelected }: {
   const hasEx1 = hasExEidolon(entry.characterEx, ExEidolon.EX1)
   const baseLabel = `${tCommon(($) => $.EidolonNShort, { eidolon })} ${tCommon(($) => $.SuperimpositionNShort, { superimposition: lcSuperimpose })}`
   const exLabel = `${baseLabel} ${EX1_LABEL}`
-  const build = hasEx1 ? exLabel : baseLabel
+  const buildLabel = hasEx1 ? exLabel : baseLabel
   const team = entry.team.map(({ characterId }) => tGame(($) => $.Characters[characterId][characterNameKey(characterId)])).join(', ')
   const label = lcName
-    ? t(($) => $.Option, { rank: entry.rank, score, build, lightCone: lcName, team })
-    : t(($) => $.OptionWithoutLightCone, { rank: entry.rank, score, build, team })
+    ? t(($) => $.Option, { rank: entry.rank, score, build: buildLabel, lightCone: lcName, team })
+    : t(($) => $.OptionWithoutLightCone, { rank: entry.rank, score, build: buildLabel, team })
 
   return (
     <div
@@ -116,7 +115,7 @@ const RankListEntry = memo(function RankListEntry({ entry, isSelected }: {
       </span>
 
       <span className={classes.colEidolon}>
-        <span className={classes.eidolonTag}>{build}</span>
+        <span className={classes.eidolonTag}>{buildLabel}</span>
         {/* Invisible EX1 pill reserves the widest tag width outside the visible pill so columns line up across rows */}
         {!hasEx1 && <span className={`${classes.eidolonTag} ${classes.eidolonSizer}`} aria-hidden>{exLabel}</span>}
       </span>
@@ -183,7 +182,8 @@ export function RankListPanel() {
     const viewport = scrollRef.current?.osInstance()?.elements().viewport
     const rowHeight = document.getElementById(rankRowId(list[0].buildId))?.offsetHeight
     const pageSize = viewport && rowHeight ? Math.max(1, Math.floor(viewport.clientHeight / rowHeight)) : 1
-    const nextIdx = Math.min(Math.max(step(currentIdx, list.length - 1, pageSize), 0), list.length - 1)
+    const lastIdx = list.length - 1
+    const nextIdx = Math.min(Math.max(step(currentIdx, lastIdx, pageSize), 0), lastIdx)
     if (nextIdx !== currentIdx) selectAndShow(list[nextIdx].buildId)
   }, [])
 

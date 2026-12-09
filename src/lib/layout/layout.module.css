@@ -1,3 +1,9 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
 .pageContent {
   --page-gutter: 10px;
   display: flex;
@@ -23,6 +29,11 @@
 .brandGroup,
 .brandLink {
   min-width: 0;
+}
+
+.brandLink {
+  color: inherit;
+  text-decoration: none;
 }
 
 .menuButton {

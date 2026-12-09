@@ -10,6 +10,7 @@ import styles from 'lib/characterPreview/scoring/ShowcaseBuildAnalysis.module.cs
 import { buildShowcaseScoringOptions } from 'lib/characterPreview/scoring/showcaseScoringOrder'
 import sectionStyles from 'lib/characterPreview/ShowcaseSection.module.css'
 import { EstimatedTbpRelicsDisplay } from 'lib/characterPreview/summary/EstimatedTbpRelicsDisplay'
+import { SHOWCASE_ANALYSIS_HEADING_SIZE } from 'lib/constants/constantsUi'
 import {
   configTypeForScoringType,
   isSimScoreMode,
@@ -33,7 +34,7 @@ interface ShowcaseBuildAnalysisProps {
   displayRelics: PreviewRelics
   source: ShowcaseSource
   activeConfigType: ScoringConfigType | undefined
-  compact?: boolean
+  compact: boolean
 }
 
 export const ShowcaseBuildAnalysis = memo(function ShowcaseBuildAnalysis({
@@ -43,7 +44,7 @@ export const ShowcaseBuildAnalysis = memo(function ShowcaseBuildAnalysis({
   displayRelics,
   source,
   activeConfigType,
-  compact = false,
+  compact,
 }: ShowcaseBuildAnalysisProps) {
   const { t } = useTranslation(['charactersTab', 'modals', 'common'])
   const { t: tShowcase } = useTranslation('relicScorerTab')
@@ -127,6 +128,7 @@ function StatScoringSummary({ displayRelics, showcaseMetadata, compact }: {
       <ColorizedTitleWithInfo
         text={'Substat Rolls Analysis' /* Hardcoded — label still in flux, skip i18n for now */}
         url='https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/stat-score.md'
+        fontSize={compact ? SHOWCASE_ANALYSIS_HEADING_SIZE : undefined}
         compact={compact}
       />
       <EstimatedTbpRelicsDisplay

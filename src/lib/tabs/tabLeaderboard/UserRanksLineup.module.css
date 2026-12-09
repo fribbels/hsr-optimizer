@@ -323,7 +323,6 @@
   --grid-columns: min(var(--column-count), 4);
   --grid-portrait: 4rem;
   width: 100%;
-  height: auto;
   max-width: none;
   padding: 0.875rem 0.75rem;
 }

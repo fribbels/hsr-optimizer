@@ -6,6 +6,7 @@ import type {
   TFunction,
 } from 'i18next'
 import type { StatsValues } from 'lib/constants/constants'
+import { isTrailblazerId } from 'lib/state/gameMetadata'
 import type { CharacterId } from 'types/character'
 
 export const languages = {
@@ -106,11 +107,9 @@ export function numberToLocaleString(number: number, decimals: number = 0, useGr
   return number.toLocaleString(currentLocale(), { maximumFractionDigits: decimals, minimumFractionDigits: decimals, useGrouping })
 }
 
-const TRAILBLAZER_ID_PREFIX = '80'
-
 // Trailblazer paths share a short name ("Caelus"), and the long name ("Caelus (Harmony)") tells them apart.
 export function characterNameKey(characterId: CharacterId): 'LongName' | 'Name' {
-  return characterId.startsWith(TRAILBLAZER_ID_PREFIX) ? 'LongName' : 'Name'
+  return isTrailblazerId(characterId) ? 'LongName' : 'Name'
 }
 
 export function percentageToLocaleString(percentage: number, decimals: number = 0) {

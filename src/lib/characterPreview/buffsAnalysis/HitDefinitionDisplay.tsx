@@ -2,14 +2,14 @@ import i18next, { type TFunction } from 'i18next'
 import { DAMAGE_TAG_ENTRIES } from 'lib/characterPreview/buffsAnalysis/abilityColors'
 import { CardHeader } from 'lib/characterPreview/buffsAnalysis/BuffGroup'
 import {
+  FilterChangeContext,
+  FilterContext,
+} from 'lib/characterPreview/buffsAnalysis/buffsAnalysisContext'
+import styles from 'lib/characterPreview/buffsAnalysis/buffsAnalysisStyles.module.css'
+import {
   getSelectedActions,
   renderPill,
 } from 'lib/characterPreview/buffsAnalysis/buffUtils'
-import {
-  FilterChangeContext,
-  FilterContext,
-} from 'lib/characterPreview/buffsAnalysis/designContext'
-import styles from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay.module.css'
 import {
   ElementTag,
   OutputTag,

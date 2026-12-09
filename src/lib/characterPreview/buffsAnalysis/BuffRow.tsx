@@ -3,18 +3,18 @@ import {
   DAMAGE_TAG_ENTRIES,
 } from 'lib/characterPreview/buffsAnalysis/abilityColors'
 import {
+  FilterChangeContext,
+  FilterContext,
+} from 'lib/characterPreview/buffsAnalysis/buffsAnalysisContext'
+import styles from 'lib/characterPreview/buffsAnalysis/buffsAnalysisStyles.module.css'
+import {
   formatBuffValue,
   getPrimaryDamageTagColor,
   getStatConfig,
   renderPill,
   translatedBuffLabel,
 } from 'lib/characterPreview/buffsAnalysis/buffUtils'
-import {
-  FilterChangeContext,
-  FilterContext,
-} from 'lib/characterPreview/buffsAnalysis/designContext'
 import { buffMatchesFilter } from 'lib/characterPreview/buffsAnalysis/FilterBar'
-import styles from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay.module.css'
 import type { Buff } from 'lib/optimization/basicStatsArray'
 import {
   BUFF_ABILITY,
@@ -23,6 +23,9 @@ import {
 import type { ReactElement } from 'react'
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
+
+// Hex alpha suffix for the row tint: 15 of 255, about 6%.
+const ROW_TINT_ALPHA = '0f'
 
 export function BuffRow({ buff }: { buff: Buff }) {
   const activeFilter = useContext(FilterContext)
@@ -64,7 +67,7 @@ export function BuffRow({ buff }: { buff: Buff }) {
   let rowBackground: string | undefined
   const tintColor = getPrimaryDamageTagColor(buff.damageTags)
   if (tintColor !== 'transparent') {
-    const c = `${tintColor}0f`
+    const c = `${tintColor}${ROW_TINT_ALPHA}`
     const c0 = `${tintColor}00`
 
     rowBackground = `linear-gradient(to right, ${c0} 0px, ${c} 5px, ${c} calc(100% - 5px), ${c0} 100%)`

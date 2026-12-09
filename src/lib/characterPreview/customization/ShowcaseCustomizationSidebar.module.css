@@ -1,18 +1,15 @@
 .sidebarContainer {
+  gap: var(--showcase-panel-gap);
+}
+
+.sidebarContainer:not(.compact) {
   position: absolute;
   width: 152px;
   margin-left: var(--sidebar-offset);
-  gap: var(--showcase-panel-gap);
 }
 
 .sidebarContainer summary {
   padding-inline-start: 12px;
-}
-
-.compact {
-  position: static;
-  width: 100%;
-  margin: 0;
 }
 
 .compactActions button {
@@ -47,7 +44,6 @@
 }
 
 .actionButton {
-  flex: 1;
   aspect-ratio: 1;
   border-radius: var(--radius-md);
 }

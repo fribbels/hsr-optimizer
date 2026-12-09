@@ -31,6 +31,7 @@ import { useTranslation } from 'react-i18next'
 
 const EMPTY_FEATURES: string[] = []
 
+// width and height are each feature screenshot's pixel size, so the lazy image reserves its space before it loads.
 const HOME_FEATURES = [
   { feature: 'Showcase', background: 'blackswan', image: 'showcase', width: 1095, height: 874 },
   { feature: 'Optimizer', background: 'nous', image: 'optimizer', width: 1295, height: 1019 },
@@ -58,21 +59,6 @@ export function HomeTab() {
 
 function HeroSection() {
   const { t } = useTranslation('hometab')
-  const inputRef = useRef<HTMLInputElement>(null)
-  const scorerId = useShowcaseTabStore((s) => s.savedSession.scorerId)
-
-  function handleSearchSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const uuid = inputRef.current?.value
-    if (!uuid) return
-
-    const validated = validateUuid(uuid)
-    if (!validated) {
-      return Message.warning(t(($) => $.SearchBar.Message))
-    }
-
-    navigateTo(AppPages.SHOWCASE, new URLSearchParams({ id: validated }))
-  }
 
   return (
     <section className={classes.hero}>
@@ -91,35 +77,58 @@ function HeroSection() {
           <h1 className={classes.heroTitle}>{t(($) => $.Hero.Title)}</h1>
         </div>
 
-        <form className={classes.searchBarContainer} onSubmit={handleSearchSubmit}>
-          <div className={classes.searchBarHeader}>
-            <label className={classes.searchBarLabel} htmlFor='home-showcase-uid'>
-              {t(($) => $.SearchBar.Label)}
-            </label>
-            <span className={classes.searchBarApi}>
-              <a href='https://enka.network/?hsr' target='_blank' rel='noreferrer'>
-                {t(($) => $.SearchBar.Api)}
-              </a>
-            </span>
-          </div>
-          <div className={classes.searchBarInputRow}>
-            <TextInput
-              id='home-showcase-uid'
-              ref={inputRef}
-              inputMode='numeric'
-              enterKeyHint='search'
-              placeholder={t(($) => $.SearchBar.Placeholder)}
-              size='md'
-              className={classes.uidField}
-              defaultValue={scorerId ?? ''}
-            />
-            <Button type='submit' size='md' className={classes.uidSubmit} aria-label={t(($) => $.SearchBar.Search)}>
-              <IconSearch size={20} />
-            </Button>
-          </div>
-        </form>
+        <ShowcaseUidSearch />
       </div>
     </section>
+  )
+}
+
+function ShowcaseUidSearch() {
+  const { t } = useTranslation('hometab')
+  const inputRef = useRef<HTMLInputElement>(null)
+  const scorerId = useShowcaseTabStore((s) => s.savedSession.scorerId)
+
+  function handleSearchSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const uuid = inputRef.current?.value
+    if (!uuid) return
+
+    const validated = validateUuid(uuid)
+    if (!validated) {
+      return Message.warning(t(($) => $.SearchBar.Message))
+    }
+
+    navigateTo(AppPages.SHOWCASE, new URLSearchParams({ id: validated }))
+  }
+
+  return (
+    <form className={classes.searchBarContainer} onSubmit={handleSearchSubmit}>
+      <div className={classes.searchBarHeader}>
+        <label className={classes.searchBarLabel} htmlFor='home-showcase-uid'>
+          {t(($) => $.SearchBar.Label)}
+        </label>
+        <span className={classes.searchBarApi}>
+          <a href='https://enka.network/?hsr' target='_blank' rel='noreferrer'>
+            {t(($) => $.SearchBar.Api)}
+          </a>
+        </span>
+      </div>
+      <div className={classes.searchBarInputRow}>
+        <Button type='submit' size='md' className={classes.uidSubmit} aria-label={t(($) => $.SearchBar.Search)}>
+          <IconSearch size={20} />
+        </Button>
+        <TextInput
+          id='home-showcase-uid'
+          ref={inputRef}
+          inputMode='numeric'
+          enterKeyHint='search'
+          placeholder={t(($) => $.SearchBar.Placeholder)}
+          size='md'
+          className={classes.uidField}
+          defaultValue={scorerId ?? ''}
+        />
+      </div>
+    </form>
   )
 }
 

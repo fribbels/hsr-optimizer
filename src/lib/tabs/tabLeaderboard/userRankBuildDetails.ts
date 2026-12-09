@@ -1,3 +1,4 @@
+import { minifiedLightConeId } from 'leaderboard/shared/profileCompression'
 import {
   newLcHeight,
   parentW,
@@ -23,14 +24,14 @@ const LIGHT_CONE_STRIP_REFERENCE_WIDTH = parentW
 const LIGHT_CONE_STRIP_REFERENCE_HEIGHT = newLcHeight
 export const LIGHT_CONE_STRIP_ASPECT = LIGHT_CONE_STRIP_REFERENCE_WIDTH / LIGHT_CONE_STRIP_REFERENCE_HEIGHT
 
-function getLightConeStripTransform(lightConeId: string | null): LightConeStripTransform {
-  const offset = (lightConeId ? getGameMetadata().lightCones[lightConeId as LightConeId]?.imageOffset : undefined) ?? DEFAULT_LC_IMAGE_OFFSET
+function getLightConeStripTransform(lightConeId: LightConeId | null): LightConeStripTransform {
+  const offset = (lightConeId ? getGameMetadata().lightCones[lightConeId]?.imageOffset : undefined) ?? DEFAULT_LC_IMAGE_OFFSET
   const { dy, scale } = computeLcTransform(offset, LIGHT_CONE_STRIP_REFERENCE_WIDTH, LIGHT_CONE_STRIP_REFERENCE_HEIGHT)
   return { dyPct: dy / (LIGHT_CONE_STRIP_REFERENCE_WIDTH * LC_PORTRAIT_HEIGHT_TO_WIDTH_RATIO) * 100, scale }
 }
 
 type UserRankBuildDetails = {
-  lightConeId: string | null,
+  lightConeId: LightConeId | null,
   eidolon: number,
   superimposition: number,
   lightConeStrip: LightConeStripTransform,
@@ -52,7 +53,7 @@ export function getUserRankBuildDetails(rank: UserLeaderboardRank): UserRankBuil
     const entry = board.entries.find((candidate) => candidate.buildId === rank.buildId)
     if (!entry) continue
     const { character, characterEidolon } = entry.data
-    const lightConeId = character.q?.t ? String(character.q.t) : null
+    const lightConeId = minifiedLightConeId(character)
     return {
       lightConeId,
       eidolon: characterEidolon,

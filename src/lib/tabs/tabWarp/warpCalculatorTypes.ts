@@ -6,7 +6,10 @@ import { Gepard } from 'lib/conditionals/character/1100/Gepard'
 import { Bailu } from 'lib/conditionals/character/1200/Bailu'
 import { Yanqing } from 'lib/conditionals/character/1200/Yanqing'
 import { getAllCharacterConfigs } from 'lib/conditionals/resolver/characterConfigRegistry'
-import { getGameMetadata } from 'lib/state/gameMetadata'
+import {
+  getGameMetadata,
+  isTrailblazerId,
+} from 'lib/state/gameMetadata'
 import type { CharacterId } from 'types/character'
 import type { LightConeId } from 'types/lightCone'
 
@@ -228,7 +231,7 @@ const excludedCharacterIds = new Set<CharacterId>([
 
 export function isPremiumCharacter(id: CharacterId): boolean {
   const meta = getGameMetadata().characters
-  if (meta[id] == null || meta[id].rarity !== 5 || id.startsWith('80')) return false
+  if (meta[id] == null || meta[id].rarity !== 5 || isTrailblazerId(id)) return false
   if (meta[`${id}b1` as CharacterId] != null) return false
   if (excludedCharacterIds.has(id)) return false
   return true

@@ -110,7 +110,7 @@ export const ShowcaseCustomizationSidebar = memo(function ShowcaseCustomizationS
   onEditCharacter,
   onEditPortrait,
 }: ShowcaseCustomizationSidebarProps) {
-  const { t } = useTranslation('charactersTab', { keyPrefix: 'CharacterPreview.ScoringSidebar.Stats' })
+  const { t } = useTranslation('charactersTab', { keyPrefix: 'CharacterPreview' })
   if (source === ShowcaseSource.BUILDS_MODAL || source === ShowcaseSource.LEADERBOARD || source === ShowcaseSource.TEAM) return null
 
   return (
@@ -120,23 +120,10 @@ export const ShowcaseCustomizationSidebar = memo(function ShowcaseCustomizationS
       style={{ '--sidebar-offset': `${cardTotalW + defaultGap}px` } as React.CSSProperties}
     >
       <ShowcaseCardActions id={id} compact={compact} zoomControl={zoomControl} onEditCharacter={onEditCharacter} onEditPortrait={onEditPortrait} />
-      <ShowcaseSection
-        section='Stats'
-        helpLink={
-          <a
-            href='https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/score-customization.md'
-            target='_blank'
-            className={classes.helpLink}
-            rel='noreferrer'
-            aria-label={t(($) => $.GuideLink)}
-          >
-            <img src={Assets.getQuestion()} className={classes.helpIcon} alt='' />
-          </a>
-        }
-      >
+      <ShowcaseSection title={t(($) => $.ScoringSidebar.Stats.Header)} openByDefault={!compact} helpLink={<ScoringGuideLink />}>
         <ScoringPanel characterId={characterId} scoringType={scoringType} source={source} />
       </ShowcaseSection>
-      <ShowcaseSection section='Customization'>
+      <ShowcaseSection title={t(($) => $.CustomizationSidebar.Label)} openByDefault={!compact}>
         <CustomizationPanel
           id={id}
           characterId={characterId}
@@ -149,6 +136,21 @@ export const ShowcaseCustomizationSidebar = memo(function ShowcaseCustomizationS
     </Flex>
   )
 })
+
+function ScoringGuideLink() {
+  const { t } = useTranslation('charactersTab', { keyPrefix: 'CharacterPreview.ScoringSidebar.Stats' })
+  return (
+    <a
+      href='https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/score-customization.md'
+      target='_blank'
+      className={classes.helpLink}
+      rel='noreferrer'
+      aria-label={t(($) => $.GuideLink)}
+    >
+      <img src={Assets.getQuestion()} className={classes.helpIcon} alt='' />
+    </a>
+  )
+}
 
 // =============================================================================
 
@@ -165,7 +167,7 @@ const ShowcaseCardActions = memo(function ShowcaseCardActions({ id, onEditCharac
 
   return (
     <Flex direction='column' gap={6} style={cardStyle} className={compact ? classes.compactActions : undefined}>
-      {compact && (zoomControl ? <div className={classes.cardActions}>{editMenu}{zoomControl}</div> : editMenu)}
+      {compact && <CompactCardControls editMenu={editMenu} zoomControl={zoomControl} />}
       <div className={classes.cardActions}>
         <Button
           aria-label={t(($) => $.CopyScreenshot)}
@@ -188,10 +190,14 @@ const ShowcaseCardActions = memo(function ShowcaseCardActions({ id, onEditCharac
           <IconDownload size={18} />
         </Button>
       </div>
-      {!compact && editMenu}
     </Flex>
   )
 })
+
+function CompactCardControls({ editMenu, zoomControl }: { editMenu: React.ReactNode, zoomControl?: React.ReactNode }) {
+  if (!zoomControl) return editMenu
+  return <div className={classes.cardActions}>{editMenu}{zoomControl}</div>
+}
 
 function ShowcaseEditMenu({ onEditCharacter, onEditPortrait }: {
   onEditCharacter: () => void,
@@ -288,7 +294,7 @@ const ScoringPanel = memo(function ScoringPanel({ characterId, scoringType, sour
         </>
       )}
 
-      {(source === ShowcaseSource.SHOWCASE_TAB || scoringType !== ScoringType.NONE) && (
+      {scoringType !== ScoringType.NONE && (
         <>
           <HeaderText className={classes.headerCenteredMb}>
             {tScoring(($) => $.SpdWeight.Header) /* SPD weight */}

@@ -14,6 +14,7 @@ import { useCharacterModalStore } from 'lib/overlays/modals/characterModalStore'
 import type { CharacterModalForm } from 'lib/overlays/modals/characterModalStore'
 import { useFormOnOpen } from 'lib/overlays/modals/useFormOnOpen'
 import { Assets } from 'lib/rendering/assets'
+import { isTrailblazerId } from 'lib/state/gameMetadata'
 import { getCharacterById } from 'lib/stores/character/characterStore'
 import {
   renderTeammateOrnamentSetOptions,
@@ -109,7 +110,7 @@ function CharacterModalContent() {
       <div>
         <Flex direction='column' gap={10}>
           <Flex direction='column' gap={5}>
-            <HeaderText>{t($ => $.Character)}</HeaderText>
+            <HeaderText>{t(($) => $.Character)}</HeaderText>
             <Flex align='center' gap={6}>
               <CharacterSelect
                 selectStyle={{ flex: 1, minWidth: 0 }}
@@ -119,7 +120,7 @@ function CharacterModalContent() {
                   setCharacterId(characterId)
 
                   const dbCharacter = getCharacterById(characterId!)
-                  const eidolonPreselect = characterId?.startsWith('80') ? 6 : (dbCharacter?.form?.characterEidolon ?? 0)
+                  const eidolonPreselect = characterId != null && isTrailblazerId(characterId) ? 6 : (dbCharacter?.form?.characterEidolon ?? 0)
                   const supportedFlags = characterId ? getCharacterConfig(characterId)?.supportedExFlags ?? 0 : 0
                   const characterEx = getSupportedFlags(dbCharacter?.form.characterEx ?? 0, supportedFlags)
 
@@ -144,46 +145,53 @@ function CharacterModalContent() {
               onChange={(val: string) => characterForm.setFieldValue('characterEidolon', Number(val))}
               data={[
                 {
-                  label: t($ => $.EidolonButton, {
-                    eidolon: 0
-                  }), value: '0'
+                  label: t(($) => $.EidolonButton, {
+                    eidolon: 0,
+                  }),
+                  value: '0',
                 },
                 {
-                  label: t($ => $.EidolonButton, {
-                    eidolon: 1
-                  }), value: '1'
+                  label: t(($) => $.EidolonButton, {
+                    eidolon: 1,
+                  }),
+                  value: '1',
                 },
                 {
-                  label: t($ => $.EidolonButton, {
-                    eidolon: 2
-                  }), value: '2'
+                  label: t(($) => $.EidolonButton, {
+                    eidolon: 2,
+                  }),
+                  value: '2',
                 },
                 {
-                  label: t($ => $.EidolonButton, {
-                    eidolon: 3
-                  }), value: '3'
+                  label: t(($) => $.EidolonButton, {
+                    eidolon: 3,
+                  }),
+                  value: '3',
                 },
                 {
-                  label: t($ => $.EidolonButton, {
-                    eidolon: 4
-                  }), value: '4'
+                  label: t(($) => $.EidolonButton, {
+                    eidolon: 4,
+                  }),
+                  value: '4',
                 },
                 {
-                  label: t($ => $.EidolonButton, {
-                    eidolon: 5
-                  }), value: '5'
+                  label: t(($) => $.EidolonButton, {
+                    eidolon: 5,
+                  }),
+                  value: '5',
                 },
                 {
-                  label: t($ => $.EidolonButton, {
-                    eidolon: 6
-                  }), value: '6'
+                  label: t(($) => $.EidolonButton, {
+                    eidolon: 6,
+                  }),
+                  value: '6',
                 },
               ]}
             />
           </Flex>
 
           <Flex direction='column' gap={5}>
-            <HeaderText>{t($ => $.Lightcone)}</HeaderText>
+            <HeaderText>{t(($) => $.Lightcone)}</HeaderText>
             <LightConeSelect
               value={characterForm.getValues().lightCone ?? null}
               characterId={characterId}
@@ -200,29 +208,34 @@ function CharacterModalContent() {
               }}
               data={[
                 {
-                  label: t($ => $.SuperimpositionButton, {
-                    superimposition: 1
-                  }), value: '1'
+                  label: t(($) => $.SuperimpositionButton, {
+                    superimposition: 1,
+                  }),
+                  value: '1',
                 },
                 {
-                  label: t($ => $.SuperimpositionButton, {
-                    superimposition: 2
-                  }), value: '2'
+                  label: t(($) => $.SuperimpositionButton, {
+                    superimposition: 2,
+                  }),
+                  value: '2',
                 },
                 {
-                  label: t($ => $.SuperimpositionButton, {
-                    superimposition: 3
-                  }), value: '3'
+                  label: t(($) => $.SuperimpositionButton, {
+                    superimposition: 3,
+                  }),
+                  value: '3',
                 },
                 {
-                  label: t($ => $.SuperimpositionButton, {
-                    superimposition: 4
-                  }), value: '4'
+                  label: t(($) => $.SuperimpositionButton, {
+                    superimposition: 4,
+                  }),
+                  value: '4',
                 },
                 {
-                  label: t($ => $.SuperimpositionButton, {
-                    superimposition: 5
-                  }), value: '5'
+                  label: t(($) => $.SuperimpositionButton, {
+                    superimposition: 5,
+                  }),
+                  value: '5',
                 },
               ]}
             />
@@ -230,16 +243,16 @@ function CharacterModalContent() {
 
           {config.showSetSelection && (
             <Flex direction='column' gap={5}>
-              <HeaderText>{t($ => $.Sets)}</HeaderText>
+              <HeaderText>{t(($) => $.Sets)}</HeaderText>
               <SetSelect
                 data={relicSetData}
-                placeholder={tTeammateCard($ => $.RelicsPlaceholder)}
+                placeholder={tTeammateCard(($) => $.RelicsPlaceholder)}
                 fieldKey='teamRelicSet'
                 form={characterForm}
               />
               <SetSelect
                 data={ornamentSetData}
-                placeholder={tTeammateCard($ => $.OrnamentsPlaceholder)}
+                placeholder={tTeammateCard(($) => $.OrnamentsPlaceholder)}
                 fieldKey='teamOrnamentSet'
                 form={characterForm}
               />
@@ -249,14 +262,14 @@ function CharacterModalContent() {
       </div>
       <Flex justify='flex-end' gap={8} style={{ marginTop: 16 }}>
         <Button key='back' variant='default' onClick={closeOverlay}>
-          {tCommon($ => $.Cancel)}
+          {tCommon(($) => $.Cancel)}
         </Button>
         <Button key='submit' onClick={onModalOk}>
-          {tCommon($ => $.Save)}
+          {tCommon(($) => $.Save)}
         </Button>
       </Flex>
     </>
-  );
+  )
 }
 
 function SetSelect({

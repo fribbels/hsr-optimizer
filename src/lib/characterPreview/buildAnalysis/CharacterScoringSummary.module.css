@@ -53,7 +53,6 @@
 
 .compact {
   width: 100%;
-  min-width: 0;
   align-items: stretch;
   container: scoring-analysis / inline-size;
 }
@@ -129,12 +128,6 @@
 
 .compact .statPreviewSection {
   max-width: 100%;
-}
-
-.mainTitle {
-  font-size: rem(28px);
-  font-weight: 600;
-  margin: 0;
 }
 
 .sectionTitle {

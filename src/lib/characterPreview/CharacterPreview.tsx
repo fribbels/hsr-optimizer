@@ -244,6 +244,22 @@ function ShowcaseBackgroundBlur({
   )
 }
 
+/**
+ * The three wrappers are display: contents on desktop. The compact card uses one for each job: cardViewport scrolls,
+ * cardFrame takes the scaled size (a transform leaves the layout box full size), and cardSurface applies the scale. A
+ * transform on an ancestor, unlike zoom, leaves the exported #id element at its full layout size, which the screenshot
+ * export relies on.
+ */
+function ScaledCardViewport({ viewportRef, children }: { viewportRef?: React.Ref<HTMLDivElement>, children: React.ReactNode }) {
+  return (
+    <div className={styles.cardViewport} ref={viewportRef}>
+      <div className={styles.cardFrame}>
+        <div className={styles.cardSurface}>{children}</div>
+      </div>
+    </div>
+  )
+}
+
 /** Resolve debug visual config with defaults - single source of truth for fallback values */
 function resolveDebugVisualConfig(
   config: DebugVisualConfig | undefined,
@@ -285,7 +301,7 @@ export function CharacterPreview({
         style={{
           height: parentH,
           width: cardTotalW,
-          maxWidth: rest.cardScrollRef ? '100%' : undefined,
+          maxWidth: rest.compact ? '100%' : undefined,
           borderRadius: cardBorderRadius,
           border: '1px solid rgba(255, 255, 255, 0.1)',
         }}
@@ -483,6 +499,8 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
   }, [character, setOriginalCharacterModalInitialCharacter, setOriginalCharacterModalOpen])
 
   const openPortraitEditor = useCallback(() => state.setEditPortraitModalOpen(true), [state.setEditPortraitModalOpen])
+  // Desktop edits through hover buttons on the portrait. Touch has no hover, so the compact Showcase card edits from a sidebar menu.
+  const editFromSidebar = source === ShowcaseSource.SHOWCASE_TAB && compact
 
   // --- Scoring (useSyncExternalStore for cache reads, effect for cache misses) ---
   const tempOptions = state.showcaseTemporaryOptions ?? EMPTY_OPTIONS
@@ -542,169 +560,159 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
             effectiveColorMode={effectiveColorMode}
             portraitSwatches={state.portraitSwatches ?? EMPTY_SWATCHES}
             zoomControl={zoomControl}
-            onEditCharacter={source === ShowcaseSource.SHOWCASE_TAB ? openCharacterEditor : undefined}
-            onEditPortrait={source === ShowcaseSource.SHOWCASE_TAB ? openPortraitEditor : undefined}
+            onEditCharacter={editFromSidebar ? openCharacterEditor : undefined}
+            onEditPortrait={editFromSidebar ? openPortraitEditor : undefined}
           />
         )}
 
-        {
-          /*
-           * Showcase full card. CSS custom properties for the card theme allow imperative color updates during drag
-           * without React re-renders.
-           *
-           * The three wrappers are display: contents on desktop. The compact card uses one for each job: cardViewport
-           * scrolls, cardFrame takes the scaled size (a transform leaves the layout box full size), and cardSurface
-           * applies the scale. A transform on an ancestor, unlike zoom, leaves the exported #id element at its full layout
-           * size, which the screenshot export relies on.
-           */
-        }
-        <div className={styles.cardViewport} ref={cardScrollRef}>
-          <div className={styles.cardFrame}>
-            <div className={styles.cardSurface}>
+        <ScaledCardViewport viewportRef={cardScrollRef}>
+          {
+            /*
+             * Showcase full card. CSS custom properties for the card theme allow imperative color updates during drag
+             * without React re-renders.
+             */
+          }
+          <div
+            id={id}
+            className='characterPreview'
+            style={{
+              '--showcase-card-bg-bridge-high': derivedShowcaseTheme.cardBackgroundColor,
+              '--showcase-card-edge-medium': derivedShowcaseTheme.cardBorderColor,
+              '--showcase-seed-color': seedColor,
+              '--showcase-shadow': buildShadow(visual.shadowX, visual.shadowY, visual.shadowBlur, visual.shadowOpacity),
+              '--showcase-shadow-inset': buildInsetShadow(visual.insetBlur, visual.insetOpacity),
+              'fontFamily': 'var(--font-showcase)',
+              'color': 'rgba(240, 240, 240, 1)',
+              'textShadow': visual.textShadow,
+              'position': 'relative',
+              'display': 'flex',
+              'height': parentH,
+              'background': 'var(--layer-inset)',
+              'backgroundBlendMode': visual.blendMode,
+              'overflow': 'hidden',
+              'borderRadius': cardBorderRadius,
+              'transition': showcaseTransition,
+              'gap': defaultGap,
+            } as React.CSSProperties}
+          >
+            <ShowcaseBackgroundBlur
+              portraitUrl={portraitUrl}
+              defaultPortraitUrl={layout.defaultPortraitUrl}
+              portraitToUse={portraitToUse}
+              displayDimensions={displayDimensions}
+              portraitFilter={portraitFilter}
+              blendMode={visual.blendMode}
+            />
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                zIndex: 0,
+                pointerEvents: 'none',
+                background: 'var(--showcase-seed-color)',
+                mixBlendMode: 'soft-light',
+                opacity: visual.cardBgAlpha,
+              }}
+            />
+
+            {/* Portrait left panel */}
+            <div className='character-build-portrait' style={{ display: 'flex', flexDirection: 'column', gap: 8, zIndex: 1 }}>
+              <ShowcasePortrait
+                source={source}
+                character={character}
+                displayDimensions={displayDimensions}
+                customPortrait={portraitToUse}
+                editPortraitModalOpen={state.editPortraitModalOpen}
+                setEditPortraitModalOpen={state.setEditPortraitModalOpen}
+                onEditPortraitOk={handleEditPortraitOk}
+                artistName={artistName}
+                onEditCharacter={openCharacterEditor}
+                showEditButtons={source === ShowcaseSource.CHARACTER_TAB || (source === ShowcaseSource.SHOWCASE_TAB && !compact)}
+              />
+
+              <ShowcaseLightConeSmall
+                showcaseMetadata={showcaseMetadata}
+                displayDimensions={displayDimensions}
+                source={source}
+                onEditCharacter={openCharacterEditor}
+              />
+            </div>
+
+            {/* Character details middle panel */}
+            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
               <div
-                id={id}
-                className='characterPreview'
                 style={{
-                  '--showcase-card-bg-bridge-high': derivedShowcaseTheme.cardBackgroundColor,
-                  '--showcase-card-edge-medium': derivedShowcaseTheme.cardBorderColor,
-                  '--showcase-seed-color': seedColor,
-                  '--showcase-shadow': buildShadow(visual.shadowX, visual.shadowY, visual.shadowBlur, visual.shadowOpacity),
-                  '--showcase-shadow-inset': buildInsetShadow(visual.insetBlur, visual.insetOpacity),
-                  'fontFamily': 'var(--font-showcase)',
-                  'color': 'rgba(240, 240, 240, 1)',
-                  'textShadow': visual.textShadow,
-                  'position': 'relative',
-                  'display': 'flex',
-                  'height': parentH,
-                  'background': 'var(--layer-inset)',
-                  'backgroundBlendMode': visual.blendMode,
-                  'overflow': 'hidden',
-                  'borderRadius': cardBorderRadius,
-                  'transition': showcaseTransition,
-                  'gap': defaultGap,
-                } as React.CSSProperties}
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  width: middleColumnWidth,
+                  height: '100%',
+                  borderRadius: cardBorderRadius,
+                  zIndex: 10,
+                  transition: showcaseTransition,
+                  flex: 1,
+                  paddingRight: 2,
+                  paddingLeft: 2,
+                  paddingBottom: 3,
+                  boxShadow: showcaseShadow + showcaseShadowInsetAddition,
+                  backgroundColor: 'var(--showcase-card-bg-bridge-high)',
+                  border: '1px solid var(--showcase-card-edge-medium)',
+                  backgroundClip: 'padding-box',
+                  boxSizing: 'border-box',
+                }}
               >
-                <ShowcaseBackgroundBlur
-                  portraitUrl={portraitUrl}
-                  defaultPortraitUrl={layout.defaultPortraitUrl}
-                  portraitToUse={portraitToUse}
-                  displayDimensions={displayDimensions}
-                  portraitFilter={portraitFilter}
-                  blendMode={visual.blendMode}
-                />
-                <div
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    zIndex: 0,
-                    pointerEvents: 'none',
-                    background: 'var(--showcase-seed-color)',
-                    mixBlendMode: 'soft-light',
-                    opacity: visual.cardBgAlpha,
-                  }}
+                <ShowcaseCharacterHeader
+                  showcaseMetadata={showcaseMetadata}
                 />
 
-                {/* Portrait left panel */}
-                <div className='character-build-portrait' style={{ display: 'flex', flexDirection: 'column', gap: 8, zIndex: 1 }}>
-                  <ShowcasePortrait
-                    source={source}
-                    character={character}
-                    displayDimensions={displayDimensions}
-                    customPortrait={portraitToUse}
-                    editPortraitModalOpen={state.editPortraitModalOpen}
-                    setEditPortraitModalOpen={state.setEditPortraitModalOpen}
-                    onEditPortraitOk={handleEditPortraitOk}
-                    artistName={artistName}
-                    onEditCharacter={openCharacterEditor}
-                  />
+                <WrappedCharacterStatSummary
+                  characterId={character.id}
+                  finalStats={state.finalStats}
+                  elementalDmgValue={showcaseMetadata.elementalDmgType}
+                  scoringType={scoringType}
+                  hasScoring={layout.activeConfigType != null}
+                  configType={layout.activeConfigType}
+                />
 
-                  <ShowcaseLightConeSmall
-                    character={character}
-                    showcaseMetadata={showcaseMetadata}
-                    displayDimensions={displayDimensions}
-                    source={source}
-                    setOriginalCharacterModalInitialCharacter={setOriginalCharacterModalInitialCharacter}
-                    setOriginalCharacterModalOpen={setOriginalCharacterModalOpen}
-                  />
-                </div>
+                {layout.activeConfigType && layout.activeSimulationMetadata && (
+                  <>
+                    <ShowcaseScoreHeader relics={displayRelics} tempOptions={tempOptions} configType={layout.activeConfigType} />
 
-                {/* Character details middle panel */}
-                <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8 }}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      width: middleColumnWidth,
-                      height: '100%',
-                      borderRadius: cardBorderRadius,
-                      zIndex: 10,
-                      transition: showcaseTransition,
-                      flex: 1,
-                      paddingRight: 2,
-                      paddingLeft: 2,
-                      paddingBottom: 3,
-                      boxShadow: showcaseShadow + showcaseShadowInsetAddition,
-                      backgroundColor: 'var(--showcase-card-bg-bridge-high)',
-                      border: '1px solid var(--showcase-card-edge-medium)',
-                      backgroundClip: 'padding-box',
-                      boxSizing: 'border-box',
-                    }}
-                  >
-                    <ShowcaseCharacterHeader
-                      showcaseMetadata={showcaseMetadata}
-                    />
-
-                    <WrappedCharacterStatSummary
-                      characterId={character.id}
-                      finalStats={state.finalStats}
-                      elementalDmgValue={showcaseMetadata.elementalDmgType}
-                      scoringType={scoringType}
-                      hasScoring={layout.activeConfigType != null}
+                    <ShowcaseSimScorePanel
+                      compact={compact}
+                      characterId={showcaseMetadata.characterId}
+                      simulationMetadata={layout.activeSimulationMetadata}
+                      teamSelection={layout.activeTeamSelection}
+                      source={source}
                       configType={layout.activeConfigType}
                     />
 
-                    {layout.activeConfigType && layout.activeSimulationMetadata && (
-                      <>
-                        <ShowcaseScoreHeader relics={displayRelics} tempOptions={tempOptions} configType={layout.activeConfigType} />
+                    <ShowcaseCombatScoreDetailsFooter configType={layout.activeConfigType} />
+                  </>
+                )}
 
-                        <ShowcaseSimScorePanel
-                          compact={compact}
-                          characterId={showcaseMetadata.characterId}
-                          simulationMetadata={layout.activeSimulationMetadata}
-                          teamSelection={layout.activeTeamSelection}
-                          source={source}
-                          configType={layout.activeConfigType}
-                        />
-
-                        <ShowcaseCombatScoreDetailsFooter configType={layout.activeConfigType} />
-                      </>
-                    )}
-
-                    {(scoringType === ScoringType.SUBSTAT_SCORE || scoringType === ScoringType.NONE) && (
-                      <>
-                        <ShowcaseSetBonuses displayRelics={displayRelics} />
-                        <ShowcaseSubstatRolls displayRelics={displayRelics} characterId={showcaseMetadata.characterId} seedColor={seedColor} />
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                {/* Relics right panel */}
-                <ShowcaseRelicsPanel
-                  setSelectedRelic={state.setSelectedRelic}
-                  setEditModalOpen={state.setEditModalOpen}
-                  setAddModalOpen={state.setAddModalOpen}
-                  displayRelics={displayRelics}
-                  source={source}
-                  scoringType={scoringType}
-                  characterId={showcaseMetadata.characterId}
-                  scoredRelics={scoredRelics}
-                />
+                {(scoringType === ScoringType.SUBSTAT_SCORE || scoringType === ScoringType.NONE) && (
+                  <>
+                    <ShowcaseSetBonuses displayRelics={displayRelics} />
+                    <ShowcaseSubstatRolls displayRelics={displayRelics} characterId={showcaseMetadata.characterId} seedColor={seedColor} />
+                  </>
+                )}
               </div>
             </div>
+
+            {/* Relics right panel */}
+            <ShowcaseRelicsPanel
+              setSelectedRelic={state.setSelectedRelic}
+              setEditModalOpen={state.setEditModalOpen}
+              setAddModalOpen={state.setAddModalOpen}
+              displayRelics={displayRelics}
+              source={source}
+              scoringType={scoringType}
+              characterId={showcaseMetadata.characterId}
+              scoredRelics={scoredRelics}
+            />
           </div>
-        </div>
+        </ScaledCardViewport>
 
         {source !== ShowcaseSource.TEAM && (
           <CharacterAnnouncement

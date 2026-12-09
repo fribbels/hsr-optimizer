@@ -24,7 +24,10 @@ import {
   useSimPreview,
 } from 'lib/characterPreview/useSimScoringHooks'
 import { ElementToDamage } from 'lib/constants/constants'
-import { defaultGap } from 'lib/constants/constantsUi'
+import {
+  defaultGap,
+  SHOWCASE_ANALYSIS_HEADING_SIZE,
+} from 'lib/constants/constantsUi'
 import { Assets } from 'lib/rendering/assets'
 import {
   CONFIG_FIELD_MAP,
@@ -44,6 +47,8 @@ import { numberToLocaleString } from 'lib/utils/i18nUtils'
 import {
   Fragment,
   memo,
+  type ReactNode,
+  type RefObject,
   useLayoutEffect,
   useRef,
 } from 'react'
@@ -118,6 +123,7 @@ function ScoringTeammate({ form, index }: {
 function ScoringBenchmarksPanel({ configType, compact }: { configType: ScoringConfigType, compact: boolean }) {
   const { t } = useTranslation('charactersTab')
   const { t: tShowcase } = useTranslation('relicScorerTab')
+  const viewportRef = useRef<HTMLDivElement>(null)
 
   const title = <div className={classes.sectionTitle}>{t(($) => $.CharacterPreview.BuildAnalysis.SimulatedBenchmarks)}</div>
   const summary = (
@@ -132,18 +138,20 @@ function ScoringBenchmarksPanel({ configType, compact }: { configType: ScoringCo
     <Fragment key='comparison'>
       {compact && title}
       <div
+        ref={viewportRef}
         className={classes.benchmarkViewport}
         role={compact ? 'region' : undefined}
         aria-label={compact ? tShowcase(($) => $.MobileCard.BenchmarkComparison) : undefined}
         tabIndex={compact ? 0 : undefined}
       >
         <DeferCreate>
-          <ScoringColumnsSection configType={configType} compact={compact} />
+          <ScoringColumnsSection configType={configType} compact={compact} viewportRef={viewportRef} />
         </DeferCreate>
       </div>
     </Fragment>
   )
 
+  // Compact leads with the scrolling column comparison under the title. Desktop leads with the teammate and result summary.
   return compact ? [comparison, summary] : [summary, comparison]
 }
 
@@ -251,14 +259,19 @@ function BenchmarkDefaultLayout({ configType }: { configType: ScoringConfigType 
 }
 // ─── ScoringColumnsSection ────────────────────────────────────────────────────
 
-function ScoringColumnsSection({ configType, compact }: { configType: ScoringConfigType, compact: boolean }) {
+function ScoringColumnsSection({ configType, compact, viewportRef }: {
+  configType: ScoringConfigType,
+  compact: boolean,
+  viewportRef: RefObject<HTMLDivElement | null>,
+}) {
   const characterMetadata = useSimPreview(configType)?.characterMetadata
-  const characterId = characterMetadata?.id
-  const columnsRef = useRef<HTMLDivElement>(null)
   const characterColumnRef = useRef<HTMLDivElement>(null)
 
+  // Keep the character column centered in the compact scroller while the viewport or the columns resize. Stop once the
+  // user scrolls, which shows as scrollLeft no longer matching the last centering. The baseline column sits to its left,
+  // so its resizes are observed too.
   useLayoutEffect(() => {
-    const viewport = columnsRef.current?.parentElement
+    const viewport = viewportRef.current
     const character = characterColumnRef.current
     if (!compact || !viewport || !character) return
 
@@ -270,9 +283,9 @@ function ScoringColumnsSection({ configType, compact }: { configType: ScoringCon
         return
       }
 
-      const card = character.getBoundingClientRect()
+      const characterRect = character.getBoundingClientRect()
       const viewportLeft = viewport.getBoundingClientRect().left
-      viewport.scrollLeft += card.left + card.width / 2 - viewportLeft - viewport.clientWidth / 2
+      viewport.scrollLeft += characterRect.left + characterRect.width / 2 - viewportLeft - viewport.clientWidth / 2
       centeredScrollLeft = viewport.scrollLeft
     }
 
@@ -282,14 +295,15 @@ function ScoringColumnsSection({ configType, compact }: { configType: ScoringCon
     observer.observe(character)
     if (character.previousElementSibling) observer.observe(character.previousElementSibling)
     return () => observer.disconnect()
-  }, [characterId, compact, configType])
+  }, [characterMetadata?.id, compact, configType, viewportRef])
 
-  if (!characterMetadata || !characterId) return null
+  if (!characterMetadata) return null
+  const characterId = characterMetadata.id
   const elementalDmgValue = ElementToDamage[characterMetadata.element]
   const element = characterMetadata.element
 
   return (
-    <div className={classes.scoringColumns} ref={columnsRef}>
+    <div className={classes.scoringColumns}>
       <BaselineScoringColumn
         characterId={characterId}
         elementalDmgValue={elementalDmgValue}
@@ -330,17 +344,28 @@ function ScoringColumnsSection({ configType, compact }: { configType: ScoringCon
 
 // ─── CharacterScoringSummary ──────────────────────────────────────────────────
 
+function UpgradeTableSection({ title, compact, children }: { title: string, compact: boolean, children: ReactNode }) {
+  return (
+    <DeferCreate>
+      <div style={{ display: 'flex', gap: defaultGap, flexDirection: 'column', width: '100%', alignItems: 'center' }}>
+        <div className={classes.sectionTitle}>{title}</div>
+        <div className={classes.wideDetail} tabIndex={compact ? 0 : undefined}>{children}</div>
+      </div>
+    </DeferCreate>
+  )
+}
+
 export const CharacterScoringSummary = memo(function CharacterScoringSummary({
   displayRelics,
   showcaseMetadata,
   source,
-  compact = false,
+  compact,
   configType = ScoringConfigType.DPS,
 }: {
   displayRelics: PreviewRelics,
   showcaseMetadata: ShowcaseMetadata,
   source: ShowcaseSource,
-  compact?: boolean,
+  compact: boolean,
   configType?: ScoringConfigType,
 }) {
   const { t } = useTranslation('charactersTab')
@@ -359,6 +384,7 @@ export const CharacterScoringSummary = memo(function CharacterScoringSummary({
                 <ColorizedTitleWithInfo
                   text={t(($) => $.CharacterPreview.ScoringExplanation[configType])}
                   url={'https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/benchmarks.md'}
+                  fontSize={compact ? SHOWCASE_ANALYSIS_HEADING_SIZE : undefined}
                   compact={compact}
                 />
               </div>
@@ -367,41 +393,25 @@ export const CharacterScoringSummary = memo(function CharacterScoringSummary({
           </DeferCreate>
         )}
 
-        {/* Substat upgrade table */}
+        {/* Substat and main stat upgrade tables */}
         {isDps && !isLeaderboard && (
-          <DeferCreate>
-            <div style={{ display: 'flex', gap: defaultGap, flexDirection: 'column', width: '100%', alignItems: 'center' }}>
-              <div className={classes.sectionTitle}>
-                {t(($) => $.CharacterPreview.SubstatUpgradeComparisons.Header)}
-              </div>
-              <div className={classes.wideDetail} tabIndex={compact ? 0 : undefined}>
-                <DpsScoreSubstatUpgradesTable
-                  meta={showcaseMetadata.characterMetadata.scoringMetadata.simulation!}
-                  configType={configType}
-                  compact={compact}
-                />
-              </div>
-            </div>
-          </DeferCreate>
-        )}
-
-        {/* Main stat upgrade table */}
-        {isDps && !isLeaderboard && (
-          <DeferCreate>
-            <div style={{ display: 'flex', gap: defaultGap, flexDirection: 'column', width: '100%', alignItems: 'center' }}>
-              <div className={classes.sectionTitle}>
-                {t(($) => $.CharacterPreview.SubstatUpgradeComparisons.MainStatHeader)}
-              </div>
-              <div className={classes.wideDetail} tabIndex={compact ? 0 : undefined}>
-                <DpsScoreMainStatUpgradesTable
-                  meta={showcaseMetadata}
-                  relics={displayRelics}
-                  configType={configType}
-                  compact={compact}
-                />
-              </div>
-            </div>
-          </DeferCreate>
+          <>
+            <UpgradeTableSection title={t(($) => $.CharacterPreview.SubstatUpgradeComparisons.Header)} compact={compact}>
+              <DpsScoreSubstatUpgradesTable
+                meta={showcaseMetadata.characterMetadata.scoringMetadata.simulation!}
+                configType={configType}
+                compact={compact}
+              />
+            </UpgradeTableSection>
+            <UpgradeTableSection title={t(($) => $.CharacterPreview.SubstatUpgradeComparisons.MainStatHeader)} compact={compact}>
+              <DpsScoreMainStatUpgradesTable
+                meta={showcaseMetadata}
+                relics={displayRelics}
+                configType={configType}
+                compact={compact}
+              />
+            </UpgradeTableSection>
+          </>
         )}
 
         {!isLeaderboard && (
@@ -419,7 +429,7 @@ export const CharacterScoringSummary = memo(function CharacterScoringSummary({
               <ColorizedTitleWithInfo
                 text={t(($) => $.CharacterPreview.BuildAnalysis.RelicRarityHeader)}
                 url='https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/stat-score.md#estimated-tbp'
-                fontSize={24}
+                fontSize={compact ? SHOWCASE_ANALYSIS_HEADING_SIZE : 24}
                 compact={compact}
               />
             )}

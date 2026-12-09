@@ -6,7 +6,7 @@ import classes from 'lib/characterPreview/buffsAnalysis/ActionSelector.module.cs
 import {
   TEXT_DIM,
   TEXT_PRIMARY,
-} from 'lib/characterPreview/buffsAnalysis/designContext'
+} from 'lib/characterPreview/buffsAnalysis/buffsAnalysisContext'
 import type { RotationStepEntry } from 'lib/simulations/combatBuffsAnalysis'
 import {
   getAbilityLabel,
@@ -28,7 +28,7 @@ export function ActionSelector({ rotationSteps, selectedAction, onActionChange, 
   selectedAction: number | null,
   onActionChange: (action: number | null) => void,
   id?: CharacterId,
-  compact?: boolean,
+  compact: boolean,
 }) {
   const { t } = useTranslation('optimizerTab')
   const { t: tGameData } = useTranslation('gameData')
@@ -61,8 +61,7 @@ export function ActionSelector({ rotationSteps, selectedAction, onActionChange, 
   return (
     <div
       style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}
-      className={classes.selectorBar}
-      data-compact={compact || undefined}
+      className={`${classes.selectorBar} ${compact ? classes.compact : ''}`}
     >
       {items.map((item) => (
         <button

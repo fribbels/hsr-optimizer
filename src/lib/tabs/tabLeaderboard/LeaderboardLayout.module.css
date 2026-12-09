@@ -1,5 +1,5 @@
 /*
- * LeaderboardTab measures this wrapper and sets data-stacked at or below STACKED_MAX_WIDTH. Every narrow composition rule
+ * LeaderboardTab measures this wrapper and sets data-stacked below SIDE_BY_SIDE_MIN_WIDTH. Every narrow composition rule
  * in the leaderboard modules keys on that attribute, so the boundary has one owner.
  */
 .wrapper {
@@ -50,11 +50,6 @@
   --lb-rank-top-25: #91c8ff;
   --lb-rank-top-50: #8fbea3;
   --lb-rank-remaining: #9ea8b6;
-}
-
-/* The header clips its overflow, which would otherwise let it shrink below its content. */
-.wrapper > * {
-  flex-shrink: 0;
 }
 
 /*
@@ -273,7 +268,6 @@
 
 .wrapper[data-stacked] .previewColumn {
   flex: none;
-  width: 100%;
 }
 
 .wrapper[data-stacked] .previewFrame {

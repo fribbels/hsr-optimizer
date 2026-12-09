@@ -25,12 +25,6 @@
   bottom: 0;
 }
 
-.gradientBg, .scoreFill {
-  position: absolute;
-  left: 0;
-  right: 0;
-}
-
 .gradientBg {
   opacity: 0.15;
 }
@@ -86,6 +80,9 @@
 }
 
 .gradientBg, .scoreFill {
+  position: absolute;
+  left: 0;
+  right: 0;
   background: linear-gradient(
     to right,
     var(--color-1) var(--grad-point-1),

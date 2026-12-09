@@ -34,8 +34,6 @@ MobileCard:
   ProfileCharacters: Profile characters
   ExperimentalBuilds: Experimental builds
   CustomBuild: Custom experimental build
-  Stats: Stats
-  Customization: Customization
   Analysis: Build analysis
   EmptyRelicSlot: No relic equipped
   RelicAnalysis: Relics and roll analysis

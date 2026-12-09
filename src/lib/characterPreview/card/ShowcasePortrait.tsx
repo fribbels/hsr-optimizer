@@ -46,6 +46,7 @@ export const ShowcasePortrait = memo(function ShowcasePortrait({
   onEditPortraitOk,
   artistName,
   onEditCharacter,
+  showEditButtons,
 }: {
   source: ShowcaseSource,
   character: Character,
@@ -56,6 +57,7 @@ export const ShowcasePortrait = memo(function ShowcasePortrait({
   onEditPortraitOk: (p: CustomImagePayload) => void,
   artistName: string | undefined,
   onEditCharacter: () => void,
+  showEditButtons: boolean,
 }) {
   const { t } = useTranslation(['charactersTab', 'modals', 'common'])
   const showcaseUID = useGlobalStore((s) => s.savedSession.showcaseUID)
@@ -156,7 +158,7 @@ export const ShowcasePortrait = memo(function ShowcasePortrait({
         )}
 
       <div className={styles.buttonColumn} style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-        {source === ShowcaseSource.CHARACTER_TAB && (
+        {showEditButtons && (
           <>
             <Button
               style={showcaseButtonStyle}

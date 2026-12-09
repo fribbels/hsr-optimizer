@@ -2,6 +2,7 @@ import { Flex } from '@mantine/core'
 import { IconRosette } from '@tabler/icons-react'
 import chroma from 'chroma-js'
 import { LEADERBOARD_FILTER_ALL } from 'leaderboard/shared/eidolonConfig'
+import { minifiedLightConeId } from 'leaderboard/shared/profileCompression'
 import { AEON_SCORE } from 'leaderboard/shared/publicBoardLimits'
 import type { PreviewRelics } from 'lib/characterPreview/characterPreviewController'
 import { DEFAULT_SHOWCASE_COLOR } from 'lib/characterPreview/color/showcaseColorService'
@@ -282,7 +283,7 @@ export function LeaderboardBanner() {
   const eidolon = selectedEntry?.characterEidolon ?? 0
   const teammates = selectedEntry?.team ?? []
 
-  const lcId = selectedEntry?.minifiedCharacter.q?.t ? String(selectedEntry.minifiedCharacter.q.t) as LightConeId : null
+  const lcId = minifiedLightConeId(selectedEntry.minifiedCharacter)
   const lcSuper = selectedEntry?.minifiedCharacter.q?.r ?? 1
   const lcIconSrc = lcId ? Assets.getLightConeIconById(lcId) : null
   const lcName = lcId ? tGame(($) => $.Lightcones[lcId].Name) : ''

@@ -45,8 +45,6 @@ const TitleDivider = (props: React.ComponentPropsWithoutRef<typeof Divider>) => 
 
 type ScoringAlgorithmForm = Pick<ScoringMetadata, 'stats' | 'parts' | 'characterId'>
 
-const panelWidth = 220
-
 const statRenderOption: React.ComponentProps<typeof MultiSelect>['renderOption'] = ({ option, checked }) => (
   <Flex align='center' gap={10} justify='space-between' w='100%'>
     <Flex align='center' gap={10}>
@@ -122,7 +120,7 @@ function ResetAllCharactersButton({ focusCharacter, form }: {
           onConfirm: resetAllCharacters,
         })}
     >
-      {t(($) => $.Scoring.Footer.ResetAll) /* Reset all characters */}
+      {t(($) => $.Scoring.Footer.ResetAll)}
     </Button>
   )
 }
@@ -211,6 +209,7 @@ function ScoringModalContent({ close, compact }: { close: () => void, compact: b
 
   const defaultGap = 5
   const selectWidth = '100%'
+  // The compact footer is a two-column grid. Cancel moves after the reset buttons so it shares the second row with Save.
   const cancelButton = (
     <Button variant='default' onClick={close}>
       {tCommon(($) => $.Cancel)}
@@ -232,8 +231,8 @@ function ScoringModalContent({ close, compact }: { close: () => void, compact: b
               clearable={false}
             />
             {!compact && (
-              <div className={classes.previewContainer} style={{ height: 230, width: panelWidth }}>
-                <img src={previewSrc} style={{ width: panelWidth }} alt='' />
+              <div className={classes.previewContainer}>
+                <img src={previewSrc} className={classes.previewImage} alt='' />
               </div>
             )}
           </Flex>
@@ -369,12 +368,12 @@ function ScoringModalContent({ close, compact }: { close: () => void, compact: b
       <Flex justify='flex-end' gap={8} className={classes.footerActions}>
         {!compact && cancelButton}
         <Button key='default' variant='default' onClick={handleResetDefault}>
-          {t(($) => $.Scoring.Footer.Reset) /* Reset to default */}
+          {t(($) => $.Scoring.Footer.Reset)}
         </Button>
         <ResetAllCharactersButton key='resetAll' focusCharacter={scoringAlgorithmFocusCharacter} form={scoringAlgorithmForm} />
         {compact && cancelButton}
         <Button key='submit' onClick={onModalOk}>
-          {t(($) => $.Scoring.Footer.Save) /* Save changes */}
+          {t(($) => $.Scoring.Footer.Save)}
         </Button>
       </Flex>
     </div>

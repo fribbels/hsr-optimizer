@@ -23,7 +23,7 @@ const CARD_KIND_ORDER: Record<CardKind, number> = {
   [CardKind.DEPRECATED]: 2,
 }
 
-type CardOption = { id: string, rarity: number, deprecated?: boolean }
+type CardOption<TId extends string = string> = { id: TId, label: string, rarity: number, deprecated?: boolean }
 
 function cardKind(option: CardOption, signatureId: string | undefined): CardKind {
   if (option.id === signatureId && option.rarity === 5) return CardKind.SIGNATURE
@@ -53,7 +53,7 @@ export function SelectCardGrid<TId extends string>({
   excludedIds,
   signatureId,
 }: {
-  options: Array<{ id: TId, label: string, rarity: number, deprecated?: boolean }>,
+  options: CardOption<TId>[],
   onSelect: (id: TId) => void,
   getImageSrc: (id: TId) => string,
   cardImageHeight: string,

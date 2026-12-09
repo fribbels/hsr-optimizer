@@ -29,6 +29,7 @@ import {
   getUniqueAbilityName,
   toI18NVisual,
 } from 'lib/utils/displayUtils'
+import { characterNameKey } from 'lib/utils/i18nUtils'
 import {
   Fragment,
   useCallback,
@@ -167,7 +168,7 @@ function LeaderboardCharacterBoard({ character, sim, showSubDps, t }: {
 }) {
   const teams = sim.leaderboardTeams
   const defaultTeam = sim.teammates
-  const charName = t(($) => $.Characters[character.id][character.id.startsWith('80') ? 'LongName' : 'Name'])
+  const charName = t(($) => $.Characters[character.id][characterNameKey(character.id)])
 
   const rows: ReactElement[] = []
 

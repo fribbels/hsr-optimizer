@@ -57,7 +57,7 @@ function renderScoreDelta(event: TimelineEvent, t: TimelineTFunction) {
   return <span>+{percentageToLocaleString(delta, 1)}</span>
 }
 
-function handleRowClick(event: TimelineEvent) {
+function openEventBuild(event: TimelineEvent) {
   openLeaderboardBuild(event.buildId, {
     characterId: event.characterId,
     configType: event.configType,
@@ -75,8 +75,7 @@ function getTimeColWidth(resolvedLanguage?: string) {
 }
 
 export function TimelineFeed({ events }: { events: TimelineEvent[] }) {
-  const { t: tGame, i18n } = useTranslation('gameData')
-  const { t } = useTranslation('leaderboardTab', { keyPrefix: 'Timeline' })
+  const { t, i18n } = useTranslation('leaderboardTab', { keyPrefix: 'Timeline' })
   const displayed = events.slice(0, TIMELINE_MAX_EVENTS)
 
   if (displayed.length === 0) return null
@@ -90,36 +89,45 @@ export function TimelineFeed({ events }: { events: TimelineEvent[] }) {
         <span className={classes.panelHeading}>{t(($) => $.Header)}</span>
         {/* One tab stop for the whole feed. Arrow keys move between rows. */}
         <div className={classes.feedGrid} onKeyDown={moveFocusAmongButtons}>
-          {displayed.map((event, index) => {
-            const characterId = event.characterId
-            const name = tGame(($) => $.Characters[characterId][characterNameKey(characterId)])
-            const scorePercent = percentageToLocaleString(truncate10ths(event.score * 100), 1)
-
-            return (
-              <button
-                type='button'
-                key={`${event.candidateId}#${event.configType}#${event.type}#${event.date}`}
-                tabIndex={index === 0 ? 0 : -1}
-                className={classes.feedRow}
-                style={{ color: getLeaderboardRankColor(event.rank) }}
-                onClick={() => handleRowClick(event)}
-              >
-                <span className={classes.cellTime}>{formatRelativeTime(event.date, t)}</span>
-                <span className={classes.cellDivider} />
-                <span className={classes.cellRankDelta}># {event.rank}</span>
-                <img
-                  alt=''
-                  src={Assets.getCharacterAvatarById(characterId)}
-                  className={classes.cellAvatar}
-                />
-                <span className={classes.cellName}>{name}</span>
-                <span className={classes.cellScore}>{scorePercent}</span>
-                <span className={classes.cellScoreDelta}>{renderScoreDelta(event, t)}</span>
-              </button>
-            )
-          })}
+          {displayed.map((event, index) => (
+            <TimelineFeedRow
+              key={`${event.candidateId}#${event.configType}#${event.type}#${event.date}`}
+              event={event}
+              tabStop={index === 0}
+              t={t}
+            />
+          ))}
         </div>
       </div>
     </div>
+  )
+}
+
+function TimelineFeedRow({ event, tabStop, t }: { event: TimelineEvent, tabStop: boolean, t: TimelineTFunction }) {
+  const { t: tGame } = useTranslation('gameData')
+  const characterId = event.characterId
+  const name = tGame(($) => $.Characters[characterId][characterNameKey(characterId)])
+  const scorePercent = percentageToLocaleString(truncate10ths(event.score * 100), 1)
+
+  return (
+    <button
+      type='button'
+      tabIndex={tabStop ? 0 : -1}
+      className={classes.feedRow}
+      style={{ color: getLeaderboardRankColor(event.rank) }}
+      onClick={() => openEventBuild(event)}
+    >
+      <span className={classes.cellTime}>{formatRelativeTime(event.date, t)}</span>
+      <span className={classes.cellDivider} />
+      <span className={classes.cellRankDelta}># {event.rank}</span>
+      <img
+        alt=''
+        src={Assets.getCharacterAvatarById(characterId)}
+        className={classes.cellAvatar}
+      />
+      <span className={classes.cellName}>{name}</span>
+      <span className={classes.cellScore}>{scorePercent}</span>
+      <span className={classes.cellScoreDelta}>{renderScoreDelta(event, t)}</span>
+    </button>
   )
 }

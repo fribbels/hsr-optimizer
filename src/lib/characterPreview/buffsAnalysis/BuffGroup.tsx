@@ -1,5 +1,5 @@
 import { BuffRow } from 'lib/characterPreview/buffsAnalysis/BuffRow'
-import styles from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay.module.css'
+import styles from 'lib/characterPreview/buffsAnalysis/buffsAnalysisStyles.module.css'
 import type { SetKey } from 'lib/constants/constants'
 import { Sets } from 'lib/constants/constants'
 import type { Buff } from 'lib/optimization/basicStatsArray'

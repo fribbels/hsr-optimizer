@@ -52,11 +52,11 @@ import type {
 export const EstimatedTbpRelicsDisplay = memo(function EstimatedTbpRelicsDisplay({
   displayRelics,
   showcaseMetadata,
-  compact = false,
+  compact,
 }: {
   displayRelics: PreviewRelics,
   showcaseMetadata: ShowcaseMetadata,
-  compact?: boolean,
+  compact: boolean,
 }) {
   const scoringMetadata = useScoringMetadata(showcaseMetadata.characterId)
   const useDefaultScoring = useDefaultScoringEnabled()
@@ -68,13 +68,16 @@ export const EstimatedTbpRelicsDisplay = memo(function EstimatedTbpRelicsDisplay
     : new ScoringCache()
 
   function renderRelic(part: Parts) {
+    const slotLabels = compact
+      ? { name: t(($) => $.ReadableParts[part]), empty: tShowcase(($) => $.MobileCard.EmptyRelicSlot) }
+      : undefined
     return (
       <RelicContainer
         scorer={scorer}
         weights={scoringMetadata.stats}
         characterId={showcaseMetadata.characterId}
         relic={displayRelics[part]}
-        slotLabels={compact ? { name: t(($) => $.ReadableParts[part]), empty: tShowcase(($) => $.MobileCard.EmptyRelicSlot) } : undefined}
+        slotLabels={slotLabels}
       />
     )
   }
@@ -333,7 +336,7 @@ function RollLine({ substat, weights }: { substat: RelicSubstatMetadata | null, 
   for (let i = 0; i < low; i++) display.push(<LowRoll key={key++} />)
 
   return (
-    <div className={styles.rollLine} data-substat={substat.stat} style={(weight || weights === null) ? undefined : { opacity: 0.05 }}>
+    <div className={styles.rollLine} style={(weight || weights === null) ? undefined : { opacity: 0.05 }}>
       <div className={styles.rollLineInner}>
         <img
           className={iconClasses.statIconWide}

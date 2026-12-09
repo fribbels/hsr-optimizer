@@ -2,7 +2,7 @@ import {
   ABILITY_COLORS,
   DAMAGE_TAG_ENTRIES,
 } from 'lib/characterPreview/buffsAnalysis/abilityColors'
-import { PILL_SIZE } from 'lib/characterPreview/buffsAnalysis/designContext'
+import { PILL_SIZE } from 'lib/characterPreview/buffsAnalysis/buffsAnalysisContext'
 import classes from 'lib/characterPreview/buffsAnalysis/FilterBar.module.css'
 import type { Buff } from 'lib/optimization/basicStatsArray'
 import type { DamageTag } from 'lib/optimization/engine/config/tag'

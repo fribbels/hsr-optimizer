@@ -1,4 +1,4 @@
-import { rem } from '@mantine/core'
+import scoringSummaryClasses from 'lib/characterPreview/buildAnalysis/CharacterScoringSummary.module.css'
 import { useSimUpgrades } from 'lib/characterPreview/useSimScoringHooks'
 import { defaultGap } from 'lib/constants/constantsUi'
 import { TeammateUpgrades } from 'lib/tabs/tabOptimizer/analysis/TeammateUpgrades'
@@ -17,14 +17,7 @@ export const DpsScoreTeammateUpgradesTable = memo(function DpsScoreTeammateUpgra
 
   return (
     <div style={{ display: 'flex', gap: defaultGap, flexDirection: 'column', width: '100%', alignItems: 'center' }}>
-      <div
-        style={{
-          fontSize: compact ? 'var(--showcase-analysis-heading-size, var(--mantine-font-size-lg))' : rem(24),
-          fontWeight: 500,
-          color: 'var(--text-secondary)',
-          textAlign: 'center',
-        }}
-      >
+      <div className={scoringSummaryClasses.sectionTitle}>
         {t(($) => $.CharacterPreview.SubstatUpgradeComparisons.TeammatesHeader)}
       </div>
       <TeammateUpgrades

@@ -1,5 +1,16 @@
+/* The character preview and the stat weight rows share one column width. */
+.previewContainer,
+.statRow {
+  width: 220px;
+}
+
 .previewContainer {
+  height: 230px;
   overflow: hidden;
+}
+
+.previewImage {
+  width: 100%;
 }
 
 .partLabel {
@@ -23,10 +34,6 @@
   line-height: 1.8;
 }
 
-.statRow {
-  width: 220px;
-}
-
 .weightInput {
   width: 62px;
   flex-shrink: 0;
@@ -48,7 +55,6 @@
   flex-direction: row-reverse;
   justify-content: space-between;
   width: 100%;
-  min-width: 0;
 }
 
 .compact .statRow input {

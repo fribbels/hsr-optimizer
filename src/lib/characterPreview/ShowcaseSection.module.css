@@ -1,7 +1,6 @@
 .section {
   --section-padding: 8px;
   --section-border: 1px;
-  min-width: 0;
   padding-inline: var(--section-padding);
   padding-bottom: var(--section-padding);
   border: var(--section-border) solid var(--border-default);

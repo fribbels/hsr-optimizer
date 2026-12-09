@@ -2,10 +2,7 @@ import { LEADERBOARD_FILTER_ALL } from 'leaderboard/shared/eidolonConfig'
 import { loadCharacterData } from 'lib/tabs/tabLeaderboard/leaderboardDataLoader'
 import classes from 'lib/tabs/tabLeaderboard/LeaderboardHeader.module.css'
 import { getLeaderboardRankColor } from 'lib/tabs/tabLeaderboard/leaderboardRankColor'
-import {
-  requestLeaderboardBuildReveal,
-  selectLeaderboardCharacter,
-} from 'lib/tabs/tabLeaderboard/leaderboardTabController'
+import { openLeaderboardBoardBuild } from 'lib/tabs/tabLeaderboard/leaderboardTabController'
 import {
   type LoadedLeaderboardCharacter,
   lookupUserLeaderboardRanks,
@@ -46,16 +43,6 @@ type UserRanksState =
   | { status: UserRanksStatus.LOADING }
   | { status: UserRanksStatus.READY, ranks: UserLeaderboardRank[] }
   | { status: UserRanksStatus.UNAVAILABLE }
-
-// Opens the pennant's own board (its team or all teams), not the board the build index would pick.
-function openRank(rank: UserLeaderboardRank) {
-  selectLeaderboardCharacter(rank.characterId, {
-    configType: rank.configType,
-    teamId: rank.teamId,
-    buildId: rank.buildId,
-  })
-  requestLeaderboardBuildReveal()
-}
 
 type StatusKey = 'NoUid' | 'InvalidUid' | 'Loading' | 'Unavailable'
 
@@ -121,14 +108,11 @@ export function LeaderboardUserRanksCard() {
     }
   }, [availableCharacters, loading, scorerId, topNPublic])
 
-  if (state.status !== UserRanksStatus.READY || state.ranks.length === 0) {
-    const message = state.status === UserRanksStatus.READY ? t(($) => $.Status.NoRanks) : t(($) => $.Status[STATUS_MESSAGE_KEYS[state.status]])
-    return (
-      <div className={`${classes.glassPanel} ${lineupClasses.statusPanel}`}>
-        <span className={classes.panelHeading}>{t(($) => $.Header)}</span>
-        <div className={lineupClasses.statusMessage}>{message}</div>
-      </div>
-    )
+  if (state.status !== UserRanksStatus.READY) {
+    return <UserRanksStatusPanel message={t(($) => $.Status[STATUS_MESSAGE_KEYS[state.status]])} />
+  }
+  if (state.ranks.length === 0) {
+    return <UserRanksStatusPanel message={t(($) => $.Status.NoRanks)} />
   }
 
   const columns: UserRankColumn[] = state.ranks.map((rank) => {
@@ -151,11 +135,20 @@ export function LeaderboardUserRanksCard() {
         tCommon(($) => $.SuperimpositionNShort, { superimposition: build.superimposition })
       }`,
       lightConeStrip: build.lightConeStrip,
-      onSelect: () => {
-        openRank(rank)
-      },
+      onSelect: () => openLeaderboardBoardBuild(rank.characterId, { configType: rank.configType, teamId: rank.teamId, buildId: rank.buildId }),
     }
   })
 
   return <UserRanksLineup columns={columns} title={t(($) => $.Header)} />
+}
+
+function UserRanksStatusPanel({ message }: { message: string }) {
+  const { t } = useTranslation('leaderboardTab', { keyPrefix: 'UserRanks' })
+
+  return (
+    <div className={`${classes.glassPanel} ${lineupClasses.statusPanel}`}>
+      <span className={classes.panelHeading}>{t(($) => $.Header)}</span>
+      <div className={lineupClasses.statusMessage}>{message}</div>
+    </div>
+  )
 }

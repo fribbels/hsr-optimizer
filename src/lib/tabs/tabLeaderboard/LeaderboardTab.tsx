@@ -36,8 +36,6 @@ export function LeaderboardTab() {
   const initializationStartedRef = useRef(false)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const buildRef = useRef<HTMLDivElement>(null)
-  const browsePanelRef = useRef<HTMLDivElement>(null)
-  const detailPanelRef = useRef<HTMLDivElement>(null)
   const layout = useWidthLayout(wrapperRef, SIDE_BY_SIDE_MIN_WIDTH)
   const stacked = layout === WidthLayout.NARROW
 
@@ -62,22 +60,6 @@ export function LeaderboardTab() {
 
   const characterName = selectedCharacterId ? tGame(($) => $.Characters[selectedCharacterId][characterNameKey(selectedCharacterId)]) : ''
 
-  const browsingClass = characterListExpanded ? classes.panelVisible : classes.panelHidden
-  const detailClass = characterListExpanded ? classes.panelHidden : classes.panelVisible
-
-  // The sidebar swaps panels in place and makes the hidden one inert. If focus was in the panel being hidden (Back, or a
-  // character row), move it to the panel now shown instead of losing it to the page.
-  useLayoutEffect(() => {
-    const [shown, hidden] = characterListExpanded
-      ? [browsePanelRef.current, detailPanelRef.current]
-      : [detailPanelRef.current, browsePanelRef.current]
-    if (!shown || !hidden?.contains(document.activeElement)) return
-    const target = characterListExpanded
-      ? shown.querySelector<HTMLElement>('button[aria-current]') ?? shown.querySelector<HTMLElement>('button')
-      : shown.querySelector<HTMLElement>('[role="listbox"]')
-    target?.focus({ preventScroll: true })
-  }, [characterListExpanded])
-
   // Side by side, the build is already beside the list. Stacked, an explicit open scrolls to it and moves focus there.
   useEffect(() => {
     if (!pendingBuildReveal || layout === WidthLayout.UNMEASURED) return
@@ -98,32 +80,7 @@ export function LeaderboardTab() {
     >
       <LeaderboardHeader />
       <div className={classes.mainContent}>
-        <div className={classes.sidebar}>
-          <div ref={browsePanelRef} className={`${classes.panel} ${classes.panelBrowsing} ${browsingClass}`} inert={!characterListExpanded}>
-            <CharacterListPanel />
-          </div>
-          <div ref={detailPanelRef} className={`${classes.panel} ${classes.panelDetail} ${detailClass}`} inert={characterListExpanded}>
-            <UnstyledButton className={classes.backUnified} aria-label={t(($) => $.CharacterList.Back)} onClick={expandCharacterList}>
-              <span className={classes.backUnifiedArrow}>
-                <IconChevronLeft size={16} />
-              </span>
-              <span className={classes.backUnifiedLabel}>{characterName}</span>
-            </UnstyledButton>
-
-            <div className={classes.toolbarSlot}>
-              <LeaderboardFilterControls />
-            </div>
-
-            <div className={classes.rankView}>
-              <div className={classes.stripColumn}>
-                <CollapsedCharacterStrip horizontal={stacked} />
-              </div>
-              <div className={classes.rankColumn}>
-                <RankListPanel />
-              </div>
-            </div>
-          </div>
-        </div>
+        <LeaderboardSidebar stacked={stacked} characterName={characterName} />
 
         {/* Stacked, the build appears below the list only once a rank is open. */}
         <div
@@ -139,6 +96,58 @@ export function LeaderboardTab() {
               <LeaderboardCharacterPreview compact={stacked} />
             </div>
           </DefaultScoringProvider>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function LeaderboardSidebar({ stacked, characterName }: { stacked: boolean, characterName: string }) {
+  const { t } = useTranslation('leaderboardTab')
+  const characterListExpanded = useLeaderboardTabStore((s) => s.characterListExpanded)
+  const browsePanelRef = useRef<HTMLDivElement>(null)
+  const detailPanelRef = useRef<HTMLDivElement>(null)
+
+  // The sidebar swaps panels in place and makes the hidden one inert. If focus was in the panel being hidden (Back, or a
+  // character row), move it to the panel now shown instead of losing it to the page.
+  useLayoutEffect(() => {
+    const [shown, hidden] = characterListExpanded
+      ? [browsePanelRef.current, detailPanelRef.current]
+      : [detailPanelRef.current, browsePanelRef.current]
+    if (!shown || !hidden?.contains(document.activeElement)) return
+    const target = characterListExpanded
+      ? shown.querySelector<HTMLElement>('button[aria-current]') ?? shown.querySelector<HTMLElement>('button')
+      : shown.querySelector<HTMLElement>('[role="listbox"]')
+    target?.focus({ preventScroll: true })
+  }, [characterListExpanded])
+
+  const browsingClass = characterListExpanded ? classes.panelVisible : classes.panelHidden
+  const detailClass = characterListExpanded ? classes.panelHidden : classes.panelVisible
+
+  return (
+    <div className={classes.sidebar}>
+      <div ref={browsePanelRef} className={`${classes.panel} ${classes.panelBrowsing} ${browsingClass}`} inert={!characterListExpanded}>
+        <CharacterListPanel />
+      </div>
+      <div ref={detailPanelRef} className={`${classes.panel} ${classes.panelDetail} ${detailClass}`} inert={characterListExpanded}>
+        <UnstyledButton className={classes.backUnified} aria-label={t(($) => $.CharacterList.Back)} onClick={expandCharacterList}>
+          <span className={classes.backUnifiedArrow}>
+            <IconChevronLeft size={16} />
+          </span>
+          <span className={classes.backUnifiedLabel}>{characterName}</span>
+        </UnstyledButton>
+
+        <div className={classes.toolbarSlot}>
+          <LeaderboardFilterControls />
+        </div>
+
+        <div className={classes.rankView}>
+          <div className={classes.stripColumn}>
+            <CollapsedCharacterStrip horizontal={stacked} />
+          </div>
+          <div className={classes.rankColumn}>
+            <RankListPanel />
+          </div>
         </div>
       </div>
     </div>

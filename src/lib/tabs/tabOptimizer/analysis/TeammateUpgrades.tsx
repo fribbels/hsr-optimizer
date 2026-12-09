@@ -140,7 +140,7 @@ function SetRow({ row, showName, showArrow }: { row: SetCentricRow, showName?: b
         <Flex align='center' ml={3} gap={6} style={{ overflow: 'hidden' }}>
           <TeammateSetImageWithTooltip value={row.setValue} />
           {showName && (
-            <span className={styles.teammateSetName} title={setName}>
+            <span className={styles.teammateSetName}>
               {setName}
             </span>
           )}

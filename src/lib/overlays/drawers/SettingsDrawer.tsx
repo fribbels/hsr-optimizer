@@ -33,12 +33,11 @@ export function SettingsDrawer() {
 
   return (
     <Drawer
-      title={t(($) => $.Title)} /* 'Settings' */
+      title={t(($) => $.Title)}
       position='right'
       onClose={closeSettingsDrawer}
       opened={isOpenSettingsDrawer}
       size={900}
-      classNames={{ content: classes.drawer }}
     >
       {isOpenSettingsDrawer && <SettingsDrawerContent />}
     </Drawer>

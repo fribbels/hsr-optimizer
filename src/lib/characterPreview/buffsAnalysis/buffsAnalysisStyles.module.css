@@ -4,7 +4,6 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  min-width: 0;
 }
 
 .optimizer {
@@ -121,7 +120,7 @@
   flex-wrap: wrap;
 }
 
-.showcase[data-compact] {
+.showcase.compact {
   width: 100%;
   gap: rem(10px);
 
@@ -165,7 +164,6 @@
   .source {
     white-space: normal;
     overflow-wrap: anywhere;
-    text-overflow: clip;
   }
 
   .tags,

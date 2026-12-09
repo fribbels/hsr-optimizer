@@ -31,7 +31,6 @@
   max-width: rem(72px);
   margin-inline: auto;
   text-wrap: balance;
-  overflow-wrap: anywhere;
 }
 
 .compactTable .teammateSwap {

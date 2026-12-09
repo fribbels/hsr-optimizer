@@ -29,6 +29,7 @@ import {
 import { truncate10ths } from 'lib/utils/mathUtils'
 import { OverlayScrollbarsComponent } from 'overlayscrollbars-react'
 import {
+  type ReactNode,
   useMemo,
   useState,
 } from 'react'
@@ -51,8 +52,25 @@ type CharacterRow = {
   publicEntryCount: number,
 }
 
-function openCharacter(id: CharacterId, selectedType: ScoringConfigType | null) {
-  selectLeaderboardCharacter(id, selectedType ? { configType: configTypeToPublic(selectedType) } : undefined)
+function CharacterRowButton({ row, selectedId, selectedType, className, children }: {
+  row: CharacterRow,
+  selectedId: string | null,
+  selectedType: ScoringConfigType | null,
+  className?: string,
+  children: ReactNode,
+}) {
+  const selected = row.id === selectedId
+  const rowClass = className ? `${classes.row} ${className}` : classes.row
+  return (
+    <button
+      type='button'
+      className={`${rowClass} ${selected ? classes.selected : ''}`}
+      aria-current={selected || undefined}
+      onClick={() => selectLeaderboardCharacter(row.id, selectedType ? { configType: configTypeToPublic(selectedType) } : undefined)}
+    >
+      {children}
+    </button>
+  )
 }
 
 function ActiveRow({ row, index, selectedId, selectedType }: {
@@ -61,14 +79,8 @@ function ActiveRow({ row, index, selectedId, selectedType }: {
   selectedId: string | null,
   selectedType: ScoringConfigType | null,
 }) {
-  const selected = row.id === selectedId
   return (
-    <button
-      type='button'
-      className={`${classes.row} ${selected ? classes.selected : ''}`}
-      aria-current={selected || undefined}
-      onClick={() => openCharacter(row.id, selectedType)}
-    >
+    <CharacterRowButton row={row} selectedId={selectedId} selectedType={selectedType}>
       <span className={classes.rank}>{index + 1}</span>
       <span className={classes.nameCell}>
         <img src={Assets.getCharacterAvatarById(row.id)} className={classes.avatar} alt='' />
@@ -80,7 +92,7 @@ function ActiveRow({ row, index, selectedId, selectedType }: {
           ? `${compactNumberToLocaleString(row.publicEntryCount)} / ${compactNumberToLocaleString(row.entryCount)}`
           : '—'}
       </span>
-    </button>
+    </CharacterRowButton>
   )
 }
 
@@ -104,16 +116,10 @@ function GrowingRow({ row, selectedId, selectedType }: {
 
   if (!IS_LOCALHOST) return <div className={`${classes.row} ${classes.growingRow}`}>{cells}</div>
 
-  const selected = row.id === selectedId
   return (
-    <button
-      type='button'
-      className={`${classes.row} ${classes.growingRow} ${selected ? classes.selected : ''}`}
-      aria-current={selected || undefined}
-      onClick={() => openCharacter(row.id, selectedType)}
-    >
+    <CharacterRowButton row={row} selectedId={selectedId} selectedType={selectedType} className={classes.growingRow}>
       {cells}
-    </button>
+    </CharacterRowButton>
   )
 }
 

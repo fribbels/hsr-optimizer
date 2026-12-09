@@ -58,7 +58,6 @@ export function DPSScoreDisclaimer({ collapsible = false }: { collapsible?: bool
       <IconAlertTriangle size={20} color='#ef4444' />
       <Text fw={600} size='md' style={{ color: '#f0d0d0' }}>
         {t(($) => $.Title)}
-        {/* Do NOT use Combo DMG or DPS Score to compare teams, light cones, or eidolons! */}
       </Text>
     </>
   )
@@ -69,38 +68,21 @@ export function DPSScoreDisclaimer({ collapsible = false }: { collapsible?: bool
         <li>
           <Text size='md'>
             {t(($) => $.Body.l1)}
-            {/* Combo DMG and DPS Score measure how much damage your build deals in a fixed ability rotation, specific to your current team setup. */}
           </Text>
         </li>
         <li>
           <Text size='md'>
             {t(($) => $.Body.l2)}
-            {
-              /* Different teams, light cones, eidolons, or beta versions can all affect the rotation, and the resulting scores cannot be meaningfully compared
-              against each other. */
-            }
           </Text>
         </li>
         <li>
           <Text size='md'>
             {t(($) => $.Body.l3)}
-            {
-              /* Within your current team setup, use Combo DMG to see how different relics, main stats, and set effects impact your rotation damage. DPS Score
-              compares your Combo DMG against simulated benchmark builds with optimally distributed substats at the same speed, showing how close your relics
-              are to the best possible build for your team. */
-            }
           </Text>
         </li>
         <li>
           <Text size='md'>
             {t(($) => $.Body.l4)}
-            {
-              /* Benchmarks are generated to match your character's combat speed. Builds at different speed targets are scored against fundamentally different
-              benchmarks, so their scores should not be compared. This is why when comparing two builds at different speeds, you might see the slower one have
-              higher Combo DMG, but the faster one have a higher DPS Score, because the benchmark redistributes substats to match each speed target. The fixed
-              rotation does not model changes in action advance, energy regen, or other differences between team compositions. Each character is measured with
-              their own unique rotation and rotation length. */
-            }
           </Text>
         </li>
       </ul>

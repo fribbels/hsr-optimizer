@@ -135,9 +135,9 @@ const emptyState: RulerState = {
   gradientVars: defaultGradientVars,
 }
 
-export const DpsScoreGradeRuler = memo(function DpsScoreGradeRuler({ configType, compact = false }: {
+export const DpsScoreGradeRuler = memo(function DpsScoreGradeRuler({ configType, compact }: {
   configType: ScoringConfigType,
-  compact?: boolean,
+  compact: boolean,
 }) {
   const { i18n } = useTranslation('common')
 
@@ -187,6 +187,8 @@ export const DpsScoreGradeRuler = memo(function DpsScoreGradeRuler({ configType,
   const numberOffset = reversedLabels ? LOW : HIGH
   const dmgOffset = reversedLabels ? HIGH : LOW
 
+  // Compact labels only SS (the benchmark) and AEON. Neither is a lifted grade, so the lifted label row and its LIFT height
+  // are dropped.
   const chartMargin = compact ? 'clamp(20px, 8%, 36px)' : MARGIN_LR
   return (
     <div
@@ -322,27 +324,37 @@ const GradeTicks = memo(function({ minimum, benchmark, maximum, transition, comp
 }) {
   return (
     <>
-      {sortedGrades.map(([grade, gradeScore]) => {
-        const scaledValue = calculateScaledPosition(gradeScore, minimum, benchmark, maximum)
-        const base = liftedGrades[grade] ? LIFT : 0
-        const showLabel = !compact || gradeScore === SimScoreGrades.SS || gradeScore === SimScoreGrades.AEON
-        return (
-          <div
-            key={grade}
-            data-grade={grade}
-            className={styles.tick}
-            style={{ left: scaledValue, transition }}
-          >
-            <div className={styles.tickLine} style={{ top: MARGIN_TOP, height: BAR_HEIGHT }} />
-            {showLabel && (
-              <>
-                <span className={styles.bottomLabel} style={{ top: BOTTOM_Y + base + LOW }}>{grade}</span>
-                <span className={styles.bottomLabel} style={{ top: BOTTOM_Y + base + HIGH, fontSize: rem(11) }}>{gradeScore}%</span>
-              </>
-            )}
-          </div>
-        )
-      })}
+      {sortedGrades.map(([grade, gradeScore]) => (
+        <GradeTick
+          key={grade}
+          grade={grade}
+          gradeScore={gradeScore}
+          left={calculateScaledPosition(gradeScore, minimum, benchmark, maximum)}
+          transition={transition}
+          showLabel={!compact || gradeScore === SimScoreGrades.SS || gradeScore === SimScoreGrades.AEON}
+        />
+      ))}
     </>
   )
 })
+
+function GradeTick({ grade, gradeScore, left, transition, showLabel }: {
+  grade: string,
+  gradeScore: number,
+  left: string,
+  transition: string | undefined,
+  showLabel: boolean,
+}) {
+  const base = liftedGrades[grade] ? LIFT : 0
+  return (
+    <div className={styles.tick} style={{ left, transition }}>
+      <div className={styles.tickLine} style={{ top: MARGIN_TOP, height: BAR_HEIGHT }} />
+      {showLabel && (
+        <>
+          <span className={styles.bottomLabel} style={{ top: BOTTOM_Y + base + LOW }}>{grade}</span>
+          <span className={styles.bottomLabel} style={{ top: BOTTOM_Y + base + HIGH, fontSize: rem(11) }}>{gradeScore}%</span>
+        </>
+      )}
+    </div>
+  )
+}

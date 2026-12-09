@@ -16,3 +16,8 @@ export function isPreNovaflare(id: CharacterId): boolean {
   const b1 = metadata.characters?.[`${id}b1` as CharacterId]
   return !!b1 && !b1.unreleased
 }
+
+// Trailblazer path ids are the 80xx range.
+export function isTrailblazerId(id: CharacterId): boolean {
+  return id.startsWith('80')
+}

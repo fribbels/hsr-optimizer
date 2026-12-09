@@ -26,7 +26,7 @@
   justify-content: space-between;
   align-items: center;
   height: var(--rank-row-height);
-  /* Skip layout and paint of offscreen rows; the fixed height keeps offsetTop exact for scroll-to-build. */
+  /* Skip layout and paint of offscreen rows. The fixed height keeps offsetTop exact for scroll-to-build. */
   content-visibility: auto;
   contain-intrinsic-size: auto var(--rank-row-height);
   padding: 0 12px;
@@ -67,7 +67,7 @@
   color: var(--lb-select-text);
 }
 
-/* The listbox keeps focus; its keyboard ring is drawn on the selected option. */
+/* The listbox keeps focus, so its keyboard ring is drawn on the selected option. */
 .container:focus-visible .tableRowSelected {
   outline: 2px solid var(--lb-select-accent);
   outline-offset: -2px;

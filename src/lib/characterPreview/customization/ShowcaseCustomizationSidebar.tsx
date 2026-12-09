@@ -9,8 +9,12 @@ import {
   IconCamera,
   IconCheck,
   IconChevronDown,
+  IconCircleHalf2,
   IconDownload,
+  IconMoon,
+  IconPalette,
   IconSettings,
+  IconSun,
   IconX,
 } from '@tabler/icons-react'
 import i18next from 'i18next'
@@ -468,8 +472,8 @@ const CustomizationPanel = memo(function CustomizationPanel({
       <SegmentedControl
         aria-label={tCustomization(($) => $.CardStyle)}
         data={[
-          { value: ShowcasePreset.SHINE, label: tCustomization(($) => $.Styles.Shine) },
-          { value: ShowcasePreset.NATURAL, label: tCustomization(($) => $.Styles.Natural) },
+          { value: ShowcasePreset.SHINE, label: <IconPalette size={18} /> },
+          { value: ShowcasePreset.NATURAL, label: <IconCircleHalf2 size={18} /> },
         ]}
         fullWidth
         value={showcasePreset}
@@ -480,8 +484,8 @@ const CustomizationPanel = memo(function CustomizationPanel({
       <SegmentedControl
         aria-label={tCustomization(($) => $.CardBrightness)}
         data={[
-          { value: 'false', label: tCustomization(($) => $.Brightness.Light) },
-          { value: 'true', label: tCustomization(($) => $.Brightness.Dark) },
+          { value: 'false', label: <IconSun size={18} /> },
+          { value: 'true', label: <IconMoon size={18} /> },
         ]}
         fullWidth
         value={String(showcaseDarkMode)}

@@ -25,7 +25,7 @@ export interface LeaderboardTabState {
   selectedCharacterId: CharacterId | null
   selectedBuildId: string | null
   scrollToBuildId: string | null
-  // One-shot request from an explicit open; LeaderboardTab scrolls the build into view when stacked
+  // One-shot request from an explicit open. LeaderboardTab scrolls the build into view when stacked
   pendingBuildReveal: boolean
   characterListExpanded: boolean
 

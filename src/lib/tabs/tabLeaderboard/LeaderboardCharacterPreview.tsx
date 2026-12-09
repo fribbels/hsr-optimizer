@@ -38,7 +38,7 @@ export function LeaderboardCharacterPreview({ compact }: { compact: boolean }) {
   const deferredScoreData = useDeferredValue(leaderboardScoreData)
   const deferredConfigType = useDeferredValue(activeConfigType)
   // Each build opens fitted.
-  const cardZoom = useCardZoom({ enabled: compact, contentKey: deferredEntry?.buildId, resetOnContentChange: true })
+  const cardZoom = useCardZoom(compact, deferredEntry?.buildId)
 
   const scoringInput = useMemo<InjectedScoringInput | undefined>(() => {
     if (!deferredScoreData) return undefined

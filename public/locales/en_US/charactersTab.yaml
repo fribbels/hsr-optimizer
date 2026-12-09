@@ -77,13 +77,7 @@ CharacterPreview:
     Label: Customization
     CardColor: Card color
     CardStyle: Card style
-    Styles:
-      Shine: Shine
-      Natural: Natural
     CardBrightness: Card brightness
-    Brightness:
-      Light: Light
-      Dark: Dark
     ColorMode: Color mode
     Modes:
       Auto: Auto

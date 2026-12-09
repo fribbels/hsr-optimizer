@@ -12,26 +12,28 @@ export enum WidthLayout {
 }
 
 /**
- * Classifies an element's width against one breakpoint. Only the classification is state, so resizing within a layout
- * does not re-render. A hidden element measures 0 and keeps its last layout; when it is shown again the new layout is
- * committed synchronously, so the first visible frame already uses it.
+ * Reports an element's width now and on every resize, skipping the 0 a hidden element measures. Each report commits
+ * synchronously, so the next painted frame already uses it. Returns the function that stops observing.
  */
+export function observeWidth(element: HTMLElement, onWidth: (width: number) => void): () => void {
+  function measure() {
+    if (element.clientWidth) onWidth(element.clientWidth)
+  }
+
+  measure()
+  const observer = new ResizeObserver(() => flushSync(measure))
+  observer.observe(element)
+  return () => observer.disconnect()
+}
+
+/** Classifies an element's width against one breakpoint. Only the classification is state, so resizes within a layout skip re-rendering. */
 export function useWidthLayout(ref: RefObject<HTMLElement | null>, wideMinWidth: number): WidthLayout {
   const [layout, setLayout] = useState(WidthLayout.UNMEASURED)
 
   useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
-
-    function measure() {
-      const width = element?.clientWidth
-      if (width) setLayout(width >= wideMinWidth ? WidthLayout.WIDE : WidthLayout.NARROW)
-    }
-
-    measure()
-    const observer = new ResizeObserver(() => flushSync(measure))
-    observer.observe(element)
-    return () => observer.disconnect()
+    return observeWidth(element, (width) => setLayout(width >= wideMinWidth ? WidthLayout.WIDE : WidthLayout.NARROW))
   }, [ref, wideMinWidth])
 
   return layout

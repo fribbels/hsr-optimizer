@@ -88,7 +88,7 @@ export function TimelineFeed({ events }: { events: TimelineEvent[] }) {
     >
       <div className={classes.feedContainer}>
         <span className={classes.panelHeading}>{t(($) => $.Header)}</span>
-        {/* One tab stop for the whole feed; arrow keys move between rows. */}
+        {/* One tab stop for the whole feed. Arrow keys move between rows. */}
         <div className={classes.feedGrid} onKeyDown={moveFocusAmongButtons}>
           {displayed.map((event, index) => {
             const characterId = event.characterId

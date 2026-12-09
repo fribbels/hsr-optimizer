@@ -28,7 +28,7 @@
 /* ── "Your Aeons": one column per rank, name and score over the portrait and light cone, rank and role below ── */
 
 .lineup {
-  /* Text colors; top 3 and top 10 columns swap them all for the tier color. */
+  /* Text colors. Top 3 and top 10 columns swap them all for the tier color. */
   --ink-name: #a6b3c6;
   --ink-score: #e6ebf3;
   --ink-meta: #707d93;
@@ -47,7 +47,7 @@
   padding: 16px 12px;
   border: 1px solid var(--lb-divider);
   border-radius: 8px;
-  /* The header's glassPanel surface; the lineup keeps its own padding and sizing. */
+  /* The header's glassPanel surface. The lineup keeps its own padding and sizing. */
   background: var(--lb-glass-bg);
   backdrop-filter: blur(12px);
 }
@@ -73,7 +73,7 @@
   height: 100%;
 }
 
-/* Columns touch; the hover highlight is padded top and bottom so it clears the text. */
+/* Columns touch, so the hover highlight is padded top and bottom to clear the text. */
 .column {
   position: relative;
   display: flex;
@@ -130,7 +130,7 @@
 
 /*
  * Portrait and light cone strip at one shared width (--art-w): the largest that fits the slot. Portrait height is
- * w * 248 / 200; the strip (the showcase light cone box, --lc-aspect = 422 / 150) adds w / --lc-aspect, plus the
+ * w * 248 / 200. The strip (the showcase light cone box, --lc-aspect = 422 / 150) adds w / --lc-aspect, plus the
  * 9px gap between them.
  */
 .artStack {
@@ -165,7 +165,7 @@
   content: "";
 }
 
-/* Sized and placed by getEidolonCropStyle; zoomed about the safe box's center to keep the painted edge out of view. */
+/* Sized and placed by getEidolonCropStyle, and zoomed about the safe box's center to keep the painted edge out of view. */
 .portraitImg {
   position: absolute;
   max-width: none;
@@ -187,7 +187,7 @@
   background: #1b2130;
 }
 
-/* Taller than the strip; flex centering lets it overflow evenly before the showcase offset shifts it. */
+/* Taller than the strip. Flex centering lets it overflow evenly before the showcase offset shifts it. */
 .lightConeImg {
   flex: none;
   width: 100%;
@@ -195,7 +195,7 @@
   transform: translateY(var(--lc-dy)) scale(var(--lc-scale));
 }
 
-/* The showcase overlay label supplies the decoration; here it only moves to the strip's corner at a smaller size. */
+/* The showcase overlay label supplies the decoration. Here it only moves to the strip's corner at a smaller size. */
 .lightConeStrip .lightConeLabel {
   right: 4px;
   bottom: 4px;
@@ -207,7 +207,7 @@
 
 /*
  * Names take up to two lines, the second truncated. The box is always two lines tall so the score, portrait, strip,
- * and rank sit at the same height in every column; a one-line name sits low in it, close to the score. Words wider
+ * and rank sit at the same height in every column. A one-line name sits low in it, close to the score. Words wider
  * than the column break, so the second line still ends in an ellipsis instead of being clipped.
  */
 .name {

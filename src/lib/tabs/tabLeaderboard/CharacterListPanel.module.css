@@ -15,7 +15,7 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.03);
 }
 
-/* The box is the TextInput root; the text styles go on its <input>. */
+/* The box is the TextInput root, and the text styles go on its <input>. */
 .search {
   width: 100%;
   height: 32px;
@@ -106,7 +106,7 @@
   min-height: 0;
 }
 
-/* Rows a user can open are buttons; the reset keeps them identical to the plain rows. */
+/* Rows a user can open are buttons, reset to look identical to the plain rows. */
 .row {
   display: grid;
   grid-template-columns: var(--character-grid);

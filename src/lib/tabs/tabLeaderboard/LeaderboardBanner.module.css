@@ -1,4 +1,4 @@
-/* Drawn at the card's width in both layouts; the compact preview zooms it to the fitted card. */
+/* Drawn at the card's width in both layouts. The compact preview zooms it to the fitted card. */
 .root {
   position: relative;
   width: var(--lb-preview-width);

@@ -53,12 +53,6 @@ Pull requests are the best way to propose changes to the codebase. Steps to crea
 5. Make sure your code lints with `npm run lint`
 6. Issue that pull request!
 
-## Responsive UI changes
-
-Define a feature's labels, values, actions, and edit permissions once for its callers. In Showcase, use the tab's existing `compact` flag when an interaction needs a different presentation. Use a component's CSS Module for wrapping, column placement, and local scrolling. An embedded panel should respond to the width it receives, and a portaled dialog should measure its own content.
-
-When changing card or comparison layouts, check a narrow view and a wide view with the same build. Preserve the build card's export dimensions, the ruler's grade marks, and the alignment between each relic substat and its roll analysis.
-
 ## Report bugs using Github's [issues](https://github.com/fribbels/hsr-optimizer/issues)
 
 Report a bug by [opening a new issue](https://github.com/fribbels/hsr-optimizer/issues/new).

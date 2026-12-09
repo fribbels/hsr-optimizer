@@ -4,76 +4,61 @@ import {
   cardStatsCenter,
   cardTotalW,
 } from 'lib/constants/constantsUi'
+import { observeWidth } from 'lib/hooks/useWidthLayout'
 import {
-  useCallback,
   useLayoutEffect,
   useState,
 } from 'react'
-import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+const NOT_ZOOMED = Symbol('NOT_ZOOMED')
+
 export interface CardZoom {
-  /** Attach to the card's scroll viewport (CharacterPreview's cardScrollRef). */
+  /** Goes on CharacterPreview's cardScrollRef. */
   viewportRef: (viewport: HTMLDivElement | null) => void
   /** The scale that shows the whole card, or 0 before the viewport is measured. */
   fitScale: number
-  /** The scale to draw the card at. */
   scale: number
   zoomed: boolean
-  /** Zooming only helps when fitting shrinks the card below the readable detail scale. */
   canZoom: boolean
   toggleZoom: () => void
 }
 
 /**
- * Fit and Detail for the compact build card. Fit shows the whole card; Detail draws it at a readable scale and centers
- * the stats column in the horizontally scrolling viewport.
+ * Fit and Detail for the compact build card. Fit shows the whole card. Detail draws it at a readable scale with the
+ * stats column centered in the scrolling viewport. Zoom applies to the content it was chosen for, so a new contentKey
+ * opens fitted.
  */
-export function useCardZoom({ enabled, contentKey, resetOnContentChange }: {
-  enabled: boolean,
-  /** Changing this re-applies the scroll position for new content. */
-  contentKey: unknown,
-  /** Return to Fit whenever the content changes. */
-  resetOnContentChange: boolean,
-}): CardZoom {
+export function useCardZoom(enabled: boolean, contentKey: unknown): CardZoom {
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null)
   const [viewportWidth, setViewportWidth] = useState(0)
-  const [zoomed, setZoomed] = useState(false)
-  const [shownContentKey, setShownContentKey] = useState(contentKey)
+  const [zoomedKey, setZoomedKey] = useState<unknown>(NOT_ZOOMED)
 
-  if (contentKey !== shownContentKey) {
-    setShownContentKey(contentKey)
-    if (resetOnContentChange) setZoomed(false)
-  }
-
+  const zoomed = zoomedKey === contentKey
   const fitScale = Math.min(1, viewportWidth / cardTotalW)
+  // Zooming only helps when fitting shrinks the card below the readable scale.
   const canZoom = enabled && fitScale > 0 && fitScale < cardDetailScale
-  // Before the first measurement, draw at the detail scale rather than at full size.
+  // Before the first measurement, draw at the readable scale instead of full size.
   const scale = !zoomed && fitScale > 0 ? fitScale : Math.max(fitScale, cardDetailScale)
 
   useLayoutEffect(() => {
     if (!enabled || !viewport) return
-
-    // A hidden viewport measures 0, so keep the last width. Flushing lets a newly shown card paint at its fitted scale.
-    function measure() {
-      const width = viewport?.clientWidth
-      if (width) setViewportWidth(width)
-    }
-
-    measure()
-    const observer = new ResizeObserver(() => flushSync(measure))
-    observer.observe(viewport)
-    return () => observer.disconnect()
+    return observeWidth(viewport, setViewportWidth)
   }, [enabled, viewport])
 
   useLayoutEffect(() => {
     if (!enabled || !viewport || !viewportWidth) return
     viewport.scrollLeft = zoomed ? cardStatsCenter * scale - viewportWidth / 2 : 0
-  }, [enabled, viewport, viewportWidth, zoomed, scale, shownContentKey])
+  }, [enabled, viewport, viewportWidth, zoomed, scale])
 
-  const toggleZoom = useCallback(() => setZoomed((value) => !value), [])
-
-  return { viewportRef: setViewport, fitScale, scale, zoomed, canZoom, toggleZoom }
+  return {
+    viewportRef: setViewport,
+    fitScale,
+    scale,
+    zoomed,
+    canZoom,
+    toggleZoom: () => setZoomedKey(zoomed ? NOT_ZOOMED : contentKey),
+  }
 }
 
 export function CardZoomToggle({ zoom, controls, className }: {

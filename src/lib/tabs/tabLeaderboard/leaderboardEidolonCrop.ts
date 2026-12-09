@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 /**
  * Safe crop rectangles inside the 2048px eidolon art textures (`textures/{id}/{id}_Rank_{n}.webp`).
  * Each rectangle lies fully inside the painted area, so any crop within it never shows the transparent border.
- * Values are percentages of the source image; the character picks its image via `scoringMetadata.eidolonImage`.
+ * Values are percentages of the source image, and the character picks its image via `scoringMetadata.eidolonImage`.
  */
 type EidolonCropConfig = {
   cxPct: number,

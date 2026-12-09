@@ -54,7 +54,7 @@ function rankRowId(buildId: string) {
   return `leaderboard-rank-${buildId}`
 }
 
-// The keys a listbox owns. Space and Enter open the selected rank's build; the rest move the selection.
+// The keys a listbox owns. Space and Enter open the selected rank's build, and the rest move the selection.
 const KEY_STEPS: Partial<Record<string, (index: number, lastIndex: number, pageSize: number) => number>> = {
   ArrowUp: (index) => index - 1,
   ArrowDown: (index) => index + 1,

@@ -15,7 +15,7 @@
   aspect-ratio: 5 / 4;
 }
 
-/* The banner art is drawn at the card's width; zoom scales its layout box to the fitted card. */
+/* The banner art is drawn at the card's width, and zoom scales its layout box to the fitted card. */
 .compactBanner {
   zoom: var(--banner-scale);
 }

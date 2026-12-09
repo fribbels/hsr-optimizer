@@ -548,8 +548,15 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
         )}
 
         {
-          /* Showcase full card — CSS custom properties for card theme allow imperative
-          color updates during drag without React re-renders */
+          /*
+           * Showcase full card. CSS custom properties for the card theme allow imperative color updates during drag
+           * without React re-renders.
+           *
+           * The three wrappers are display: contents on desktop. The compact card uses one for each job: cardViewport
+           * scrolls, cardFrame takes the scaled size (a transform leaves the layout box full size), and cardSurface
+           * applies the scale. A transform on an ancestor, unlike zoom, leaves the exported #id element at its full layout
+           * size, which the screenshot export relies on.
+           */
         }
         <div className={styles.cardViewport} ref={cardScrollRef}>
           <div className={styles.cardFrame}>

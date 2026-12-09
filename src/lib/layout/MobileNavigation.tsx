@@ -8,6 +8,7 @@ import {
 } from '@tabler/icons-react'
 import classes from 'lib/layout/MobileNavigation.module.css'
 import {
+  type NavGroup,
   navigationGroups,
   type NavItem,
 } from 'lib/layout/navigationItems'
@@ -53,41 +54,52 @@ export function MobileNavigation() {
         classNames={{ content: classes.sheet, header: classes.heading, title: classes.title, body: classes.body }}
       >
         <nav aria-label={title}>
-          {groups.map((group) => (
-            <section key={group.label} className={classes.group}>
-              <h3>{group.label}</h3>
-              <div className={classes.grid}>
-                {group.items.map((item) => {
-                  const content = (
-                    <>
-                      <span className={classes.icon}>{item.icon}</span>
-                      <span>{item.label}</span>
-                    </>
-                  )
-                  return item.href
-                    ? (
-                      <a className={classes.item} key={item.key} href={item.href} target='_blank' rel='noopener noreferrer' onClick={() => setOpened(false)}>
-                        {content}
-                        <IconArrowUpRight size={13} className={classes.external} />
-                      </a>
-                    )
-                    : (
-                      <button
-                        type='button'
-                        className={classes.item}
-                        key={item.key}
-                        aria-current={item.key === active ? 'page' : undefined}
-                        onClick={() => select(item)}
-                      >
-                        {content}
-                      </button>
-                    )
-                })}
-              </div>
-            </section>
-          ))}
+          {groups.map((group) => <NavigationGroup key={group.label} group={group} active={active} onSelect={select} onLeave={() => setOpened(false)} />)}
         </nav>
       </Drawer>
     </>
+  )
+}
+
+type NavigationTargetProps = {
+  active: string,
+  /** Opens a page in the app once the sheet has closed. */
+  onSelect: (item: NavItem) => void,
+  /** Closes the sheet as an external link opens in a new tab. */
+  onLeave: () => void,
+}
+
+function NavigationGroup({ group, ...targetProps }: NavigationTargetProps & { group: NavGroup }) {
+  return (
+    <section className={classes.group}>
+      <h3>{group.label}</h3>
+      <div className={classes.grid}>
+        {group.items.map((item) => <NavigationItem key={item.key} item={item} {...targetProps} />)}
+      </div>
+    </section>
+  )
+}
+
+function NavigationItem({ item, active, onSelect, onLeave }: NavigationTargetProps & { item: NavItem }) {
+  const content = (
+    <>
+      <span className={classes.icon}>{item.icon}</span>
+      <span>{item.label}</span>
+    </>
+  )
+
+  if (item.href) {
+    return (
+      <a className={classes.item} href={item.href} target='_blank' rel='noopener noreferrer' onClick={onLeave}>
+        {content}
+        <IconArrowUpRight size={13} className={classes.external} />
+      </a>
+    )
+  }
+
+  return (
+    <button type='button' className={classes.item} aria-current={item.key === active ? 'page' : undefined} onClick={() => onSelect(item)}>
+      {content}
+    </button>
   )
 }

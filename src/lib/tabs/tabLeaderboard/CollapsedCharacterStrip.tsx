@@ -11,7 +11,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-// Vertical beside the rank list when side by side; a horizontal ribbon above it when the layout stacks.
+// Vertical beside the rank list when side by side, or a horizontal ribbon above it when the layout stacks.
 export function CollapsedCharacterStrip({ horizontal }: { horizontal: boolean }) {
   const { t } = useTranslation('gameData', { keyPrefix: 'Characters' })
   const characters = useLeaderboardTabStore((s) => s.sortedCharacters)

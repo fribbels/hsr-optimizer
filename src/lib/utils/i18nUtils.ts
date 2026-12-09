@@ -108,7 +108,7 @@ export function numberToLocaleString(number: number, decimals: number = 0, useGr
 
 const TRAILBLAZER_ID_PREFIX = '80'
 
-// Trailblazer paths share a short name ("Caelus"); the long name ("Caelus (Harmony)") tells them apart.
+// Trailblazer paths share a short name ("Caelus"), and the long name ("Caelus (Harmony)") tells them apart.
 export function characterNameKey(characterId: CharacterId): 'LongName' | 'Name' {
   return characterId.startsWith(TRAILBLAZER_ID_PREFIX) ? 'LongName' : 'Name'
 }

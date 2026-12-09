@@ -29,6 +29,19 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
+const EMPTY_FEATURES: string[] = []
+
+const HOME_FEATURES = [
+  { feature: 'Showcase', background: 'blackswan', image: 'showcase', width: 1095, height: 874 },
+  { feature: 'Optimizer', background: 'nous', image: 'optimizer', width: 1295, height: 1019 },
+  { feature: 'Warp', background: 'ruanmeibloom', image: 'warp', width: 922, height: 927 },
+  { feature: 'DamageCalculator', background: 'sparkle', image: 'damage', width: 1099, height: 1147 },
+  { feature: 'Benchmarks', background: 'silverwolf', image: 'benchmark', width: 1139, height: 1164 },
+  { feature: 'RarityAnalysis', background: 'ciphergem', image: 'rarity', width: 1093, height: 938 },
+] as const
+
+type HomeFeature = typeof HOME_FEATURES[number]
+
 export function HomeTab() {
   return (
     <div className={classes.root}>
@@ -146,19 +159,6 @@ function FadeSection({ children, className = '' }: FadeSectionProps) {
     </div>
   )
 }
-
-const EMPTY_FEATURES: string[] = []
-
-const HOME_FEATURES = [
-  { feature: 'Showcase', background: 'blackswan', image: 'showcase', width: 1095, height: 874 },
-  { feature: 'Optimizer', background: 'nous', image: 'optimizer', width: 1295, height: 1019 },
-  { feature: 'Warp', background: 'ruanmeibloom', image: 'warp', width: 922, height: 927 },
-  { feature: 'DamageCalculator', background: 'sparkle', image: 'damage', width: 1099, height: 1147 },
-  { feature: 'Benchmarks', background: 'silverwolf', image: 'benchmark', width: 1139, height: 1164 },
-  { feature: 'RarityAnalysis', background: 'ciphergem', image: 'rarity', width: 1093, height: 938 },
-] as const
-
-type HomeFeature = typeof HOME_FEATURES[number]
 
 function FeatureCard({ feature, background, image, width, height }: HomeFeature) {
   const { t } = useTranslation('hometab', { keyPrefix: `FeatureCard.${feature}` })

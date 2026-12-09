@@ -10,6 +10,38 @@ const rarityClass: Record<number, string> = {
   3: classes.rarity3Card,
 }
 
+enum CardKind {
+  SIGNATURE = 'SIGNATURE',
+  STANDARD = 'STANDARD',
+  DEPRECATED = 'DEPRECATED',
+}
+
+// The signature card floats to the top and deprecated cards sink below all live cards.
+const CARD_KIND_ORDER: Record<CardKind, number> = {
+  [CardKind.SIGNATURE]: 0,
+  [CardKind.STANDARD]: 1,
+  [CardKind.DEPRECATED]: 2,
+}
+
+type CardOption = { id: string, rarity: number, deprecated?: boolean }
+
+function cardKind(option: CardOption, signatureId: string | undefined): CardKind {
+  if (option.id === signatureId && option.rarity === 5) return CardKind.SIGNATURE
+  if (option.deprecated) return CardKind.DEPRECATED
+  return CardKind.STANDARD
+}
+
+function cardModifierClass(option: CardOption, signatureId: string | undefined): string {
+  switch (cardKind(option, signatureId)) {
+    case CardKind.SIGNATURE:
+      return classes.signatureCard
+    case CardKind.DEPRECATED:
+      return classes.deprecatedCard
+    case CardKind.STANDARD:
+      return rarityClass[option.rarity] ?? ''
+  }
+}
+
 export function SelectCardGrid<TId extends string>({
   options,
   onSelect,
@@ -31,23 +63,15 @@ export function SelectCardGrid<TId extends string>({
   excludedIds?: Set<TId>,
   signatureId?: TId,
 }) {
-  // Signature card floats to the top; deprecated cards sink below all live cards; within a group, higher rarity first.
+  // Sorted by card kind, then by higher rarity first within a kind.
   const sortedOptions = useMemo(() => {
-    const rankOf = (o: { id: TId, rarity: number, deprecated?: boolean }) => (o.id === signatureId && o.rarity === 5 ? 0 : o.deprecated ? 2 : 1)
-    return [...options].sort((a, b) => rankOf(a) - rankOf(b) || b.rarity - a.rarity)
+    const order = (option: CardOption) => CARD_KIND_ORDER[cardKind(option, signatureId)]
+    return [...options].sort((a, b) => order(a) - order(b) || b.rarity - a.rarity)
   }, [options, signatureId])
 
   // Stable base classNames — only recomputed when sort order changes, not on every toggle
   const baseClassNames = useMemo(
-    () =>
-      sortedOptions.map((o) => {
-        const modifier = o.id === signatureId && o.rarity === 5
-          ? classes.signatureCard
-          : o.deprecated
-          ? classes.deprecatedCard
-          : (rarityClass[o.rarity] ?? '')
-        return `${classes.card} ${modifier}`
-      }),
+    () => sortedOptions.map((o) => `${classes.card} ${cardModifierClass(o, signatureId)}`),
     [sortedOptions, signatureId],
   )
 

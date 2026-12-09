@@ -180,8 +180,8 @@ function ShowcaseLoaded({ isLoaded, isNarrow }: { isLoaded: boolean, isNarrow: b
   // Controlled UID input, synced from store
   const scorerId = useShowcaseTabStore((s) => s.savedSession.scorerId)
   const [uid, setUid] = useState(scorerId ?? '')
-  // Zoom carries across characters; a new profile re-centers the card.
-  const cardZoom = useCardZoom({ enabled: isLoaded && isNarrow, contentKey: scorerId, resetOnContentChange: false })
+  // Zoom carries across characters, and a new profile opens fitted.
+  const cardZoom = useCardZoom(isLoaded && isNarrow, scorerId)
 
   useEffect(() => {
     if (scorerId != null) {

@@ -18,7 +18,7 @@
 /* Leaderboard tokens. Portaled dropdowns render outside the wrapper, so they take .tokens to share them. */
 .wrapper,
 .tokens {
-  /* Desktop geometry. The card is cardTotalW × parentH (constantsUi.ts); the banner art is drawn at the card's width. */
+  /* Desktop geometry. The card is cardTotalW × parentH (constantsUi.ts), and the banner art is drawn at the card's width. */
   --lb-gap: 16px;
   --lb-strip-width: 56px;
   --lb-sidebar-width: 460px;

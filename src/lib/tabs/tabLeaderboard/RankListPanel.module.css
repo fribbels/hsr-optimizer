@@ -1,10 +1,9 @@
 /* ── Base Layout ── */
 
 .container {
+  container: leaderboard-ranks / inline-size;
   display: flex;
   flex-direction: column;
-  border: none;
-  border-radius: 0;
   overflow: hidden;
   flex: 1;
   min-height: 0;
@@ -26,9 +25,8 @@
   column-gap: 8px;
   justify-content: space-between;
   align-items: center;
-  box-sizing: border-box;
   height: var(--rank-row-height);
-  /* Skip layout and paint of offscreen rows; the fixed height keeps offsetTop exact for scroll-to-build. */
+  /* Skip layout and paint of offscreen rows. The fixed height keeps offsetTop exact for scroll-to-build. */
   content-visibility: auto;
   contain-intrinsic-size: auto var(--rank-row-height);
   padding: 0 12px;
@@ -45,7 +43,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--lb-hover-bg);
   opacity: 0;
   transition: opacity 0.15s;
   pointer-events: none;
@@ -63,6 +61,16 @@
 /* Selected podium row: the medal fill (inline) is kept; selection is shown via a 4px left rail. */
 .tableRowSelected.rowColorKeep {
   box-shadow: inset 4px 0 0 var(--lb-select-accent);
+}
+
+.tableRowSelected .scoreValue {
+  color: var(--lb-select-text);
+}
+
+/* The listbox keeps focus, so its keyboard ring is drawn on the selected option. */
+.container:focus-visible .tableRowSelected {
+  outline: 2px solid var(--lb-select-accent);
+  outline-offset: -2px;
 }
 
 /* ── Column Cells ── */
@@ -109,7 +117,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
   position: relative;
 }
 
@@ -128,11 +135,7 @@
   flex-shrink: 0;
 }
 
-.tableRowSelected .scoreValue {
-  color: var(--lb-select-text);
-}
-
-/* ── Default Hidden: Eidolon tag ── */
+/* ── Eidolon tag ── */
 
 /* Visible pill and invisible sizer pill share one grid cell; the column takes the wider of the two. */
 .colEidolon {
@@ -158,4 +161,32 @@
 
 .eidolonSizer {
   visibility: hidden;
+}
+
+/*
+ * Compact rows when the list is narrower than the 402px desktop list, which fits full rows. --rank-row-icon-size also
+ * sizes the teammate portraits in LeaderboardTeamDisplay.
+ */
+@container leaderboard-ranks (width < 400px) {
+  .tableRow {
+    --rank-row-icon-size: clamp(1.5rem, 8cqi, 2rem);
+    grid-template-columns: minmax(1.5rem, max-content) minmax(3rem, max-content) max-content var(--rank-row-icon-size) max-content;
+    column-gap: 0.25rem;
+    padding-inline: 0.5rem;
+  }
+
+  .lcIcon {
+    width: var(--rank-row-icon-size);
+    height: var(--rank-row-icon-size);
+  }
+
+  :is(.rankBadge, .rankNumber, .scoreValue) {
+    font-size: 0.8125rem;
+  }
+
+  .eidolonTag {
+    font-size: 0.75rem;
+    letter-spacing: normal;
+    padding-inline: 0.3125rem;
+  }
 }

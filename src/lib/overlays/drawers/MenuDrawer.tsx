@@ -5,43 +5,19 @@ import {
   Tooltip,
   UnstyledButton,
 } from '@mantine/core'
-import {
-  IconBook,
-  IconCalculator,
-  IconChartRadar,
-  IconDiamond,
-  IconHome,
-  IconLayoutGrid,
-  IconLink,
-  IconList,
-  IconSettings,
-  IconStarFilled,
-  IconTrendingUp,
-  IconTrophy,
-  IconUpload,
-  IconUser,
-} from '@tabler/icons-react'
-import { CoffeeIcon } from 'icons/CoffeeIcon'
-import { DiscordIcon } from 'icons/DiscordIcon'
-import { GithubIcon } from 'icons/GithubIcon'
-import { officialOnly } from 'lib/constants/constants'
-import { DISCORD_INVITE_URL } from 'lib/constants/constantsUi'
-import {
-  isNewGroupCheck,
-  NewFeatureKey,
-} from 'lib/constants/newFeatures'
+import { isNewGroupCheck } from 'lib/constants/newFeatures'
 import {
   OpenCloseIDs,
-  setOpen,
   useIsOpen,
 } from 'lib/hooks/useOpenClose'
+import {
+  type NavGroup,
+  navigationGroups,
+  type NavItem,
+} from 'lib/layout/navigationItems'
 import classes from 'lib/overlays/drawers/MenuDrawer.module.css'
 import { useGlobalStore } from 'lib/stores/app/appStore'
 import { useNewFeatureStore } from 'lib/stores/newFeatureStore'
-import {
-  AppPages,
-} from 'lib/tabs/navigation/constants'
-import { navigateTo } from 'lib/tabs/navigation/utils'
 import {
   useCallback,
   useEffect,
@@ -50,33 +26,15 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useShallow } from 'zustand/react/shallow'
-
-// ---- Types ----
-
-type NavItem = {
-  key: string,
-  label: string,
-  icon: React.ReactNode,
-  href?: string,
-  onClick?: () => void,
-  newFeatureKey?: NewFeatureKey,
-}
-
-type NavGroup = {
-  label: string,
-  items: NavItem[],
-}
 
 // Drawer-opening items that should hold visual focus when clicked
-const DRAWER_KEYS = new Set(['link settings', 'link gettingstarted'])
+const DRAWER_KEYS = new Set<string>([OpenCloseIDs.SETTINGS_DRAWER, OpenCloseIDs.GETTING_STARTED_DRAWER])
 
 // ---- Expanded sidebar ----
 
-function SidebarNavExpanded({ groups, activeKey, onNavigate, anyDrawerOpen }: {
+function SidebarNavExpanded({ groups, activeKey, anyDrawerOpen }: {
   groups: NavGroup[],
   activeKey: string,
-  onNavigate: (item: NavItem) => void,
   anyDrawerOpen: boolean,
 }) {
   const { t: tCommon } = useTranslation('common')
@@ -132,7 +90,7 @@ function SidebarNavExpanded({ groups, activeKey, onNavigate, anyDrawerOpen }: {
     } else {
       setFocusedKey(null)
     }
-    onNavigate(item)
+    item.onClick?.()
   }
 
   // The "highlighted" item is either the focused drawer item or the active page
@@ -165,7 +123,7 @@ function SidebarNavExpanded({ groups, activeKey, onNavigate, anyDrawerOpen }: {
                 <>
                   <div className={classes.itemIcon}>{item.icon}</div>
                   <span className={classes.itemLabel}>{item.label}</span>
-                  {isNew && <Badge size='xs' color='blue' variant='filled' className={classes.newBadgeFloat}>{tCommon($ => $.New)}</Badge>}
+                  {isNew && <Badge size='xs' color='blue' variant='filled' className={classes.newBadgeFloat}>{tCommon(($) => $.New)}</Badge>}
                 </>
               )
               return item.href
@@ -191,15 +149,14 @@ function SidebarNavExpanded({ groups, activeKey, onNavigate, anyDrawerOpen }: {
         </div>
       ))}
     </div>
-  );
+  )
 }
 
 // ---- Collapsed sidebar (icon-only with tooltips) ----
 
-function SidebarNavCollapsed({ groups, activeKey, onNavigate }: {
+function SidebarNavCollapsed({ groups, activeKey }: {
   groups: NavGroup[],
   activeKey: string,
-  onNavigate: (item: NavItem) => void,
 }) {
   const seenFeatures = useNewFeatureStore((s) => s.seenFeatures)
   return (
@@ -234,7 +191,7 @@ function SidebarNavCollapsed({ groups, activeKey, onNavigate }: {
                         className={classes.itemCollapsed}
                         data-active={isActive || undefined}
                         onMouseDown={(e: React.MouseEvent) => {
-                          if (e.button === 0) onNavigate(item)
+                          if (e.button === 0) item.onClick?.()
                         }}
                       >
                         {iconContent}
@@ -255,67 +212,15 @@ function SidebarNavCollapsed({ groups, activeKey, onNavigate }: {
 export function MenuDrawer({ collapsed }: { collapsed: boolean }) {
   const { t } = useTranslation('sidebar')
   const activeKey = useGlobalStore((s) => s.activeKey)
-
-  const groups: NavGroup[] = useMemo(() => [
-    {
-      label: t($ => $.Tools.Title),
-      items: [
-        { key: AppPages.SHOWCASE, label: t($ => $.Tools.Showcase), icon: <IconStarFilled size={16} /> },
-        { key: AppPages.LEADERBOARD, label: t($ => $.Tools.Leaderboards), icon: <IconTrophy size={16} />, newFeatureKey: NewFeatureKey.LEADERBOARD },
-        { key: AppPages.BENCHMARKS, label: t($ => $.Tools.Benchmarks), icon: <IconLayoutGrid size={16} /> },
-        { key: AppPages.CALCULATORS, label: t($ => $.Tools.Calculators), icon: <IconCalculator size={16} /> },
-        { key: AppPages.WARP, label: t($ => $.Tools.WarpPlanner), icon: <IconDiamond size={16} /> },
-      ],
-    },
-    {
-      label: t($ => $.Optimization.Title),
-      items: [
-        { key: AppPages.OPTIMIZER, label: t($ => $.Optimization.Optimizer), icon: <IconTrendingUp size={16} /> },
-        { key: AppPages.CHARACTERS, label: t($ => $.Optimization.Characters), icon: <IconUser size={16} /> },
-        { key: AppPages.RELICS, label: t($ => $.Optimization.Relics), icon: <IconChartRadar size={16} /> },
-        { key: AppPages.IMPORT, label: t($ => $.Optimization.Import), icon: <IconUpload size={16} /> },
-        {
-          key: 'link settings',
-          label: t($ => $.Optimization.Settings),
-          icon: <IconSettings size={16} />,
-          onClick: () => setOpen(OpenCloseIDs.SETTINGS_DRAWER),
-        },
-        {
-          key: 'link gettingstarted',
-          label: t($ => $.Optimization.Start),
-          icon: <IconBook size={16} />,
-          onClick: () => setOpen(OpenCloseIDs.GETTING_STARTED_DRAWER),
-        },
-      ],
-    },
-    {
-      label: t($ => $.Links.Title),
-      items: [
-        { key: AppPages.HOME, label: t($ => $.Links.Home), icon: <IconHome size={16} /> },
-        { key: AppPages.CHANGELOG, label: t($ => $.Links.Changelog), icon: <IconList size={16} /> },
-        { key: 'link donate', label: t($ => $.Links.Kofi), icon: <CoffeeIcon />, href: 'https://ko-fi.com/fribbels' },
-        { key: 'link discord', label: t($ => $.Links.Discord), icon: <DiscordIcon />, href: DISCORD_INVITE_URL },
-        { key: 'link github', label: t($ => $.Links.Github), icon: <GithubIcon />, href: 'https://github.com/fribbels/hsr-optimizer' },
-        officialOnly
-          ? { key: 'link leaks', label: t($ => $.Links.Leaks), icon: <IconLink size={16} />, href: 'https://fribbels.github.io/hsr-optimizer/' }
-          : { key: 'link leaks free', label: t($ => $.Links.Unleak), icon: <IconLink size={16} />, href: 'https://starrailoptimizer.github.io/' },
-      ],
-    },
-  ], [t])
+  const groups = useMemo(() => navigationGroups(t), [t])
 
   const isSettingsOpen = useIsOpen(OpenCloseIDs.SETTINGS_DRAWER)
   const isGettingStartedOpen = useIsOpen(OpenCloseIDs.GETTING_STARTED_DRAWER)
   const anyDrawerOpen = isSettingsOpen || isGettingStartedOpen
 
-  const handleNavigate = useCallback((item: NavItem) => {
-    item.onClick?.()
-    if (item.href || item.key.startsWith('link ')) return
-    navigateTo(item.key as AppPages)
-  }, [])
-
   const nav = collapsed
-    ? <SidebarNavCollapsed groups={groups} activeKey={activeKey} onNavigate={handleNavigate} />
-    : <SidebarNavExpanded groups={groups} activeKey={activeKey} onNavigate={handleNavigate} anyDrawerOpen={anyDrawerOpen} />
+    ? <SidebarNavCollapsed groups={groups} activeKey={activeKey} />
+    : <SidebarNavExpanded groups={groups} activeKey={activeKey} anyDrawerOpen={anyDrawerOpen} />
 
   return (
     <div className={classes.wrapper}>

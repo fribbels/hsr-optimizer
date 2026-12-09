@@ -1,12 +1,6 @@
 /* ── Header container ── */
 
 .header {
-  --lb-rank-top-3: #ffe267;
-  --lb-rank-top-10: #e8c3ef;
-  --lb-rank-top-25: #91c8ff;
-  --lb-rank-top-50: #8fbea3;
-  --lb-rank-remaining: #9ea8b6;
-
   position: relative;
   overflow: hidden;
   border-radius: 8px;
@@ -74,7 +68,7 @@
 
 /* Compact, so the Your Aeons columns get the width. */
 .title {
-  margin-bottom: 6px;
+  margin: 0 0 6px;
   font-size: 26px;
   font-weight: 700;
   color: var(--lb-text-1);
@@ -106,49 +100,34 @@
   border-color: rgba(140, 200, 255, 0.45);
 }
 
-/* ── Glass feed panel ── */
+/* ── Glass panels ── */
 
 .glassPanel {
-  width: calc(392px + var(--leaderboard-timeline-grid-width));
   display: flex;
   overflow: hidden;
-  background: rgba(10, 11, 16, 0.30);
+  background: var(--lb-glass-bg);
   backdrop-filter: blur(12px);
   border-radius: 8px;
   padding: 16px 20px;
   border: 1px solid var(--lb-divider);
 }
 
-.userRanksPanel {
-  width: 350px;
+/* Heading shared by the activity feed and both Your Aeons panels. */
+.panelHeading {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.32);
 }
 
-/* ── Saved UID ranks ── */
-
-.rankContainer {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  min-height: 0;
-}
-
-.rankHeaderRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.rankState {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--lb-text-3);
-  font-size: 13px;
-  text-align: center;
+/*
+ * 259px of fixed feed tracks, gaps, padding and border, plus about 133px for character names. TimelineFeed sets
+ * --timeline-time-width per language. The panel is the container the narrow two-line rows respond to.
+ */
+.timelinePanel {
+  container: timeline / inline-size;
+  width: calc(392px + var(--timeline-time-width));
 }
 
 /* ── Feed container ── */
@@ -162,20 +141,12 @@
   overflow: hidden;
 }
 
-.feedHeader {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.32);
-}
-
 /* ── Feed grid ── */
 
 .feedGrid {
   display: grid;
   font-size: 14px;
-  grid-template-columns: var(--leaderboard-timeline-grid-width) 1px 48px 20px 1fr 52px 42px;
+  grid-template-columns: var(--timeline-time-width) 1px 48px 20px 1fr 52px 42px;
   gap: 4px 7px;
   align-content: start;
   flex: 1;
@@ -210,6 +181,10 @@
 }
 
 .feedRow {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: start;
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
@@ -220,8 +195,13 @@
   cursor: pointer;
 }
 
+.feedRow:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
 .feedRow:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--lb-hover-bg);
 }
 
 /* ── Grid cell styles ── */
@@ -273,41 +253,90 @@
   text-align: right;
 }
 
-.cellDash {
-  color: rgba(255, 255, 255, 0.32);
+/* ── Stacked (data-stacked is set on the tab wrapper by LeaderboardTab) ── */
+
+/* Auto height, so the header grows when Global Activity arrives after the first paint. */
+[data-stacked] .header {
+  height: auto;
 }
 
-@media (max-width: 1000px) {
-  .header {
-    height: auto;
-  }
+[data-stacked] .content {
+  flex-direction: column;
+  padding: var(--content-gap);
+}
 
-  .content {
+/* Inset to the panels' text edge (1px border + 1rem padding) so the title fits one line on a 320px phone. */
+[data-stacked] .titleColumn {
+  padding: 1rem calc(1rem + 1px) 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+[data-stacked] .title {
+  overflow-wrap: normal;
+}
+
+[data-stacked] .showcaseButton {
+  position: static;
+  align-self: flex-start;
+}
+
+[data-stacked] .timelinePanel {
+  width: 100%;
+  height: 240px;
+}
+
+[data-stacked] .feedGrid {
+  overflow-x: auto;
+}
+
+/*
+ * Stacked only: two lines per event where one line leaves no room for names, name and score over rank, time and change.
+ * Desktop's feed content box is under 400px too, and keeps one line.
+ */
+@container timeline (width < 400px) {
+  [data-stacked] .feedGrid {
+    display: flex;
     flex-direction: column;
-    padding: var(--content-gap);
+    gap: 0;
   }
 
-  .titleColumn {
-    padding: 0 calc(var(--title-inset) - var(--content-gap));
-    overflow-wrap: anywhere;
+  [data-stacked] .feedRow {
+    grid-template-columns: 1.5rem auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'avatar name name score'
+      'avatar rank time delta';
+    gap: 0.125rem 0.5rem;
+    padding-block: 0.375rem;
+    border-bottom: 1px solid var(--lb-divider);
+    border-radius: 0;
   }
 
-  .showcaseButton {
-    position: static;
-    align-self: flex-start;
+  [data-stacked] .cellDivider {
+    display: none;
   }
 
-  .glassPanel {
-    width: 100%;
-    height: 240px;
+  [data-stacked] .cellAvatar {
+    grid-area: avatar;
   }
 
-  .userRanksPanel {
-    height: auto;
-    min-height: 120px;
+  [data-stacked] .cellName {
+    grid-area: name;
   }
 
-  .feedGrid {
-    overflow-x: auto;
+  [data-stacked] .cellScore {
+    grid-area: score;
+  }
+
+  [data-stacked] .cellScoreDelta {
+    grid-area: delta;
+  }
+
+  [data-stacked] .cellTime {
+    grid-area: time;
+  }
+
+  [data-stacked] .cellRankDelta {
+    grid-area: rank;
+    padding-left: 0;
   }
 }

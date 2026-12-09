@@ -1,13 +1,11 @@
 import { ActionSelector } from 'lib/characterPreview/buffsAnalysis/ActionSelector'
 import { BuffGroup } from 'lib/characterPreview/buffsAnalysis/BuffGroup'
 import {
-  DEFAULT_OPTIONS,
-  DesignContext,
   FilterChangeContext,
   FilterContext,
   GROUP_ORDER,
-  GROUP_SPACING,
-} from 'lib/characterPreview/buffsAnalysis/designContext'
+} from 'lib/characterPreview/buffsAnalysis/buffsAnalysisContext'
+import styles from 'lib/characterPreview/buffsAnalysis/buffsAnalysisStyles.module.css'
 import { EnemyPanel } from 'lib/characterPreview/buffsAnalysis/EnemyPanel'
 import {
   computeRelevantTags,
@@ -48,23 +46,18 @@ type BuffsAnalysisProps = {
   originalSim?: Simulation,
   simulationForm?: Form,
   perActionBuffGroups?: PerActionBuffGroups,
-  size?: BuffDisplaySize,
   context?: OptimizerContext,
-  twoColumn?: boolean,
-}
-
-export enum BuffDisplaySize {
-  SMALL = 390,
-  LARGE = 450,
+  showcase?: boolean,
+  compact?: boolean,
 }
 
 export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
   originalSim,
   simulationForm,
   perActionBuffGroups: perActionBuffGroupsProp,
-  size,
   context: contextProp,
-  twoColumn,
+  showcase = false,
+  compact = false,
 }: BuffsAnalysisProps) {
   const { i18n } = useTranslation()
   const rerunResult = useMemo(
@@ -91,11 +84,6 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
       return updated === 0 ? null : updated as DamageTag
     })
   }, [])
-
-  const options = useMemo(() => ({
-    ...DEFAULT_OPTIONS,
-    panelWidth: size ?? DEFAULT_OPTIONS.panelWidth,
-  }), [size])
 
   const byAction = perActionBuffGroups?.byAction
   const rotationSteps = perActionBuffGroups?.rotationSteps
@@ -155,6 +143,7 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
 
   const actionSelector = rotationSteps && (
     <ActionSelector
+      compact={compact}
       rotationSteps={rotationSteps}
       selectedAction={selectedAction}
       onActionChange={setSelectedAction}
@@ -162,39 +151,37 @@ export const BuffsAnalysisDisplay = memo(function BuffsAnalysisDisplay({
     />
   )
 
+  const filterBar = <FilterBar selectedFilter={selectedFilter} onFilterChange={toggleFilter} relevantTags={relevantTags} />
+
   return (
-    <DesignContext.Provider value={options}>
-      <FilterContext.Provider value={selectedFilter}>
-        <FilterChangeContext.Provider value={toggleFilter}>
-          {twoColumn
-            ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_SPACING }}>
-                {actionSelector}
-                <FilterBar selectedFilter={selectedFilter} onFilterChange={toggleFilter} relevantTags={relevantTags} />
-                <div style={{ display: 'flex', gap: GROUP_SPACING, alignItems: 'start' }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_SPACING, width: options.panelWidth }}>
-                    {statSummary}
-                    {hitAndEnemy}
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_SPACING, width: options.panelWidth }}>
-                    {buffsColumn}
-                  </div>
+    <FilterContext.Provider value={selectedFilter}>
+      <FilterChangeContext.Provider value={toggleFilter}>
+        {showcase
+          ? (
+            <div className={`${styles.showcase} ${compact ? styles.compact : ''}`}>
+              {actionSelector}
+              {filterBar}
+              <div className={styles.panels}>
+                <div className={styles.stack}>
+                  {statSummary}
+                  {hitAndEnemy}
                 </div>
-              </div>
-            )
-            : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_SPACING, width: options.panelWidth }}>
-                {statSummary}
-                <FilterBar selectedFilter={selectedFilter} onFilterChange={toggleFilter} relevantTags={relevantTags} />
-                {actionSelector}
                 {buffsColumn}
-                <FilterBar selectedFilter={selectedFilter} onFilterChange={toggleFilter} relevantTags={relevantTags} />
-                {hitAndEnemy}
               </div>
-            )}
-        </FilterChangeContext.Provider>
-      </FilterContext.Provider>
-    </DesignContext.Provider>
+            </div>
+          )
+          : (
+            <div className={styles.optimizer}>
+              {statSummary}
+              {filterBar}
+              {actionSelector}
+              {buffsColumn}
+              {filterBar}
+              {hitAndEnemy}
+            </div>
+          )}
+      </FilterChangeContext.Provider>
+    </FilterContext.Provider>
   )
 })
 
@@ -215,7 +202,7 @@ function GroupedLayout({ buffGroups }: { buffGroups: BuffGroups }) {
       )
     }
   }
-  return <div style={{ display: 'flex', flexDirection: 'column', gap: GROUP_SPACING }}>{groups}</div>
+  return <div className={styles.stack}>{groups}</div>
 }
 
 type RerunResult = {

@@ -1,16 +1,31 @@
+/*
+ * LeaderboardTab measures this wrapper and sets data-stacked below SIDE_BY_SIDE_MIN_WIDTH. Every narrow composition rule
+ * in the leaderboard modules keys on that attribute, so the boundary has one owner.
+ */
 .wrapper {
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
-  max-width: 1576px;
+  /* Size to the tab's slot, never to the 1576px canvas inside it, so LeaderboardTab measures the space available. */
+  contain: inline-size;
+  max-width: var(--lb-canvas-width);
   margin: 0 auto;
-  padding: 16px 0;
-  gap: 16px;
+  padding: var(--lb-gap) 0;
+  gap: var(--lb-gap);
+}
 
-  /* Sizing */
+/* Leaderboard tokens. Portaled dropdowns render outside the wrapper, so they take .tokens to share them. */
+.wrapper,
+.tokens {
+  /* Desktop geometry. The card is cardTotalW × parentH (constantsUi.ts), and the banner art is drawn at the card's width. */
+  --lb-gap: 16px;
   --lb-strip-width: 56px;
+  --lb-sidebar-width: 460px;
   --lb-preview-width: 1100px;
+  --lb-banner-height: 275px;
+  --lb-card-height: 880px;
+  --lb-canvas-width: calc(var(--lb-sidebar-width) + var(--lb-gap) + var(--lb-preview-width));
 
   /* Toolbar */
   --lb-toolbar-bg: rgba(0, 0, 0, 0.35);
@@ -24,27 +39,50 @@
   --lb-text-3: rgba(255, 255, 255, 0.52);
   --lb-divider: rgba(255, 255, 255, 0.1);
   --lb-hover-bg: rgba(255, 255, 255, 0.07);
+  --lb-glass-bg: rgba(10, 11, 16, 0.30);
   --lb-select-bg: rgba(24, 144, 255, 0.16);
   --lb-select-accent: #3ba0ff;
   --lb-select-text: #d4eaff;
+
+  /* Rank tiers, read through getLeaderboardRankColor */
+  --lb-rank-top-3: #ffe267;
+  --lb-rank-top-10: #e8c3ef;
+  --lb-rank-top-25: #91c8ff;
+  --lb-rank-top-50: #8fbea3;
+  --lb-rank-remaining: #9ea8b6;
+}
+
+/*
+ * Side by side, the header and board keep the full desktop canvas. A narrower page scrolls sideways, as the desktop
+ * layout always has, instead of squeezing the 1100px card into a scrolling column.
+ */
+.wrapper:not([data-stacked]) {
+  align-items: safe center;
+}
+
+.wrapper:not([data-stacked]) > * {
+  min-width: var(--lb-canvas-width);
 }
 
 .mainContent {
   display: flex;
-  gap: 16px;
+  gap: var(--lb-gap);
+  width: 100%;
 }
 
 .sidebar {
   position: sticky;
-  top: 16px;
+  top: var(--lb-gap);
   align-self: flex-start;
   z-index: 2;
-  width: 460px;
-  height: calc(100dvh - 78px);
-  max-height: 1171px;
+  width: var(--lb-sidebar-width);
+  /* The app header scrolls away, so once pinned the sidebar fills the viewport with a gap above and below. */
+  height: calc(100dvh - 2 * var(--lb-gap));
+  /* No taller than the banner and card beside it. */
+  max-height: calc(var(--lb-banner-height) + var(--lb-gap) + var(--lb-card-height));
   flex-shrink: 0;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--lb-divider);
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.04);
   box-shadow: 4px 0 16px rgba(0, 0, 0, 0.25);
@@ -62,7 +100,6 @@
 
 .rankView {
   display: flex;
-  gap: 0;
   flex: 1;
   min-height: 0;
 }
@@ -90,7 +127,7 @@
   border: none;
   border-bottom: 1px solid var(--lb-divider);
   border-radius: 0;
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--lb-toolbar-bg);
   cursor: pointer;
   font-family: inherit;
   flex-shrink: 0;
@@ -99,6 +136,11 @@
 
 .backUnified:hover {
   background: rgba(255, 255, 255, 0.06);
+}
+
+/* The sidebar clips overflow, so the ring sits inside the button. */
+.backUnified:focus-visible {
+  outline-offset: -2px;
 }
 
 .backUnifiedArrow {
@@ -149,15 +191,18 @@
 }
 
 .previewColumn {
-  width: var(--lb-preview-width);
-  flex-shrink: 0;
+  flex: 1;
+  min-width: 0;
 }
 
+/* Banner, card and analysis, one gap apart (--preview-panel-gap reaches CharacterPreview's own panels). */
 .previewFrame {
+  --preview-panel-gap: var(--lb-gap);
+  width: var(--lb-preview-width);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--lb-gap);
 }
 
 /* Panel transitions: fast exit left, delayed enter from right */
@@ -190,32 +235,41 @@
   transition: opacity 0.12s ease-in, transform 0.12s ease-in;
 }
 
-@media (max-width: 1000px) {
-  .wrapper {
-    min-width: 0;
-    container: leaderboard / inline-size;
-  }
+/* ── Stacked: the rank list sits above the build ── */
 
-  .mainContent {
-    width: 100%;
-    overflow-x: auto;
-  }
+.wrapper[data-stacked] .mainContent {
+  flex-direction: column;
 }
 
-@container leaderboard (min-width: 700px) {
-  .mainContent {
-    /* Keep the sticky sidebar attached to the page when the preview can scroll beside it. */
-    overflow: visible;
-  }
-
-  .previewColumn {
-    flex: 1;
-    min-width: 0;
-    overflow-x: auto;
-  }
-
-  .previewFrame {
-    width: var(--lb-preview-width);
-  }
+/*
+ * svh, not dvh: the stacked sidebar is in normal flow, so a height that follows the mobile toolbar would shift the build
+ * below it while scrolling. The floor keeps about five rank rows on short landscape screens.
+ */
+.wrapper[data-stacked] .sidebar {
+  position: relative;
+  top: auto;
+  width: 100%;
+  height: max(min(86svh, 46rem), 28rem);
 }
 
+.wrapper[data-stacked][data-browsing] .sidebar {
+  height: clamp(22rem, 76svh, 52rem);
+}
+
+.wrapper[data-stacked] .rankView {
+  flex-direction: column;
+}
+
+.wrapper[data-stacked] .stripColumn {
+  width: 100%;
+  border-right: 0;
+  border-bottom: 1px solid var(--lb-divider);
+}
+
+.wrapper[data-stacked] .previewColumn {
+  flex: none;
+}
+
+.wrapper[data-stacked] .previewFrame {
+  width: 100%;
+}

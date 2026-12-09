@@ -1,4 +1,7 @@
-import { Flex } from '@mantine/core'
+import {
+  Flex,
+  rem,
+} from '@mantine/core'
 import {
   IconExternalLink,
   IconInfoCircle,
@@ -33,7 +36,9 @@ export function ColorizedTitleWithInfo(props: {
   noUnderline?: boolean,
   linkIcon?: boolean,
   onClick?: () => void,
-  fontSize?: number,
+  /** A number is in px. A string is any CSS font size. */
+  fontSize?: number | string,
+  compact?: boolean,
 }) {
   return (
     <a href={props.url} target='_blank' onClick={props.onClick} rel='noreferrer'>
@@ -41,8 +46,8 @@ export function ColorizedTitleWithInfo(props: {
         style={{
           textDecoration: props.noUnderline ? '' : 'underline',
           color: 'var(--color-link)',
-          margin: 15,
-          fontSize: props.fontSize ?? 28,
+          margin: props.compact ? `${rem(15)} 0` : rem(15),
+          fontSize: typeof props.fontSize === 'string' ? props.fontSize : rem(props.fontSize ?? 28),
           fontWeight: 600,
         }}
         align='center'

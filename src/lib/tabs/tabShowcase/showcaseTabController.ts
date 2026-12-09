@@ -27,7 +27,7 @@ import type { LightConeId } from 'types/lightCone'
 
 export type Preset = CharacterPreset | FillerPreset
 
-export type CharacterPreset = {
+type CharacterPreset = {
   characterId: CharacterId | null,
   lightConeId: LightConeId | null,
   characterEidolon?: number,

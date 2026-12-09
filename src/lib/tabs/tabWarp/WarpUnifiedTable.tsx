@@ -143,28 +143,34 @@ export function WarpUnifiedTable(props: {
             </Flex>
           )}
           <SkinJadeWarning targetResults={targetResults} request={request} plannerMode={PlannerMode.MULTI} />
-          {targetResults.map((targetResult, resultIndex) => (
-            <SortableTargetGroup
-              key={targetResult.target.id}
-              id={targetResult.target.id}
-              form={form}
-              targetResult={targetResult}
-              targetIndex={targets.findIndex((target) => target.id === targetResult.target.id)}
-              thead={resultIndex === 0 ? thead : undefined}
-            />
-          ))}
+          {targetResults.length > 0 && (
+            <div className={classes.tableViewport}>
+              <div className={classes.targetTables}>
+                {targetResults.map((targetResult, resultIndex) => (
+                  <SortableTargetGroup
+                    key={targetResult.target.id}
+                    id={targetResult.target.id}
+                    form={form}
+                    targetResult={targetResult}
+                    targetIndex={targets.findIndex((target) => target.id === targetResult.target.id)}
+                    thead={resultIndex === 0 ? thead : undefined}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
 
           <CollabBannerWarning targets={targets} />
 
-          <Flex gap={8} py={4}>
+          <Flex className={classes.addActions} gap={8} py={4} wrap='wrap'>
             <Button variant='subtle' size='xs' leftSection={<IconPlus size={14} />} onClick={addCharAndSig.open}>
-              {t($ => $.AddCharacterAndSignature) /* Add character and signature */}
+              {t(($) => $.AddCharacterAndSignature)}
             </Button>
             <Button variant='subtle' size='xs' leftSection={<IconPlus size={14} />} onClick={addChar.open}>
-              {t($ => $.AddCharacter) /* Add character */}
+              {t(($) => $.AddCharacter)}
             </Button>
             <Button variant='subtle' size='xs' leftSection={<IconPlus size={14} />} onClick={addLc.open}>
-              {t($ => $.AddLightCone) /* Add light cone */}
+              {t(($) => $.AddLightCone)}
             </Button>
             <HiddenSelectHost>
               <CharacterSelect
@@ -199,7 +205,7 @@ export function WarpUnifiedTable(props: {
         </Flex>
       </SortableContext>
     </DndContext>
-  );
+  )
 }
 
 function SortableTargetGroup(props: {

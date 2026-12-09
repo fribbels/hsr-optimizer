@@ -60,12 +60,14 @@ export const ShowcaseSimScorePanel = memo(function ShowcaseSimScorePanel({
   simulationMetadata,
   teamSelection: teamSelectionProp,
   source,
+  compact,
   configType = ScoringConfigType.DPS,
 }: {
   characterId: CharacterId,
   simulationMetadata: SimulationMetadata,
   teamSelection: TeamSelection,
   source: ShowcaseSource,
+  compact: boolean,
   configType?: ScoringConfigType,
 }) {
   const readonly = source === ShowcaseSource.BUILDS_MODAL
@@ -90,6 +92,7 @@ export const ShowcaseSimScorePanel = memo(function ShowcaseSimScorePanel({
 
       {source !== ShowcaseSource.LEADERBOARD && source !== ShowcaseSource.TEAM && (
         <ShowcaseTeamSelectPanel
+          compact={compact}
           characterId={characterId}
           teamSelection={teamSelection}
           readonly={readonly}
@@ -222,7 +225,7 @@ const CharacterPreviewScoringTeammate = memo(function CharacterPreviewScoringTea
         </div>
       </div>
     </div>
-  );
+  )
 })
 
 export const ShowcaseScoreHeader = memo(function ShowcaseScoreHeader({ relics, tempOptions, configType }: {
@@ -234,11 +237,11 @@ export const ShowcaseScoreHeader = memo(function ShowcaseScoreHeader({ relics, t
 
   let titleRender: string
   if (tempOptions?.spdBenchmark != null) {
-    titleRender = t($ => $.CharacterPreview.ScoreHeader.CustomSpeed, {
-      spd: formatSpd(tempOptions.spdBenchmark)
+    titleRender = t(($) => $.CharacterPreview.ScoreHeader.CustomSpeed, {
+      spd: formatSpd(tempOptions.spdBenchmark),
     })
   } else {
-    titleRender = t($ => $.CharacterPreview.ScoreHeader[configType])
+    titleRender = t(($) => $.CharacterPreview.ScoreHeader[configType])
   }
 
   return (
@@ -262,9 +265,9 @@ function ShowcaseScoreHeaderReady({ relics, configType, t }: {
   if (result === null) {
     return (
       <StatText className={styles.scoreHeaderText} style={{ filter: 'blur(2px)' }}>
-        {tCommon($ => $.Loading)}
+        {tCommon(($) => $.Loading)}
       </StatText>
-    );
+    )
   }
 
   const verified = Object.values(relics).filter((x) => x?.verified).length === 6
@@ -294,11 +297,11 @@ function createOnCharacterModalOk(
   return (form: CharacterModalForm): boolean => {
     const t = i18next.getFixedT(null, 'charactersTab', 'CharacterPreview.Messages')
     if (!form.characterId) {
-      Message.error(t($ => $.NoSelectedCharacter))
+      Message.error(t(($) => $.NoSelectedCharacter))
       return false
     }
     if (!form.lightCone) {
-      Message.error(t($ => $.NoSelectedLightCone))
+      Message.error(t(($) => $.NoSelectedLightCone))
       return false
     }
 
@@ -312,12 +315,13 @@ function createOnCharacterModalOk(
 
     useShowcaseTabStore.getState().setShowcaseTeamPreference(characterId, configType, CUSTOM_TEAM)
     return true
-  };
+  }
 }
 
 const ShowcaseTeamSelectPanel = memo(function ShowcaseTeamSelectPanel({
   characterId,
   teamSelection,
+  compact,
   readonly,
   onClear,
   onSync,
@@ -325,6 +329,7 @@ const ShowcaseTeamSelectPanel = memo(function ShowcaseTeamSelectPanel({
 }: {
   characterId: CharacterId,
   teamSelection: TeamSelection,
+  compact: boolean,
   readonly?: boolean,
   onClear: () => void,
   onSync: () => void,
@@ -335,7 +340,7 @@ const ShowcaseTeamSelectPanel = memo(function ShowcaseTeamSelectPanel({
   const tabsDisplay = (
     <SegmentedControl
       disabled={readonly}
-      className={styles.teamSelectPanel}
+      className={`${styles.teamSelectPanel} ${compact ? styles.scaledTeamSelectPanel : ''}`}
       styles={{ root: { background: 'transparent' } }}
       onChange={(selection) => {
         if (selection === SETTINGS_TEAM) {

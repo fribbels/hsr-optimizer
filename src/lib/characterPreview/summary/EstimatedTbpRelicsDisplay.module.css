@@ -10,6 +10,13 @@
   width: 100%;
 }
 
+.grid.compact {
+  grid-template-columns: repeat(2, minmax(500px, 1fr));
+  grid-template-rows: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
 .spinnerContainer {
   height: 100px;
 }
@@ -22,6 +29,28 @@
   padding: 10px;
   background: var(--layer-1);
   box-shadow: var(--shadow-card-flat), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+}
+
+.relicPair {
+  display: flex;
+  min-height: 302px;
+  gap: 10px;
+}
+
+.compact .card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 6px 10px;
+  min-height: 0;
+  overflow: clip;
+}
+
+.emptySlot {
+  grid-column: 1 / -1;
+  position: sticky;
+  left: 10px;
+  justify-self: start;
 }
 
 .fullSize {

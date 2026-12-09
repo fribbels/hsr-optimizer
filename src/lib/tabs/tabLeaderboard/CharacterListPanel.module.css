@@ -1,11 +1,9 @@
 .container {
+  container: leaderboard-character-list / inline-size;
   display: flex;
   flex-direction: column;
-  border: none;
-  border-radius: 0;
   overflow: hidden;
   height: 100%;
-  background: transparent;
 }
 
 .toolbar {
@@ -17,25 +15,27 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.03);
 }
 
+/* The box is the TextInput root, and the text styles go on its <input>. */
 .search {
   width: 100%;
-  box-sizing: border-box;
   height: 32px;
   padding: 0 11px;
   border: 1px solid var(--lb-divider);
   border-radius: 6px;
   background: var(--lb-input-bg);
+}
+
+.search:focus-within {
+  border-color: var(--lb-select-accent);
+}
+
+.searchInput {
   color: var(--lb-text-1);
   font-size: 13px;
-  outline: none;
 }
 
-.search::placeholder {
+.searchInput::placeholder {
   color: var(--lb-text-3);
-}
-
-.search:focus {
-  border-color: var(--lb-select-accent);
 }
 
 .tabs {
@@ -44,11 +44,11 @@
   gap: 8px;
 }
 
-.tabs :global(.mantine-Chip-root) {
+.chipRoot {
   width: 100%;
 }
 
-.tabs :global(.mantine-Chip-label) {
+.chipLabel {
   width: 100%;
   justify-content: center;
   height: 30px;
@@ -61,27 +61,33 @@
   font-weight: 500;
 }
 
-.tabs :global(.mantine-Chip-label:hover) {
+.chipLabel:hover {
   background: var(--lb-hover-bg);
 }
 
-.tabs :global(.mantine-Chip-label[data-checked]) {
+.chipLabel[data-checked] {
   border-color: rgba(255, 255, 255, 0.24);
   background: rgba(255, 255, 255, 0.11);
   color: var(--lb-select-text);
 }
 
-.tabs :global(.mantine-Chip-label[data-checked]:hover) {
+.chipLabel[data-checked]:hover {
   background: rgba(255, 255, 255, 0.14);
 }
 
-.tabs :global(.mantine-Chip-iconWrapper) {
+.chipIcon {
   display: none;
+}
+
+/* The column header and every row share one grid, narrowed below in the compact list. */
+.header,
+.row {
+  --character-grid: minmax(32px, max-content) 1fr 64px 90px;
 }
 
 .header {
   display: grid;
-  grid-template-columns: minmax(32px, max-content) 1fr 64px 90px;
+  grid-template-columns: var(--character-grid);
   column-gap: 8px;
   align-items: center;
   height: 26px;
@@ -100,19 +106,35 @@
   min-height: 0;
 }
 
+/* Rows a user can open are buttons, reset to look identical to the plain rows. */
 .row {
   display: grid;
-  grid-template-columns: minmax(32px, max-content) 1fr 64px 90px;
+  grid-template-columns: var(--character-grid);
   column-gap: 8px;
   align-items: center;
+  width: 100%;
   min-height: 44px;
   padding: 0 12px;
+  border: 0;
   border-bottom: 1px solid var(--lb-divider);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+button.row {
   cursor: pointer;
 }
 
-.row:hover {
+button.row:hover {
   background: var(--lb-hover-bg);
+}
+
+/* The list clips overflow, so the ring sits inside the row. */
+button.row:focus-visible {
+  outline: 2px solid var(--lb-select-accent);
+  outline-offset: -2px;
 }
 
 .selected {
@@ -211,21 +233,27 @@
 
 .growingRow {
   opacity: 0.40;
-  cursor: default;
-}
-
-.growingRow:hover {
-  background: transparent;
-}
-
-.growingRowClickable {
-  cursor: pointer;
-}
-
-.growingRowClickable:hover {
-  background: var(--lb-hover-bg);
 }
 
 .growingAvatar {
   filter: grayscale(0.6);
+}
+
+/* Narrower than the 458px desktop list. */
+@container leaderboard-character-list (width < 448px) {
+  .header,
+  .row {
+    --character-grid: 24px minmax(0, 1fr) 54px 72px;
+    column-gap: 4px;
+    padding-inline: 6px;
+  }
+
+  .nameCell {
+    gap: 4px;
+  }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+  }
 }

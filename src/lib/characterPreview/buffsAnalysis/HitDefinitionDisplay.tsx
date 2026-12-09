@@ -2,18 +2,14 @@ import i18next, { type TFunction } from 'i18next'
 import { DAMAGE_TAG_ENTRIES } from 'lib/characterPreview/buffsAnalysis/abilityColors'
 import { CardHeader } from 'lib/characterPreview/buffsAnalysis/BuffGroup'
 import {
+  FilterChangeContext,
+  FilterContext,
+} from 'lib/characterPreview/buffsAnalysis/buffsAnalysisContext'
+import styles from 'lib/characterPreview/buffsAnalysis/buffsAnalysisStyles.module.css'
+import {
   getSelectedActions,
   renderPill,
 } from 'lib/characterPreview/buffsAnalysis/buffUtils'
-import {
-  DesignContext,
-  ellipsisStyle,
-  FilterChangeContext,
-  FilterContext,
-  getRowBaseStyle,
-  getSourceLabelStyle,
-  TEXT_DIM,
-} from 'lib/characterPreview/buffsAnalysis/designContext'
 import {
   ElementTag,
   OutputTag,
@@ -131,31 +127,10 @@ function buildRows(hit: Hit, t: TFunction<'optimizerTab', 'ExpandedDataPanel'>, 
   return rows
 }
 
-function HitSubHeader({ label }: { label: string }) {
-  const options = useContext(DesignContext)
-  const rowBase = getRowBaseStyle(options)
-  return (
-    <span
-      style={{
-        ...rowBase,
-        fontSize: options.fontSize - 1,
-        color: TEXT_DIM,
-        letterSpacing: 0.5,
-        borderBottom: `1px solid ${options.borderColor}`,
-      }}
-    >
-      {label}
-    </span>
-  )
-}
-
-function HitRow({ hit, isLastHit, abilityKind }: { hit: Hit, isLastHit: boolean, abilityKind: AbilityKind }) {
-  const options = useContext(DesignContext)
+function HitRow({ hit, abilityKind }: { hit: Hit, abilityKind: AbilityKind }) {
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'ExpandedDataPanel' })
   const onFilterChange = useContext(FilterChangeContext)
   const selectedFilter = useContext(FilterContext)
-  const rowBase = getRowBaseStyle(options)
-  const sourceLabelStyle = getSourceLabelStyle(options)
 
   const rows = buildRows(hit, t, abilityKind)
   const fnLabel = FUNCTION_LABELS[hit.damageFunctionType]
@@ -181,46 +156,33 @@ function HitRow({ hit, isLastHit, abilityKind }: { hit: Hit, isLastHit: boolean,
 
   return (
     <>
-      {rows.map((row, i) => {
-        const isLastRow = isLastHit && i === rows.length - 1
-        return (
-          <div
-            key={i}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-              ...rowBase,
-              borderBottom: isLastRow ? undefined : `1px solid ${options.borderColor}`,
-            }}
-          >
-            <span style={{ minWidth: 60, fontSize: options.fontSize, textWrap: 'nowrap', flexShrink: 0 }}>
-              {row.value}
-            </span>
+      {rows.map((row, i) => (
+        <div key={i} className={styles.row}>
+          <span className={`${styles.value} ${styles.hitValue}`}>
+            {row.value}
+          </span>
 
-            <span style={{ minWidth: 150, flexShrink: 0, ...ellipsisStyle(options.fontSize) }}>
-              {row.label}
-            </span>
+          <span className={`${styles.statName} ${styles.label} ${styles.hitLabel}`}>
+            {row.label}
+          </span>
 
-            <div style={{ display: 'flex', gap: 2, flexShrink: 0 }}>
-              {tagPills}
-            </div>
-
-            {fnLabel && (
-              <span style={sourceLabelStyle}>
-                {fnLabel}
-              </span>
-            )}
+          <div className={styles.tags}>
+            {tagPills}
           </div>
-        )
-      })}
+
+          {fnLabel && (
+            <span className={styles.source}>
+              {fnLabel}
+            </span>
+          )}
+        </div>
+      ))}
     </>
   )
 }
 
-function ActionHitGroup({ action, isLastAction, t, uniqueAbilityName }: {
+function ActionHitGroup({ action, t, uniqueAbilityName }: {
   action: OptimizerAction,
-  isLastAction: boolean,
   t: TFunction<'optimizerTab'>,
   uniqueAbilityName?: string,
 }) {
@@ -241,10 +203,9 @@ function ActionHitGroup({ action, isLastAction, t, uniqueAbilityName }: {
           : undefined
         return (
           <Fragment key={i}>
-            {subHeader && <HitSubHeader label={subHeader} />}
+            {subHeader && <span className={styles.subHeader}>{subHeader}</span>}
             <HitRow
               hit={hit}
-              isLastHit={isLastAction && i === hits.length - 1}
               abilityKind={action.actionType}
             />
           </Fragment>
@@ -270,7 +231,6 @@ export function HitDefinitionRows({ context, selectedAction }: {
         <ActionHitGroup
           key={actionIndex}
           action={action}
-          isLastAction={actionIndex === actions.length - 1}
           t={t}
           uniqueAbilityName={uniqueAbilityName}
         />

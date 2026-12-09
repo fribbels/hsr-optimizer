@@ -25,6 +25,8 @@ export interface LeaderboardTabState {
   selectedCharacterId: CharacterId | null
   selectedBuildId: string | null
   scrollToBuildId: string | null
+  // One-shot request from an explicit open. LeaderboardTab scrolls the build into view when stacked.
+  pendingBuildReveal: boolean
   characterListExpanded: boolean
 
   activeConfigType: LeaderboardConfigType | null
@@ -58,6 +60,7 @@ export const useLeaderboardTabStore = createTabAwareStore<LeaderboardTabState>((
   selectedCharacterId: null,
   selectedBuildId: null,
   scrollToBuildId: null,
+  pendingBuildReveal: false,
   characterListExpanded: true,
 
   activeConfigType: null,

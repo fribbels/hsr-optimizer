@@ -21,7 +21,6 @@ import {
   type WarpRequest,
 } from 'lib/tabs/tabWarp/warpCalculatorTypes'
 import { PassIcon } from 'lib/tabs/tabWarp/WarpMilestoneTable'
-import { VerticalDivider } from 'lib/ui/Dividers'
 import { HeaderText } from 'lib/ui/HeaderText'
 import { MultiSelectPills } from 'lib/ui/MultiSelectPills'
 import {
@@ -40,20 +39,20 @@ export function WarpSettingsPanel({ form }: { form: UseFormReturnType<WarpReques
   const { t: tCommon } = useTranslation('common')
 
   return (
-    <Flex style={{ marginBottom: 30 }}>
-      <Flex direction='column' flex={1}>
+    <div className={classes.settingsSections}>
+      <Flex direction='column'>
         <Title>
           <Flex justify='center' gap={10}>
-            {t($ => $.Settings) /* Settings */}
+            {t(($) => $.Settings)}
           </Flex>
         </Title>
 
         <div className={classes.settingsGrid}>
-          <ResourceNumberField label={t($ => $.Jades) /* Jades */} icon={Assets.getJade()} field='jades' form={form} />
-          <ResourceNumberField label={t($ => $.Passes) /* Passes */} icon={Assets.getPass()} field='passes' form={form} />
+          <ResourceNumberField label={t(($) => $.Jades)} icon={Assets.getJade()} field='jades' form={form} />
+          <ResourceNumberField label={t(($) => $.Passes)} icon={Assets.getPass()} field='passes' form={form} />
 
-          <Flex direction='column' gap={HEADER_LABEL_GAP}>
-            <HeaderText>{t($ => $.Starlight) /* Starlight */}</HeaderText>
+          <Flex className={classes.wideResource} direction='column' gap={HEADER_LABEL_GAP}>
+            <HeaderText>{t(($) => $.Starlight)}</HeaderText>
             <Select
               leftSection={resourceIcon(Assets.getStarlight())}
               leftSectionWidth={34}
@@ -68,15 +67,15 @@ export function WarpSettingsPanel({ form }: { form: UseFormReturnType<WarpReques
             />
           </Flex>
 
-          <Flex direction='column' gap={HEADER_LABEL_GAP} style={{ overflow: 'hidden' }}>
-            <HeaderText>{t($ => $.AdditionalResources) /* Additional resources */}</HeaderText>
+          <Flex className={classes.wideResource} direction='column' gap={HEADER_LABEL_GAP} style={{ overflow: 'hidden' }}>
+            <HeaderText>{t(($) => $.AdditionalResources)}</HeaderText>
             <MultiSelectPills
-              placeholder={tCommon($ => $.None)}
+              placeholder={tCommon(($) => $.None)}
               clearable
               size='xs'
               maxDisplayedValues={0}
               data={generateIncomeOptions()}
-              dropdownWidth={500}
+              dropdownWidth='min(500px, calc(100vw - 24px))'
               value={form.getValues().income}
               onChange={(val) => form.setFieldValue('income', val)}
               renderOption={(option) => (
@@ -90,23 +89,23 @@ export function WarpSettingsPanel({ form }: { form: UseFormReturnType<WarpReques
         </div>
       </Flex>
 
-      <VerticalDivider width={30} />
+      <div className={classes.settingsDivider} aria-hidden='true' />
 
-      <Flex direction='column' flex={1}>
+      <Flex direction='column'>
         <Flex>
-          <Title flex={1}>{t($ => $.Character) /* Character */}</Title>
-          <Title flex={1}>{t($ => $.LightCone) /* Light Cone */}</Title>
+          <Title flex={1}>{t(($) => $.Character)}</Title>
+          <Title flex={1}>{t(($) => $.LightCone)}</Title>
         </Flex>
 
         <div className={classes.settingsGrid}>
-          <PityField label={tPity($ => $.PityCounter) /* Pity counter */} field='pityCharacter' max={89} form={form} />
-          <PityField label={tPity($ => $.PityCounter) /* Pity counter */} field='pityLightCone' max={79} form={form} />
-          <GuaranteedField label={tPity($ => $.Guaranteed) /* Guaranteed */} field='guaranteedCharacter' form={form} />
-          <GuaranteedField label={tPity($ => $.Guaranteed) /* Guaranteed */} field='guaranteedLightCone' form={form} />
+          <PityField label={tPity(($) => $.PityCounter)} field='pityCharacter' max={89} form={form} />
+          <PityField label={tPity(($) => $.PityCounter)} field='pityLightCone' max={79} form={form} />
+          <GuaranteedField label={tPity(($) => $.Guaranteed)} field='guaranteedCharacter' form={form} />
+          <GuaranteedField label={tPity(($) => $.Guaranteed)} field='guaranteedLightCone' form={form} />
         </div>
       </Flex>
-    </Flex>
-  );
+    </div>
+  )
 }
 
 function Title(props: { children: ReactNode, flex?: number }) {
@@ -189,33 +188,33 @@ function generateIncomeOptions() {
   const types = [WarpIncomeType.F2P, WarpIncomeType.EXPRESS, WarpIncomeType.BP_EXPRESS]
 
   return types.map((type) => ({
-    group: t($ => $.Type[type]),
+    group: t(($) => $.Type[type]),
     items: WarpIncomeOptions
       .filter((option) => option.type === type)
       .map((option) => {
         const totalPhases = Math.max(...WarpIncomeOptions.filter((o) => o.type === type && o.version === option.version).map((o) => o.phase))
-        const labelPrefix = t($ => $.Label, {
+        const labelPrefix = t(($) => $.Label, {
           versionNumber: option.version,
           phaseNumber: option.phase,
           totalPhases,
-          type: t($ => $.Type[option.type])
+          type: t(($) => $.Type[option.type]),
         })
         return {
           value: option.id,
           label: `${labelPrefix} +${localeNumberComma(option.passes)}`,
         }
       }),
-  }));
+  }))
 }
 
 function generateStarlightOptions() {
   const t = i18next.getFixedT(null, 'warpCalculatorTab', 'RefundLabels')
   return Object.values(StarlightRefund).map((refund) => ({
     value: refund,
-    label: t($ => $[refund + '_FULL' as `${StarlightRefund}_FULL`], {
-      Percentage: refundLabel(refund, refund === StarlightRefund.REFUND_AVG)
+    label: t(($) => $[refund + '_FULL' as `${StarlightRefund}_FULL`], {
+      Percentage: refundLabel(refund, refund === StarlightRefund.REFUND_AVG),
     }),
-  }));
+  }))
 }
 
 function refundLabel(starlight: StarlightRefund, showDecimal: boolean = false) {

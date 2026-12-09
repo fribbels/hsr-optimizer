@@ -3,13 +3,7 @@ import {
   CardHeader,
   CardShell,
 } from 'lib/characterPreview/buffsAnalysis/BuffGroup'
-import {
-  DesignContext,
-  ellipsisStyle,
-  getRowBaseStyle,
-  getSourceLabelStyle,
-} from 'lib/characterPreview/buffsAnalysis/designContext'
-import { useContext } from 'react'
+import styles from 'lib/characterPreview/buffsAnalysis/buffsAnalysisStyles.module.css'
 import { useTranslation } from 'react-i18next'
 import type { OptimizerContext } from 'types/optimizer'
 
@@ -21,14 +15,14 @@ function formatEnemyRows(
   tCommon: TFunction<'common'>,
 ): EnemyRow[] {
   return [
-    { label: t($ => $.Level), value: `${context.enemyLevel}` },
-    { label: t($ => $.Res), value: `${(context.enemyDamageResistance * 100).toFixed(0)}%` },
-    { label: t($ => $.Efres), value: `${(context.enemyEffectResistance * 100).toFixed(0)}%` },
-    { label: t($ => $.Toughness), value: `${context.enemyMaxToughness}` },
-    { label: t($ => $.Targets), value: `${context.enemyCount}` },
-    { label: t($ => $.Weakness), value: context.enemyElementalWeak ? tCommon($ => $.Yes) : tCommon($ => $.No) },
-    { label: t($ => $.Broken), value: context.enemyWeaknessBroken ? tCommon($ => $.Yes) : tCommon($ => $.No) },
-  ];
+    { label: t(($) => $.Level), value: `${context.enemyLevel}` },
+    { label: t(($) => $.Res), value: `${(context.enemyDamageResistance * 100).toFixed(0)}%` },
+    { label: t(($) => $.Efres), value: `${(context.enemyEffectResistance * 100).toFixed(0)}%` },
+    { label: t(($) => $.Toughness), value: `${context.enemyMaxToughness}` },
+    { label: t(($) => $.Targets), value: `${context.enemyCount}` },
+    { label: t(($) => $.Weakness), value: context.enemyElementalWeak ? tCommon(($) => $.Yes) : tCommon(($) => $.No) },
+    { label: t(($) => $.Broken), value: context.enemyWeaknessBroken ? tCommon(($) => $.Yes) : tCommon(($) => $.No) },
+  ]
 }
 
 export function EnemyPanel({ avatarSrc, context }: {
@@ -37,34 +31,22 @@ export function EnemyPanel({ avatarSrc, context }: {
 }) {
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'ExpandedDataPanel.BuffsAnalysisDisplay.EnemyConfiguration' })
   const { t: tCommon } = useTranslation('common')
-  const options = useContext(DesignContext)
-  const rowBase = getRowBaseStyle(options)
-  const sourceLabelStyle = getSourceLabelStyle(options)
   const rows = formatEnemyRows(context, t, tCommon)
 
   return (
     <CardShell avatarSrc={avatarSrc}>
-      <CardHeader label={t($ => $.Header)} />
-      {rows.map((row, i) => (
-        <div
-          key={row.label}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            ...rowBase,
-            borderBottom: i < rows.length - 1 ? `1px solid ${options.borderColor}` : undefined,
-          }}
-        >
-          <span style={{ minWidth: 60, fontSize: options.fontSize, textWrap: 'nowrap' }}>
+      <CardHeader label={t(($) => $.Header)} />
+      {rows.map((row) => (
+        <div key={row.label} className={styles.row}>
+          <span className={styles.value}>
             {row.value}
           </span>
-          <span style={ellipsisStyle(options.fontSize)}>{row.label}</span>
-          <span style={sourceLabelStyle}>
-            {t($ => $.Enemy)}
+          <span className={styles.label}>{row.label}</span>
+          <span className={styles.source}>
+            {t(($) => $.Enemy)}
           </span>
         </div>
       ))}
     </CardShell>
-  );
+  )
 }

@@ -1,5 +1,16 @@
+/* The character preview and the stat weight rows share one column width. */
+.previewContainer,
+.statRow {
+  width: 220px;
+}
+
 .previewContainer {
+  height: 230px;
   overflow: hidden;
+}
+
+.previewImage {
+  width: 100%;
 }
 
 .partLabel {
@@ -22,6 +33,11 @@
 .statText {
   line-height: 1.8;
 }
+
+.weightInput {
+  width: 62px;
+  flex-shrink: 0;
+}
 .bottomDivider {
   margin-top: 10px;
   margin-bottom: 40px;
@@ -29,4 +45,42 @@
 
 .footerActions {
   margin-top: 16px;
+}
+
+.compact .formColumns {
+  flex-direction: column;
+}
+
+.compact .statRow {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.compact .statRow input {
+  font-size: var(--mantine-font-size-md);
+}
+
+.compact .bottomDivider {
+  margin-bottom: 0;
+}
+
+.compact .footerActions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  background: var(--layer-2);
+}
+
+.compact .footerActions button {
+  min-height: 42px;
+  height: auto;
+  padding-block: 5px;
+}
+
+.compact .footerActions :global(.mantine-Button-label) {
+  white-space: normal;
 }

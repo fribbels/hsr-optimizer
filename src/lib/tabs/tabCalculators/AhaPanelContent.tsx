@@ -91,7 +91,7 @@ function IntegratedRows({ form, rows, ahaSpeed, ahaBase, t }: {
   form: AhaFormType,
   rows: TeammateRow[],
   ahaSpeed: number,
-  ahaBase: number
+  ahaBase: number,
   t: TFunction<'calculatorsTab', 'AHA'>,
 }) {
   const visualPositions = getVisualPositions(rows)
@@ -149,8 +149,8 @@ function HeaderRow({ t }: { t: TFunction<'calculatorsTab', 'AHA'> }) {
 function BaseIntegratedRow({ form, ahaSpeed, ahaBase, t }: {
   form: AhaFormType,
   ahaSpeed: number,
-  ahaBase: number
-  t: TFunction<'calculatorsTab', 'AHA'>
+  ahaBase: number,
+  t: TFunction<'calculatorsTab', 'AHA'>,
 }) {
   const data = useMemo(() => {
     const AhaBaseSpd = getGameMetadata().characters[AeonAha.id].stats.SPD
@@ -263,44 +263,52 @@ function FormulaSummary({ rows, ahaSpeed, ahaBase, t }: {
   const { t: tStats } = useTranslation('common', { keyPrefix: 'ShortStats' })
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', padding: '8px 0' }}>
-      <math display='block' className={classes.formula}>
+    <math display='block' className={`${classes.formula} ${classes.wrappingEquation}`}>
+      {/* The equation is a wrapping flex row. Each mrow is one term, so lines only break between terms. */}
+      <mrow>
         <mtext>{t(($) => $.Calculator.Formula.Aha)}</mtext>
-        <mo style={{ padding: '0 5px' }}>=</mo>
+        <mo lspace='5px' rspace='5px'>=</mo>
         <mn>{ahaBase}</mn>
-        {byRank.map((row, rank) => {
-          const denom = getDenominator(rank)
-          return (
-            <mrow key={rank}>
-              <mo style={{ padding: '0 10px' }}>+</mo>
-              <mo>(</mo>
-              <mfrac>
-                {row != null && typeof row.speed === 'number'
-                  ? <mn style={{ color: row.color }}>{localeNumber_000(row.speed)}</mn>
-                  : (
-                    <msub style={{ color: '#8b8b8b' }}>
-                      <mi>{t(($) => $.Calculator.Formula.TeammateSymbol)}</mi>
-                      <mn>{rank + 1}</mn>
-                    </msub>
-                  )}
-                <mn>{denom}</mn>
-              </mfrac>
-              <mo>)</mo>
-            </mrow>
-          )
-        })}
-        <mo style={{ padding: '0 5px' }}>=</mo>
-        <mrow>
-          <mn style={{ fontSize: 26, fontWeight: 750, color: 'rgba(255, 255, 255, 0.92)' }}>
-            {localeNumber_000(ahaSpeed)}
-          </mn>
-          <mtext style={{ fontSize: 22, color: 'rgba(255, 255, 255, 0.5)', paddingLeft: 12 }}>
-            {tStats($ => $[Stats.SPD])}
-          </mtext>
-        </mrow>
-      </math>
-    </div>
-  );
+      </mrow>
+      {byRank.map((row, rank) => <AhaFormulaTerm key={rank} row={row} rank={rank} t={t} />)}
+      <mrow>
+        <mo lspace='0' rspace='0.3em'>=</mo>
+        <mn style={{ fontSize: 26, fontWeight: 750, color: 'rgba(255, 255, 255, 0.92)' }}>
+          {localeNumber_000(ahaSpeed)}
+        </mn>
+        <mtext style={{ fontSize: 22, color: 'rgba(255, 255, 255, 0.5)', paddingLeft: 12 }}>
+          {tStats(($) => $[Stats.SPD])}
+        </mtext>
+      </mrow>
+    </math>
+  )
+}
+
+function AhaFormulaTerm({ row, rank, t }: {
+  row: TeammateRow | null,
+  rank: number,
+  t: TFunction<'calculatorsTab', 'AHA'>,
+}) {
+  const numerator = row != null && typeof row.speed === 'number'
+    ? <mn style={{ color: row.color }}>{localeNumber_000(row.speed)}</mn>
+    : (
+      <msub style={{ color: '#8b8b8b' }}>
+        <mi>{t(($) => $.Calculator.Formula.TeammateSymbol)}</mi>
+        <mn>{rank + 1}</mn>
+      </msub>
+    )
+
+  return (
+    <mrow>
+      <mo lspace='0' rspace='0.3em'>+</mo>
+      <mo>(</mo>
+      <mfrac>
+        {numerator}
+        <mn>{getDenominator(rank)}</mn>
+      </mfrac>
+      <mo>)</mo>
+    </mrow>
+  )
 }
 
 function ReverseSolve(props: AhaPanelContentProps) {

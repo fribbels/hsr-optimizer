@@ -110,7 +110,7 @@ function ColumnName({ text }: { text: string }) {
 
 /**
  * Slides a column's text toward its art. The art slot takes all the height the text leaves and centers the portrait and
- * strip in it; when narrow columns shrink the portrait, the spare height would push the name, score, and rank away from
+ * strip in it. When narrow columns shrink the portrait, the spare height would push the name, score, and rank away from
  * the art. Half the spare height is applied as a translate (no reflow): text above the slot moves down by it, text below
  * moves up, so both keep a fixed distance from the art.
  */
@@ -149,7 +149,7 @@ export function UserRanksLineup({ columns, title }: {
       className={classes.lineup}
       style={{ '--column-count': columns.length, '--portrait-zoom': PORTRAIT_ZOOM, '--lc-aspect': LIGHT_CONE_STRIP_ASPECT } as CSSProperties}
     >
-      <span className={`${headerClasses.feedHeader} ${classes.heading}`}>{title}</span>
+      <span className={`${headerClasses.panelHeading} ${classes.heading}`}>{title}</span>
       <div className={classes.rail} tabIndex={0} role='region' aria-label={title}>
         <div className={classes.columns}>
           {columns.map((column) => (

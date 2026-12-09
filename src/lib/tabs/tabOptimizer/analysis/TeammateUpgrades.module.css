@@ -10,3 +10,29 @@
 .overlappingAvatars img:not(:first-child) {
   margin-left: -10px;
 }
+.teammateSetName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-inline: 4px;
+}
+
+.compactTable {
+  font-size: rem(13px);
+}
+
+.compactTable :is(th, td) {
+  padding: rem(6px) rem(4px);
+  overflow-wrap: anywhere;
+}
+
+.compactTable .metricHeading {
+  display: block;
+  max-width: rem(72px);
+  margin-inline: auto;
+  text-wrap: balance;
+}
+
+.compactTable .teammateSwap {
+  flex-wrap: wrap;
+}

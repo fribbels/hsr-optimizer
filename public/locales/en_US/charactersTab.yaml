@@ -51,6 +51,8 @@ CharacterPreview:
   ScoringSidebar:
     Stats:
       Header: Stats
+      GuideLink: Scoring customization guide
+      Options: Options
       ButtonText: Traces
       WeightsButton: Weights
     SpdPrecision:
@@ -73,6 +75,10 @@ CharacterPreview:
       Low: Sub
   CustomizationSidebar:
     Label: Customization
+    CardColor: Card color
+    CardStyle: Card style
+    CardBrightness: Card brightness
+    ColorMode: Color mode
     Modes:
       Auto: Auto
       Custom: Custom

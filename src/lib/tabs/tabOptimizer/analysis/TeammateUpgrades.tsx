@@ -1,5 +1,6 @@
 import {
   Flex,
+  rem,
   Table,
 } from '@mantine/core'
 import { useToggle } from '@mantine/hooks'
@@ -37,7 +38,7 @@ function PercentCell({ percent, showArrow }: { percent: number, showArrow?: bool
   if (!showArrow) return <>{text}</>
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
-      <span style={{ color: arrowColor(percent >= 0), fontSize: 10 }}>{arrowDirection(percent >= 0)}</span>
+      <span style={{ color: arrowColor(percent >= 0), fontSize: rem(10) }}>{arrowDirection(percent >= 0)}</span>
       {` ${text}`}
     </div>
   )
@@ -49,14 +50,16 @@ type SetCentricRow = {
   delta: number,
 }
 
-export const TeammateUpgrades = memo(function TeammateUpgrades({ groupedUpgrades, baseSimScore, variant = 'optimizer' }: {
+export const TeammateUpgrades = memo(function TeammateUpgrades({ groupedUpgrades, baseSimScore, variant = 'optimizer', compact = false }: {
   groupedUpgrades: TeammateSetUpgrade[],
   baseSimScore: number,
   variant?: 'optimizer' | 'characters',
+  compact?: boolean,
 }) {
   const allSlotsFilled = groupedUpgrades.length > 0 && groupedUpgrades.every((g) => !!g.oldSet)
   const [showSwaps, toggleSwaps] = useToggle([allSlotsFilled, !allSlotsFilled])
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'ExpandedDataPanel.TeammateUpgrades.ColumnHeaders' })
+  const { t: tUpgrade } = useTranslation('charactersTab', { keyPrefix: 'CharacterPreview.SubstatUpgradeComparisons' })
 
   const setMap = new Map<string, number>()
   for (const group of groupedUpgrades) {
@@ -88,21 +91,25 @@ export const TeammateUpgrades = memo(function TeammateUpgrades({ groupedUpgrades
 
   return (
     <Table
-      className={classes.upgradeTable}
+      className={`${classes.upgradeTable} ${compact ? styles.compactTable : ''}`}
       style={isCharactersTab ? { tableLayout: 'fixed' } : undefined}
     >
       {isCharactersTab && (
         <colgroup>
-          <col style={{ width: 200 }} />
-          <col style={{ width: 450 }} />
-          <col style={{ width: 450 }} />
+          <col style={{ width: compact ? '48%' : 200 }} />
+          <col style={{ width: compact ? '26%' : 450 }} />
+          <col style={{ width: compact ? '26%' : 450 }} />
         </colgroup>
       )}
       <Table.Thead>
         <Table.Tr>
-          <Table.Th className={classes.substatHeader}>{t($ => $.Ornaments)}</Table.Th>
-          <Table.Th className={classes.columnHeader}>{t($ => $.COMBO_DMG_P)}</Table.Th>
-          <Table.Th className={classes.columnHeader}>{t($ => $.COMBO_DMG)}</Table.Th>
+          <Table.Th className={classes.substatHeader}>{t(($) => $.Ornaments)}</Table.Th>
+          <Table.Th className={classes.columnHeader}>
+            <span className={styles.metricHeading}>{isCharactersTab ? tUpgrade(($) => $.ComboDmgPercentUpgrade) : t(($) => $.COMBO_DMG_P)}</span>
+          </Table.Th>
+          <Table.Th className={classes.columnHeader}>
+            <span className={styles.metricHeading}>{isCharactersTab ? tUpgrade(($) => $.ComboDmgUpgrade) : t(($) => $.COMBO_DMG)}</span>
+          </Table.Th>
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
@@ -119,13 +126,13 @@ export const TeammateUpgrades = memo(function TeammateUpgrades({ groupedUpgrades
         {showSwaps && swapRows.map((group, idx) => <SwapRow key={idx} group={group} baseSimScore={baseSimScore} showArrow={isCharactersTab} />)}
       </Table.Tbody>
     </Table>
-  );
+  )
 })
 
 function SetRow({ row, showName, showArrow }: { row: SetCentricRow, showName?: boolean, showArrow?: boolean }) {
   const { t } = useTranslation('gameData', { keyPrefix: 'RelicSets' })
   const setId = setToId[row.setValue as keyof typeof setToId]
-  const setName = setId ? t($ => $[setId].Name) : ''
+  const setName = setId ? t(($) => $[setId].Name) : ''
 
   return (
     <Table.Tr>
@@ -133,7 +140,7 @@ function SetRow({ row, showName, showArrow }: { row: SetCentricRow, showName?: b
         <Flex align='center' ml={3} gap={6} style={{ overflow: 'hidden' }}>
           <TeammateSetImageWithTooltip value={row.setValue} />
           {showName && (
-            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginLeft: 4, marginRight: 4 }}>
+            <span className={styles.teammateSetName}>
               {setName}
             </span>
           )}
@@ -156,7 +163,7 @@ function SwapRow({ group, baseSimScore, showArrow }: { group: TeammateSetUpgrade
   return (
     <Table.Tr>
       <Table.Td>
-        <Flex gap={2} align='center' ml={3}>
+        <Flex gap={2} align='center' ml={3} className={styles.teammateSwap}>
           {showArrow && group.oldSet && getTeammateOption(group.oldSet) && (
             <>
               <TeammateSetImageWithTooltip value={group.oldSet} removed />

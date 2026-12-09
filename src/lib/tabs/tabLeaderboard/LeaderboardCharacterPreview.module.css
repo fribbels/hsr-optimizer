@@ -1,0 +1,25 @@
+/* The empty card frame while a build loads: cardTotalW × parentH, or the same shape at the column's width. */
+.placeholder,
+.compactPlaceholder {
+  border: 1px solid var(--lb-divider);
+  border-radius: 6px;
+}
+
+.placeholder {
+  width: var(--lb-preview-width);
+  height: var(--lb-card-height);
+}
+
+.compactPlaceholder {
+  width: 100%;
+  aspect-ratio: 5 / 4;
+}
+
+/* The banner art is drawn at the card's width, and zoom scales its layout box to the fitted card. */
+.compactBanner {
+  zoom: var(--banner-scale);
+}
+
+.zoomToggle {
+  align-self: flex-start;
+}

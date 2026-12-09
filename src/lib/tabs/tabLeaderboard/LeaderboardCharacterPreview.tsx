@@ -7,18 +7,26 @@ import type {
   InjectedScoringInput,
 } from 'lib/characterPreview/characterPreviewTypes'
 import {
-  cardTotalW,
-  parentH,
-} from 'lib/constants/constantsUi'
+  CardZoomToggle,
+  useCardZoom,
+} from 'lib/characterPreview/useCardZoom'
+import { cardDetailScale } from 'lib/constants/constantsUi'
+import { LeaderboardBanner } from 'lib/tabs/tabLeaderboard/LeaderboardBanner'
+import classes from 'lib/tabs/tabLeaderboard/LeaderboardCharacterPreview.module.css'
 import type { LeaderboardTeammate } from 'lib/tabs/tabLeaderboard/leaderboardTabTypes'
 import { useLeaderboardTabStore } from 'lib/tabs/tabLeaderboard/useLeaderboardTabStore'
 import {
+  type CSSProperties,
   useDeferredValue,
   useMemo,
 } from 'react'
 import { ScoringConfigType } from 'types/metadata'
 
-export function LeaderboardCharacterPreview() {
+/**
+ * The banner and build card for the selected rank. Compact fits both to the column, keeps the banner at the fitted width
+ * while Detail zooms the card, and puts the Fit/Detail toggle between them so it stays in reach.
+ */
+export function LeaderboardCharacterPreview({ compact }: { compact: boolean }) {
   const selectedEntry = useLeaderboardTabStore((s) => s.selectedEntry)
   const expandedCharacter = useLeaderboardTabStore((s) => s.expandedCharacter)
   const activeConfigType = useLeaderboardTabStore((s) => s.activeConfigType)
@@ -29,6 +37,8 @@ export function LeaderboardCharacterPreview() {
   const deferredEntry = useDeferredValue(selectedEntry)
   const deferredScoreData = useDeferredValue(leaderboardScoreData)
   const deferredConfigType = useDeferredValue(activeConfigType)
+  // Each build opens fitted.
+  const cardZoom = useCardZoom(compact, deferredEntry?.buildId)
 
   const scoringInput = useMemo<InjectedScoringInput | undefined>(() => {
     if (!deferredScoreData) return undefined
@@ -37,17 +47,39 @@ export function LeaderboardCharacterPreview() {
   }, [deferredScoreData, deferredConfigType, deferredEntry?.team, deferredEntry?.deprioritizeBuffs])
 
   if (!deferredCharacter || !selectedCharacterId || !scoringInput) {
-    return <div style={{ borderRadius: 6, width: cardTotalW, height: parentH, border: '1px solid rgba(255, 255, 255, 0.1)' }} />
+    return (
+      <>
+        {!compact && <LeaderboardBanner />}
+        <div className={compact ? classes.compactPlaceholder : classes.placeholder} />
+      </>
+    )
   }
 
+  const previewId = `leaderboard-${selectedCharacterId}`
+  // fitScale is 0 until the card viewport is measured. Until then the card draws at cardDetailScale, so the banner matches.
+  const bannerScale = cardZoom.fitScale || cardDetailScale
+
   return (
-    <CharacterPreviewScoringProvider value={scoringInput}>
-      <CharacterPreview
-        id={`leaderboard-${selectedCharacterId}`}
-        character={deferredCharacter}
-        source={ShowcaseSource.LEADERBOARD}
-      />
-    </CharacterPreviewScoringProvider>
+    <>
+      {compact
+        ? (
+          <div className={classes.compactBanner} style={{ '--banner-scale': bannerScale } as CSSProperties}>
+            <LeaderboardBanner />
+          </div>
+        )
+        : <LeaderboardBanner />}
+      {cardZoom.canZoom && <CardZoomToggle zoom={cardZoom} controls={previewId} className={classes.zoomToggle} />}
+      <CharacterPreviewScoringProvider value={scoringInput}>
+        <CharacterPreview
+          id={previewId}
+          character={deferredCharacter}
+          source={ShowcaseSource.LEADERBOARD}
+          compact={compact}
+          cardScale={compact ? cardZoom.scale : 1}
+          cardScrollRef={compact ? cardZoom.viewportRef : undefined}
+        />
+      </CharacterPreviewScoringProvider>
+    </>
   )
 }
 

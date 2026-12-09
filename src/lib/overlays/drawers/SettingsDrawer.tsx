@@ -12,6 +12,7 @@ import {
   OpenCloseIDs,
   useOpenClose,
 } from 'lib/hooks/useOpenClose'
+import classes from 'lib/overlays/drawers/SettingsDrawer.module.css'
 import { SaveState } from 'lib/state/saveState'
 import { useGlobalStore } from 'lib/stores/app/appStore'
 import {
@@ -32,7 +33,7 @@ export function SettingsDrawer() {
 
   return (
     <Drawer
-      title={t($ => $.Title)} /* 'Settings' */
+      title={t(($) => $.Title)}
       position='right'
       onClose={closeSettingsDrawer}
       opened={isOpenSettingsDrawer}
@@ -40,7 +41,7 @@ export function SettingsDrawer() {
     >
       {isOpenSettingsDrawer && <SettingsDrawerContent />}
     </Drawer>
-  );
+  )
 }
 
 function SettingsDrawerContent() {
@@ -73,16 +74,17 @@ function SettingsDrawerContent() {
     <Flex direction='column' gap={10}>
       {(Object.keys(SettingOptions) as (keyof typeof SettingOptions)[])
         .map((option) => (
-          <Flex justify='space-between' align='center' key={option}>
-            <div>{t($ => $[option].Label)}</div>
+          <div className={classes.settingRow} key={option}>
+            <div>{t(($) => $[option].Label)}</div>
             <Select
-              style={{ width: 500 }}
+              className={classes.settingSelect}
+              aria-label={t(($) => $[option].Label)}
               data={optionsMap[option]}
               renderOption={({ option }) => <SelectOptionWordWrap>{option.label}</SelectOptionWordWrap>}
               {...settingsForm.getInputProps(option)}
             />
-          </Flex>
+          </div>
         ))}
     </Flex>
-  );
+  )
 }

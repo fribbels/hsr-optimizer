@@ -46,6 +46,9 @@ import type { ShowcaseTabCharacter } from 'lib/tabs/tabShowcase/showcaseTabTypes
 import type { CharacterId } from 'types/character'
 
 const CONFIG_DISPLAY_ORDER = LEADERBOARD_CONFIG_TYPES
+const BUILD_HASH_PARAM = 'b'
+
+type LeaderboardBuildFallback = { characterId: CharacterId, configType: LeaderboardConfigType }
 
 const CLEARED_DETAIL_STATE = {
   characterData: null,
@@ -133,7 +136,7 @@ function updateLeaderboardUrl() {
   const entry = state.selectedEntry
 
   if (entry) {
-    setHashParams([['b', entry.buildId]])
+    setHashParams([[BUILD_HASH_PARAM, entry.buildId]])
   } else {
     clearHashParams()
   }
@@ -246,7 +249,7 @@ function resolveBoardTeamId(buildId: string, match: BuildIndexEntry): string {
 
 export function selectLeaderboardBuild(
   buildId: string,
-  fallback?: { characterId: CharacterId, configType: string },
+  fallback?: LeaderboardBuildFallback,
 ) {
   const match = getBuildIndex()?.get(buildId)
 
@@ -268,6 +271,31 @@ export function selectLeaderboardEntry(buildId: string) {
   useLeaderboardTabStore.setState({ selectedBuildId: buildId })
   recomputeDerivedState()
   updateLeaderboardUrl()
+}
+
+// Explicit opens (a rank, a Your Aeons pennant, an activity row or a shared link) ask to see the build. Arrow keys,
+// filters and character picks only change the selection.
+export function requestLeaderboardBuildReveal() {
+  if (useLeaderboardTabStore.getState().selectedEntry) useLeaderboardTabStore.setState({ pendingBuildReveal: true })
+}
+
+export function openLeaderboardEntry(buildId: string) {
+  selectLeaderboardEntry(buildId)
+  requestLeaderboardBuildReveal()
+}
+
+export function openLeaderboardBuild(buildId: string, fallback?: LeaderboardBuildFallback) {
+  selectLeaderboardBuild(buildId, fallback)
+  requestLeaderboardBuildReveal()
+}
+
+// Opens a build on its own board (its team or all teams), not the board the build index would pick.
+export function openLeaderboardBoardBuild(
+  characterId: CharacterId,
+  board: { configType: LeaderboardConfigType, teamId: string, buildId: string },
+) {
+  selectLeaderboardCharacter(characterId, board)
+  requestLeaderboardBuildReveal()
 }
 
 function isValidEidolonFilter(value: string): value is LeaderboardEidolonFilter {
@@ -297,10 +325,6 @@ export function setLeaderboardFilters(filters: { teamId?: string, characterEidol
   updateLeaderboardUrl()
 }
 
-export function getHashParam(param: string): string | null {
-  return parseHash().params.get(param)
-}
-
 export async function initializeLeaderboardTab() {
   const [output, timelineEvents] = await Promise.all([
     loadLeaderboardData(),
@@ -328,9 +352,9 @@ export async function initializeLeaderboardTab() {
     timelineEvents,
   })
 
-  const buildIdParam = getHashParam('b')
+  const buildIdParam = parseHash().params.get(BUILD_HASH_PARAM)
 
   if (buildIdParam) {
-    selectLeaderboardBuild(buildIdParam)
+    openLeaderboardBuild(buildIdParam)
   }
 }

@@ -1,4 +1,18 @@
-/* LayoutHeader */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.pageContent {
+  --page-gutter: 10px;
+  display: flex;
+  justify-content: space-around;
+  padding: 10px var(--page-gutter) 0;
+  margin: 0 auto;
+  min-height: 280px;
+  width: 100%;
+}
 
 .header {
   display: flex;
@@ -12,17 +26,31 @@
   width: 100%;
 }
 
+.brandGroup,
+.brandLink {
+  min-width: 0;
+}
+
+.brandLink {
+  color: inherit;
+  text-decoration: none;
+}
+
 .menuButton {
   font-size: 16px;
 }
 
 .logo {
+  flex-shrink: 0;
   width: 30px;
   height: 30px;
   margin-right: 15px;
 }
 
 .title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 500;
   font-size: 18px;
   color: rgba(255, 255, 255, 0.9);
@@ -54,10 +82,31 @@
   -ms-overflow-style: none;
 }
 
-@media (max-width: 600px) {
-  .header {
-    /* Keep the navigation controls from widening the page when they cannot fit in one row. */
+@media (max-width: $mantine-breakpoint-sm) {
+  .app {
     contain: inline-size;
+  }
+
+  .pageContent {
+    display: block;
+    min-width: 0;
     overflow-x: auto;
+  }
+
+  .desktopMenu,
+  .discordLink,
+  .siderBackground {
+    display: none;
+  }
+
+  .logo {
+    width: 24px;
+    height: 24px;
+    margin-right: 8px;
+  }
+
+  .title {
+    font-size: 14px;
+    line-height: 1.2;
   }
 }

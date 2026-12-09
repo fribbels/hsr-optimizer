@@ -14,18 +14,124 @@
 }
 
 .rootContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
   width: 1100px;
   contain: layout style;
 }
 
-.mainTitle {
-  font-size: 28px;
-  font-weight: 600;
-  margin: 0;
+.benchmarkLayout {
+  display: flex;
+  justify-content: space-around;
+  gap: 25px;
+}
+
+.benchmarkTeammates {
+  display: flex;
+  gap: 15px;
+}
+
+.benchmarkDivider,
+.benchmarkViewport,
+.wideDetail {
+  display: contents;
+}
+
+.benchmarkSummary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.scoringColumns {
+  display: flex;
+  gap: 12px;
+}
+
+.compact {
+  width: 100%;
+  align-items: stretch;
+  container: scoring-analysis / inline-size;
+}
+
+.compact .mainTitle,
+.compact .sectionTitle {
+  font-size: var(--showcase-analysis-heading-size, var(--mantine-font-size-lg));
+  text-align: center;
+}
+
+.compact .combatBuffsTitle {
+  font-size: var(--mantine-font-size-lg);
+}
+
+.compact .benchmarkViewport,
+.compact .wideDetail {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.compact .benchmarkViewport > .scoringColumns {
+  width: max-content;
+  padding: 1px;
+}
+
+.compact .benchmarkViewport {
+  container: benchmark-rail / inline-size;
+}
+
+@container scoring-analysis (width < 330px) {
+  .compact .benchmarkViewport {
+    --rail-outset: calc(var(--showcase-outer-inset, 0px) + var(--section-padding, 0px) + var(--section-border, 0px));
+    width: auto;
+    margin-inline: calc(-1 * var(--rail-outset));
+  }
+}
+
+@container benchmark-rail (width < 330px) {
+  .scoringColumns > * {
+    flex: 0 0 calc(100cqi - 2px);
+    min-width: 0;
+  }
+
+  .scoringColumns .columnFilledHeader,
+  .scoringColumns .columnFilledBody {
+    padding-inline: 8px;
+  }
+}
+
+.compact .benchmarkSummary {
+  align-self: center;
+  width: min(100%, 18rem);
+}
+
+.compact .benchmarkLayout {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.compact .benchmarkTeammates {
+  justify-content: center;
+}
+
+.compact .benchmarkDivider {
+  display: none;
+}
+
+.compact .combatResultsWidth {
+  width: 100%;
+}
+
+.compact .statPreviewSection {
+  max-width: 100%;
 }
 
 .sectionTitle {
-  font-size: 24px;
+  font-size: rem(24px);
   font-weight: 500;
   color: var(--text-secondary);
 }
@@ -39,7 +145,7 @@
 }
 
 .scoringColumnHeader {
-  font-size: 18px;
+  font-size: var(--showcase-analysis-heading-size, var(--mantine-font-size-lg));
   font-weight: 600;
   display: flex;
   justify-content: center;
@@ -57,7 +163,7 @@
 }
 
 .sectionLabel {
-  font-size: 13px;
+  font-size: rem(13px);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -66,7 +172,7 @@
 }
 
 .annotation {
-  font-size: 13px;
+  font-size: rem(13px);
   color: var(--text-secondary);
   margin: 0;
   text-align: center;
@@ -94,10 +200,10 @@
 }
 
 .columnFilledBody {
-  padding: 16px 14px;
+  padding: var(--showcase-analysis-block-padding, rem(16px)) rem(14px);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--showcase-analysis-content-gap, rem(12px));
 }
 
 

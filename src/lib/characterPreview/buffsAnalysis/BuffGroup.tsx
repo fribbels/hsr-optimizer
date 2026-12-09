@@ -1,11 +1,5 @@
 import { BuffRow } from 'lib/characterPreview/buffsAnalysis/BuffRow'
-import {
-  DesignContext,
-  getCardStyle,
-  getIconStyle,
-  TEXT_DIM,
-  TEXT_SECONDARY,
-} from 'lib/characterPreview/buffsAnalysis/designContext'
+import styles from 'lib/characterPreview/buffsAnalysis/buffsAnalysisStyles.module.css'
 import type { SetKey } from 'lib/constants/constants'
 import { Sets } from 'lib/constants/constants'
 import type { Buff } from 'lib/optimization/basicStatsArray'
@@ -13,7 +7,6 @@ import { BUFF_TYPE } from 'lib/optimization/buffSource'
 import { Assets } from 'lib/rendering/assets'
 import { setToId } from 'lib/sets/setConfigRegistry'
 import type { ReactNode } from 'react'
-import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CharacterId } from 'types/character'
 import type { LightConeId } from 'types/lightCone'
@@ -27,12 +20,10 @@ function getBuffSourceIcon(id: string, buffType: BUFF_TYPE) {
 }
 
 export function CardShell({ avatarSrc, children }: { avatarSrc: string, children: ReactNode }) {
-  const options = useContext(DesignContext)
-  const token = { colorBgContainer: 'var(--layer-2)' }
   return (
-    <div style={{ display: 'flex', alignItems: 'center', ...getCardStyle(options, token) }}>
-      <img src={avatarSrc} style={getIconStyle(options)} />
-      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, overflow: 'hidden' }}>
+    <div className={styles.card}>
+      <img src={avatarSrc} className={styles.avatar} alt='' />
+      <div className={styles.cardBody}>
         {children}
       </div>
     </div>
@@ -57,32 +48,11 @@ export function BuffGroup({ id, buffs, buffType }: { id: string, buffs: Buff[], 
   return (
     <CardShell avatarSrc={src}>
       <CardHeader label={name} />
-      {buffs.map((buff, i) => <BuffRow key={i} buff={buff} isLast={i === buffs.length - 1} />)}
+      {buffs.map((buff, i) => <BuffRow key={i} buff={buff} />)}
     </CardShell>
   )
 }
 
 export function CardHeader({ label }: { label: string }) {
-  const options = useContext(DesignContext)
-  return (
-    <span
-      style={{
-        padding: `0 ${options.rowPaddingX}px`,
-        height: options.rowHeight,
-        lineHeight: `${options.rowHeight}px`,
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        whiteSpace: 'nowrap',
-        fontSize: options.fontSize - 1,
-        fontWeight: 600,
-        color: TEXT_SECONDARY,
-        letterSpacing: 0.5,
-        textTransform: 'uppercase',
-        borderBottom: `1px solid ${TEXT_DIM}`,
-        marginBottom: 2,
-      }}
-    >
-      {label}
-    </span>
-  )
+  return <span className={styles.cardHeader}>{label}</span>
 }

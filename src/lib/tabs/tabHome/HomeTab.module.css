@@ -1,48 +1,30 @@
-/* Homepage Layout */
-
 .root {
+  container: home / inline-size;
   width: 100%;
   min-height: 100vh;
   background-color: var(--layer-0);
   color: var(--mantine-color-dark-0);
 }
 
-/* Hero container - wider for prominence */
-.heroContainer {
-  max-width: 1900px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
-
-/* Content container - narrower for cards */
 .container {
-  max-width: 1600px;
+  max-width: 1170px;
   margin: 0 auto;
   padding: 0 20px;
 }
 
-/* Hero Section */
 .hero {
   position: relative;
-  width: 100%;
-  min-height: 85vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
+  background: var(--layer-1);
   border-radius: 16px;
-  margin-top: 20px;
-  margin-bottom: 40px;
+  margin: 20px 0 40px;
   border: 1px solid var(--border-default);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
-.heroBackgroundContainer {
+.heroBackgroundContainer, .heroOverlay {
   position: absolute;
   inset: 0;
-  border-radius: 16px;
-  overflow: hidden;
-  z-index: 0;
 }
 
 .heroBackground {
@@ -53,234 +35,150 @@
 }
 
 .heroOverlay {
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(0, 0, 0, 0.3) 0%,
-      rgba(0, 0, 0, 0.1) 20%,
-      rgba(0, 0, 0, 0) 35%
-    ),
-    linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.3) 0%,
-      rgba(0, 0, 0, 0.1) 10%,
-      rgba(0, 0, 0, 0) 20%
-    );
+  background: linear-gradient(180deg, rgb(9 10 20 / 52%), transparent 45%);
 }
 
 .heroContent {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
+  --dock-inset: clamp(1.375rem, 4cqi, 2.5rem);
+  position: relative;
+  /* Most of the window on desktop. The width term keeps phones from getting a hero taller than their screen. */
+  min-height: clamp(21rem, min(75svh, 56cqi), 52rem);
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.heroHeading {
+  padding: clamp(1.25rem, 4cqi, 3rem) var(--dock-inset);
   text-align: center;
-  padding: 60px 60px 24px;
+  text-shadow: 0 0 20px rgb(0 0 0 / 70%), 0 2px 30px rgb(0 0 0 / 50%);
 }
 
 .heroWelcome {
-  font-size: 24px;
+  margin: 0 0 8px;
+  font-size: clamp(1rem, 2cqi, 1.35rem);
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.9);
-  margin: 0 0 8px 0;
+  color: rgb(255 255 255 / 90%);
   letter-spacing: 0.02em;
-  text-shadow:
-    0 0 20px rgba(0, 0, 0, 0.7),
-    0 2px 30px rgba(0, 0, 0, 0.5);
 }
 
 .heroTitle {
-  font-size: clamp(24px, 5vw, 64px);
+  margin: 0;
+  font-size: clamp(2rem, 4.5cqi, 4rem);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
-  margin: 0;
-  white-space: nowrap;
-  color: rgba(255, 255, 255, 0.95);
-  text-shadow:
-    0 0 20px rgba(0, 0, 0, 0.7),
-    0 2px 30px rgba(0, 0, 0, 0.5);
+  color: rgb(255 255 255 / 95%);
+  text-wrap: balance;
 }
 
 .searchBarContainer {
-  width: 750px;
-  max-width: 100%;
-  padding: 26px;
-  background-color: rgba(30, 30, 45, 0.6);
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(12px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
   gap: 12px;
+  padding: var(--dock-inset);
+  background: rgb(17 18 32 / 93%);
+  border-top: 1px solid var(--border-default);
 }
 
 .searchBarHeader {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  width: 100%;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
 }
 
 .searchBarLabel {
-  font-size: 18px;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 1), 0 0 5px rgba(0, 0, 0, 1);
+  font-size: 1rem;
+  text-shadow: 0 2px 20px black, 0 0 5px black;
 }
 
 .searchBarApi {
-  font-size: 15px;
-  opacity: 0.5;
+  font-size: 0.875rem;
+  opacity: 0.9;
 }
 
 .searchBarApi a {
-  color: var(--color-link);
   display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  color: var(--color-link);
 }
 
 .searchBarInputRow {
   display: flex;
-  width: 100%;
 }
 
-.heroBottomSection {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 40px;
+.uidField {
+  flex: 1;
+  min-width: 0;
 }
 
-.scrollIndicator {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  color: rgba(220, 220, 220, 0.9);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  animation: bounce 2s infinite;
+.uidField input {
+  font-size: 1rem;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
 }
 
-@keyframes bounce {
-  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-  40% { transform: translateY(-10px); }
-  60% { transform: translateY(-5px); }
+.uidSubmit {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
 }
 
-/* Feature Section Cards */
 .featureSection {
-  padding: 30px 0;
+  padding-block: 0.75rem;
 }
 
 .featureCard {
-  position: relative;
-  width: 100%;
-  min-width: 900px;
+  --card-inset: clamp(1rem, 3cqi, 2rem);
+  --card-row-gap: 1rem;
+  display: grid;
+  /* The screenshot takes exactly half the space inside the padding. The text takes the rest after the column gap. */
+  grid-template-columns: minmax(0, 1fr) 50%;
+  grid-template-areas: 'art art' 'title preview' 'description preview' 'list preview';
+  grid-template-rows: auto auto auto 1fr;
+  gap: var(--card-row-gap) clamp(1rem, 4cqi, 4rem);
+  align-items: start;
+  padding: 0 var(--card-inset) var(--card-inset);
+  background: var(--layer-1);
+  border: 1px solid var(--border-default);
   border-radius: 20px;
   overflow: hidden;
-  min-height: 850px;
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--border-default);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 30%);
 }
 
-.cardBackground {
-  position: absolute;
-  inset: 0;
-  background-attachment: scroll;
+/* The bottom margin tops the row gap up to the card inset, so the content below has the same padding on every side. */
+.featureArt {
+  grid-area: art;
+  margin-inline: calc(-1 * var(--card-inset));
+  margin-bottom: calc(var(--card-inset) - var(--card-row-gap));
+  min-height: clamp(8.25rem, 37.5cqi, 18rem);
+  background-position: center 32%;
   background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  z-index: 0;
-}
-
-.overlayLeftHeavy {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(
-    90deg,
-    rgba(0, 0, 0, 0.95) 0%,
-    rgba(0, 0, 0, 0.90) 10%,
-    rgba(0, 0, 0, 0.80) 20%,
-    rgba(0, 0, 0, 0.60) 30%,
-    rgba(0, 0, 0, 0.20) 40%,
-    rgba(0, 0, 0, 0.00) 50%,
-    rgba(0, 0, 0, 0.0) 100%
-  );
-}
-
-.overlayRightHeavy {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(
-    270deg,
-    rgba(0, 0, 0, 0.99) 0%,
-    rgba(0, 0, 0, 0.95) 10%,
-    rgba(0, 0, 0, 0.85) 20%,
-    rgba(0, 0, 0, 0.75) 30%,
-    rgba(0, 0, 0, 0.25) 40%,
-    rgba(0, 0, 0, 0.00) 50%,
-    rgba(0, 0, 0, 0.0) 100%
-  );
-}
-
-.cardContent {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  padding: 80px 60px;
-  align-items: center;
-}
-
-.textBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-  justify-content: center;
-  max-width: 450px;
 }
 
 .sectionTitle {
-  font-size: 46px;
+  grid-area: title;
+  margin: 0.5rem 0 1.5rem;
+  font-size: clamp(1.5rem, 2.6cqi, 2.5rem);
   font-weight: 600;
-  letter-spacing: -0.01em;
   line-height: 1.15;
-  margin: 0;
-  color: var(--mantine-color-primary-3);
-  text-shadow:
-    0 2px 8px rgba(0, 0, 0, 1),
-    0 4px 20px rgba(0, 0, 0, 0.9),
-    0 0 40px rgba(0, 0, 0, 0.5);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  color: #e0e2e5;
 }
 
 .sectionDescription {
-  font-size: 18px;
-  font-weight: 400;
-  line-height: 1.8;
-  color: rgba(210, 210, 210, 0.95);
-  text-shadow:
-    0 1px 4px rgba(0, 0, 0, 1),
-    0 2px 12px rgba(0, 0, 0, 1),
-    0 4px 20px rgba(0, 0, 0, 0.8);
+  grid-area: description;
+  margin: 0 0 1.5rem;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: rgb(210 210 210 / 95%);
 }
 
-/* Bullet + Dividers feature list */
 .featureBulletDividers {
-  display: flex;
-  flex-direction: column;
+  grid-area: list;
+  margin: 0;
+  padding: 0;
 }
 
 .featureBulletDividerItem {
@@ -288,50 +186,35 @@
   align-items: center;
   gap: 12px;
   font-size: 15px;
-  color: rgba(220, 220, 220, 0.95);
+  color: rgb(220 220 220 / 95%);
   line-height: 1.5;
   letter-spacing: 0.02em;
-  text-shadow:
-    0 1px 4px rgba(0, 0, 0, 1),
-    0 2px 12px rgba(0, 0, 0, 1),
-    0 4px 20px rgba(0, 0, 0, 0.8);
 }
 
-.featureBulletDividerItem:not(:first-child) {
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+.featureBulletDividerItem + .featureBulletDividerItem {
+  margin-top: 0.875rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid rgb(255 255 255 / 10%);
 }
 
 .bullet {
-  color: rgba(255, 255, 255, 0.9);
+  color: rgb(255 255 255 / 90%);
   font-size: 18px;
 }
 
-.imageBlock {
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-.imageBlockLeft {
-  justify-content: flex-end;
-}
-
-.imageBlockRight {
-  justify-content: flex-start;
-}
-
+/* Fills its column, cropped to a fixed frame that keeps the top of the screenshot. As the tallest item in the row, it
+   leaves the card padding as the gap on its side and below it. */
 .sectionImage {
+  grid-area: preview;
   width: 100%;
-  max-width: 550px;
   height: auto;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  object-position: top;
   border-radius: 8px;
-  outline: 1px solid rgba(255, 255, 255, 0.12);
+  outline: 1px solid rgb(255 255 255 / 12%);
   outline-offset: -1px;
-  box-shadow:
-    0 8px 24px rgba(0, 0, 0, 0.5),
-    0 16px 48px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 40%), 0 12px 38px rgb(0 0 0 / 30%);
 }
 
 /* Fade animation */
@@ -354,16 +237,15 @@
 
 .communityGrid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 28px;
-  padding: 0 5px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
 }
 
 .communityCard {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 28px;
+  padding: clamp(1rem, 2cqi, 1.75rem);
   background: var(--layer-2);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
@@ -417,7 +299,7 @@
 
 /* Contributors Section */
 .contributorsSection {
-  padding: 80px 0 0;
+  padding-top: 3rem;
 }
 
 .contributorsHeader {
@@ -453,31 +335,46 @@
   border-radius: var(--radius-md);
 }
 
-/* Responsive - portrait/narrow screens */
-@media (max-aspect-ratio: 1/1) {
+@container home (max-width: 48rem) {
+  .container {
+    padding: 0;
+  }
+
   .hero {
-    min-height: auto;
-    height: clamp(500px, 75vh, 850px);
+    margin: 0 0 16px;
+  }
+
+  .featureCard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'art' 'title' 'description' 'preview' 'list';
+    grid-template-rows: auto;
+  }
+
+  .sectionImage {
+    justify-self: center;
+    width: min(100%, 32rem);
   }
 }
 
-@media (max-width: 1300px) {
-  .cardContent {
-    padding: 60px 48px;
+@media (orientation: landscape) and (max-height: 30rem) {
+  .heroContent {
+    min-height: 0;
+    gap: 0.75rem;
   }
-  .textBlock {
-    max-width: 300px;
+
+  .heroHeading {
+    padding-block: 1.75rem;
   }
-  .sectionImage {
-    max-width: 400px;
+
+  .heroTitle {
+    font-size: 2rem;
   }
-  .sectionTitle {
-    font-size: 36px;
-  }
-  .featureCard {
-    min-height: 750px;
-  }
-  .communityGrid {
-    grid-template-columns: repeat(2, 1fr);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fadeSection {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }

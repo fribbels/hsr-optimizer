@@ -17,6 +17,7 @@ UserRanks:
     InvalidUid: The saved UID is invalid.
     Loading: Finding your leaderboard ranks...
     Unavailable: Ranks are temporarily unavailable.
+    NoRanks: None of your builds are on a leaderboard yet.
 Timeline:
   Header: Global Top 100 Activity
   New: NEW
@@ -24,6 +25,7 @@ Timeline:
   DaysAgo: '{{count}}d'
 CharacterList:
   SearchPlaceholder: Search characters
+  Back: Back to all characters
   TabLabel: '{{label}} ({{count}})'
   Columns:
     Rank: '#'
@@ -47,3 +49,9 @@ Banner:
   TeamModule: Team
   SetsModule: Sets
   SetPieces: '{{count}}pc'
+Build:
+  Region: '{{name}} build'
+RankList:
+  Label: '{{character}} {{role}} rankings'
+  Option: 'Rank {{rank}}, {{score}}, {{build}}, {{lightCone}}, team: {{team}}'
+  OptionWithoutLightCone: 'Rank {{rank}}, {{score}}, {{build}}, team: {{team}}'

@@ -41,7 +41,6 @@
 
 .teamNamedRow {
   display: flex;
-  box-sizing: border-box;
   align-items: center;
   justify-content: flex-start;
   gap: 8px;
@@ -125,7 +124,7 @@
 .teamPopDropdown {
   max-height: 280px;
   overflow-y: auto;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--lb-divider);
   background: #1e2433;
 }
 

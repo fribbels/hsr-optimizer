@@ -2,11 +2,13 @@ import {
   Button,
   ColorInput,
   Flex,
+  Menu,
   SegmentedControl,
 } from '@mantine/core'
 import {
   IconCamera,
   IconCheck,
+  IconChevronDown,
   IconCircleHalf2,
   IconDownload,
   IconMoon,
@@ -29,6 +31,7 @@ import {
   ShowcasePreset,
 } from 'lib/characterPreview/debugVisualConfigStore'
 import { resolveEffectiveDeprioritizeBuffs } from 'lib/characterPreview/showcaseDerivedData'
+import { ShowcaseSection } from 'lib/characterPreview/ShowcaseSection'
 import { useSimPreview } from 'lib/characterPreview/useSimScoringHooks'
 import {
   ShowcaseColorMode,
@@ -67,7 +70,6 @@ import {
   useShowcaseTabStore,
 } from 'lib/tabs/tabShowcase/useShowcaseTabStore'
 import { ComboboxNumberInput } from 'lib/ui/ComboboxNumberInput'
-import { HorizontalDivider } from 'lib/ui/Dividers'
 import { HeaderText } from 'lib/ui/HeaderText'
 import { ScreenshotAction } from 'lib/utils/screenshotUtils'
 import React, {
@@ -84,54 +86,91 @@ import { ScoringConfigType } from 'types/metadata'
 interface ShowcaseCustomizationSidebarProps {
   id: string
   source: ShowcaseSource
+  compact: boolean
+  zoomControl?: React.ReactNode
   characterId: CharacterId
   scoringType: ScoringType
   seedColor: string
   effectiveColorMode: ShowcaseColorMode
   portraitSwatches: string[]
+  onEditCharacter?: () => void
+  onEditPortrait?: () => void
 }
 
 export const ShowcaseCustomizationSidebar = memo(function ShowcaseCustomizationSidebar({
   id,
   source,
+  compact,
+  zoomControl,
   characterId,
   scoringType,
   seedColor,
   effectiveColorMode,
   portraitSwatches,
+  onEditCharacter,
+  onEditPortrait,
 }: ShowcaseCustomizationSidebarProps) {
+  const { t } = useTranslation('charactersTab', { keyPrefix: 'CharacterPreview' })
   if (source === ShowcaseSource.BUILDS_MODAL || source === ShowcaseSource.LEADERBOARD || source === ShowcaseSource.TEAM) return null
 
   return (
     <Flex
       direction='column'
-      gap={defaultGap + 2}
-      className={classes.sidebarContainer}
-      style={{ marginLeft: cardTotalW + 8 }}
+      className={`${classes.sidebarContainer} ${compact ? classes.compact : ''}`}
+      style={{ '--sidebar-offset': `${cardTotalW + defaultGap}px` } as React.CSSProperties}
     >
-      <ScreenshotPanel id={id} />
-      <ScoringPanel characterId={characterId} scoringType={scoringType} />
-      <CustomizationPanel
-        id={id}
-        characterId={characterId}
-        seedColor={seedColor}
-        effectiveColorMode={effectiveColorMode}
-        portraitSwatches={portraitSwatches}
-        source={source}
-      />
+      <ShowcaseCardActions id={id} compact={compact} zoomControl={zoomControl} onEditCharacter={onEditCharacter} onEditPortrait={onEditPortrait} />
+      <ShowcaseSection title={t(($) => $.ScoringSidebar.Stats.Header)} openByDefault={!compact} helpLink={<ScoringGuideLink />}>
+        <ScoringPanel characterId={characterId} scoringType={scoringType} source={source} />
+      </ShowcaseSection>
+      <ShowcaseSection title={t(($) => $.CustomizationSidebar.Label)} openByDefault={false}>
+        <CustomizationPanel
+          id={id}
+          characterId={characterId}
+          seedColor={seedColor}
+          effectiveColorMode={effectiveColorMode}
+          portraitSwatches={portraitSwatches}
+          source={source}
+        />
+      </ShowcaseSection>
     </Flex>
   )
 })
 
+function ScoringGuideLink() {
+  const { t } = useTranslation('charactersTab', { keyPrefix: 'CharacterPreview.ScoringSidebar.Stats' })
+  return (
+    <a
+      href='https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/score-customization.md'
+      target='_blank'
+      className={classes.helpLink}
+      rel='noreferrer'
+      aria-label={t(($) => $.GuideLink)}
+    >
+      <img src={Assets.getQuestion()} className={classes.helpIcon} alt='' />
+    </a>
+  )
+}
+
 // =============================================================================
 
-const ScreenshotPanel = memo(function ScreenshotPanel({ id }: { id: string }) {
+const ShowcaseCardActions = memo(function ShowcaseCardActions({ id, onEditCharacter, onEditPortrait, compact, zoomControl }: {
+  id: string,
+  onEditCharacter?: () => void,
+  onEditPortrait?: () => void,
+  compact: boolean,
+  zoomControl?: React.ReactNode,
+}) {
   const { activeAction, trigger: screenshot } = useScreenshotAction(id)
+  const { t } = useTranslation('relicScorerTab')
+  const editMenu = onEditCharacter && onEditPortrait && <ShowcaseEditMenu onEditCharacter={onEditCharacter} onEditPortrait={onEditPortrait} />
 
   return (
-    <Flex direction='column' gap={6} style={cardStyle}>
-      <Flex gap={6}>
+    <Flex direction='column' gap={6} style={cardStyle} className={compact ? classes.compactActions : undefined}>
+      {compact && <CompactCardControls editMenu={editMenu} zoomControl={zoomControl} />}
+      <div className={classes.cardActions}>
         <Button
+          aria-label={t(($) => $.CopyScreenshot)}
           loading={activeAction === ScreenshotAction.Clipboard}
           disabled={activeAction != null}
           onClick={() => screenshot(ScreenshotAction.Clipboard, getActiveCharacterName())}
@@ -141,6 +180,7 @@ const ScreenshotPanel = memo(function ScreenshotPanel({ id }: { id: string }) {
           <IconCamera size={18} />
         </Button>
         <Button
+          aria-label={t(($) => $.DownloadScreenshot)}
           loading={activeAction === ScreenshotAction.Download}
           disabled={activeAction != null}
           onClick={() => screenshot(ScreenshotAction.Download, getActiveCharacterName())}
@@ -149,16 +189,43 @@ const ScreenshotPanel = memo(function ScreenshotPanel({ id }: { id: string }) {
         >
           <IconDownload size={18} />
         </Button>
-      </Flex>
+      </div>
     </Flex>
   )
 })
 
+function CompactCardControls({ editMenu, zoomControl }: { editMenu: React.ReactNode, zoomControl?: React.ReactNode }) {
+  if (!zoomControl) return editMenu
+  return <div className={classes.cardActions}>{editMenu}{zoomControl}</div>
+}
+
+function ShowcaseEditMenu({ onEditCharacter, onEditPortrait }: {
+  onEditCharacter: () => void,
+  onEditPortrait: () => void,
+}) {
+  const { t } = useTranslation('relicScorerTab', { keyPrefix: 'MobileCard' })
+  const { t: tCharacter } = useTranslation('charactersTab', { keyPrefix: 'CharacterPreview' })
+  return (
+    <Menu position='bottom-end'>
+      <Menu.Target>
+        <Button size='xs' variant='default' rightSection={<IconChevronDown size={14} />}>
+          {t(($) => $.Edit)}
+        </Button>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Item onClick={onEditCharacter}>{tCharacter(($) => $.EditCharacter)}</Menu.Item>
+        <Menu.Item onClick={onEditPortrait}>{tCharacter(($) => $.EditPortrait)}</Menu.Item>
+      </Menu.Dropdown>
+    </Menu>
+  )
+}
+
 // =============================================================================
 
-const ScoringPanel = memo(function ScoringPanel({ characterId, scoringType }: {
+const ScoringPanel = memo(function ScoringPanel({ characterId, scoringType, source }: {
   characterId: CharacterId,
   scoringType: ScoringType,
+  source: ShowcaseSource,
 }) {
   const { t: tScoring } = useTranslation('charactersTab', { keyPrefix: 'CharacterPreview.ScoringSidebar' })
   const showcasePreciseSpd = useGlobalStore((s) => s.savedSession.showcasePreciseSpd)
@@ -198,42 +265,25 @@ const ScoringPanel = memo(function ScoringPanel({ characterId, scoringType }: {
 
   const { spdPrecisionOptions, spdWeightOptions, buffPriorityOptions } = useMemo(() => ({
     spdPrecisionOptions: [
-      { value: false, label: tScoring($ => $.SpdPrecision.Low) /* '.0' */ },
-      { value: true, label: tScoring($ => $.SpdPrecision.High) /* '.000' */ },
+      { value: false, label: tScoring(($) => $.SpdPrecision.Low) /* '.0' */ },
+      { value: true, label: tScoring(($) => $.SpdPrecision.High) /* '.000' */ },
     ],
     spdWeightOptions: [
-      { value: 1, label: tScoring($ => $.SpdWeight.Max) /* '100%' */ },
-      { value: 0, label: tScoring($ => $.SpdWeight.Min) /* '0%' */ },
+      { value: 1, label: tScoring(($) => $.SpdWeight.Max) /* '100%' */ },
+      { value: 0, label: tScoring(($) => $.SpdWeight.Min) /* '0%' */ },
     ],
     buffPriorityOptions: [
-      { value: false, label: tScoring($ => $.BuffPriority.High) /* 'Main' */ },
-      { value: true, label: tScoring($ => $.BuffPriority.Low) /* 'Sub' */ },
+      { value: false, label: tScoring(($) => $.BuffPriority.High) /* 'Main' */ },
+      { value: true, label: tScoring(($) => $.BuffPriority.Low) /* 'Sub' */ },
     ],
   }), [tScoring])
 
   return (
-    <Flex direction='column' gap={6} style={cardStyle}>
-      <Flex justify='space-between' align='center' style={{ position: 'relative' }}>
-        <span></span>
-        <HeaderText className={classes.centeredHeader}>
-          {tScoring($ => $.Stats.Header) /* Stats */}
-        </HeaderText>
-        <a
-          href='https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/score-customization.md'
-          target='_blank'
-          className={classes.helpLink}
-          rel='noreferrer'
-        >
-          <img src={Assets.getQuestion()} className={classes.helpIcon} />
-        </a>
-      </Flex>
-
-      <HorizontalDivider />
-
+    <Flex direction='column' gap={6}>
       {scoringType === ScoringType.DPS_SCORE && (
         <>
           <HeaderText className={classes.headerCenteredMb}>
-            {tScoring($ => $.BuffPriority.Header) /* DPS mode */}
+            {tScoring(($) => $.BuffPriority.Header) /* DPS mode */}
           </HeaderText>
           <SegmentedControl
             data={buffPriorityOptions.map((o) => ({ label: o.label, value: String(o.value) }))}
@@ -247,7 +297,7 @@ const ScoringPanel = memo(function ScoringPanel({ characterId, scoringType }: {
       {scoringType !== ScoringType.NONE && (
         <>
           <HeaderText className={classes.headerCenteredMb}>
-            {tScoring($ => $.SpdWeight.Header) /* SPD weight */}
+            {tScoring(($) => $.SpdWeight.Header) /* SPD weight */}
           </HeaderText>
           <SegmentedControl
             data={spdWeightOptions.map((o) => ({ label: o.label, value: String(o.value) }))}
@@ -259,7 +309,7 @@ const ScoringPanel = memo(function ScoringPanel({ characterId, scoringType }: {
       )}
 
       <HeaderText className={classes.headerCenteredMb}>
-        {tScoring($ => $.SpdPrecision.Header) /* SPD precision */}
+        {tScoring(($) => $.SpdPrecision.Header) /* SPD precision */}
       </HeaderText>
       <SegmentedControl
         data={spdPrecisionOptions.map((o) => ({ label: o.label, value: String(o.value) }))}
@@ -270,9 +320,8 @@ const ScoringPanel = memo(function ScoringPanel({ characterId, scoringType }: {
 
       {isSimScoreMode(scoringType) && (
         <>
-          <HorizontalDivider />
           <HeaderText className={classes.headerCenteredMb}>
-            {tScoring($ => $.BenchmarkSpd.Header) /* SPD benchmark */}
+            {tScoring(($) => $.BenchmarkSpd.Header) /* SPD benchmark */}
           </HeaderText>
           <SpdBenchmarkCombobox
             spdBenchmark={spdBenchmark}
@@ -282,8 +331,7 @@ const ScoringPanel = memo(function ScoringPanel({ characterId, scoringType }: {
         </>
       )}
 
-      <HorizontalDivider />
-
+      <HeaderText className={classes.headerCenteredMb}>{tScoring(($) => $.Stats.Options)}</HeaderText>
       <Button
         leftSection={<IconSettings size={16} />}
         onClick={() => {
@@ -292,7 +340,7 @@ const ScoringPanel = memo(function ScoringPanel({ characterId, scoringType }: {
         }}
         variant='default'
       >
-        {tScoring($ => $.Stats.WeightsButton) /* Weights */}
+        {tScoring(($) => $.Stats.WeightsButton) /* Weights */}
       </Button>
 
       <Button
@@ -300,10 +348,10 @@ const ScoringPanel = memo(function ScoringPanel({ characterId, scoringType }: {
         onClick={onTraceClick}
         variant='default'
       >
-        {tScoring($ => $.Stats.ButtonText) /* Traces */}
+        {tScoring(($) => $.Stats.ButtonText) /* Traces */}
       </Button>
     </Flex>
-  );
+  )
 })
 
 // =============================================================================
@@ -411,14 +459,10 @@ const CustomizationPanel = memo(function CustomizationPanel({
   }
 
   return (
-    <Flex direction='column' gap={6} style={cardStyle}>
-      <HeaderText className={classes.headerCentered}>
-        {tCustomization($ => $.Label)}
-      </HeaderText>
-
-      <HorizontalDivider />
-
+    <Flex direction='column' gap={6}>
+      <HeaderText className={classes.headerCenteredMb}>{tCustomization(($) => $.CardColor)}</HeaderText>
       <ColorInput
+        aria-label={tCustomization(($) => $.CardColor)}
         swatches={portraitSwatches}
         value={localColor}
         onChange={onColorDrag}
@@ -430,9 +474,9 @@ const CustomizationPanel = memo(function CustomizationPanel({
         }}
       />
 
-      <HorizontalDivider />
-
+      <HeaderText className={classes.headerCenteredMb}>{tCustomization(($) => $.CardStyle)}</HeaderText>
       <SegmentedControl
+        aria-label={tCustomization(($) => $.CardStyle)}
         data={[
           { value: ShowcasePreset.SHINE, label: <IconPalette size={18} /> },
           { value: ShowcasePreset.NATURAL, label: <IconCircleHalf2 size={18} /> },
@@ -442,7 +486,9 @@ const CustomizationPanel = memo(function CustomizationPanel({
         onChange={(value) => onPresetChange(value as ShowcasePreset)}
       />
 
+      <HeaderText className={classes.headerCenteredMb}>{tCustomization(($) => $.CardBrightness)}</HeaderText>
       <SegmentedControl
+        aria-label={tCustomization(($) => $.CardBrightness)}
         data={[
           { value: 'false', label: <IconSun size={18} /> },
           { value: 'true', label: <IconMoon size={18} /> },
@@ -452,15 +498,15 @@ const CustomizationPanel = memo(function CustomizationPanel({
         onChange={(value) => onBrightnessModeChange(value === 'true')}
       />
 
-      <HorizontalDivider />
-
+      <HeaderText className={classes.headerCenteredMb}>{tCustomization(($) => $.ColorMode)}</HeaderText>
       <SegmentedControl
+        aria-label={tCustomization(($) => $.ColorMode)}
         orientation='vertical'
         fullWidth
         data={[
-          { value: ShowcaseColorMode.AUTO, label: tCustomization($ => $.Modes.Auto) },
-          { value: ShowcaseColorMode.CUSTOM, label: tCustomization($ => $.Modes.Custom) },
-          { value: ShowcaseColorMode.STANDARD, label: tCustomization($ => $.Modes.Standard) },
+          { value: ShowcaseColorMode.AUTO, label: tCustomization(($) => $.Modes.Auto) },
+          { value: ShowcaseColorMode.CUSTOM, label: tCustomization(($) => $.Modes.Custom) },
+          { value: ShowcaseColorMode.STANDARD, label: tCustomization(($) => $.Modes.Standard) },
         ]}
         value={effectiveColorMode}
         onChange={(value) => onColorModeChange(value as ShowcaseColorMode)}
@@ -468,9 +514,8 @@ const CustomizationPanel = memo(function CustomizationPanel({
 
       {source === ShowcaseSource.SHOWCASE_TAB && (
         <>
-          <HorizontalDivider />
           <HeaderText className={classes.headerCenteredMb} style={{ marginBottom: 1 }}>
-            {tCustomization($ => $.ShowUID) /* Show UID */}
+            {tCustomization(($) => $.ShowUID) /* Show UID */}
           </HeaderText>
           <SegmentedControl
             data={[
@@ -484,9 +529,8 @@ const CustomizationPanel = memo(function CustomizationPanel({
         </>
       )}
 
-      <HorizontalDivider />
       <HeaderText className={classes.headerCenteredMb} style={{ marginBottom: 1 }}>
-        {tCustomization($ => $.ShowL2D) /* Animations */}
+        {tCustomization(($) => $.ShowL2D) /* Animations */}
       </HeaderText>
       <SegmentedControl
         data={[
@@ -499,7 +543,7 @@ const CustomizationPanel = memo(function CustomizationPanel({
         onChange={(value) => onShowL2DChange(value === 'true')}
       />
     </Flex>
-  );
+  )
 })
 
 // =============================================================================
@@ -520,10 +564,10 @@ function SpdBenchmarkCombobox(props: {
       skipNoMinimum: true,
       disableAbove: spdFilter,
       extraGroups: [{
-        group: tCharacterTab($ => $.BenchmarkOptionsLabel),
+        group: tCharacterTab(($) => $.BenchmarkOptionsLabel),
         items: [
-          { label: tCharacterTab($ => $.CurrentSpdLabel), value: '-1' },
-          { label: tCharacterTab($ => $.BaseSpdLabel), value: '0' },
+          { label: tCharacterTab(($) => $.CurrentSpdLabel), value: '-1' },
+          { label: tCharacterTab(($) => $.BaseSpdLabel), value: '0' },
         ],
       }],
     }), [t, tCharacterTab, spdFilter])
@@ -563,5 +607,5 @@ function getActiveCharacterName() {
       return
   }
   if (!charId) return
-  return t($ => $[charId].LongName);
+  return t(($) => $[charId].LongName)
 }

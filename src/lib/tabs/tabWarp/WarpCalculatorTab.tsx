@@ -21,7 +21,7 @@ import { markFeatureSeen, useIsNewFeature } from 'lib/stores/newFeatureStore'
 import { useWarpScannerSync } from 'lib/tabs/tabWarp/useWarpScannerSync'
 import { WarpSettingsPanel } from 'lib/tabs/tabWarp/WarpSettingsPanel'
 import { WarpUnifiedTable } from 'lib/tabs/tabWarp/WarpUnifiedTable'
-import { PassIcon, SkinDrawRows, WarpMilestoneRows, WarpTableHeader } from 'lib/tabs/tabWarp/WarpMilestoneTable'
+import { SkinDrawRows, WarpMilestoneRows, WarpTableHeader } from 'lib/tabs/tabWarp/WarpMilestoneTable'
 
 export function WarpCalculatorTab() {
   const { t } = useTranslation('warpCalculatorTab')
@@ -121,7 +121,9 @@ function WarpPlanner() {
           <>
             <SimpleSkinButton form={form}/>
             <SkinJadeWarning targetResults={warpResult.targetResults} request={warpResult.request} plannerMode={PlannerMode.SIMPLE} mt={12}/>
-            <QuickResultsTable form={form} targetResults={warpResult.targetResults} request={warpResult.request}/>
+            <div className={classes.tableViewport}>
+              <QuickResultsTable form={form} targetResults={warpResult.targetResults} request={warpResult.request}/>
+            </div>
           </>
         )}
         {plannerMode === PlannerMode.MULTI && (
@@ -182,7 +184,7 @@ function QuickResultsTable(props: {
   const { form, targetResults, request } = props
 
   return (
-    <Table className={classes.warpTable} style={{ tableLayout: 'fixed', borderCollapse: 'separate', borderSpacing: 0, marginTop: 12 }}>
+    <Table className={`${classes.warpTable} ${classes.simpleResults}`} style={{ tableLayout: 'fixed', borderCollapse: 'separate', borderSpacing: 0, marginTop: 12 }}>
       <colgroup>
         <col style={{ width: '25%' }}/>
         <col/>
@@ -200,31 +202,22 @@ function QuickResultsTable(props: {
 
 function WarpSummary(props: { enriched: EnrichedWarpRequest }) {
   const { enriched } = props
+  const { t } = useTranslation('warpCalculatorTab', { keyPrefix: 'SectionTitles' })
+  const passIcon = <img src={Assets.getPass()} alt={t(($) => $.Passes)} />
 
   return (
     <Divider
       mt={20} mb={20}
       label={
-        <Flex align='center' gap={4} style={{ fontSize: 16 }}>
-          {localeNumberComma(enriched.totalJade)}
-          <img style={{ height: 16 }} src={Assets.getJade()}/>
-          <span>+</span>
-          {localeNumberComma(enriched.passes)}
-          <PassIcon/>
+        <div className={classes.resourceSum}>
+          <span>{localeNumberComma(enriched.totalJade)} <img src={Assets.getJade()} alt={t(($) => $.Jades)} /></span>
+          <span>+ {localeNumberComma(enriched.passes)} {passIcon}</span>
           {enriched.additionalPasses > 0 && (
-            <>
-              <span>+</span>
-              {localeNumberComma(enriched.additionalPasses)}
-              <PassIcon/>
-            </>
+            <span>+ {localeNumberComma(enriched.additionalPasses)} {passIcon}</span>
           )}
-          <span>+</span>
-          {localeNumberComma(enriched.totalStarlight)}
-          <img style={{ height: 16 }} src={Assets.getStarlight()}/>
-          <span>=</span>
-          {localeNumberComma(enriched.warps)}
-          <PassIcon/>
-        </Flex>
+          <span>+ {localeNumberComma(enriched.totalStarlight)} <img src={Assets.getStarlight()} alt={t(($) => $.Starlight)} /></span>
+          <span>= {localeNumberComma(enriched.warps)} {passIcon}</span>
+        </div>
       }
       labelPosition='center'
     />

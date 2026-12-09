@@ -1,22 +1,33 @@
 import {
+  ActionIcon,
   Button,
   Flex,
   Loader,
   Menu,
+  Popover,
   TextInput,
 } from '@mantine/core'
 import {
   IconChevronDown,
+  IconHelpCircle,
   IconSearch,
 } from '@tabler/icons-react'
 import { CharacterPreview } from 'lib/characterPreview/CharacterPreview'
 import { ShowcaseSource } from 'lib/characterPreview/CharacterPreviewComponents'
 import { DPSScoreDisclaimer } from 'lib/characterPreview/DPSScoreDisclaimer'
 import {
+  CardZoomToggle,
+  useCardZoom,
+} from 'lib/characterPreview/useCardZoom'
+import {
   DOWNTIME_VERSION,
   SHOWCASE_DOWNTIME,
 } from 'lib/constants/constants'
 import { TabVisibilityContext } from 'lib/hooks/useTabVisibility'
+import {
+  useWidthLayout,
+  WidthLayout,
+} from 'lib/hooks/useWidthLayout'
 import { Hint } from 'lib/interactions/hint'
 import { useCharacterModalStore } from 'lib/overlays/modals/characterModalStore'
 import { SaveState } from 'lib/state/saveState'
@@ -48,6 +59,8 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
+  useRef,
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -60,9 +73,19 @@ const PRERENDER_HIDDEN: React.CSSProperties = {
   pointerEvents: 'none',
 }
 
+const SHOWCASE_PREVIEW_ID = 'relicScorerPreview'
+// The desktop layout's fixed width (.outerWrapper).
+const DESKTOP_SHOWCASE_WIDTH = 1407
+// Phones and tablets get the compact layout. Laptops narrower than the desktop layout keep it and scroll sideways,
+// because a 1280px window with the menu open still leaves the tab about 1100px wide.
+const COMPACT_BELOW_WIDTH = 1024
+
 export function ShowcaseTab() {
   const screen = useShowcaseTabStore((s) => s.screen)
   const hasData = useShowcaseTabStore((s) => !!s.availableCharacters?.length)
+  const tabRef = useRef<HTMLDivElement>(null)
+  const layout = useWidthLayout(tabRef, COMPACT_BELOW_WIDTH)
+  const compact = layout !== WidthLayout.WIDE
 
   const { isActiveRef, addActivationListener } = useContext(TabVisibilityContext)
 
@@ -74,14 +97,24 @@ export function ShowcaseTab() {
   useEffect(() => addActivationListener(() => syncShowcaseUrl()), [addActivationListener])
 
   return (
-    <Flex direction='column' align='center' style={{ flex: 1 }}>
+    <Flex
+      ref={tabRef}
+      direction='column'
+      className={`${styles.tab} ${compact ? styles.compact : ''}`}
+      style={{ '--showcase-desktop-width': `${DESKTOP_SHOWCASE_WIDTH}px` } as React.CSSProperties}
+    >
       {screen === ShowcaseScreen.Landing && <RedirectToHome />}
       {screen === ShowcaseScreen.Loading && <ShowcaseLoading />}
 
-      {/* Mount ShowcaseLoaded when data exists or screen is Loaded (e.g. after fetch failure) */}
-      {(hasData || screen === ShowcaseScreen.Loaded) && (
-        <div style={screen !== ShowcaseScreen.Loaded ? PRERENDER_HIDDEN : undefined}>
-          <ShowcaseLoaded />
+      {
+        /*
+         * Mount ShowcaseLoaded when data exists or screen is Loaded (e.g. after fetch failure). Wait for the first width
+         * measurement, because compact reads true until then and desktop would first render the compact layout.
+         */
+      }
+      {layout !== WidthLayout.UNMEASURED && (hasData || screen === ShowcaseScreen.Loaded) && (
+        <div className={styles.loadedWrapper} style={screen !== ShowcaseScreen.Loaded ? PRERENDER_HIDDEN : undefined}>
+          <ShowcaseLoaded isLoaded={screen === ShowcaseScreen.Loaded} compact={compact} />
         </div>
       )}
     </Flex>
@@ -119,29 +152,28 @@ function ShowcaseLoading() {
     <div className={styles.loadingContainer}>
       <Loader size='lg' />
       <div className={styles.loadingText}>
-        {t($ => $.Loading.FetchingShowcase, {
-          scorerId: scorerId ?? ''
+        {t(($) => $.Loading.FetchingShowcase, {
+          scorerId: scorerId ?? '',
         })}
       </div>
       {SHOWCASE_DOWNTIME && (
         <h3 className={styles.downtimeWarning}>
-          {t($ => $.Header.DowntimeWarning, {
-            game_version: DOWNTIME_VERSION
+          {t(($) => $.Header.DowntimeWarning, {
+            game_version: DOWNTIME_VERSION,
           })}
         </h3>
       )}
     </div>
-  );
+  )
 }
 
-function ShowcaseLoaded() {
+function ShowcaseLoaded({ isLoaded, compact }: { isLoaded: boolean, compact: boolean }) {
   const selectedCharacter = useShowcaseTabStore((s) => s.availableCharacters?.[s.selectedIndex] ?? null)
 
-  const { availableCharacters, selectedIndex, loading, sidebarOpen } = useShowcaseTabStore(
+  const { availableCharacters, selectedIndex, sidebarOpen } = useShowcaseTabStore(
     useShallow((s) => ({
       availableCharacters: s.availableCharacters,
       selectedIndex: s.selectedIndex,
-      loading: s.loading,
       sidebarOpen: s.savedSession.sidebarOpen,
     })),
   )
@@ -150,16 +182,15 @@ function ShowcaseLoaded() {
   const setScoringAlgorithmFocusCharacter = useGlobalStore((s) => s.setScoringAlgorithmFocusCharacter)
 
   const { t } = useTranslation('relicScorerTab')
-  const { t: tCommon } = useTranslation('common')
 
-  // Controlled UID input, synced from store
   const scorerId = useShowcaseTabStore((s) => s.savedSession.scorerId)
-  const [uid, setUid] = useState(scorerId ?? '')
-  useEffect(() => {
-    if (scorerId != null) {
-      setUid(scorerId)
-    }
-  }, [scorerId])
+  // Zoom carries across characters, and a new profile opens fitted.
+  const cardZoom = useCardZoom(isLoaded && compact, scorerId)
+  // Memoized so a re-render here doesn't re-render the memoized card.
+  const zoomControl = useMemo(
+    () => cardZoom.canZoom && <CardZoomToggle zoom={cardZoom} controls={SHOWCASE_PREVIEW_ID} />,
+    [cardZoom],
+  )
 
   // Sync scoring focus character
   useEffect(() => {
@@ -208,80 +239,20 @@ function ShowcaseLoaded() {
     SaveState.delayedSave()
   }, [])
 
-  const handleSubmit = () => {
-    if (uid.trim()) {
-      submitForm({ scorerId: uid.trim() })
-    }
-  }
-
-  const importMenuItems = [
-    {
-      label: t($ => $.ImportLabels.Relics),
-      key: 'relics' as const,
-    },
-    {
-      label: t($ => $.ImportLabels.SingleCharacter),
-      key: 'singleCharacter' as const,
-    },
-    {
-      label: t($ => $.ImportLabels.AllCharacters),
-      key: 'multiCharacter' as const,
-    },
-  ]
-
   return (
     <Flex className={styles.outerWrapper} justify='space-around'>
       <Flex direction='column' align='center' gap={8} className={styles.loadedContainer}>
         {SHOWCASE_DOWNTIME && (
           <h3 className={styles.downtimeWarning}>
-            {t($ => $.Header.DowntimeWarning, {
-              game_version: DOWNTIME_VERSION
+            {t(($) => $.Header.DowntimeWarning, {
+              game_version: DOWNTIME_VERSION,
             })}
           </h3>
         )}
-        {/* UID input row */}
-        <Flex className={styles.formRow} justify='center' align='center' gap={10}>
-          <TextInput
-            className={styles.uidInput}
-            placeholder={t($ => $.SubmissionBar.Placeholder)}
-            value={uid}
-            onChange={(e) => setUid(e.currentTarget.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') handleSubmit()
-            }}
-          />
-          <Button
-            loading={loading}
-            className={styles.submitButton}
-            leftSection={<IconSearch size={16} />}
-            onClick={handleSubmit}
-          >
-            {tCommon(($) => $.Submit)}
-          </Button>
-          {hasCharacters && (
-            <Menu>
-              <Menu.Target>
-                <Button
-                  rightSection={<IconChevronDown size={14} />}
-                  variant='default'
-                >
-                  {t(($) => $.Buttons.Import)}
-                </Button>
-              </Menu.Target>
-              <Menu.Dropdown>
-                {importMenuItems.map((item, i) => (
-                  <Menu.Item key={i} onClick={() => importShowcaseCharacters(item.key)}>
-                    {item.label}
-                  </Menu.Item>
-                ))}
-              </Menu.Dropdown>
-            </Menu>
-          )}
-          <TooltipImage type={Hint.showcaseUid()} />
-        </Flex>
+        <ShowcaseUidForm compact={compact} hasCharacters={hasCharacters} />
 
         {/* DPS Score Disclaimer */}
-        {hasCharacters && <DPSScoreDisclaimer />}
+        {hasCharacters && <DPSScoreDisclaimer collapsible={compact} />}
 
         {/* Portrait row */}
         {hasCharacters && (
@@ -297,6 +268,7 @@ function ShowcaseLoaded() {
           {hasCharacters && (
             <SimulationSidebar
               open={sidebarOpen}
+              compact={compact}
               onToggle={onSidebarToggle}
               onPresetClick={presetClicked}
             />
@@ -304,12 +276,111 @@ function ShowcaseLoaded() {
           <CharacterPreview
             character={selectedCharacter}
             source={ShowcaseSource.SHOWCASE_TAB}
-            id='relicScorerPreview'
+            id={SHOWCASE_PREVIEW_ID}
+            cardScrollRef={compact ? cardZoom.viewportRef : undefined}
+            cardScale={compact ? cardZoom.scale : 1}
+            zoomControl={zoomControl}
+            compact={compact}
             setOriginalCharacterModalOpen={setOriginalCharacterModalOpen}
             setOriginalCharacterModalInitialCharacter={setOriginalCharacterModalInitialCharacter}
           />
         </div>
       </Flex>
     </Flex>
-  );
+  )
+}
+
+function ShowcaseUidForm({ compact, hasCharacters }: { compact: boolean, hasCharacters: boolean }) {
+  const { t } = useTranslation('relicScorerTab')
+  const { t: tCommon } = useTranslation('common')
+  const loading = useShowcaseTabStore((s) => s.loading)
+
+  // Controlled UID input, synced from store
+  const scorerId = useShowcaseTabStore((s) => s.savedSession.scorerId)
+  const [uid, setUid] = useState(scorerId ?? '')
+
+  useEffect(() => {
+    if (scorerId != null) {
+      setUid(scorerId)
+    }
+  }, [scorerId])
+
+  const handleSubmit = () => {
+    if (uid.trim()) {
+      submitForm({ scorerId: uid.trim() })
+    }
+  }
+
+  const importMenuItems = [
+    {
+      label: t(($) => $.ImportLabels.Relics),
+      key: 'relics' as const,
+    },
+    {
+      label: t(($) => $.ImportLabels.SingleCharacter),
+      key: 'singleCharacter' as const,
+    },
+    {
+      label: t(($) => $.ImportLabels.AllCharacters),
+      key: 'multiCharacter' as const,
+    },
+  ]
+
+  return (
+    <Flex className={styles.formRow} justify='center' align='center' gap={10}>
+      <TextInput
+        className={styles.uidInput}
+        inputMode='numeric'
+        placeholder={t(($) => $.SubmissionBar.Placeholder)}
+        value={uid}
+        onChange={(e) => setUid(e.currentTarget.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') handleSubmit()
+        }}
+      />
+      <Button
+        loading={loading}
+        className={styles.submitButton}
+        leftSection={<IconSearch size={16} />}
+        onClick={handleSubmit}
+      >
+        {tCommon(($) => $.Submit)}
+      </Button>
+      {hasCharacters && (
+        <Menu>
+          <Menu.Target>
+            <Button
+              rightSection={<IconChevronDown size={14} />}
+              variant='default'
+            >
+              {t(($) => $.Buttons.Import)}
+            </Button>
+          </Menu.Target>
+          <Menu.Dropdown>
+            {importMenuItems.map((item, i) => (
+              <Menu.Item key={i} onClick={() => importShowcaseCharacters(item.key)}>
+                {item.label}
+              </Menu.Item>
+            ))}
+          </Menu.Dropdown>
+        </Menu>
+      )}
+      <ShowcaseUidHelp compact={compact} />
+    </Flex>
+  )
+}
+
+function ShowcaseUidHelp({ compact }: { compact: boolean }) {
+  const uidHint = Hint.showcaseUid()
+  if (!compact) return <TooltipImage type={uidHint} />
+  return (
+    <Popover width={280} position='bottom-end'>
+      <Popover.Target>
+        <ActionIcon variant='subtle' size={36} aria-label={uidHint.title}>
+          <IconHelpCircle size={20} />
+        </ActionIcon>
+      </Popover.Target>
+      <Popover.Dropdown className={styles.uidHelp}>{uidHint.content}</Popover.Dropdown>
+    </Popover>
+  )
 }

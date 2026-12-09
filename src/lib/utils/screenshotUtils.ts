@@ -76,7 +76,7 @@
  * 1. Once for the whole target: load fonts, pre-cache, build image data URI and pre-baked blur caches
  * 2. For L2D/cross-origin containers: hide un-capturable element, inject static portrait as data URL
  * 3. Capture each target with snapdom, then restore the live DOM
- * 4. Encode PNGs while capturing the next target; allow at most 3 attempts per target
+ * 4. Encode PNGs while capturing the next target, with at most 3 attempts per target
  * 5. Tiled layout only: draw each successfully encoded attempt onto one canvas, then encode the composite PNG
  * 6. Hand blob to download / Web Share / clipboard
  *
@@ -464,7 +464,7 @@ async function decodeBlurSource(
   geometryFor: (naturalWidth: number, naturalHeight: number) => PreBakedBlurGeometry | null,
 ): Promise<BlurSource | null> {
   const blob = await (await fetch(dataUri)).blob()
-  // Readable page images have the same dimensions as the cached file; fallback images may differ.
+  // Readable page images have the same dimensions as the cached file, but fallback images may differ.
   if (isReadableLoadedImage(img)) {
     const geometry = geometryFor(img.naturalWidth, img.naturalHeight)
     if (!geometry) return null

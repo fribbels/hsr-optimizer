@@ -2,6 +2,7 @@ import { Flex } from '@mantine/core'
 import { IconRosette } from '@tabler/icons-react'
 import chroma from 'chroma-js'
 import { LEADERBOARD_FILTER_ALL } from 'leaderboard/shared/eidolonConfig'
+import { minifiedLightConeId } from 'leaderboard/shared/profileCompression'
 import { AEON_SCORE } from 'leaderboard/shared/publicBoardLimits'
 import type { PreviewRelics } from 'lib/characterPreview/characterPreviewController'
 import { DEFAULT_SHOWCASE_COLOR } from 'lib/characterPreview/color/showcaseColorService'
@@ -34,6 +35,7 @@ import type {
 import { useLeaderboardTabStore } from 'lib/tabs/tabLeaderboard/useLeaderboardTabStore'
 import { LoadingBlurredImage } from 'lib/ui/LoadingBlurredImage'
 import {
+  characterNameKey,
   currentLocale,
   percentageToLocaleString,
 } from 'lib/utils/i18nUtils'
@@ -245,8 +247,7 @@ export function LeaderboardBanner() {
   const { t: tGame } = useTranslation('gameData')
 
   const characterId = selectedCharacterId
-  const nameKey = characterId?.startsWith('80') ? 'LongName' : 'Name'
-  const characterName = characterId ? tGame(($) => $.Characters[characterId][nameKey]) : ''
+  const characterName = characterId ? tGame(($) => $.Characters[characterId][characterNameKey(characterId)]) : ''
   const scoringMetadata = useScoringMetadata(characterId)
 
   const rankImage = scoringMetadata?.eidolonImage ?? DEFAULT_EIDOLON_IMAGE
@@ -282,7 +283,7 @@ export function LeaderboardBanner() {
   const eidolon = selectedEntry?.characterEidolon ?? 0
   const teammates = selectedEntry?.team ?? []
 
-  const lcId = selectedEntry?.minifiedCharacter.q?.t ? String(selectedEntry.minifiedCharacter.q.t) as LightConeId : null
+  const lcId = minifiedLightConeId(selectedEntry.minifiedCharacter)
   const lcSuper = selectedEntry?.minifiedCharacter.q?.r ?? 1
   const lcIconSrc = lcId ? Assets.getLightConeIconById(lcId) : null
   const lcName = lcId ? tGame(($) => $.Lightcones[lcId].Name) : ''

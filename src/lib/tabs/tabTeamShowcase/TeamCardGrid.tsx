@@ -94,7 +94,7 @@ export function TeamCardGrid({
                 key={drag.slotKeys[index]}
                 ref={drag.cardRefs[index]}
                 className={styles.cardCell}
-                // Captured on its own and composed with the others; see ScreenshotLayout.TILED
+                // Captured on its own and composed with the others (see ScreenshotLayout.TILED)
                 data-screenshot-tile
               >
                 <CharacterPreview

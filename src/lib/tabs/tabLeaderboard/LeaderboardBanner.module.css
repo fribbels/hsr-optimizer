@@ -1,12 +1,12 @@
+/* Drawn at the card's width in both layouts. The compact preview zooms it to the fitted card. */
 .root {
   position: relative;
-  width: 1100px;
-  height: 275px;
-  box-sizing: border-box;
+  width: var(--lb-preview-width);
+  height: var(--lb-banner-height);
   overflow: hidden;
   border-radius: 6px;
   padding: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  border: 1px solid var(--lb-divider);
 }
 
 .root::before {

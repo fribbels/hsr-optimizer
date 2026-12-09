@@ -21,7 +21,6 @@ import {
   applyCharacterFilters,
   CHARACTER_CARD_IMAGE_HEIGHT,
   CHARACTER_CARD_IMAGE_WIDTH,
-  CHARACTER_CARD_IMAGE_X_OFFSET,
   CHARACTER_CARD_IMAGE_Y_OFFSET,
   CHARACTER_MODAL_STYLES,
   type CharacterFilters,
@@ -145,8 +144,8 @@ export function CharacterMultiSelect({
           >
             <Pill.Group style={{ flexWrap: 'nowrap', overflow: 'hidden' }}>
               {value.size > 0
-                ? <Pill>{t($ => $.MultiSelect.Placeholder)} +{value.size}</Pill>
-                : <PillsInput.Field placeholder={t($ => $.MultiSelect.Placeholder)} readOnly pointer />}
+                ? <Pill>{t(($) => $.MultiSelect.Placeholder)} +{value.size}</Pill>
+                : <PillsInput.Field placeholder={t(($) => $.MultiSelect.Placeholder)} readOnly pointer />}
             </Pill.Group>
           </PillsInput>
         )
@@ -155,7 +154,7 @@ export function CharacterMultiSelect({
             style={selectStyle}
             value={multiSelectValue}
             data={multiSelectData}
-            placeholder={t($ => $.MultiSelect.Placeholder)}
+            placeholder={t(($) => $.MultiSelect.Placeholder)}
             clearable
             maxValues={0}
             onClear={() => onChange(new Set())}
@@ -171,7 +170,7 @@ export function CharacterMultiSelect({
         centered
         size='90%'
         styles={CHARACTER_MODAL_STYLES}
-        title={t($ => $.MultiSelect.ModalTitle)}
+        title={t(($) => $.MultiSelect.ModalTitle)}
       >
         {isOpen && (
           <div className={classes.modalContent}>
@@ -180,17 +179,17 @@ export function CharacterMultiSelect({
                 <TextInput
                   className={classes.searchInput}
                   styles={SEARCH_INPUT_STYLES}
-                  placeholder={t($ => $.SearchPlaceholder)}
+                  placeholder={t(($) => $.SearchPlaceholder)}
                   ref={inputRef}
                   autoFocus
                   onChange={setNameFilter}
                 />
                 <Flex gap={12}>
                   <Button variant='default' onClick={excludeAll} className={classes.bulkActionButton}>
-                    {t($ => $.ExcludeButton)}
+                    {t(($) => $.ExcludeButton)}
                   </Button>
                   <Button variant='default' onClick={clearAll} className={classes.bulkActionButton}>
-                    {t($ => $.ClearButton)}
+                    {t(($) => $.ClearButton)}
                   </Button>
                 </Flex>
               </Flex>
@@ -221,7 +220,6 @@ export function CharacterMultiSelect({
                 getImageSrc={Assets.getCharacterPreviewById}
                 cardImageHeight={CHARACTER_CARD_IMAGE_HEIGHT}
                 imageWidth={CHARACTER_CARD_IMAGE_WIDTH}
-                imageXOffset={CHARACTER_CARD_IMAGE_X_OFFSET}
                 imageYOffset={CHARACTER_CARD_IMAGE_Y_OFFSET}
                 textRows={1}
                 excludedIds={excluded}
@@ -231,5 +229,5 @@ export function CharacterMultiSelect({
         )}
       </Modal>
     </>
-  );
+  )
 }

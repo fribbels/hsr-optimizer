@@ -1,8 +1,5 @@
 import type { TFunction } from 'i18next'
-import {
-  BuffDisplaySize,
-  BuffsAnalysisDisplay,
-} from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay'
+import { BuffsAnalysisDisplay } from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay'
 import classes from 'lib/characterPreview/buildAnalysis/CharacterScoringSummary.module.css'
 import {
   BaselineScoringColumn,
@@ -27,7 +24,10 @@ import {
   useSimPreview,
 } from 'lib/characterPreview/useSimScoringHooks'
 import { ElementToDamage } from 'lib/constants/constants'
-import { defaultGap } from 'lib/constants/constantsUi'
+import {
+  defaultGap,
+  SHOWCASE_ANALYSIS_HEADING_SIZE,
+} from 'lib/constants/constantsUi'
 import { Assets } from 'lib/rendering/assets'
 import {
   CONFIG_FIELD_MAP,
@@ -45,7 +45,12 @@ import { VerticalDivider } from 'lib/ui/Dividers'
 import { SuspenseNode } from 'lib/ui/SuspenseNode'
 import { numberToLocaleString } from 'lib/utils/i18nUtils'
 import {
+  Fragment,
   memo,
+  type ReactNode,
+  type RefObject,
+  useLayoutEffect,
+  useRef,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Form } from 'types/form'
@@ -99,33 +104,55 @@ function ScoringTeammate({ form, index }: {
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
       <img src={Assets.getCharacterAvatarById(teammate.characterId)} className={classes.teammateIcon} />
       <span className={classes.annotation}>
-        {t($ => $.EidolonNShort, {
-          eidolon: teammate.characterEidolon
+        {t(($) => $.EidolonNShort, {
+          eidolon: teammate.characterEidolon,
         })}
       </span>
       <img src={Assets.getLightConeIconById(teammate.lightCone)} className={classes.teammateIcon} />
       <span className={classes.annotation}>
-        {t($ => $.SuperimpositionNShort, {
-          superimposition: teammate.lightConeSuperimposition
+        {t(($) => $.SuperimpositionNShort, {
+          superimposition: teammate.lightConeSuperimposition,
         })}
       </span>
     </div>
-  );
+  )
 }
 
 // ─── ScoringBenchmarksPanel ──────────────────────────────────────────────────
 
-function ScoringBenchmarksPanel({ configType }: { configType: ScoringConfigType }) {
+function ScoringBenchmarksPanel({ configType, compact }: { configType: ScoringConfigType, compact: boolean }) {
   const { t } = useTranslation('charactersTab')
+  const { t: tShowcase } = useTranslation('relicScorerTab')
+  const viewportRef = useRef<HTMLDivElement>(null)
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 15 }}>
-      <div className={classes.sectionTitle}>
-        {t($ => $.CharacterPreview.BuildAnalysis.SimulatedBenchmarks)}
+  const title = <div className={classes.sectionTitle}>{t(($) => $.CharacterPreview.BuildAnalysis.SimulatedBenchmarks)}</div>
+  const summary = (
+    <DeferCreate key='summary'>
+      <div className={classes.benchmarkSummary}>
+        {!compact && title}
+        <BenchmarkDefaultLayout configType={configType} />
       </div>
-      <BenchmarkDefaultLayout configType={configType} />
-    </div>
-  );
+    </DeferCreate>
+  )
+  const comparison = (
+    <Fragment key='comparison'>
+      {compact && title}
+      <div
+        ref={viewportRef}
+        className={classes.benchmarkViewport}
+        role={compact ? 'region' : undefined}
+        aria-label={compact ? tShowcase(($) => $.MobileCard.BenchmarkComparison) : undefined}
+        tabIndex={compact ? 0 : undefined}
+      >
+        <DeferCreate>
+          <ScoringColumnsSection configType={configType} compact={compact} viewportRef={viewportRef} />
+        </DeferCreate>
+      </div>
+    </Fragment>
+  )
+
+  // Compact leads with the scrolling column comparison under the title. Desktop leads with the teammate and result summary.
+  return compact ? [comparison, summary] : [summary, comparison]
 }
 
 function BenchmarkDefaultLayout({ configType }: { configType: ScoringConfigType }) {
@@ -141,13 +168,13 @@ function BenchmarkDefaultLayout({ configType }: { configType: ScoringConfigType 
   return (
     <div className={classes.columnCardFilled} style={{ width: '100%' }}>
       <div className={classes.columnFilledBody}>
-        <div style={{ display: 'flex', gap: 25, justifyContent: 'space-around' }}>
+        <div className={classes.benchmarkLayout}>
           <DeferCreate>
             <div style={{ display: 'flex', flexDirection: 'column', gap: defaultGap }}>
               <div className={classes.sectionLabel} style={{ margin: '5px auto' }}>
-                {t($ => $.BuildAnalysis.SimulationTeammates)}
+                {t(($) => $.BuildAnalysis.SimulationTeammates)}
               </div>
-              <div style={{ display: 'flex', gap: 15 }}>
+              <div className={classes.benchmarkTeammates}>
                 <ScoringTeammate form={preview.simForm} index={0} />
                 <ScoringTeammate form={preview.simForm} index={1} />
                 <ScoringTeammate form={preview.simForm} index={2} />
@@ -155,69 +182,71 @@ function BenchmarkDefaultLayout({ configType }: { configType: ScoringConfigType 
             </div>
           </DeferCreate>
 
-          <VerticalDivider />
+          <div className={classes.benchmarkDivider}>
+            <VerticalDivider />
+          </div>
 
           <DeferCreate>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div className={classes.sectionLabel} style={{ margin: '5px auto' }}>
-                {t($ => $.BuildAnalysis.CombatResults.Header)}
+                {t(($) => $.BuildAnalysis.CombatResults.Header)}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }} className={classes.combatResultsWidth}>
                 <ScoringText
-                  label={t($ => $.BuildAnalysis.CombatResults.Primary)}
+                  label={t(($) => $.BuildAnalysis.CombatResults.Primary)}
                   text={resolveComboLabel(entry, buffStat)}
                 />
                 <ScoringNumber
-                  label={t($ => $.BuildAnalysis.CombatResults.Character)}
+                  label={t(($) => $.BuildAnalysis.CombatResults.Character)}
                   number={preview.originalSimResult.simScore}
                   formattedValue={formatSimScore(preview.originalSimResult.simScore, buffStat, 1, thousands)}
                 />
                 <ScoringNumber
-                  label={t($ => $.BuildAnalysis.CombatResults.Baseline)}
+                  label={t(($) => $.BuildAnalysis.CombatResults.Baseline)}
                   number={preview.baselineSimResult.simScore}
                   formattedValue={formatSimScore(preview.baselineSimResult.simScore, buffStat, 1, thousands)}
                 />
                 <SuspenseNode
                   promise={scoringPromise}
-                  fallback={<ScoringNumber label={t($ => $.BuildAnalysis.CombatResults.Benchmark)} />}
+                  fallback={<ScoringNumber label={t(($) => $.BuildAnalysis.CombatResults.Benchmark)} />}
                   selector={(result: SimulationScore | null) => {
                     if (result === null) return null
                     return (
                       <ScoringNumber
-                        label={t($ => $.BuildAnalysis.CombatResults.Benchmark)}
+                        label={t(($) => $.BuildAnalysis.CombatResults.Benchmark)}
                         number={result.benchmarkSimScore}
                         formattedValue={formatSimScore(result.benchmarkSimScore, buffStat, 1, thousands)}
                       />
-                    );
+                    )
                   }}
                 />
                 <SuspenseNode
                   promise={scoringPromise}
-                  fallback={<ScoringNumber label={t($ => $.BuildAnalysis.CombatResults.Maximum)} />}
+                  fallback={<ScoringNumber label={t(($) => $.BuildAnalysis.CombatResults.Maximum)} />}
                   selector={(result: SimulationScore | null) => {
                     if (result === null) return null
                     return (
                       <ScoringNumber
-                        label={t($ => $.BuildAnalysis.CombatResults.Maximum)}
+                        label={t(($) => $.BuildAnalysis.CombatResults.Maximum)}
                         number={result.maximumSimScore}
                         formattedValue={formatSimScore(result.maximumSimScore, buffStat, 1, thousands)}
                       />
-                    );
+                    )
                   }}
                 />
                 <SuspenseNode
                   promise={scoringPromise}
-                  fallback={<ScoringNumber label={t($ => $.AlgorithmSlider.Labels[entry.configType])} />}
+                  fallback={<ScoringNumber label={t(($) => $.AlgorithmSlider.Labels[entry.configType])} />}
                   selector={(result: SimulationScore | null) => {
                     if (result === null) return null
                     return (
                       <ScoringNumber
-                        label={t($ => $.AlgorithmSlider.Labels[entry.configType])}
+                        label={t(($) => $.AlgorithmSlider.Labels[entry.configType])}
                         number={result.percent * 100}
                         precision={2}
                         suffix='%'
                       />
-                    );
+                    )
                   }}
                 />
               </div>
@@ -226,20 +255,55 @@ function BenchmarkDefaultLayout({ configType }: { configType: ScoringConfigType 
         </div>
       </div>
     </div>
-  );
+  )
 }
 // ─── ScoringColumnsSection ────────────────────────────────────────────────────
 
-function ScoringColumnsSection({ configType }: { configType: ScoringConfigType }) {
-  const preview = useSimPreview(configType)
-  if (preview === null) return null
-  const characterId = preview.characterMetadata.id
-  const characterMetadata = preview.characterMetadata
+function ScoringColumnsSection({ configType, compact, viewportRef }: {
+  configType: ScoringConfigType,
+  compact: boolean,
+  viewportRef: RefObject<HTMLDivElement | null>,
+}) {
+  const characterMetadata = useSimPreview(configType)?.characterMetadata
+  const characterColumnRef = useRef<HTMLDivElement>(null)
+
+  // Keep the character column centered in the compact scroller while the viewport or the columns resize. Stop once the
+  // user scrolls, which shows as scrollLeft no longer matching the last centering. The baseline column sits to its left,
+  // so its resizes are observed too.
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current
+    const character = characterColumnRef.current
+    if (!compact || !viewport || !character) return
+
+    let centeredScrollLeft: number | undefined
+    const centerCharacter = () => {
+      if (!viewport.clientWidth) return
+      if (centeredScrollLeft !== undefined && viewport.scrollLeft !== centeredScrollLeft) {
+        observer.disconnect()
+        return
+      }
+
+      const characterRect = character.getBoundingClientRect()
+      const viewportLeft = viewport.getBoundingClientRect().left
+      viewport.scrollLeft += characterRect.left + characterRect.width / 2 - viewportLeft - viewport.clientWidth / 2
+      centeredScrollLeft = viewport.scrollLeft
+    }
+
+    const observer = new ResizeObserver(centerCharacter)
+    centerCharacter()
+    observer.observe(viewport)
+    observer.observe(character)
+    if (character.previousElementSibling) observer.observe(character.previousElementSibling)
+    return () => observer.disconnect()
+  }, [characterMetadata?.id, compact, configType, viewportRef])
+
+  if (!characterMetadata) return null
+  const characterId = characterMetadata.id
   const elementalDmgValue = ElementToDamage[characterMetadata.element]
   const element = characterMetadata.element
 
   return (
-    <div style={{ display: 'flex', gap: 12 }}>
+    <div className={classes.scoringColumns}>
       <BaselineScoringColumn
         characterId={characterId}
         elementalDmgValue={elementalDmgValue}
@@ -249,6 +313,7 @@ function ScoringColumnsSection({ configType }: { configType: ScoringConfigType }
       />
 
       <CharacterScoringColumn
+        ref={characterColumnRef}
         characterId={characterId}
         elementalDmgValue={elementalDmgValue}
         element={element}
@@ -279,15 +344,28 @@ function ScoringColumnsSection({ configType }: { configType: ScoringConfigType }
 
 // ─── CharacterScoringSummary ──────────────────────────────────────────────────
 
+function UpgradeTableSection({ title, compact, children }: { title: string, compact: boolean, children: ReactNode }) {
+  return (
+    <DeferCreate>
+      <div style={{ display: 'flex', gap: defaultGap, flexDirection: 'column', width: '100%', alignItems: 'center' }}>
+        <div className={classes.sectionTitle}>{title}</div>
+        <div className={classes.wideDetail} tabIndex={compact ? 0 : undefined}>{children}</div>
+      </div>
+    </DeferCreate>
+  )
+}
+
 export const CharacterScoringSummary = memo(function CharacterScoringSummary({
   displayRelics,
   showcaseMetadata,
   source,
+  compact,
   configType = ScoringConfigType.DPS,
 }: {
   displayRelics: PreviewRelics,
   showcaseMetadata: ShowcaseMetadata,
   source: ShowcaseSource,
+  compact: boolean,
   configType?: ScoringConfigType,
 }) {
   const { t } = useTranslation('charactersTab')
@@ -296,54 +374,51 @@ export const CharacterScoringSummary = memo(function CharacterScoringSummary({
 
   return (
     <DeferCreateProvider resetKey={isLeaderboard ? 0 : showcaseMetadata.characterId}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 15, alignItems: 'center' }} className={classes.rootContainer}>
+      <div className={`${classes.rootContainer} ${compact ? classes.compact : ''}`}>
         {/* Grade ruler */}
         {!isLeaderboard && (
           <DeferCreate>
             <div style={{ display: 'flex', alignItems: 'center', flexDirection: 'column', gap: 5, width: '100%' }}>
-              {isDps && <DPSScoreDisclaimer />}
+              {isDps && !compact && <DPSScoreDisclaimer />}
               <div className={classes.mainTitle}>
                 <ColorizedTitleWithInfo
-                  text={t($ => $.CharacterPreview.ScoringExplanation[configType])}
+                  text={t(($) => $.CharacterPreview.ScoringExplanation[configType])}
                   url={'https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/benchmarks.md'}
+                  fontSize={compact ? SHOWCASE_ANALYSIS_HEADING_SIZE : undefined}
+                  compact={compact}
                 />
               </div>
-              <DpsScoreGradeRuler configType={configType} />
+              <DpsScoreGradeRuler configType={configType} compact={compact} />
             </div>
           </DeferCreate>
         )}
 
-        {/* Substat upgrade table */}
+        {/* Substat and main stat upgrade tables */}
         {isDps && !isLeaderboard && (
-          <DeferCreate>
-            <div style={{ display: 'flex', gap: defaultGap, flexDirection: 'column', width: '100%', alignItems: 'center' }}>
-              <div className={classes.sectionTitle}>
-                {t($ => $.CharacterPreview.SubstatUpgradeComparisons.Header)}
-              </div>
-              <DpsScoreSubstatUpgradesTable meta={showcaseMetadata.characterMetadata.scoringMetadata.simulation!} configType={configType} />
-            </div>
-          </DeferCreate>
-        )}
-
-        {/* Main stat upgrade table */}
-        {isDps && !isLeaderboard && (
-          <DeferCreate>
-            <div style={{ display: 'flex', gap: defaultGap, flexDirection: 'column', width: '100%', alignItems: 'center' }}>
-              <div className={classes.sectionTitle}>
-                {t($ => $.CharacterPreview.SubstatUpgradeComparisons.MainStatHeader)}
-              </div>
+          <>
+            <UpgradeTableSection title={t(($) => $.CharacterPreview.SubstatUpgradeComparisons.Header)} compact={compact}>
+              <DpsScoreSubstatUpgradesTable
+                meta={showcaseMetadata.characterMetadata.scoringMetadata.simulation!}
+                configType={configType}
+                compact={compact}
+              />
+            </UpgradeTableSection>
+            <UpgradeTableSection title={t(($) => $.CharacterPreview.SubstatUpgradeComparisons.MainStatHeader)} compact={compact}>
               <DpsScoreMainStatUpgradesTable
                 meta={showcaseMetadata}
                 relics={displayRelics}
                 configType={configType}
+                compact={compact}
               />
-            </div>
-          </DeferCreate>
+            </UpgradeTableSection>
+          </>
         )}
 
         {!isLeaderboard && (
           <DeferCreate>
-            <DpsScoreTeammateUpgradesTable configType={configType} />
+            <div className={classes.wideDetail}>
+              <DpsScoreTeammateUpgradesTable configType={configType} compact={compact} />
+            </div>
           </DeferCreate>
         )}
 
@@ -352,59 +427,54 @@ export const CharacterScoringSummary = memo(function CharacterScoringSummary({
           <div style={{ display: 'flex', gap: defaultGap, flexDirection: 'column', alignItems: 'center' }} className={classes.relicRaritySection}>
             {!isLeaderboard && (
               <ColorizedTitleWithInfo
-                text={t($ => $.CharacterPreview.BuildAnalysis.RelicRarityHeader)}
+                text={t(($) => $.CharacterPreview.BuildAnalysis.RelicRarityHeader)}
                 url='https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/stat-score.md#estimated-tbp'
-                fontSize={24}
+                fontSize={compact ? SHOWCASE_ANALYSIS_HEADING_SIZE : 24}
+                compact={compact}
               />
             )}
             <EstimatedTbpRelicsDisplay
               displayRelics={displayRelics}
               showcaseMetadata={showcaseMetadata}
+              compact={compact}
             />
           </div>
         </DeferCreate>
 
         {/* Simulated benchmarks */}
-        {!isLeaderboard && (
-          <DeferCreate>
-            <ScoringBenchmarksPanel configType={configType} />
-          </DeferCreate>
-        )}
-
-        {/* Three-column scoring comparison */}
-        {!isLeaderboard && (
-          <DeferCreate>
-            <ScoringColumnsSection configType={configType} />
-          </DeferCreate>
-        )}
+        {!isLeaderboard && <ScoringBenchmarksPanel configType={configType} compact={compact} />}
 
         {/* Buffs analysis */}
         {isDps && !isLeaderboard && (
           <DeferCreate>
-            <WrappedBuffAnalysisDisplay t={t} configType={configType} />
+            <WrappedBuffAnalysisDisplay t={t} configType={configType} compact={compact} />
           </DeferCreate>
         )}
       </div>
     </DeferCreateProvider>
-  );
+  )
 })
 
-const WrappedBuffAnalysisDisplay = memo(function({ t, configType }: { t: TFunction<'charactersTab', undefined>, configType: ScoringConfigType }) {
+const WrappedBuffAnalysisDisplay = memo(function({ t, configType, compact }: {
+  t: TFunction<'charactersTab', undefined>,
+  configType: ScoringConfigType,
+  compact: boolean,
+}) {
   const preview = useSimPreview(configType)
   if (preview === null) return null
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-      <div className={classes.sectionTitle}>
+      <div className={`${classes.sectionTitle} ${classes.combatBuffsTitle}`}>
         {preview.simForm.deprioritizeBuffs
-          ? t($ => $.CharacterPreview.BuildAnalysis.CombatBuffs.SubDpsHeader)
-          : t($ => $.CharacterPreview.BuildAnalysis.CombatBuffs.Header)}
+          ? t(($) => $.CharacterPreview.BuildAnalysis.CombatBuffs.SubDpsHeader)
+          : t(($) => $.CharacterPreview.BuildAnalysis.CombatBuffs.Header)}
       </div>
       <BuffsAnalysisDisplay
         originalSim={preview.originalSim}
         simulationForm={preview.simForm}
-        size={BuffDisplaySize.LARGE}
-        twoColumn
+        showcase
+        compact={compact}
       />
     </div>
-  );
+  )
 })

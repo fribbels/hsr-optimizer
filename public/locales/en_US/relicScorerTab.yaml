@@ -16,6 +16,7 @@ SubmissionBar:
   Placeholder: Account UID
   AlgorithmButton: Scoring algorithm
 CopyScreenshot: Copy screenshot
+DownloadScreenshot: Download screenshot
 ImportLabels:
   Relics: Import relics into optimizer
   SingleCharacter: Import selected character & all relics into optimizer
@@ -26,6 +27,18 @@ Loading:
   FetchingShowcase: 'Fetching showcase for {{scorerId}}'
 Buttons:
   Import: Import
+MobileCard:
+  Edit: Edit
+  Fit: Fit card
+  Detail: Zoom in
+  ProfileCharacters: Profile characters
+  ExperimentalBuilds: Experimental builds
+  CustomBuild: Custom experimental build
+  Analysis: Build analysis
+  EmptyRelicSlot: No relic equipped
+  RelicAnalysis: Relics and roll analysis
+  BenchmarkComparison: Benchmark build comparison
+  ScoringMode: Scoring mode
 DPSScoreDisclaimer:
   Title: Do NOT use Combo DMG or DPS Score to compare teams, light cones, or eidolons!
   Body:

@@ -51,6 +51,7 @@ CharacterPreview:
   ScoringSidebar:
     Stats:
       Header: 属性
+      Options: 选项
       ButtonText: 行迹
       WeightsButton: 权重
     SpdPrecision:

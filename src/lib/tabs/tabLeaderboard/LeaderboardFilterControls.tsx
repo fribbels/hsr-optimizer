@@ -15,6 +15,7 @@ import { hasExEidolon } from 'lib/conditionals/exEidolons'
 import { getCharacterConfig } from 'lib/conditionals/resolver/characterConfigRegistry'
 import { Assets } from 'lib/rendering/assets'
 import classes from 'lib/tabs/tabLeaderboard/LeaderboardFilterControls.module.css'
+import layoutClasses from 'lib/tabs/tabLeaderboard/LeaderboardLayout.module.css'
 import { setLeaderboardFilters } from 'lib/tabs/tabLeaderboard/leaderboardTabController'
 import { LeaderboardExFilter } from 'lib/tabs/tabLeaderboard/leaderboardTabTypes'
 import { useLeaderboardTabStore } from 'lib/tabs/tabLeaderboard/useLeaderboardTabStore'
@@ -64,6 +65,7 @@ function TeamNamedButton({ team, active, onSelect, label }: {
             key={teammate.characterId}
             className={classes.teamNamedAvatar}
             src={Assets.getCharacterAvatarById(teammate.characterId)}
+            alt=''
           />
         ))}
       </span>
@@ -107,7 +109,8 @@ function TeamPopover(props: LeaderboardFilterControlsProps) {
   const triggerLabel = selectedTeam ? teamLabel(props, selectedTeam) : props.allTeamsLabel
 
   return (
-    <Popover opened={opened} onChange={setOpened} position='bottom-start' width='target' shadow='md' radius='md' offset={4} withinPortal={false}>
+    // Portaled, so the sidebar's overflow can't clip the list on short screens.
+    <Popover opened={opened} onChange={setOpened} position='bottom-start' width='target' shadow='md' radius='md' offset={4} returnFocus>
       <Popover.Target>
         <UnstyledButton
           className={`${classes.teamNamedRow} ${classes.teamPopTrigger} ${selectedTeam ? '' : classes.teamPopTriggerAll} ${
@@ -123,6 +126,7 @@ function TeamPopover(props: LeaderboardFilterControlsProps) {
                   key={teammate.characterId}
                   className={classes.teamNamedAvatar}
                   src={Assets.getCharacterAvatarById(teammate.characterId)}
+                  alt=''
                 />
               ))}
             </span>
@@ -133,7 +137,7 @@ function TeamPopover(props: LeaderboardFilterControlsProps) {
           </span>
         </UnstyledButton>
       </Popover.Target>
-      <Popover.Dropdown className={classes.teamPopDropdown} p={6}>
+      <Popover.Dropdown className={`${layoutClasses.tokens} ${classes.teamPopDropdown}`} p={6}>
         {renderTeamNamedRows(props, () => setOpened(false))}
       </Popover.Dropdown>
     </Popover>

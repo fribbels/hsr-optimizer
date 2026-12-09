@@ -34,6 +34,7 @@ import type {
 import { useLeaderboardTabStore } from 'lib/tabs/tabLeaderboard/useLeaderboardTabStore'
 import { LoadingBlurredImage } from 'lib/ui/LoadingBlurredImage'
 import {
+  characterNameKey,
   currentLocale,
   percentageToLocaleString,
 } from 'lib/utils/i18nUtils'
@@ -245,8 +246,7 @@ export function LeaderboardBanner() {
   const { t: tGame } = useTranslation('gameData')
 
   const characterId = selectedCharacterId
-  const nameKey = characterId?.startsWith('80') ? 'LongName' : 'Name'
-  const characterName = characterId ? tGame(($) => $.Characters[characterId][nameKey]) : ''
+  const characterName = characterId ? tGame(($) => $.Characters[characterId][characterNameKey(characterId)]) : ''
   const scoringMetadata = useScoringMetadata(characterId)
 
   const rankImage = scoringMetadata?.eidolonImage ?? DEFAULT_EIDOLON_IMAGE

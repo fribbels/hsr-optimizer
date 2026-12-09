@@ -2,21 +2,27 @@ import { LEADERBOARD_FILTER_ALL } from 'leaderboard/shared/eidolonConfig'
 import { loadCharacterData } from 'lib/tabs/tabLeaderboard/leaderboardDataLoader'
 import classes from 'lib/tabs/tabLeaderboard/LeaderboardHeader.module.css'
 import { getLeaderboardRankColor } from 'lib/tabs/tabLeaderboard/leaderboardRankColor'
-import { selectLeaderboardCharacter } from 'lib/tabs/tabLeaderboard/leaderboardTabController'
+import {
+  requestLeaderboardBuildReveal,
+  selectLeaderboardCharacter,
+} from 'lib/tabs/tabLeaderboard/leaderboardTabController'
 import {
   type LoadedLeaderboardCharacter,
   lookupUserLeaderboardRanks,
   type UserLeaderboardRank,
 } from 'lib/tabs/tabLeaderboard/leaderboardUidLookup'
-import { useRevealLeaderboardBuild } from 'lib/tabs/tabLeaderboard/revealLeaderboardBuild'
 import { useLeaderboardTabStore } from 'lib/tabs/tabLeaderboard/useLeaderboardTabStore'
 import { getUserRankBuildDetails } from 'lib/tabs/tabLeaderboard/userRankBuildDetails'
 import {
   type UserRankColumn,
   UserRanksLineup,
 } from 'lib/tabs/tabLeaderboard/UserRanksLineup'
+import lineupClasses from 'lib/tabs/tabLeaderboard/UserRanksLineup.module.css'
 import { useShowcaseTabStore } from 'lib/tabs/tabShowcase/useShowcaseTabStore'
-import { percentageToLocaleString } from 'lib/utils/i18nUtils'
+import {
+  characterNameKey,
+  percentageToLocaleString,
+} from 'lib/utils/i18nUtils'
 import { truncate10ths } from 'lib/utils/mathUtils'
 import { validateUuid } from 'lib/utils/miscUtils'
 import {
@@ -41,12 +47,14 @@ type UserRanksState =
   | { status: UserRanksStatus.READY, ranks: UserLeaderboardRank[] }
   | { status: UserRanksStatus.UNAVAILABLE }
 
-function selectRank(rank: UserLeaderboardRank) {
+// Opens the pennant's own board (its team or all teams), not the board the build index would pick.
+function openRank(rank: UserLeaderboardRank) {
   selectLeaderboardCharacter(rank.characterId, {
     configType: rank.configType,
     teamId: rank.teamId,
     buildId: rank.buildId,
   })
+  requestLeaderboardBuildReveal()
 }
 
 type StatusKey = 'NoUid' | 'InvalidUid' | 'Loading' | 'Unavailable'
@@ -59,7 +67,6 @@ const STATUS_MESSAGE_KEYS: Record<Exclude<UserRanksStatus, UserRanksStatus.READY
 }
 
 export function LeaderboardUserRanksCard() {
-  const revealBuild = useRevealLeaderboardBuild()
   const scorerId = useShowcaseTabStore((state) => state.savedSession.scorerId)
   const { availableCharacters, loading, topNPublic } = useLeaderboardTabStore(useShallow((state) => ({
     availableCharacters: state.availableCharacters,
@@ -115,15 +122,11 @@ export function LeaderboardUserRanksCard() {
   }, [availableCharacters, loading, scorerId, topNPublic])
 
   if (state.status !== UserRanksStatus.READY || state.ranks.length === 0) {
-    const message = state.status === UserRanksStatus.READY ? tCommon(($) => $.NoResults) : t(($) => $.Status[STATUS_MESSAGE_KEYS[state.status]])
+    const message = state.status === UserRanksStatus.READY ? t(($) => $.Status.NoRanks) : t(($) => $.Status[STATUS_MESSAGE_KEYS[state.status]])
     return (
-      <div className={`${classes.glassPanel} ${classes.userRanksPanel}`}>
-        <div className={classes.rankContainer}>
-          <div className={classes.rankHeaderRow}>
-            <span className={classes.feedHeader}>{t(($) => $.Header)}</span>
-          </div>
-          <div className={classes.rankState}>{message}</div>
-        </div>
+      <div className={`${classes.glassPanel} ${lineupClasses.statusPanel}`}>
+        <span className={classes.panelHeading}>{t(($) => $.Header)}</span>
+        <div className={lineupClasses.statusMessage}>{message}</div>
       </div>
     )
   }
@@ -134,7 +137,7 @@ export function LeaderboardUserRanksCard() {
     return {
       key: `${rank.characterId}#${rank.configType}`,
       characterId: rank.characterId,
-      name: tGame(($) => $.Characters[rank.characterId].Name),
+      name: tGame(($) => $.Characters[rank.characterId][characterNameKey(rank.characterId)]),
       roleLabel: tConfig(($) => $[rank.configType]),
       rank: rank.rank,
       rankLabel: isTeamRank
@@ -149,8 +152,7 @@ export function LeaderboardUserRanksCard() {
       }`,
       lightConeStrip: build.lightConeStrip,
       onSelect: () => {
-        selectRank(rank)
-        revealBuild()
+        openRank(rank)
       },
     }
   })

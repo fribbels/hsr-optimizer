@@ -16,15 +16,18 @@ import { CharacterPreview } from 'lib/characterPreview/CharacterPreview'
 import { ShowcaseSource } from 'lib/characterPreview/CharacterPreviewComponents'
 import { DPSScoreDisclaimer } from 'lib/characterPreview/DPSScoreDisclaimer'
 import {
+  CardZoomToggle,
+  useCardZoom,
+} from 'lib/characterPreview/useCardZoom'
+import {
   DOWNTIME_VERSION,
   SHOWCASE_DOWNTIME,
 } from 'lib/constants/constants'
-import {
-  cardDetailScale,
-  cardStatsCenter,
-  cardTotalW,
-} from 'lib/constants/constantsUi'
 import { TabVisibilityContext } from 'lib/hooks/useTabVisibility'
+import {
+  useWidthLayout,
+  WidthLayout,
+} from 'lib/hooks/useWidthLayout'
 import { Hint } from 'lib/interactions/hint'
 import { useCharacterModalStore } from 'lib/overlays/modals/characterModalStore'
 import { SaveState } from 'lib/state/saveState'
@@ -56,7 +59,6 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from 'react'
@@ -77,23 +79,8 @@ export function ShowcaseTab() {
   const screen = useShowcaseTabStore((s) => s.screen)
   const hasData = useShowcaseTabStore((s) => !!s.availableCharacters?.length)
   const tabRef = useRef<HTMLDivElement>(null)
-  const [contentWidth, setContentWidth] = useState(0)
-  const compact = contentWidth < DESKTOP_SHOWCASE_WIDTH
-
-  useLayoutEffect(() => {
-    const tab = tabRef.current
-    if (!tab) return
-
-    function measureWidth() {
-      const width = tab?.clientWidth
-      if (width) setContentWidth(width)
-    }
-
-    measureWidth()
-    const observer = new ResizeObserver(measureWidth)
-    observer.observe(tab)
-    return () => observer.disconnect()
-  }, [])
+  const layout = useWidthLayout(tabRef, DESKTOP_SHOWCASE_WIDTH)
+  const compact = layout !== WidthLayout.WIDE
 
   const { isActiveRef, addActivationListener } = useContext(TabVisibilityContext)
 
@@ -116,7 +103,7 @@ export function ShowcaseTab() {
       {screen === ShowcaseScreen.Loading && <ShowcaseLoading />}
 
       {/* Mount ShowcaseLoaded when data exists or screen is Loaded (e.g. after fetch failure) */}
-      {contentWidth > 0 && (hasData || screen === ShowcaseScreen.Loaded) && (
+      {layout !== WidthLayout.UNMEASURED && (hasData || screen === ShowcaseScreen.Loaded) && (
         <div className={styles.loadedWrapper} style={screen !== ShowcaseScreen.Loaded ? PRERENDER_HIDDEN : undefined}>
           <ShowcaseLoaded isLoaded={screen === ShowcaseScreen.Loaded} isNarrow={compact} />
         </div>
@@ -183,44 +170,18 @@ function ShowcaseLoaded({ isLoaded, isNarrow }: { isLoaded: boolean, isNarrow: b
     })),
   )
   const hasCharacters = !!availableCharacters?.length
-  const hasSelectedCharacter = selectedCharacter != null
 
   const setScoringAlgorithmFocusCharacter = useGlobalStore((s) => s.setScoringAlgorithmFocusCharacter)
 
   const { t } = useTranslation('relicScorerTab')
   const { t: tCommon } = useTranslation('common')
   const uidHint = Hint.showcaseUid()
-  const cardScrollRef = useRef<HTMLDivElement>(null)
-  const [cardViewportWidth, setCardViewportWidth] = useState(0)
-  const [fitCard, setFitCard] = useState(true)
-  const fitScale = Math.min(1, cardViewportWidth / cardTotalW)
-  const hasCardOverflow = fitScale < cardDetailScale
-  const cardScale = fitCard && fitScale > 0 ? fitScale : Math.max(fitScale, cardDetailScale)
 
   // Controlled UID input, synced from store
   const scorerId = useShowcaseTabStore((s) => s.savedSession.scorerId)
   const [uid, setUid] = useState(scorerId ?? '')
-
-  useLayoutEffect(() => {
-    const viewport = cardScrollRef.current
-    if (!isLoaded || !isNarrow || !hasSelectedCharacter || !viewport) return
-
-    function measureWidth() {
-      const width = viewport?.clientWidth
-      if (width) setCardViewportWidth(width)
-    }
-
-    measureWidth()
-    const observer = new ResizeObserver(measureWidth)
-    observer.observe(viewport)
-    return () => observer.disconnect()
-  }, [hasSelectedCharacter, isLoaded, isNarrow])
-
-  useLayoutEffect(() => {
-    const viewport = cardScrollRef.current
-    if (!isLoaded || !isNarrow || !viewport || !cardViewportWidth) return
-    viewport.scrollLeft = fitCard ? 0 : cardStatsCenter * cardScale - cardViewportWidth / 2
-  }, [cardScale, cardViewportWidth, fitCard, hasSelectedCharacter, isLoaded, isNarrow, scorerId])
+  // Zoom carries across characters; a new profile re-centers the card.
+  const cardZoom = useCardZoom({ enabled: isLoaded && isNarrow, contentKey: scorerId, resetOnContentChange: false })
 
   useEffect(() => {
     if (scorerId != null) {
@@ -385,18 +346,9 @@ function ShowcaseLoaded({ isLoaded, isNarrow }: { isLoaded: boolean, isNarrow: b
             character={selectedCharacter}
             source={ShowcaseSource.SHOWCASE_TAB}
             id={SHOWCASE_PREVIEW_ID}
-            cardScrollRef={cardScrollRef}
-            cardScale={cardScale}
-            zoomControl={isNarrow && hasCardOverflow && (
-              <Button
-                size='xs'
-                variant='default'
-                aria-controls={SHOWCASE_PREVIEW_ID}
-                onClick={() => setFitCard((value) => !value)}
-              >
-                {fitCard ? t(($) => $.MobileCard.Detail) : t(($) => $.MobileCard.Fit)}
-              </Button>
-            )}
+            cardScrollRef={cardZoom.viewportRef}
+            cardScale={cardZoom.scale}
+            zoomControl={cardZoom.canZoom && <CardZoomToggle zoom={cardZoom} controls={SHOWCASE_PREVIEW_ID} />}
             compact={isNarrow}
             setOriginalCharacterModalOpen={setOriginalCharacterModalOpen}
             setOriginalCharacterModalInitialCharacter={setOriginalCharacterModalInitialCharacter}

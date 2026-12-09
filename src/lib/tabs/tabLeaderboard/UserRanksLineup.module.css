@@ -1,3 +1,30 @@
+/* ── "Your Aeons" status, in place of the lineup: no UID, loading, or no ranks. The surface is the header's glassPanel. ── */
+
+.statusPanel {
+  flex-direction: column;
+  gap: 8px;
+  width: 350px;
+}
+
+.statusMessage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lb-text-3);
+  font-size: 13px;
+  text-align: center;
+}
+
+[data-stacked] .statusPanel {
+  width: 100%;
+  padding: 0.875rem 1rem;
+}
+
+[data-stacked] .statusMessage {
+  justify-content: flex-start;
+}
+
 /* ── "Your Aeons": one column per rank, name and score over the portrait and light cone, rank and role below ── */
 
 .lineup {
@@ -20,7 +47,8 @@
   padding: 16px 12px;
   border: 1px solid var(--lb-divider);
   border-radius: 8px;
-  background: rgba(10, 11, 16, 0.30);
+  /* The header's glassPanel surface; the lineup keeps its own padding and sizing. */
+  background: var(--lb-glass-bg);
   backdrop-filter: blur(12px);
 }
 
@@ -279,73 +307,71 @@
   line-height: 1.2;
 }
 
-@container leaderboard (max-width: 1000px) {
-  .lightConeStrip .lightConeLabel {
-    right: 1px;
-    bottom: 1px;
-    min-width: 0;
-    padding: 2px 4px;
-    font-size: 0.5rem;
-    line-height: 1.1;
-  }
+/* ── Stacked (data-stacked is set on the tab wrapper by LeaderboardTab) ── */
 
-  /* Narrow: up to four pennants per row, so every entry stays visible without panning. */
-  .lineup {
-    --grid-columns: min(var(--column-count), 4);
-    --grid-portrait: 4rem;
-    width: 100%;
-    height: auto;
-    max-width: none;
-    padding: 0.875rem 0.75rem;
-  }
+[data-stacked] .lightConeStrip .lightConeLabel {
+  right: 1px;
+  bottom: 1px;
+  min-width: 0;
+  padding: 2px 4px;
+  font-size: 0.5rem;
+  line-height: 1.1;
+}
 
-  .columns {
-    display: grid;
-    width: min(100%, calc(var(--grid-columns) * 6rem));
-    min-width: 0;
-    height: auto;
-    margin-inline: auto;
-    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
-    gap: 0.375rem 0.1875rem;
-  }
+/* Narrow: up to four pennants per row, so every entry stays visible without panning. */
+[data-stacked] .lineup {
+  --grid-columns: min(var(--column-count), 4);
+  --grid-portrait: 4rem;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  padding: 0.875rem 0.75rem;
+}
 
-  .column {
-    width: 100%;
-    height: auto;
-    padding: 0.25rem 0 0.375rem;
-  }
+[data-stacked] .columns {
+  display: grid;
+  width: min(100%, calc(var(--grid-columns) * 6rem));
+  min-width: 0;
+  height: auto;
+  margin-inline: auto;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  gap: 0.375rem 0.1875rem;
+}
 
-  .column,
-  .column:hover {
-    background: rgb(15 18 28 / 52%);
-  }
+/* The background ties with .column:hover and wins by order, so a tile keeps its fill. */
+[data-stacked] .column {
+  width: 100%;
+  height: auto;
+  padding: 0.25rem 0 0.375rem;
+  background: rgb(15 18 28 / 52%);
+}
 
-  .column > :not(.artwork) {
-    translate: none;
-  }
+[data-stacked] .column > :not(.artwork) {
+  translate: none;
+}
 
-  .artwork {
-    flex: none;
-    container-type: normal;
-  }
+/* The slot hugs a fixed-width portrait instead of filling the column, so it can't be a size container. */
+[data-stacked] .artwork {
+  flex: none;
+  container-type: normal;
+}
 
-  .artStack {
-    --art-w: min(var(--grid-portrait), 92%);
-    gap: 0.25rem;
-  }
+[data-stacked] .artStack {
+  --art-w: min(var(--grid-portrait), 92%);
+  gap: 0.25rem;
+}
 
-  .name {
-    padding-inline: 2px;
-    font-size: 0.8125rem;
-  }
+[data-stacked] .name {
+  padding-inline: 2px;
+  font-size: 0.8125rem;
+}
 
-  .score {
-    margin-bottom: 0.25rem;
-    font-size: 0.875rem;
-  }
+[data-stacked] .score {
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+}
 
-  .rank {
-    margin-top: 0.375rem;
-    font-size: 1rem;
-  }
+[data-stacked] .rank {
+  margin-top: 0.375rem;
+  font-size: 1rem;
 }

@@ -6,6 +6,7 @@ import type {
   TFunction,
 } from 'i18next'
 import type { StatsValues } from 'lib/constants/constants'
+import type { CharacterId } from 'types/character'
 
 export const languages = {
   de_DE: {
@@ -103,6 +104,13 @@ const languageToLocale = (() =>
 // to use in place of toFixed() - Use the localeNumber helpers below, when possible
 export function numberToLocaleString(number: number, decimals: number = 0, useGrouping = false) {
   return number.toLocaleString(currentLocale(), { maximumFractionDigits: decimals, minimumFractionDigits: decimals, useGrouping })
+}
+
+const TRAILBLAZER_ID_PREFIX = '80'
+
+// Trailblazer paths share a short name ("Caelus"); the long name ("Caelus (Harmony)") tells them apart.
+export function characterNameKey(characterId: CharacterId): 'LongName' | 'Name' {
+  return characterId.startsWith(TRAILBLAZER_ID_PREFIX) ? 'LongName' : 'Name'
 }
 
 export function percentageToLocaleString(percentage: number, decimals: number = 0) {

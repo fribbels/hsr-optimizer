@@ -1,4 +1,6 @@
+/* Positioned, so each icon's offsetTop and offsetLeft are relative to the strip it scrolls within. */
 .container {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;

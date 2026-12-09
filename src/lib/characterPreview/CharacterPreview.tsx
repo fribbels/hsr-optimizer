@@ -129,7 +129,6 @@ interface CharacterPreviewProps {
   source: ShowcaseSource
   cardScrollRef?: React.Ref<HTMLDivElement>
   cardScale?: number
-  cardHeader?: React.ReactNode
   zoomControl?: React.ReactNode
   compact?: boolean
   forceDebug?: boolean
@@ -328,7 +327,6 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
   source,
   cardScrollRef,
   cardScale = 1,
-  cardHeader,
   zoomControl,
   compact = false,
   character: rawCharacter,
@@ -530,7 +528,6 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
           '--card-display-width': `${cardTotalW * cardScale}px`,
           '--card-display-height': `${parentH * cardScale}px`,
           '--card-display-scale': cardScale,
-          'gap': source === ShowcaseSource.LEADERBOARD ? 16 : undefined,
           'minHeight': compact ? undefined : getPreviewMinHeight(source, forceDebug),
         } as React.CSSProperties}
       >
@@ -555,7 +552,6 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
           color updates during drag without React re-renders */
         }
         <div className={styles.cardViewport} ref={cardScrollRef}>
-          {cardHeader && <div className={styles.cardHeader}>{cardHeader}</div>}
           <div className={styles.cardFrame}>
             <div className={styles.cardSurface}>
               <div
@@ -703,7 +699,6 @@ const CharacterPreviewInner = memo(function CharacterPreviewInner({
           </div>
         </div>
 
-        {source === ShowcaseSource.LEADERBOARD && zoomControl}
         {source !== ShowcaseSource.TEAM && (
           <CharacterAnnouncement
             characterId={showcaseMetadata.characterId}

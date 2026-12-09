@@ -1,6 +1,7 @@
 import { Assets } from 'lib/rendering/assets'
 import type { LeaderboardTeammate } from 'lib/tabs/tabLeaderboard/leaderboardTabTypes'
 import classes from 'lib/tabs/tabLeaderboard/LeaderboardTeamDisplay.module.css'
+import { characterNameKey } from 'lib/utils/i18nUtils'
 import { useTranslation } from 'react-i18next'
 
 interface LeaderboardTeamDisplayProps {
@@ -19,7 +20,7 @@ export function LeaderboardTeamDisplay({ teammates, maxDisplay = 3 }: Leaderboar
           <img
             className={classes.teamIcon}
             src={Assets.getCharacterAvatarById(characterId)}
-            alt={t(($) => $[characterId][characterId.startsWith('80') ? 'LongName' : 'Name'])}
+            alt={t(($) => $[characterId][characterNameKey(characterId)])}
           />
         </span>
       ))}

@@ -149,8 +149,8 @@ export function UserRanksLineup({ columns, title }: {
       className={classes.lineup}
       style={{ '--column-count': columns.length, '--portrait-zoom': PORTRAIT_ZOOM, '--lc-aspect': LIGHT_CONE_STRIP_ASPECT } as CSSProperties}
     >
-      <span className={`${headerClasses.feedHeader} ${classes.heading}`}>{title}</span>
-      <div className={classes.rail} tabIndex={0} role='region' aria-label={title}>
+      <span className={`${headerClasses.panelHeading} ${classes.heading}`}>{title}</span>
+      <div className={classes.rail} role='region' aria-label={title}>
         <div className={classes.columns}>
           {columns.map((column) => (
             <button

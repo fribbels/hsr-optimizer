@@ -25,7 +25,7 @@ export function LeaderboardHeader() {
 
       <div className={classes.content}>
         <div className={classes.titleColumn}>
-          <span className={classes.title}>{t(($) => $.Title)}</span>
+          <h2 className={classes.title}>{t(($) => $.Title)}</h2>
           <span className={classes.subtitle}>{t(($) => $.Subtitle)}</span>
           <button type='button' className={classes.showcaseButton} onClick={goToShowcase}>
             {t(($) => $.ShowcaseButton)}
@@ -34,11 +34,7 @@ export function LeaderboardHeader() {
 
         <LeaderboardUserRanksCard />
 
-        {timelineEvents.length > 0 && (
-          <div className={classes.glassPanel}>
-            <TimelineFeed events={timelineEvents} />
-          </div>
-        )}
+        <TimelineFeed events={timelineEvents} />
       </div>
     </div>
   )

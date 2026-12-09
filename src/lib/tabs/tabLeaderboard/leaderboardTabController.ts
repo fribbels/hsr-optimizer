@@ -46,6 +46,7 @@ import type { ShowcaseTabCharacter } from 'lib/tabs/tabShowcase/showcaseTabTypes
 import type { CharacterId } from 'types/character'
 
 const CONFIG_DISPLAY_ORDER = LEADERBOARD_CONFIG_TYPES
+const BUILD_HASH_PARAM = 'b'
 
 const CLEARED_DETAIL_STATE = {
   characterData: null,
@@ -133,7 +134,7 @@ function updateLeaderboardUrl() {
   const entry = state.selectedEntry
 
   if (entry) {
-    setHashParams([['b', entry.buildId]])
+    setHashParams([[BUILD_HASH_PARAM, entry.buildId]])
   } else {
     clearHashParams()
   }
@@ -270,6 +271,22 @@ export function selectLeaderboardEntry(buildId: string) {
   updateLeaderboardUrl()
 }
 
+// Explicit opens (a rank, a Your Aeons pennant, an activity row or a shared link) ask to see the build. Arrow keys,
+// filters and character picks only change the selection.
+export function requestLeaderboardBuildReveal() {
+  if (useLeaderboardTabStore.getState().selectedEntry) useLeaderboardTabStore.setState({ pendingBuildReveal: true })
+}
+
+export function openLeaderboardEntry(buildId: string) {
+  selectLeaderboardEntry(buildId)
+  requestLeaderboardBuildReveal()
+}
+
+export function openLeaderboardBuild(buildId: string, fallback?: { characterId: CharacterId, configType: string }) {
+  selectLeaderboardBuild(buildId, fallback)
+  requestLeaderboardBuildReveal()
+}
+
 function isValidEidolonFilter(value: string): value is LeaderboardEidolonFilter {
   return value === LEADERBOARD_FILTER_ALL || (EIDOLON_GROUPS as string[]).includes(value)
 }
@@ -295,10 +312,6 @@ export function setLeaderboardFilters(filters: { teamId?: string, characterEidol
 
   deriveAndUpdateEntries()
   updateLeaderboardUrl()
-}
-
-export function getHashParam(param: string): string | null {
-  return parseHash().params.get(param)
 }
 
 export async function initializeLeaderboardTab() {
@@ -328,9 +341,9 @@ export async function initializeLeaderboardTab() {
     timelineEvents,
   })
 
-  const buildIdParam = getHashParam('b')
+  const buildIdParam = parseHash().params.get(BUILD_HASH_PARAM)
 
   if (buildIdParam) {
-    selectLeaderboardBuild(buildIdParam)
+    openLeaderboardBuild(buildIdParam)
   }
 }

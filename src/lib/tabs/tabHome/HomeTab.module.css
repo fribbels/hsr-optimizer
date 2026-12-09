@@ -6,17 +6,10 @@
   color: var(--mantine-color-dark-0);
 }
 
-.heroContainer, .container {
+.container {
+  max-width: 1120px;
   margin: 0 auto;
   padding: 0 20px;
-}
-
-.heroContainer {
-  max-width: 1900px;
-}
-
-.container {
-  max-width: 1600px;
 }
 
 .hero {
@@ -48,7 +41,8 @@
 .heroContent {
   --dock-inset: clamp(1.375rem, 4cqi, 2.5rem);
   position: relative;
-  min-height: clamp(21rem, 54.5svh, 36rem);
+  /* Most of the window on desktop. The width term keeps phones from getting a hero taller than their screen. */
+  min-height: clamp(21rem, min(75svh, 56cqi), 52rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -136,11 +130,13 @@
 
 .featureCard {
   --card-inset: clamp(1rem, 3cqi, 2rem);
+  --card-row-gap: 1rem;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-areas: 'title title' 'description preview' 'list preview';
-  grid-template-rows: auto auto 1fr;
-  gap: 1rem clamp(1rem, 4cqi, 4rem);
+  /* The screenshot takes exactly half the space inside the padding. The text takes the rest after the column gap. */
+  grid-template-columns: minmax(0, 1fr) 50%;
+  grid-template-areas: 'art art' 'title preview' 'description preview' 'list preview';
+  grid-template-rows: auto auto auto 1fr;
+  gap: var(--card-row-gap) clamp(1rem, 4cqi, 4rem);
   align-items: start;
   padding: 0 var(--card-inset) var(--card-inset);
   background: var(--layer-1);
@@ -150,29 +146,19 @@
   box-shadow: 0 4px 12px rgb(0 0 0 / 30%);
 }
 
-.featureHeader {
-  grid-area: title;
-  position: relative;
-  display: flex;
-  align-items: end;
+/* The bottom margin tops the row gap up to the card inset, so the content below has the same padding on every side. */
+.featureArt {
+  grid-area: art;
   margin-inline: calc(-1 * var(--card-inset));
+  margin-bottom: calc(var(--card-inset) - var(--card-row-gap));
   min-height: clamp(8.25rem, 37.5cqi, 18rem);
-  padding: var(--card-inset);
   background-position: center 32%;
   background-size: cover;
 }
 
-.featureHeader::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  width: min(100%, 36rem);
-  background: radial-gradient(ellipse 95% 82% at 0% 100%, rgb(8 12 24 / 84%) 12%, transparent 100%);
-}
-
 .sectionTitle {
-  position: relative;
-  margin: 0;
+  grid-area: title;
+  margin: 0.5rem 0 1.5rem;
   font-size: clamp(1.5rem, 2.6cqi, 2.5rem);
   font-weight: 600;
   line-height: 1.15;
@@ -183,9 +169,9 @@
 
 .sectionDescription {
   grid-area: description;
-  margin: 0;
+  margin: 0 0 1.5rem;
   font-size: 1rem;
-  line-height: 1.5;
+  line-height: 1.65;
   color: rgb(210 210 210 / 95%);
 }
 
@@ -206,8 +192,8 @@
 }
 
 .featureBulletDividerItem + .featureBulletDividerItem {
-  margin-top: 0.5rem;
-  padding-top: 0.5rem;
+  margin-top: 0.875rem;
+  padding-top: 0.875rem;
   border-top: 1px solid rgb(255 255 255 / 10%);
 }
 
@@ -216,11 +202,15 @@
   font-size: 18px;
 }
 
+/* Fills its column, cropped to a fixed frame that keeps the top of the screenshot. As the tallest item in the row, it
+   leaves the card padding as the gap on its side and below it. */
 .sectionImage {
   grid-area: preview;
-  justify-self: center;
-  width: min(100%, 32rem);
+  width: 100%;
   height: auto;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  object-position: top;
   border-radius: 8px;
   outline: 1px solid rgb(255 255 255 / 12%);
   outline-offset: -1px;
@@ -346,7 +336,7 @@
 }
 
 @container home (max-width: 48rem) {
-  .heroContainer, .container {
+  .container {
     padding: 0;
   }
 
@@ -356,8 +346,13 @@
 
   .featureCard {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'title' 'description' 'preview' 'list';
+    grid-template-areas: 'art' 'title' 'description' 'preview' 'list';
     grid-template-rows: auto;
+  }
+
+  .sectionImage {
+    justify-self: center;
+    width: min(100%, 32rem);
   }
 }
 

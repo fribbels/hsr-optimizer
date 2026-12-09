@@ -46,10 +46,8 @@ type HomeFeature = typeof HOME_FEATURES[number]
 export function HomeTab() {
   return (
     <div className={classes.root}>
-      <div className={classes.heroContainer}>
-        <HeroSection />
-      </div>
       <div className={classes.container}>
+        <HeroSection />
         {HOME_FEATURES.map((entry) => <FeatureCard key={entry.feature} {...entry} />)}
         <CommunitySection />
       </div>
@@ -181,9 +179,8 @@ function FeatureCard({ feature, background, image, width, height }: HomeFeature)
   return (
     <section className={classes.featureSection}>
       <div className={classes.featureCard}>
-        <div className={classes.featureHeader} style={{ backgroundImage: `url(${Assets.getHomeBackground(background)})` }}>
-          <h2 className={classes.sectionTitle}>{t(($) => $.Title)}</h2>
-        </div>
+        <div className={classes.featureArt} style={{ backgroundImage: `url(${Assets.getHomeBackground(background)})` }} />
+        <h2 className={classes.sectionTitle}>{t(($) => $.Title)}</h2>
         <p className={classes.sectionDescription}>{t(($) => $.Description)}</p>
         <FeatureList features={features} />
         <img src={Assets.getHomeFeature(image)} alt='' width={width} height={height} loading='lazy' className={classes.sectionImage} />

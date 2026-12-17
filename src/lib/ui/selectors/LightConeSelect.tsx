@@ -21,7 +21,6 @@ import { SelectCardGrid } from 'lib/ui/selectors/SelectCardGrid'
 import classes from 'lib/ui/selectors/SelectCardGrid.module.css'
 import {
   CARD_PICKER_CLASS_NAMES,
-  LC_CARD_IMAGE_HEIGHT,
   LC_CARD_IMAGE_WIDTH,
   LC_CARD_IMAGE_Y_OFFSET,
   LC_MODAL_STYLES,
@@ -192,7 +191,6 @@ export function LightConeSelect({
                 options={filteredOptions}
                 onSelect={handleSelect}
                 getImageSrc={Assets.getLightConeIconById}
-                cardImageHeight={LC_CARD_IMAGE_HEIGHT}
                 imageWidth={LC_CARD_IMAGE_WIDTH}
                 imageYOffset={LC_CARD_IMAGE_Y_OFFSET}
                 textRows={2}

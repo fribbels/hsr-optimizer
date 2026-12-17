@@ -20,7 +20,6 @@ import classes from 'lib/ui/selectors/SelectCardGrid.module.css'
 import {
   applyCharacterFilters,
   CARD_PICKER_CLASS_NAMES,
-  CHARACTER_CARD_IMAGE_HEIGHT,
   CHARACTER_CARD_IMAGE_WIDTH,
   CHARACTER_CARD_IMAGE_Y_OFFSET,
   CHARACTER_MODAL_STYLES,
@@ -220,7 +219,6 @@ export function CharacterMultiSelect({
                 options={filteredOptions}
                 onSelect={handleToggle}
                 getImageSrc={Assets.getCharacterPreviewById}
-                cardImageHeight={CHARACTER_CARD_IMAGE_HEIGHT}
                 imageWidth={CHARACTER_CARD_IMAGE_WIDTH}
                 imageYOffset={CHARACTER_CARD_IMAGE_Y_OFFSET}
                 textRows={1}

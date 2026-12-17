@@ -46,7 +46,6 @@ export function SelectCardGrid<TId extends string>({
   options,
   onSelect,
   getImageSrc,
-  cardImageHeight,
   imageWidth,
   imageYOffset,
   textRows = 1,
@@ -56,7 +55,6 @@ export function SelectCardGrid<TId extends string>({
   options: CardOption<TId>[],
   onSelect: (id: TId) => void,
   getImageSrc: (id: TId) => string,
-  cardImageHeight: string,
   imageWidth?: string,
   imageYOffset?: string,
   textRows?: 1 | 2,
@@ -75,12 +73,6 @@ export function SelectCardGrid<TId extends string>({
     [sortedOptions, signatureId],
   )
 
-  const textInnerStyle = useMemo(() => ({
-    WebkitLineClamp: textRows,
-    maxHeight: 18 * textRows,
-    wordBreak: textRows > 1 ? 'break-word' as const : undefined,
-  }), [textRows])
-
   // Event delegation: single handler on the grid, read data-id from clicked card
   const handleGridMouseDown = (e: MouseEvent<HTMLDivElement>) => {
     const card = (e.target as HTMLElement).closest<HTMLElement>('[data-id]')
@@ -92,9 +84,8 @@ export function SelectCardGrid<TId extends string>({
   return (
     <div
       className={classes.cardGrid}
+      data-text-rows={textRows}
       style={{
-        '--card-text-rows': textRows,
-        '--card-image-height': cardImageHeight,
         '--card-image-width': imageWidth ?? '150px',
         '--card-image-y-offset': imageYOffset ?? '10%',
       } as React.CSSProperties}
@@ -113,7 +104,7 @@ export function SelectCardGrid<TId extends string>({
             loading='lazy'
           />
           <div className={classes.textOverlay}>
-            <div className={classes.textInner} style={textInnerStyle}>
+            <div className={classes.textInner}>
               {option.label}
             </div>
           </div>

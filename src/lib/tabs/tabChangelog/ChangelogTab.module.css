@@ -1,0 +1,72 @@
+.page {
+  width: 100%;
+  max-width: 1250px;
+  min-width: 0;
+  margin-bottom: 400px;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  margin-left: 20px;
+  text-decoration: underline;
+}
+
+.list {
+  font-size: 16px;
+}
+
+.screenshot {
+  display: inline;
+}
+
+.screenshot img {
+  max-width: min(1200px, 100% - 10px);
+  margin: 5px;
+  border: 2px solid var(--layer-0);
+}
+
+.pagination {
+  margin: 20px 0 var(--mantine-spacing-md) 20px;
+}
+
+@media (max-width: $mantine-breakpoint-sm) {
+  .page {
+    margin-bottom: 24px;
+  }
+
+  .page .title {
+    margin-left: 0;
+    font-size: 21px;
+    text-decoration: none;
+  }
+
+  .list {
+    padding-left: 20px;
+    line-height: 1.5;
+    margin: 10px 0 24px;
+  }
+
+  .list:empty {
+    display: none;
+  }
+
+  .list li + li {
+    margin-top: 8px;
+  }
+
+  .screenshot {
+    display: block;
+    margin-left: -20px;
+  }
+
+  .screenshot img {
+    display: block;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  .pagination {
+    align-self: center;
+    margin: 16px 0 24px;
+  }
+}

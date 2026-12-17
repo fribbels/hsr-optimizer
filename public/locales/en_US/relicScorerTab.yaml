@@ -32,7 +32,7 @@ MobileCard:
   Fit: Fit card
   Detail: Zoom in
   ProfileCharacters: Showcase characters
-  ExperimentalBuilds: Try upcoming characters
+  ExperimentalBuilds: Simulate upcoming characters
   CustomBuild: Custom experimental build
   Analysis: Build analysis
   EmptyRelicSlot: No relic equipped

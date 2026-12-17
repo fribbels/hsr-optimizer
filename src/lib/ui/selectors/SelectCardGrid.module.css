@@ -156,6 +156,13 @@
   }
 }
 
+/* Keep four columns until five 78px cards and their gaps fit. */
+@container card-picker (width < 410px) {
+  .cardGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .bulkActionButton {
   height: 100%;
   width: 120px;

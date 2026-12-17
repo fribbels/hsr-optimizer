@@ -147,8 +147,8 @@
   }
 
   .simpleResults .goalBadge {
-    height: 24px;
-    padding-inline: min(14%, 12px);
+    height: 22px;
+    padding: 1px min(14% - 1px, 11px);
   }
 
   .addActions {
@@ -162,8 +162,7 @@
   }
 
   .settingsDivider {
-    height: 1px;
-    margin: 0;
+    display: none;
   }
 }
 

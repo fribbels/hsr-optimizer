@@ -1,5 +1,9 @@
 import { Button } from '@mantine/core'
 import {
+  IconZoomIn,
+  IconZoomOut,
+} from '@tabler/icons-react'
+import {
   cardDetailScale,
   cardStatsCenter,
   cardTotalW,
@@ -82,7 +86,14 @@ export function CardZoomToggle({ zoom, controls, className }: {
   const { t } = useTranslation('relicScorerTab', { keyPrefix: 'MobileCard' })
 
   return (
-    <Button size='xs' variant='default' className={className} aria-controls={controls} onClick={zoom.toggleZoom}>
+    <Button
+      size='xs'
+      variant='default'
+      className={className}
+      leftSection={zoom.zoomed ? <IconZoomOut size={16} /> : <IconZoomIn size={16} />}
+      aria-controls={controls}
+      onClick={zoom.toggleZoom}
+    >
       {zoom.zoomed ? t(($) => $.Fit) : t(($) => $.Detail)}
     </Button>
   )

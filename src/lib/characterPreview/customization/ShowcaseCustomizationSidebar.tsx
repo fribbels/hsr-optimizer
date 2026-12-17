@@ -11,6 +11,7 @@ import {
   IconChevronDown,
   IconCircleHalf2,
   IconDownload,
+  IconEdit,
   IconMoon,
   IconPalette,
   IconSettings,
@@ -196,7 +197,7 @@ const ShowcaseCardActions = memo(function ShowcaseCardActions({ id, onEditCharac
 
 function CompactCardControls({ editMenu, zoomControl }: { editMenu: React.ReactNode, zoomControl?: React.ReactNode }) {
   if (!zoomControl) return editMenu
-  return <div className={classes.cardActions}>{editMenu}{zoomControl}</div>
+  return <div className={classes.cardActions}>{zoomControl}{editMenu}</div>
 }
 
 function ShowcaseEditMenu({ onEditCharacter, onEditPortrait }: {
@@ -208,7 +209,7 @@ function ShowcaseEditMenu({ onEditCharacter, onEditPortrait }: {
   return (
     <Menu position='bottom-end' styles={{ item: { minHeight: 44, fontSize: 16, paddingInline: 14 } }}>
       <Menu.Target>
-        <Button size='xs' variant='default' rightSection={<IconChevronDown size={14} />}>
+        <Button size='xs' variant='default' leftSection={<IconEdit size={16} />} rightSection={<IconChevronDown size={14} />}>
           {t(($) => $.Edit)}
         </Button>
       </Menu.Target>

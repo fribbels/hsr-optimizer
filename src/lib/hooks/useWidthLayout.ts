@@ -16,12 +16,14 @@ export enum WidthLayout {
  * synchronously, so the next painted frame already uses it. Returns the function that stops observing.
  */
 export function observeWidth(element: HTMLElement, onWidth: (width: number) => void): () => void {
-  function measure() {
-    if (element.clientWidth) onWidth(element.clientWidth)
-  }
+  // Keep fractional pixels for card scaling. Rounding up makes a fitted card scroll sideways.
+  const initialWidth = element.getBoundingClientRect().width
+  if (initialWidth) onWidth(initialWidth)
 
-  measure()
-  const observer = new ResizeObserver(() => flushSync(measure))
+  const observer = new ResizeObserver(([entry]) => {
+    const width = entry.contentRect.width
+    if (width) flushSync(() => onWidth(width))
+  })
   observer.observe(element)
   return () => observer.disconnect()
 }
@@ -33,7 +35,7 @@ export function useWidthLayout(ref: RefObject<HTMLElement | null>, wideMinWidth:
   useLayoutEffect(() => {
     const element = ref.current
     if (!element) return
-    return observeWidth(element, (width) => setLayout(width >= wideMinWidth ? WidthLayout.WIDE : WidthLayout.NARROW))
+    return observeWidth(element, (width) => setLayout(Math.round(width) >= wideMinWidth ? WidthLayout.WIDE : WidthLayout.NARROW))
   }, [ref, wideMinWidth])
 
   return layout

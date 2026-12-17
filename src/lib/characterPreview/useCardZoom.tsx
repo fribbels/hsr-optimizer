@@ -28,14 +28,6 @@ export interface CardZoom {
   toggleZoom: () => void
 }
 
-function resolveCardScale(fitScale: number, zoomed: boolean): number {
-  // Before the first measurement, draw at the readable scale instead of full size.
-  if (fitScale === 0) return cardDetailScale
-  if (!zoomed) return fitScale
-  // Detail never draws smaller than fitting, which already shows the whole card.
-  return Math.max(fitScale, cardDetailScale)
-}
-
 /**
  * Fit and Detail for the compact build card. Fit shows the whole card. Detail draws it at a readable scale with the
  * stats column centered in the scrolling viewport. Changing contentKey resets to Fit, so every card opens fitted,
@@ -44,19 +36,21 @@ function resolveCardScale(fitScale: number, zoomed: boolean): number {
 export function useCardZoom(enabled: boolean, contentKey: unknown): CardZoom {
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null)
   const [viewportWidth, setViewportWidth] = useState(0)
-  const [zoomed, setZoomed] = useState(false)
+  const [zoomRequested, setZoomRequested] = useState(false)
   const [zoomedContentKey, setZoomedContentKey] = useState(contentKey)
 
   // Reset during render, so the new card's first frame is already fitted.
   if (zoomedContentKey !== contentKey) {
     setZoomedContentKey(contentKey)
-    setZoomed(false)
+    setZoomRequested(false)
   }
 
   const fitScale = Math.min(1, viewportWidth / cardTotalW)
-  // Zooming only helps when fitting shrinks the card below the readable scale.
-  const canZoom = enabled && fitScale > 0 && fitScale < cardDetailScale
-  const scale = resolveCardScale(fitScale, zoomed)
+  // Keep the zoom threshold in whole pixels even when the fitted width is fractional.
+  const canZoom = enabled && fitScale > 0 && Math.round(viewportWidth) < cardTotalW * cardDetailScale
+  const zoomed = zoomRequested && canZoom
+  // Before the first measurement, draw at the readable scale instead of full size.
+  const scale = zoomed || fitScale === 0 ? cardDetailScale : fitScale
 
   useLayoutEffect(() => {
     if (!enabled || !viewport) return
@@ -68,7 +62,7 @@ export function useCardZoom(enabled: boolean, contentKey: unknown): CardZoom {
     viewport.scrollLeft = zoomed ? cardStatsCenter * scale - viewportWidth / 2 : 0
   }, [enabled, viewport, viewportWidth, zoomed, scale])
 
-  const toggleZoom = useCallback(() => setZoomed((current) => !current), [])
+  const toggleZoom = useCallback(() => setZoomRequested((current) => !current), [])
 
   // Keeps its identity until a value changes, so callers can memoize elements built from it.
   return useMemo(

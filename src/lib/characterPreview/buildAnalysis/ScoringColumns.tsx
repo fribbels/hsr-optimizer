@@ -89,7 +89,6 @@ interface SharedScoringColumnProps extends ExternalScoringColumnProps {
   percent: number | null
   precision: number
   columnClassName: string
-  ref?: React.Ref<HTMLDivElement>
 }
 
 interface SynchronousScoringColumnProps extends SharedScoringColumnProps {
@@ -347,7 +346,7 @@ const ScoringColumn = memo(function ScoringColumn(props: ScoringColumnProps) {
   }
 
   return (
-    <div className={props.columnClassName} ref={props.ref}>
+    <div className={props.columnClassName}>
       {headerText
         ? (
           <div className={classes.columnFilledHeader}>
@@ -425,7 +424,7 @@ function setSelector(type: ScoringColumnKind.BENCHMARK | ScoringColumnKind.PERFE
 }
 
 const highlightClass = `${classes.columnCardFilled} ${classes.columnHighlightFilled}`
-export const CharacterScoringColumn = memo(function(props: ExternalScoringColumnProps & { ref?: React.Ref<HTMLDivElement> }) {
+export const CharacterScoringColumn = memo(function(props: ExternalScoringColumnProps) {
   const preview = useSimPreview(props.configType)
   if (preview === null) return null
   return (
@@ -441,7 +440,6 @@ export const CharacterScoringColumn = memo(function(props: ExternalScoringColumn
       characterMetadata={props.characterMetadata}
       columnClassName={highlightClass}
       configType={props.configType}
-      ref={props.ref}
     />
   )
 })

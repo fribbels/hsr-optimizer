@@ -1,9 +1,14 @@
 /* ─── Shared typography for summary data rows ────────────────────────────── */
 
-.label {
+.label,
+.secondaryLabel {
   font-size: var(--mantine-font-size-sm);
   color: var(--text-primary);
   white-space: nowrap;
+}
+
+.secondaryLabel {
+  color: var(--text-secondary);
 }
 
 .value {
@@ -17,6 +22,7 @@
 .zebraContainer {
   display: flex;
   flex-direction: column;
+  width: 100%;
 }
 
 .zebraContainer > div:nth-child(odd) {

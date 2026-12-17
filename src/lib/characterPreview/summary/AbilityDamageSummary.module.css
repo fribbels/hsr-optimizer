@@ -1,16 +1,3 @@
-.label {
-  composes: label from './summaryStyles.module.css';
-}
-
-.value {
-  composes: value from './summaryStyles.module.css';
-}
-
-.zebraContainer {
-  composes: zebraContainer from './summaryStyles.module.css';
-  width: 100%;
-}
-
 .row {
   display: flex;
   gap: 15px;

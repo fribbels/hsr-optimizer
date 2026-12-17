@@ -7,7 +7,6 @@ import { TabVisibilityContext } from 'lib/hooks/useTabVisibility'
 import { Assets } from 'lib/rendering/assets'
 import { useHashNavigation } from 'lib/tabs/navigation/useHashNavigation'
 import { AhaPanel } from 'lib/tabs/tabCalculators/AhaPanel'
-import classes from 'lib/tabs/tabCalculators/CalculatorPanel.module.css'
 import {
   CALCULATOR_PANELS,
   CalculatorPanel,
@@ -57,9 +56,8 @@ export function CalculatorsTab() {
   }
 
   return (
-    <div className={classes.calculatorViewport}>
+    <Flex direction='column' gap={5} w={950} style={{ margin: '0 auto' }}>
       <Tabs
-        className={activePanel === CalculatorPanel.AHA ? classes.ahaLayout : undefined}
         value={activePanel}
         onChange={handleTabChange}
         variant='outline'
@@ -84,6 +82,6 @@ export function CalculatorsTab() {
           <EhrPanel />
         </Tabs.Panel>
       </Tabs>
-    </div>
+    </Flex>
   )
 }

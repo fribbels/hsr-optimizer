@@ -103,7 +103,8 @@ function ShowcaseUidSearch() {
     <form className={classes.searchBarContainer} onSubmit={handleSearchSubmit}>
       <div className={classes.searchBarHeader}>
         <label className={classes.searchBarLabel} htmlFor='home-showcase-uid'>
-          {t(($) => $.SearchBar.Label)}
+          <span className={classes.fullLabel}>{t(($) => $.SearchBar.Label)}</span>
+          <span className={classes.compactLabel}>{t(($) => $.SearchBar.CompactLabel)}</span>
         </label>
         <span className={classes.searchBarApi}>
           <a href='https://enka.network/?hsr' target='_blank' rel='noreferrer'>

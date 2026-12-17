@@ -1,6 +1,7 @@
 import { usePromise } from 'hooks/usePromise'
 import { ScoringColumnKind } from 'lib/characterPreview/buildAnalysis/ScoringColumns'
 import classes from 'lib/characterPreview/summary/AbilityDamageSummary.module.css'
+import summaryStyles from 'lib/characterPreview/summary/summaryStyles.module.css'
 import {
   AbilityKind,
   toTurnAbility,
@@ -34,11 +35,11 @@ interface AsynchronousAbilityDamageSummaryProps {
 
 export function SummaryRows({ entries }: { entries: [string, string][] }) {
   return (
-    <div className={classes.zebraContainer}>
+    <div className={summaryStyles.zebraContainer}>
       {entries.map(([label, value], idx) => (
         <div key={idx} className={classes.row}>
-          <span className={classes.label}>{label}</span>
-          <span className={classes.label}>{value}</span>
+          <span className={summaryStyles.label}>{label}</span>
+          <span className={summaryStyles.label}>{value}</span>
         </div>
       ))}
     </div>

@@ -104,8 +104,18 @@
   min-width: 52rem;
 }
 
-.simpleResults {
+/* Skin draw selectors need more room than the three numeric columns. */
+.simpleResults:has(:global(.mantine-SegmentedControl-root)) {
   min-width: 30rem;
+}
+
+.warpTable th img {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.passCount {
+  white-space: nowrap;
 }
 
 .resourceSum {
@@ -128,6 +138,19 @@
 }
 
 @container warp-planner (max-width: 48rem) {
+  .simpleResults th {
+    font-size: 13px;
+    line-height: 1.3;
+    padding: 8px 3px;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .simpleResults .goalBadge {
+    height: 22px;
+    padding: 1px min(14% - 1px, 11px);
+  }
+
   .addActions {
     flex-direction: column;
     align-items: flex-start;
@@ -139,8 +162,7 @@
   }
 
   .settingsDivider {
-    height: 1px;
-    margin: 0;
+    display: none;
   }
 }
 

@@ -54,25 +54,28 @@ export function WarpTableHeader({ request, goalColStyle }: { request: EnrichedWa
   return (
     <Table.Thead>
       <Table.Tr>
-        <Table.Th style={{ textAlign: 'center', ...goalColStyle }}>{t($ => $.Goal) /* Goal */}</Table.Th>
+        <Table.Th style={{ textAlign: 'center', ...goalColStyle }}>{t(($) => $.Goal) /* Goal */}</Table.Th>
         <Table.Th style={{ textAlign: 'center' }}>
-          <Flex justify='center' align='center' gap={4}>
-            <Trans
-              t={t}
-              i18nKey={$ => $.Chance}
-              values={{ ticketCount: localeNumberComma(request.warps) }}
-              components={{ 1: <PassIcon /> }}
-            />
-          </Flex>
+          {/* Render the count in the translated icon slot so the two always wrap together. */}
+          <Trans
+            t={t}
+            i18nKey={($) => $.Chance}
+            values={{ ticketCount: '' }}
+            components={{
+              1: (
+                <span className={classes.passCount}>
+                  {localeNumberComma(request.warps)} <PassIcon />
+                </span>
+              ),
+            }}
+          />
         </Table.Th>
         <Table.Th style={{ textAlign: 'center' }}>
-          <Flex justify='center' align='center' gap={4}>
-            <Trans t={t} i18nKey={$ => $.Average} components={{ 1: <PassIcon /> }} />
-          </Flex>
+          <Trans t={t} i18nKey={($) => $.Average} components={{ 1: <PassIcon /> }} />
         </Table.Th>
       </Table.Tr>
     </Table.Thead>
-  );
+  )
 }
 
 export function WarpMilestoneRows({ milestones, rowKeyPrefix }: {

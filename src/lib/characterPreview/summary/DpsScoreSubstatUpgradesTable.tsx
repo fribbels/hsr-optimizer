@@ -5,6 +5,7 @@ import {
   type SharedScoreColumn,
   sharedScoreUpgradeColumns,
   sharedSimResultComparator,
+  UpgradeMetricHeading,
 } from 'lib/characterPreview/summary/DpsScoreMainStatUpgradesTable'
 import upgradeTableStyles from 'lib/characterPreview/summary/DpsScoreMainStatUpgradesTable.module.css'
 import styles from 'lib/characterPreview/summary/DpsScoreSubstatUpgradesTable.module.css'
@@ -34,6 +35,13 @@ export const DpsScoreSubstatUpgradesTable = memo(function({ meta, configType, co
   const sharedCols = useMemo(() => sharedScoreUpgradeColumns(t), [t])
   const { t: tCommon } = useTranslation('common', { keyPrefix: 'ShortSpacedStats' })
 
+  function addedRollLabel(stat: SubStats) {
+    const name = tCommon(($) => $[stat])
+    const label = t(($) => $.AddedRoll, { stat: name })
+    // Some translations omit the stat placeholder, leaving every roll with the same label.
+    return label.includes(name) ? label : `${label} ${name}`
+  }
+
   const { orderedStats, sortedIndex, upgradeByStatMap } = useMemo(() => {
     const upgradeByStatMap = new Map<SubStats, SimulationStatUpgrade>()
     const ranks = new Map<SubStats, number>()
@@ -59,7 +67,7 @@ export const DpsScoreSubstatUpgradesTable = memo(function({ meta, configType, co
           <Table.Th className={upgradeTableStyles.headerCell}>{t(($) => $.SubStatUpgrade)}</Table.Th>
           {sharedCols.map((col) => (
             <Table.Th key={col.key} className={upgradeTableStyles.centeredCell}>
-              <span className={upgradeTableStyles.metricHeading}>{col.title}</span>
+              <UpgradeMetricHeading title={col.title} compact={compact} />
             </Table.Th>
           ))}
         </Table.Tr>
@@ -70,13 +78,8 @@ export const DpsScoreSubstatUpgradesTable = memo(function({ meta, configType, co
             <Table.Td className={upgradeTableStyles.centeredCell}>
               <div style={{ display: 'flex' }}>
                 <img src={Assets.getStatIcon(stat)} className={styles.statIcon} style={{ width: iconSize, height: iconSize }} />
-                <span className={styles.statLabel}>
-                  {t(($) =>
-                    $.AddedRoll, {
-                    stat: tCommon(($) =>
-                      $[stat]
-                    ),
-                  })}
+                <span className={compact ? undefined : styles.statLabel}>
+                  {addedRollLabel(stat)}
                 </span>
               </div>
             </Table.Td>

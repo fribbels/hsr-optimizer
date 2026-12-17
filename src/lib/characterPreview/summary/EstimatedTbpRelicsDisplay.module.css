@@ -59,8 +59,13 @@
 
 /* Long TBP estimates and translated labels share the original fixed-height metric row. */
 .compact .metricCard {
-  padding: 4px 6px;
+  padding: 4px 8px;
   line-height: 1.15;
+}
+
+.compact .metricCard > div {
+  flex: 1;
+  justify-content: center;
 }
 
 .compact .metricCard:first-child {

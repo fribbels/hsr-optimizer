@@ -19,6 +19,7 @@ import { SelectCardGrid } from 'lib/ui/selectors/SelectCardGrid'
 import classes from 'lib/ui/selectors/SelectCardGrid.module.css'
 import {
   applyCharacterFilters,
+  CARD_PICKER_CLASS_NAMES,
   CHARACTER_CARD_IMAGE_HEIGHT,
   CHARACTER_CARD_IMAGE_WIDTH,
   CHARACTER_CARD_IMAGE_Y_OFFSET,
@@ -169,6 +170,7 @@ export function CharacterMultiSelect({
         onClose={handleClose}
         centered
         size='90%'
+        classNames={CARD_PICKER_CLASS_NAMES}
         styles={CHARACTER_MODAL_STYLES}
         title={t(($) => $.MultiSelect.ModalTitle)}
       >

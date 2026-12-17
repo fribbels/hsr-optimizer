@@ -75,7 +75,6 @@ export function SelectCardGrid<TId extends string>({
     [sortedOptions, signatureId],
   )
 
-  const textOverlayStyle = useMemo(() => ({ height: 18 * textRows }), [textRows])
   const textInnerStyle = useMemo(() => ({
     WebkitLineClamp: textRows,
     maxHeight: 18 * textRows,
@@ -94,6 +93,7 @@ export function SelectCardGrid<TId extends string>({
     <div
       className={classes.cardGrid}
       style={{
+        '--card-text-rows': textRows,
         '--card-image-height': cardImageHeight,
         '--card-image-width': imageWidth ?? '150px',
         '--card-image-y-offset': imageYOffset ?? '10%',
@@ -112,7 +112,7 @@ export function SelectCardGrid<TId extends string>({
             alt={option.label}
             loading='lazy'
           />
-          <div className={classes.textOverlay} style={textOverlayStyle}>
+          <div className={classes.textOverlay}>
             <div className={classes.textInner} style={textInnerStyle}>
               {option.label}
             </div>

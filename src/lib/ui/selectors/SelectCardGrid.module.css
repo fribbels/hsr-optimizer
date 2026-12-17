@@ -34,6 +34,7 @@
 
 .textOverlay {
   position: absolute;
+  height: calc(18px * var(--card-text-rows));
   bottom: 0;
   left: 0;
   width: 100%;
@@ -120,7 +121,42 @@
   flex-grow: 1;
 }
 
+@media (max-width: $mantine-breakpoint-sm) {
+  .modalInner {
+    padding-inline: 8px;
+  }
+
+  .modalPanel {
+    flex-basis: 100%;
+  }
+
+  .modalPadding {
+    padding-inline: 10px;
+  }
+}
+
 @container card-picker (width < 540px) {
+  .cardGrid {
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    gap: 5px;
+  }
+
+  .card {
+    height: 112px;
+    contain-intrinsic-size: 78px 112px;
+  }
+
+  .cardImage {
+    width: calc(var(--card-image-width) * 0.75);
+  }
+
+  .textOverlay {
+    height: calc(15px * var(--card-text-rows));
+    padding-inline: 3px;
+    font-size: 11px;
+    line-height: 14px;
+  }
+
   .filterWrapper {
     flex-basis: 100%;
     min-width: 0;

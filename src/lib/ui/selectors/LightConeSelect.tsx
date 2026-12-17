@@ -20,6 +20,7 @@ import {
 import { SelectCardGrid } from 'lib/ui/selectors/SelectCardGrid'
 import classes from 'lib/ui/selectors/SelectCardGrid.module.css'
 import {
+  CARD_PICKER_CLASS_NAMES,
   LC_CARD_IMAGE_HEIGHT,
   LC_CARD_IMAGE_WIDTH,
   LC_CARD_IMAGE_Y_OFFSET,
@@ -145,6 +146,7 @@ export function LightConeSelect({
         onClose={close}
         centered
         size='90%'
+        classNames={CARD_PICKER_CLASS_NAMES}
         styles={LC_MODAL_STYLES}
         title={t(($) => $.Title)}
       >

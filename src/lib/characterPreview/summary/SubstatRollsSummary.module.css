@@ -9,7 +9,7 @@
 
 .zebraRow {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: var(--substat-columns, 1fr 1fr);
   gap: 0 12px;
 }
 

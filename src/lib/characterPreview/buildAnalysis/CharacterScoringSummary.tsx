@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next'
+import { BenchmarkTrials } from 'lib/characterPreview/buildAnalysis/BenchmarkTrials'
 import { BuffsAnalysisDisplay } from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay'
 import classes from 'lib/characterPreview/buildAnalysis/CharacterScoringSummary.module.css'
 import {
@@ -135,22 +136,33 @@ function ScoringBenchmarksPanel({ configType, compact }: { configType: ScoringCo
       </div>
     </DeferCreate>
   )
-  const comparison = (
-    <Fragment key='comparison'>
-      {compact && title}
-      <div
-        ref={viewportRef}
-        className={classes.benchmarkViewport}
-        role={compact ? 'region' : undefined}
-        aria-label={compact ? tShowcase(($) => $.MobileCard.BenchmarkComparison) : undefined}
-        tabIndex={compact ? 0 : undefined}
-      >
+  const comparison = compact && import.meta.env.DEV
+    ? (
+      <Fragment key='trials'>
+        {title}
         <DeferCreate>
-          <ScoringColumnsSection configType={configType} compact={compact} viewportRef={viewportRef} />
+          <BenchmarkTrials label={tShowcase(($) => $.MobileCard.BenchmarkComparison)}>
+            <ScoringColumnsSection configType={configType} compact={false} viewportRef={viewportRef} />
+          </BenchmarkTrials>
         </DeferCreate>
-      </div>
-    </Fragment>
-  )
+      </Fragment>
+    )
+    : (
+      <Fragment key='comparison'>
+        {compact && title}
+        <div
+          ref={viewportRef}
+          className={classes.benchmarkViewport}
+          role={compact ? 'region' : undefined}
+          aria-label={compact ? tShowcase(($) => $.MobileCard.BenchmarkComparison) : undefined}
+          tabIndex={compact ? 0 : undefined}
+        >
+          <DeferCreate>
+            <ScoringColumnsSection configType={configType} compact={compact} viewportRef={viewportRef} />
+          </DeferCreate>
+        </div>
+      </Fragment>
+    )
 
   // Compact leads with the scrolling column comparison under the title. Desktop leads with the teammate and result summary.
   return compact ? [comparison, summary] : [summary, comparison]

@@ -147,7 +147,9 @@
   }
 
   .simpleResults .goalBadge {
-    padding-inline: 6px;
+    height: 24px;
+    padding-inline: min(12.5%, 12px);
+    word-spacing: 2px;
   }
 
   .addActions {

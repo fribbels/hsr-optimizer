@@ -15,6 +15,7 @@ import { hasExEidolon } from 'lib/conditionals/exEidolons'
 import { getCharacterConfig } from 'lib/conditionals/resolver/characterConfigRegistry'
 import { Assets } from 'lib/rendering/assets'
 import classes from 'lib/tabs/tabLeaderboard/LeaderboardFilterControls.module.css'
+import layoutClasses from 'lib/tabs/tabLeaderboard/LeaderboardLayout.module.css'
 import { setLeaderboardFilters } from 'lib/tabs/tabLeaderboard/leaderboardTabController'
 import { LeaderboardExFilter } from 'lib/tabs/tabLeaderboard/leaderboardTabTypes'
 import { useLeaderboardTabStore } from 'lib/tabs/tabLeaderboard/useLeaderboardTabStore'
@@ -64,6 +65,7 @@ function TeamNamedButton({ team, active, onSelect, label }: {
             key={teammate.characterId}
             className={classes.teamNamedAvatar}
             src={Assets.getCharacterAvatarById(teammate.characterId)}
+            alt=''
           />
         ))}
       </span>
@@ -107,7 +109,8 @@ function TeamPopover(props: LeaderboardFilterControlsProps) {
   const triggerLabel = selectedTeam ? teamLabel(props, selectedTeam) : props.allTeamsLabel
 
   return (
-    <Popover opened={opened} onChange={setOpened} position='bottom-start' width='target' shadow='md' radius='md' offset={4} withinPortal={false}>
+    // Portaled, so the sidebar's overflow can't clip the list on short screens.
+    <Popover opened={opened} onChange={setOpened} position='bottom-start' width='target' shadow='md' radius='md' offset={4} returnFocus>
       <Popover.Target>
         <UnstyledButton
           className={`${classes.teamNamedRow} ${classes.teamPopTrigger} ${selectedTeam ? '' : classes.teamPopTriggerAll} ${
@@ -123,6 +126,7 @@ function TeamPopover(props: LeaderboardFilterControlsProps) {
                   key={teammate.characterId}
                   className={classes.teamNamedAvatar}
                   src={Assets.getCharacterAvatarById(teammate.characterId)}
+                  alt=''
                 />
               ))}
             </span>
@@ -133,7 +137,7 @@ function TeamPopover(props: LeaderboardFilterControlsProps) {
           </span>
         </UnstyledButton>
       </Popover.Target>
-      <Popover.Dropdown className={classes.teamPopDropdown} p={6}>
+      <Popover.Dropdown className={`${layoutClasses.tokens} ${classes.teamPopDropdown}`} p={6}>
         {renderTeamNamedRows(props, () => setOpened(false))}
       </Popover.Dropdown>
     </Popover>
@@ -165,10 +169,12 @@ export function LeaderboardFilterControls() {
   const { t: tCommon } = useTranslation('common')
 
   const eidolonOptions = useMemo(() => [
-    { value: LEADERBOARD_FILTER_ALL, label: t('AllEidolons') },
+    { value: LEADERBOARD_FILTER_ALL, label: t(($) => $.AllEidolons) },
     ...EIDOLON_TIERS.map((eidolon, i) => ({
       value: EIDOLON_GROUPS[i],
-      label: tCommon('EidolonNShort', { eidolon }),
+      label: tCommon(($) => $.EidolonNShort, {
+        eidolon,
+      }),
     })),
   ], [t, tCommon])
 
@@ -179,8 +185,10 @@ export function LeaderboardFilterControls() {
     availableTeams,
     filterCharacterEidolon,
     onFilterChange: setLeaderboardFilters,
-    getCharacterName: (characterId) => tCharacters(`${characterId as CharacterId}.Name`),
-    allTeamsLabel: t('AllTeams', { count: availableTeams.length }),
+    getCharacterName: (characterId) => tCharacters(($) => $[characterId as CharacterId].Name),
+    allTeamsLabel: t(($) => $.AllTeams, {
+      count: availableTeams.length,
+    }),
     eidolonOptions,
   }
 
@@ -189,18 +197,18 @@ export function LeaderboardFilterControls() {
   return (
     <div className={classes.filterRows}>
       <div className={classes.labeledFilterRow}>
-        <span className={classes.filterLabel}>{t('EidolonLabel')}</span>
+        <span className={classes.filterLabel}>{t(($) => $.EidolonLabel)}</span>
         {renderCharacterEidolonBar(props)}
       </div>
       {supportsEx && (
         <div className={classes.labeledFilterRow}>
-          <span className={classes.filterLabel}>{t('ExLabel')}</span>
+          <span className={classes.filterLabel}>{t(($) => $.ExLabel)}</span>
           <SegmentedControl
             classNames={{ root: classes.eidolonSegmentedRoot, label: classes.eidolonSegmentedLabel }}
             data={[
-              { value: LeaderboardExFilter.All, label: t('AllEidolons') },
-              { value: LeaderboardExFilter.Off, label: t('ExOff') },
-              { value: LeaderboardExFilter.On, label: t('EX1') },
+              { value: LeaderboardExFilter.All, label: t(($) => $.AllEidolons) },
+              { value: LeaderboardExFilter.Off, label: t(($) => $.ExOff) },
+              { value: LeaderboardExFilter.On, label: t(($) => $.EX1) },
             ]}
             value={filterCharacterEx}
             onChange={(value) => {
@@ -214,7 +222,7 @@ export function LeaderboardFilterControls() {
         </div>
       )}
       <div className={classes.labeledFilterRow}>
-        <span className={classes.filterLabel}>{t('TeamLabel')}</span>
+        <span className={classes.filterLabel}>{t(($) => $.TeamLabel)}</span>
         <TeamPopover {...props} />
       </div>
     </div>

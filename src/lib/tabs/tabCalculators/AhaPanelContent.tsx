@@ -71,12 +71,12 @@ export function AhaPanelContent(props: AhaPanelContentProps) {
 
   return (
     <div className={classes.panelCompact}>
-      <PanelSection title={props.t('Calculator.Title')}>
+      <PanelSection title={props.t(($) => $.Calculator.Title)}>
         <IntegratedRows form={props.form} rows={rows} ahaSpeed={props.ahaSpeed} ahaBase={props.ahaBase} t={props.t} />
         <FormulaSummary rows={rows} ahaSpeed={props.ahaSpeed} ahaBase={props.ahaBase} t={props.t} />
       </PanelSection>
       <Divider />
-      <PanelSection title={props.t('Solver.Title')}>
+      <PanelSection title={props.t(($) => $.Solver.Title)}>
         <ReverseSolve {...props} />
       </PanelSection>
     </div>
@@ -91,7 +91,7 @@ function IntegratedRows({ form, rows, ahaSpeed, ahaBase, t }: {
   form: AhaFormType,
   rows: TeammateRow[],
   ahaSpeed: number,
-  ahaBase: number
+  ahaBase: number,
   t: TFunction<'calculatorsTab', 'AHA'>,
 }) {
   const visualPositions = getVisualPositions(rows)
@@ -111,7 +111,7 @@ function IntegratedRows({ form, rows, ahaSpeed, ahaBase, t }: {
             form={form}
             row={row}
             ahaSpeed={ahaSpeed}
-            label={t('Calculator.TeammateN', { position: '' })}
+            label={t(($) => $.Calculator.TeammateN, { position: '' })}
             style={{ transform: offset ? `translateY(${offset}px)` : undefined }}
             isNextSlot={isNextSlot}
           />
@@ -134,13 +134,13 @@ function HeaderRow({ t }: { t: TFunction<'calculatorsTab', 'AHA'> }) {
   return (
     <div className={`${classes.integratedRow} ${classes.headerRow}`}>
       <div className={classes.headerCell}>
-        {t('Calculator.Header.ElationTeammate')}
+        {t(($) => $.Calculator.Header.ElationTeammate)}
       </div>
       <div className={classes.headerCell}>
-        {t('Calculator.Header.CombatSpeed')}
+        {t(($) => $.Calculator.Header.CombatSpeed)}
       </div>
       <div className={classes.headerCell}>
-        {t('Calculator.Header.AhaSpeed')}
+        {t(($) => $.Calculator.Header.AhaSpeed)}
       </div>
     </div>
   )
@@ -149,8 +149,8 @@ function HeaderRow({ t }: { t: TFunction<'calculatorsTab', 'AHA'> }) {
 function BaseIntegratedRow({ form, ahaSpeed, ahaBase, t }: {
   form: AhaFormType,
   ahaSpeed: number,
-  ahaBase: number
-  t: TFunction<'calculatorsTab', 'AHA'>
+  ahaBase: number,
+  t: TFunction<'calculatorsTab', 'AHA'>,
 }) {
   const data = useMemo(() => {
     const AhaBaseSpd = getGameMetadata().characters[AeonAha.id].stats.SPD
@@ -167,7 +167,7 @@ function BaseIntegratedRow({ form, ahaSpeed, ahaBase, t }: {
   }, [t])
   return (
     <div className={`${classes.integratedRow} ${classes.baseRow}`}>
-      <div className={classes.rowSource}>{t('Calculator.Constant')}</div>
+      <div className={classes.rowSource}>{t(($) => $.Calculator.Constant)}</div>
       <Select
         form={form.key('ahaBase')}
         {...form.getInputProps('ahaBase')}
@@ -263,43 +263,51 @@ function FormulaSummary({ rows, ahaSpeed, ahaBase, t }: {
   const { t: tStats } = useTranslation('common', { keyPrefix: 'ShortStats' })
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', padding: '8px 0' }}>
-      <math display='block' className={classes.formula}>
-        <mtext>{t('Calculator.Formula.Aha')}</mtext>
-        <mo style={{ padding: '0 5px' }}>=</mo>
+    <math display='block' className={`${classes.formula} ${classes.wrappingEquation}`}>
+      {/* The equation is a wrapping flex row. Each mrow is one term, so lines only break between terms. */}
+      <mrow>
+        <mtext>{t(($) => $.Calculator.Formula.Aha)}</mtext>
+        <mo lspace='5px' rspace='5px'>=</mo>
         <mn>{ahaBase}</mn>
-        {byRank.map((row, rank) => {
-          const denom = getDenominator(rank)
-          return (
-            <mrow key={rank}>
-              <mo style={{ padding: '0 10px' }}>+</mo>
-              <mo>(</mo>
-              <mfrac>
-                {row != null && typeof row.speed === 'number'
-                  ? <mn style={{ color: row.color }}>{localeNumber_000(row.speed)}</mn>
-                  : (
-                    <msub style={{ color: '#8b8b8b' }}>
-                      <mi>{t('Calculator.Formula.TeammateSymbol')}</mi>
-                      <mn>{rank + 1}</mn>
-                    </msub>
-                  )}
-                <mn>{denom}</mn>
-              </mfrac>
-              <mo>)</mo>
-            </mrow>
-          )
-        })}
-        <mo style={{ padding: '0 5px' }}>=</mo>
-        <mrow>
-          <mn style={{ fontSize: 26, fontWeight: 750, color: 'rgba(255, 255, 255, 0.92)' }}>
-            {localeNumber_000(ahaSpeed)}
-          </mn>
-          <mtext style={{ fontSize: 22, color: 'rgba(255, 255, 255, 0.5)', paddingLeft: 12 }}>
-            {tStats(Stats.SPD)}
-          </mtext>
-        </mrow>
-      </math>
-    </div>
+      </mrow>
+      {byRank.map((row, rank) => <AhaFormulaTerm key={rank} row={row} rank={rank} t={t} />)}
+      <mrow>
+        <mo lspace='0' rspace='0.3em'>=</mo>
+        <mn style={{ fontSize: 26, fontWeight: 750, color: 'rgba(255, 255, 255, 0.92)' }}>
+          {localeNumber_000(ahaSpeed)}
+        </mn>
+        <mtext style={{ fontSize: 22, color: 'rgba(255, 255, 255, 0.5)', paddingLeft: 12 }}>
+          {tStats(($) => $[Stats.SPD])}
+        </mtext>
+      </mrow>
+    </math>
+  )
+}
+
+function AhaFormulaTerm({ row, rank, t }: {
+  row: TeammateRow | null,
+  rank: number,
+  t: TFunction<'calculatorsTab', 'AHA'>,
+}) {
+  const numerator = row != null && typeof row.speed === 'number'
+    ? <mn style={{ color: row.color }}>{localeNumber_000(row.speed)}</mn>
+    : (
+      <msub style={{ color: '#8b8b8b' }}>
+        <mi>{t(($) => $.Calculator.Formula.TeammateSymbol)}</mi>
+        <mn>{rank + 1}</mn>
+      </msub>
+    )
+
+  return (
+    <mrow>
+      <mo lspace='0' rspace='0.3em'>+</mo>
+      <mo>(</mo>
+      <mfrac>
+        {numerator}
+        <mn>{getDenominator(rank)}</mn>
+      </mfrac>
+      <mo>)</mo>
+    </mrow>
   )
 }
 
@@ -321,7 +329,7 @@ function ReverseSolve(props: AhaPanelContentProps) {
   return (
     <div className={classes.reverse}>
       <div className={classes.reverseInput}>
-        <HeaderText>{t('Solver.Input.DesiredAha')}</HeaderText>
+        <HeaderText>{t(($) => $.Solver.Input.DesiredAha)}</HeaderText>
         <ComboboxNumberInput
           value={desiredValue}
           onChange={onDesiredChange}
@@ -332,10 +340,10 @@ function ReverseSolve(props: AhaPanelContentProps) {
       <div className={classes.reverseOutput} style={{ opacity: !allSlotsFilled && teammateSpeed === null ? 0.3 : undefined }}>
         <HeaderText>
           {allSlotsFilled
-            ? t('Solver.Output.AllFilled')
+            ? t(($) => $.Solver.Output.AllFilled)
             : (targetAlreadyMet
-              ? t('Solver.Output.AlreadyMet')
-              : t(`Solver.Output.Teammate${speeds.length as 0 | 1 | 2 | 3}`))}
+              ? t(($) => $.Solver.Output.AlreadyMet)
+              : t(($) => $.Solver.Output[`Teammate${speeds.length as 0 | 1 | 2 | 3}`]))}
         </HeaderText>
         <span>{outputValue}</span>
       </div>

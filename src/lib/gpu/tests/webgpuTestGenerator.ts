@@ -33,8 +33,6 @@ import type { StatDeltaAnalysis } from 'lib/gpu/tests/webgpuTestUtils'
 import { getWebgpuDevice } from 'lib/gpu/webgpuDevice'
 import type { RelicsByPart } from 'lib/gpu/webgpuTypes'
 import { SortOption } from 'lib/optimization/sortOptions'
-
-import i18next from 'i18next'
 import {
   SetsOrnamentsNames,
   SetsRelicsNames,
@@ -42,6 +40,7 @@ import {
 import { generateFullDefaultForm } from 'lib/simulations/utils/benchmarkForm'
 import { getGameMetadata } from 'lib/state/gameMetadata'
 import { normalizeForm } from 'lib/stores/optimizerForm/optimizerFormConversions'
+import { tNs } from 'lib/utils/i18nUtils'
 import type { CharacterId } from 'types/character'
 import type { Form } from 'types/form'
 import type { LightConeId } from 'types/lightCone'
@@ -248,18 +247,20 @@ export function generateRelicSetTests(device: GPUDevice) {
   return tests
 }
 
+function characterTestName(preset: string, characterId: CharacterId, lightConeId: LightConeId): string {
+  const t = tNs('gameData')
+  const characterName = t(($) => $.Characters[characterId].LongName)
+  const lightConeName = t(($) => $.Lightcones[lightConeId].Name)
+  return `${preset} ${characterName} — ${lightConeName}`
+}
+
 export function generateE0S1CharacterTest(characterId: CharacterId, lightConeId: LightConeId, device: GPUDevice) {
   const request = normalizeForm(generateFullDefaultForm(characterId, lightConeId, 0, 1))
   const relics = generateTestRelics()
   request.sortOption = SortOption.COMBO.key
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  return testWrapper(
-    `E0S1 ${i18next.t(`gameData:Characters.${characterId}.LongName`)} — ${i18next.t(`gameData:Lightcones.${lightConeId}.Name`)}`,
-    request,
-    relics,
-    device,
-  )
+  return testWrapper(characterTestName('E0S1', characterId, lightConeId), request, relics, device)
 }
 
 export function generateE6S5CharacterTest(characterId: CharacterId, lightConeId: LightConeId, device: GPUDevice) {
@@ -272,12 +273,7 @@ export function generateE6S5CharacterTest(characterId: CharacterId, lightConeId:
   addE6S5Teammate(request, 2, '1309', '23026')
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  return testWrapper(
-    `E6S5 ${i18next.t(`gameData:Characters.${characterId}.LongName`)} — ${i18next.t(`gameData:Lightcones.${lightConeId}.Name`)}`,
-    request,
-    relics,
-    device,
-  )
+  return testWrapper(characterTestName('E6S5', characterId, lightConeId), request, relics, device)
 }
 
 export function addE6S5Teammate(request: Form, index: number, characterId: CharacterId, lightConeId: LightConeId) {

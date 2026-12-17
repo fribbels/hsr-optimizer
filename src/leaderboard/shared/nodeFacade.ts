@@ -7,7 +7,10 @@
 // tsconfig can typecheck leaderboard code without exposing Node globals to
 // the rest of the app.
 
-import { createHash } from 'node:crypto'
+import {
+  createHash,
+  randomUUID,
+} from 'node:crypto'
 import {
   copyFileSync,
   createReadStream,
@@ -60,6 +63,7 @@ export type SqliteStatement<Row extends SqliteRow = SqliteRow> = {
 export type SqliteDatabase = {
   exec(sql: string): void,
   prepare<Row extends SqliteRow = SqliteRow>(sql: string): SqliteStatement<Row>,
+  close(): void,
 }
 
 export type NodeWorker = {
@@ -108,6 +112,10 @@ export function gzipTextToBase64(value: string): string {
 
 export function sha256Hex(text: string): string {
   return createHash('sha256').update(text, 'utf-8').digest('hex')
+}
+
+export function randomUuid(): string {
+  return randomUUID()
 }
 
 export function commandLineArgs(): string[] {

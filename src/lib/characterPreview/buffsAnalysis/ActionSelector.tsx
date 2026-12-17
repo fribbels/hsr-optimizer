@@ -6,11 +6,14 @@ import classes from 'lib/characterPreview/buffsAnalysis/ActionSelector.module.cs
 import {
   TEXT_DIM,
   TEXT_PRIMARY,
-} from 'lib/characterPreview/buffsAnalysis/designContext'
-import type { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
-import { AbilityMeta } from 'lib/optimization/rotation/turnAbilityConfig'
+} from 'lib/characterPreview/buffsAnalysis/buffsAnalysisContext'
 import type { RotationStepEntry } from 'lib/simulations/combatBuffsAnalysis'
+import {
+  getAbilityLabel,
+  getUniqueAbilityName,
+} from 'lib/utils/displayUtils'
 import { useTranslation } from 'react-i18next'
+import type { CharacterId } from 'types/character'
 
 type ActionItem = {
   label: string,
@@ -20,31 +23,34 @@ type ActionItem = {
   index: number,
 }
 
-export function ActionSelector({ rotationSteps, selectedAction, onActionChange }: {
+export function ActionSelector({ rotationSteps, selectedAction, onActionChange, id, compact }: {
   rotationSteps: RotationStepEntry[],
   selectedAction: number | null,
   onActionChange: (action: number | null) => void,
+  id?: CharacterId,
+  compact: boolean,
 }) {
-  const { t } = useTranslation('optimizerTab', { keyPrefix: 'ExpandedDataPanel.BuffsAnalysisDisplay' })
-  const { t: tCombo } = useTranslation('optimizerTab', { keyPrefix: 'ComboFilter.ComboOptions' })
+  const { t } = useTranslation('optimizerTab')
+  const { t: tCommon } = useTranslation('common')
 
   if (rotationSteps.length <= 1) return null
 
   const defaultItem: ActionItem = {
-    label: t('DefaultAction'),
+    label: t(($) => $.ExpandedDataPanel.BuffsAnalysisDisplay.DefaultAction),
     color: ABILITY_COLORS.ALL,
     isActive: selectedAction === null,
     onClick: () => onActionChange(null),
     index: -1,
   }
 
+  const uniqueAbilityName = getUniqueAbilityName(tCommon, id)
   const stepItems: ActionItem[] = rotationSteps.map((step, index) => {
-    const meta = AbilityMeta[step.actionType as AbilityKind]
-    const label = meta?.label ? tCombo(meta.label) : step.actionType
+    const { actionType } = step
+    const label = getAbilityLabel(actionType, t, uniqueAbilityName)
 
     return {
       label: `${index + 1}. ${label}`,
-      color: ACTION_COLORS[step.actionType as AbilityKind] ?? ABILITY_COLORS.ALL,
+      color: ACTION_COLORS[actionType] ?? ABILITY_COLORS.ALL,
       isActive: selectedAction === index,
       onClick: () => onActionChange(index),
       index,
@@ -53,16 +59,21 @@ export function ActionSelector({ rotationSteps, selectedAction, onActionChange }
   const items = [defaultItem, ...stepItems]
 
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }} className={classes.selectorBar}>
+    <div
+      style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}
+      className={`${classes.selectorBar} ${compact ? classes.compact : ''}`}
+    >
       {items.map((item) => (
-        <span
+        <button
           key={item.index}
+          type='button'
+          aria-pressed={item.isActive}
           onClick={item.onClick}
           className={`${classes.actionItem} ${item.isActive ? classes.actionItemActive : ''}`}
           style={{ color: item.isActive ? TEXT_PRIMARY : TEXT_DIM }}
         >
           {item.label}
-        </span>
+        </button>
       ))}
     </div>
   )

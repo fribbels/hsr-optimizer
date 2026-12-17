@@ -113,29 +113,6 @@ export class ScoringProgressTracker {
   }
 }
 
-export class BatchCacheTracker {
-  completedRuns = 0
-  cacheHits = 0
-  cacheMisses = 0
-
-  constructor(
-    private readonly label: string,
-    private readonly totalProfiles: number,
-  ) {}
-
-  onProfileComplete(profileIndex: number, scoringRuns: number, stats: LeaderboardBuildScoreCacheStats): void {
-    this.completedRuns += scoringRuns
-    this.cacheHits += stats.l1Hits + stats.sqliteHits
-    this.cacheMisses += stats.misses
-    const cacheTotal = this.cacheHits + this.cacheMisses
-    const hitRate = cacheTotal > 0 ? `${(100 * this.cacheHits / cacheTotal).toFixed(1)}%` : '-'
-    const prefix = this.label ? `[${this.label}] ` : ''
-    console.log(
-      `${prefix}[${this.completedRuns} runs] [${profileIndex + 1}/${this.totalProfiles} profiles] [cache: ${hitRate} hit, ${this.cacheHits}/${cacheTotal}]`,
-    )
-  }
-}
-
 export function createLeaderboardMetrics(): LeaderboardMetrics {
   const counters = new Map<string, number>()
   const timings = new Map<string, TimingAggregate>()

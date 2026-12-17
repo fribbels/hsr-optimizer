@@ -1,17 +1,25 @@
 import { LEADERBOARD_FILTER_ALL } from 'leaderboard/shared/eidolonConfig'
-import { Assets } from 'lib/rendering/assets'
 import { loadCharacterData } from 'lib/tabs/tabLeaderboard/leaderboardDataLoader'
 import classes from 'lib/tabs/tabLeaderboard/LeaderboardHeader.module.css'
 import { getLeaderboardRankColor } from 'lib/tabs/tabLeaderboard/leaderboardRankColor'
-import { selectLeaderboardCharacter } from 'lib/tabs/tabLeaderboard/leaderboardTabController'
+import { openLeaderboardBoardBuild } from 'lib/tabs/tabLeaderboard/leaderboardTabController'
 import {
   type LoadedLeaderboardCharacter,
   lookupUserLeaderboardRanks,
   type UserLeaderboardRank,
 } from 'lib/tabs/tabLeaderboard/leaderboardUidLookup'
 import { useLeaderboardTabStore } from 'lib/tabs/tabLeaderboard/useLeaderboardTabStore'
+import { getUserRankBuildDetails } from 'lib/tabs/tabLeaderboard/userRankBuildDetails'
+import {
+  type UserRankColumn,
+  UserRanksLineup,
+} from 'lib/tabs/tabLeaderboard/UserRanksLineup'
+import lineupClasses from 'lib/tabs/tabLeaderboard/UserRanksLineup.module.css'
 import { useShowcaseTabStore } from 'lib/tabs/tabShowcase/useShowcaseTabStore'
-import { percentageToLocaleString } from 'lib/utils/i18nUtils'
+import {
+  characterNameKey,
+  percentageToLocaleString,
+} from 'lib/utils/i18nUtils'
 import { truncate10ths } from 'lib/utils/mathUtils'
 import { validateUuid } from 'lib/utils/miscUtils'
 import {
@@ -36,17 +44,9 @@ type UserRanksState =
   | { status: UserRanksStatus.READY, ranks: UserLeaderboardRank[] }
   | { status: UserRanksStatus.UNAVAILABLE }
 
-function selectRank(rank: UserLeaderboardRank) {
-  selectLeaderboardCharacter(rank.characterId, {
-    configType: rank.configType,
-    teamId: rank.teamId,
-    buildId: rank.buildId,
-  })
-}
-
 type StatusKey = 'NoUid' | 'InvalidUid' | 'Loading' | 'Unavailable'
 
-const STATUS_MESSAGE_KEYS: Partial<Record<UserRanksStatus, StatusKey>> = {
+const STATUS_MESSAGE_KEYS: Record<Exclude<UserRanksStatus, UserRanksStatus.READY>, StatusKey> = {
   [UserRanksStatus.NO_UID]: 'NoUid',
   [UserRanksStatus.INVALID_UID]: 'InvalidUid',
   [UserRanksStatus.LOADING]: 'Loading',
@@ -64,6 +64,7 @@ export function LeaderboardUserRanksCard() {
   const { t: tGame } = useTranslation('gameData')
   const { t } = useTranslation('leaderboardTab', { keyPrefix: 'UserRanks' })
   const { t: tConfig } = useTranslation('leaderboardTab', { keyPrefix: 'ConfigTypes' })
+  const { t: tCommon } = useTranslation('common')
 
   useEffect(() => {
     if (!scorerId) {
@@ -107,56 +108,47 @@ export function LeaderboardUserRanksCard() {
     }
   }, [availableCharacters, loading, scorerId, topNPublic])
 
-  if (state.status === UserRanksStatus.READY && state.ranks.length === 0) return null
+  if (state.status !== UserRanksStatus.READY) {
+    return <UserRanksStatusPanel message={t(($) => $.Status[STATUS_MESSAGE_KEYS[state.status]])} />
+  }
+  if (state.ranks.length === 0) {
+    return <UserRanksStatusPanel message={t(($) => $.Status.NoRanks)} />
+  }
 
-  const messageKey = STATUS_MESSAGE_KEYS[state.status]
+  const columns: UserRankColumn[] = state.ranks.map((rank) => {
+    const isTeamRank = rank.teamId !== LEADERBOARD_FILTER_ALL
+    const build = getUserRankBuildDetails(rank)
+    return {
+      key: `${rank.characterId}#${rank.configType}`,
+      characterId: rank.characterId,
+      name: tGame(($) => $.Characters[rank.characterId][characterNameKey(rank.characterId)]),
+      roleLabel: tConfig(($) => $[rank.configType]),
+      rank: rank.rank,
+      rankLabel: isTeamRank
+        ? t(($) => $.TeamRankLabel, { rank: rank.rank })
+        : t(($) => $.AllTeamsRankLabel, { rank: rank.rank }),
+      scoreLabel: percentageToLocaleString(truncate10ths(rank.score * 100), 1),
+      tierColor: getLeaderboardRankColor(rank.rank),
+      teamRankTitle: isTeamRank ? t(($) => $.BestTeamRank) : undefined,
+      lightConeId: build.lightConeId,
+      buildLabel: `${tCommon(($) => $.EidolonNShort, { eidolon: build.eidolon })} ${
+        tCommon(($) => $.SuperimpositionNShort, { superimposition: build.superimposition })
+      }`,
+      lightConeStrip: build.lightConeStrip,
+      onSelect: () => openLeaderboardBoardBuild(rank.characterId, { configType: rank.configType, teamId: rank.teamId, buildId: rank.buildId }),
+    }
+  })
+
+  return <UserRanksLineup columns={columns} title={t(($) => $.Header)} />
+}
+
+function UserRanksStatusPanel({ message }: { message: string }) {
+  const { t } = useTranslation('leaderboardTab', { keyPrefix: 'UserRanks' })
 
   return (
-    <div className={`${classes.glassPanel} ${classes.userRanksPanel}`}>
-      <div className={classes.rankContainer}>
-        <div className={classes.rankHeaderRow}>
-          <span className={classes.feedHeader}>{t('Header')}</span>
-        </div>
-
-        {messageKey && <div className={classes.rankState}>{t(`Status.${messageKey}`)}</div>}
-
-        {state.status === UserRanksStatus.READY && state.ranks.length > 0 && (
-          <div className={classes.rankGrid}>
-            {state.ranks.map((rank) => {
-              const nameKey = rank.characterId.startsWith('80') ? 'LongName' : 'Name'
-              const name = tGame(`Characters.${rank.characterId}.${nameKey}`)
-              const isTeamRank = rank.teamId !== LEADERBOARD_FILTER_ALL
-
-              return (
-                <button
-                  type='button'
-                  key={`${rank.characterId}#${rank.configType}`}
-                  className={classes.rankRow}
-                  style={{ color: getLeaderboardRankColor(rank.rank) }}
-                  onClick={() => selectRank(rank)}
-                >
-                  <span
-                    className={classes.rankNumber}
-                    title={isTeamRank ? t('BestTeamRank') : undefined}
-                    aria-label={isTeamRank ? t('TeamRankLabel', { rank: rank.rank }) : t('AllTeamsRankLabel', { rank: rank.rank })}
-                  >
-                    # {rank.rank}
-                    {isTeamRank && ' ᵀ'}
-                  </span>
-                  <img
-                    src={Assets.getCharacterAvatarById(rank.characterId)}
-                    className={classes.rankAvatar}
-                    alt=''
-                  />
-                  <span className={classes.rankName}>{name}</span>
-                  <span className={classes.rankConfig}>{tConfig(rank.configType)}</span>
-                  <span className={classes.rankScore}>{percentageToLocaleString(truncate10ths(rank.score * 100), 1)}</span>
-                </button>
-              )
-            })}
-          </div>
-        )}
-      </div>
+    <div className={`${classes.glassPanel} ${lineupClasses.statusPanel}`}>
+      <span className={classes.panelHeading}>{t(($) => $.Header)}</span>
+      <div className={lineupClasses.statusMessage}>{message}</div>
     </div>
   )
 }

@@ -25,7 +25,7 @@ export type SkinOutcome = {
 export const SKIN_BANNERS: readonly SkinBanner[] = [
   {
     id: 'star-lotto',
-    enabled: true,
+    enabled: false,
     label: 'Star Lotto',
     image: 'starLotto',
     jadePerInvite: 100,

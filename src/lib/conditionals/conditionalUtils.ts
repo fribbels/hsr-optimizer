@@ -1,10 +1,12 @@
 import { HitDefinitionBuilder } from 'lib/conditionals/hitDefinitionBuilder'
 import {
+  CURRENT_DATA_VERSION,
   type ElementName,
   type PathName,
   PathNames,
 } from 'lib/constants/constants'
 import { DamageTag } from 'lib/optimization/engine/config/tag'
+import { tNs } from 'lib/utils/i18nUtils'
 import type { ContentItem } from 'types/conditionals'
 import type { Hit } from 'types/hitConditionalTypes'
 import type {
@@ -15,6 +17,11 @@ import type {
 /**
  * Helper methods used in conditional files
  */
+
+export function getBetaMessage() {
+  const t = tNs('conditionals')
+  return t(($) => $.BetaMessage, { Version: CURRENT_DATA_VERSION })
+}
 
 export type Mutual<S, T> = {
   [K in keyof S]: K extends keyof T ? S[K] extends T[K] ? T[K] : never

@@ -1,0 +1,36 @@
+.selector {
+  width: var(--language-width);
+  margin-inline-end: 10px;
+}
+
+.selector .input {
+  height: 32px;
+  min-height: 32px;
+  padding-inline-start: 32px;
+  background-color: var(--layer-1);
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+@media (max-width: 30em) {
+  .selector {
+    width: 44px;
+    margin-inline-end: 4px;
+  }
+
+  .selector .input {
+    height: 44px;
+    padding: 0;
+    color: transparent;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .selector .section[data-position='left'] {
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .selector .section[data-position='right'] {
+    display: none;
+  }
+}

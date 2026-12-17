@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react'
+import { i18nextHMRPlugin } from 'i18next-hmr/vite'
 import { readFileSync } from 'node:fs'
 import {
   join,
@@ -34,6 +35,7 @@ export default defineConfig({
   base: '/hsr-optimizer',
   plugins: [
     serveLeaderboardJson(),
+    i18nextHMRPlugin({ localesDir: 'public/locales' }),
     react(),
   ],
   resolve: {

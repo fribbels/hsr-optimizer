@@ -3,7 +3,7 @@ const NAT_WIDTH = 904
 const NAT_BORDER = 14 // Actual baked-in border in the LC image
 const CLAMP_MARGIN = 24 // Extra margin to keep the border hidden when translating
 const GAME_WIDTH = 520
-const ASPECT = NAT_HEIGHT / NAT_WIDTH
+export const LC_PORTRAIT_HEIGHT_TO_WIDTH_RATIO = NAT_HEIGHT / NAT_WIDTH
 const BORDER_SCALAR = (NAT_HEIGHT + NAT_WIDTH - NAT_BORDER * 4) / (NAT_HEIGHT + NAT_WIDTH)
 
 // Minimum zoom to push the border outside the container.
@@ -19,8 +19,8 @@ export const DEFAULT_LC_IMAGE_OFFSET: LcImageOffset = { x: 0, y: 0, s: 1.15 }
  */
 function computeRawDy(offset: LcImageOffset, containerWidth: number): number {
   const elemAdj = containerWidth * BORDER_SCALAR
-  const scalar = GAME_WIDTH / (elemAdj - NAT_BORDER * ASPECT)
-  const scaledImageHeight = GAME_WIDTH * ASPECT * scalar
+  const scalar = GAME_WIDTH / (elemAdj - NAT_BORDER * LC_PORTRAIT_HEIGHT_TO_WIDTH_RATIO)
+  const scaledImageHeight = GAME_WIDTH * LC_PORTRAIT_HEIGHT_TO_WIDTH_RATIO * scalar
   return -offset.y * (NAT_HEIGHT / scaledImageHeight)
 }
 
@@ -54,7 +54,7 @@ export function computeLcTransform(
   const scale = BORDER_HIDE_ZOOM
 
   // Rendered image height at width: 100% * scale
-  const imgH = containerWidth * ASPECT * scale
+  const imgH = containerWidth * LC_PORTRAIT_HEIGHT_TO_WIDTH_RATIO * scale
 
   // Clamp margin at rendered scale
   const margin = CLAMP_MARGIN * containerWidth * scale / NAT_WIDTH

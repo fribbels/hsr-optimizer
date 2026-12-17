@@ -21,11 +21,7 @@ export const ABILITY_COLORS = {
   UNIQUE: '#fadb14',
 } as const
 
-export type AbilityColorKey = keyof typeof ABILITY_COLORS
-export type TagColorEntry = { key: AbilityColorKey, color: string }
-export type DamageTagEntry = TagColorEntry & { tag: DamageTag }
-
-export const DAMAGE_TAG_ENTRIES: DamageTagEntry[] = [
+export const DAMAGE_TAG_ENTRIES = [
   { tag: DamageTag.BASIC, key: 'BASIC', color: ABILITY_COLORS.BASIC },
   { tag: DamageTag.SKILL, key: 'SKILL', color: ABILITY_COLORS.SKILL },
   { tag: DamageTag.ULT, key: 'ULT', color: ABILITY_COLORS.ULT },
@@ -37,14 +33,10 @@ export const DAMAGE_TAG_ENTRIES: DamageTagEntry[] = [
   { tag: DamageTag.ADDITIONAL, key: 'ADDITIONAL', color: ABILITY_COLORS.ADDITIONAL },
   { tag: DamageTag.ELATION, key: 'ELATION', color: ABILITY_COLORS.ELATION },
   { tag: DamageTag.ASSIST, key: 'ASSIST', color: ABILITY_COLORS.ASSIST },
-]
+] as const
 
-export const DAMAGE_TAG_ENTRY_BY_KEY = new Map<AbilityColorKey, DamageTagEntry>(
-  DAMAGE_TAG_ENTRIES.map((e) => [e.key, e]),
-)
-
-export const DAMAGE_TAG_ENTRY_BY_TAG = new Map<DamageTag, DamageTagEntry>(
-  DAMAGE_TAG_ENTRIES.map((e) => [e.tag, e]),
+export const DAMAGE_TAG_ENTRY_BY_TAG = new Map<DamageTag, typeof DAMAGE_TAG_ENTRIES[number]>(
+  DAMAGE_TAG_ENTRIES.map((entry) => [entry.tag, entry]),
 )
 
 export const ACTION_COLORS: Partial<Record<AbilityKind, string>> = {

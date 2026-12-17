@@ -19,14 +19,17 @@ import { cardTotalW } from 'lib/constants/constantsUi'
 import {
   NULL_TURN_ABILITY_NAME,
   toTurnAbility,
-  type TurnAbilityName,
 } from 'lib/optimization/rotation/turnAbilityConfig'
 import { Assets } from 'lib/rendering/assets'
 import { getGameMetadata } from 'lib/state/gameMetadata'
 import { useCharacterStore } from 'lib/stores/character/characterStore'
 import { ImageCenterEditorSection } from 'lib/tabs/tabMetadata/ImageCenterEditor'
 import { SetBenchmarkAuditor } from 'lib/tabs/tabMetadata/setAuditor/SetBenchmarkAuditor'
-import { toI18NVisual } from 'lib/utils/displayUtils'
+import {
+  getUniqueAbilityName,
+  toI18NVisual,
+} from 'lib/utils/displayUtils'
+import { characterNameKey } from 'lib/utils/i18nUtils'
 import {
   Fragment,
   useCallback,
@@ -165,7 +168,7 @@ function LeaderboardCharacterBoard({ character, sim, showSubDps, t }: {
 }) {
   const teams = sim.leaderboardTeams
   const defaultTeam = sim.teammates
-  const charName = t(`Characters.${character.id}.${character.id.startsWith('80') ? 'LongName' : 'Name'}`)
+  const charName = t(($) => $.Characters[character.id][characterNameKey(character.id)])
 
   const rows: ReactElement[] = []
 
@@ -341,23 +344,24 @@ function generateTeamGrid(characters: DBMetadataCharacter[]) {
 
 function SimulationComboDashboard() {
   const characters = Object.values(getGameMetadata().characters)
-  const { t } = useTranslation('optimizerTab', { keyPrefix: 'ComboFilter' })
+  const { t } = useTranslation('optimizerTab')
+  const { t: tCommon } = useTranslation('common')
   return (
     <Flex direction='column' gap={40}>
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Destruction), t)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Hunt), t)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Erudition), t)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Nihility), t)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Remembrance), t)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Preservation), t)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Harmony), t)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Elation), t)} />
-      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Abundance), t)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Destruction), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Hunt), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Erudition), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Nihility), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Remembrance), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Preservation), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Harmony), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Elation), t, tCommon)} />
+      <GridDisplay grid={generateComboGrid(filterByPath(characters, PathNames.Abundance), t, tCommon)} />
     </Flex>
   )
 }
 
-function generateComboGrid(characters: DBMetadataCharacter[], t: TFunction<'optimizerTab', 'ComboFilter'>) {
+function generateComboGrid(characters: DBMetadataCharacter[], t: TFunction<'optimizerTab'>, tCommon: TFunction<'common'>) {
   const comboByCharacter: ReactElement[][] = [[
     <Icon key={0} src={Assets.getPath(characters[0].path)} />,
     <Fragment key={1} />,
@@ -367,9 +371,10 @@ function generateComboGrid(characters: DBMetadataCharacter[], t: TFunction<'opti
     const combo = character.scoringMetadata.simulation?.comboTurnAbilities?.filter((x) => typeof x === 'string')
     if (!combo) continue
 
+    const uniqueAbilityName = getUniqueAbilityName(tCommon, character.id)
     const text = combo
       .filter((x) => x != NULL_TURN_ABILITY_NAME)
-      .map((action) => formatComboAction(action, t))
+      .map((action) => toI18NVisual(toTurnAbility(action), t, uniqueAbilityName))
       .join(' - ')
 
     comboByCharacter.push([
@@ -378,10 +383,6 @@ function generateComboGrid(characters: DBMetadataCharacter[], t: TFunction<'opti
     ])
   }
   return comboByCharacter
-}
-
-function formatComboAction(action: TurnAbilityName, t: TFunction<'optimizerTab', 'ComboFilter'>) {
-  return toI18NVisual(toTurnAbility(action), t)
 }
 
 // =========================================== ConditionalSetsPresetsDashboard ===========================================
@@ -569,8 +570,8 @@ function CharacterColorGridDashboard() {
   const debugVisualConfig = useDebugVisualConfigStore()
 
   // No-op callbacks since we don't need modal functionality in the grid view
-  const setOriginalCharacterModalOpen = useCallback(() => {}, [])
-  const setOriginalCharacterModalInitialCharacter = useCallback(() => {}, [])
+  const setOriginalCharacterModalOpen = useCallback(() => { }, [])
+  const setOriginalCharacterModalInitialCharacter = useCallback(() => { }, [])
 
   if (characters.length === 0) {
     return <div style={{ padding: 20 }}>No characters imported. Import characters to see the color grid.</div>

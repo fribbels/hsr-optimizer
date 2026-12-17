@@ -1,0 +1,26 @@
+.wideScoringMode {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  margin-block: 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--layer-0) 52%, transparent);
+}
+
+.wideScoringMode .scoringModeControl {
+  width: 165px;
+}
+
+.scoringModeControl[data-orientation='vertical']:not(:first-of-type)::before {
+  background-color: var(--border-default);
+  transform: scaleY(0.5);
+  transform-origin: top;
+  transition: none;
+}
+
+.compact {
+  --showcase-analysis-heading-size: var(--mantine-font-size-md);
+  --showcase-analysis-content-gap: rem(8px);
+  --showcase-analysis-block-padding: rem(10px);
+}

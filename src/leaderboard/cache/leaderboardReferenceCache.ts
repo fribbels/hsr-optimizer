@@ -1,0 +1,131 @@
+import {
+  cwd,
+  ensureDirectory,
+  joinPath,
+  openSqliteDatabase,
+  randomUuid,
+  removeDirectory,
+  resolvePath,
+  type SqliteDatabase,
+  type SqliteStatement,
+} from 'leaderboard/shared/nodeFacade'
+import { isFiniteNumber } from 'leaderboard/shared/typeGuards'
+
+const REFERENCE_CACHE_TABLE = 'leaderboard_reference_cache'
+
+type LeaderboardReferenceScores = {
+  benchmarkSimScore: number,
+  // The raw search result, before the per-build score clamps it.
+  perfectionSimScore: number,
+}
+
+export type LeaderboardReferenceCacheRun = {
+  dbPath: string,
+  remove(): void,
+}
+
+/**
+ * References are only valid for the code, data and versions of the run that
+ * computed them, so each run gets its own database and deletes it afterwards.
+ * The unique directory also keeps concurrent beta/main runs apart.
+ */
+export function createLeaderboardReferenceCacheRun(parentDirectory: string): LeaderboardReferenceCacheRun {
+  const directory = resolvePath(cwd(), parentDirectory, `run-${randomUuid()}`)
+  ensureDirectory(directory)
+  const dbPath = joinPath(directory, 'references.sqlite')
+  // Set WAL before any worker connects: concurrent journal-mode transitions can
+  // fail with SQLITE_BUSY immediately, even with a busy timeout.
+  const db = openSqliteDatabase(dbPath)
+  try {
+    db.exec('PRAGMA journal_mode = WAL')
+    createTable(db)
+  } finally {
+    db.close()
+  }
+  return {
+    dbPath,
+    remove() {
+      try {
+        removeDirectory(directory)
+      } catch (error) {
+        // A leftover uniquely named run directory is never read again.
+        console.warn(`Failed to remove reference cache ${directory}:`, error)
+      }
+    },
+  }
+}
+
+export class LeaderboardReferenceCache {
+  private readonly db: SqliteDatabase
+  private readonly select: SqliteStatement<{ value: string }>
+  private readonly insert: SqliteStatement
+  private closed = false
+
+  constructor(dbPath: string) {
+    this.db = openSqliteDatabase(dbPath)
+    try {
+      this.db.exec('PRAGMA busy_timeout = 30000')
+      this.db.exec('PRAGMA synchronous = NORMAL')
+      createTable(this.db)
+      this.select = this.db.prepare(`SELECT value FROM ${REFERENCE_CACHE_TABLE} WHERE key = ?`)
+      this.insert = this.db.prepare(`
+        INSERT INTO ${REFERENCE_CACHE_TABLE} (key, value) VALUES (?, ?)
+        ON CONFLICT(key) DO UPDATE SET value = excluded.value
+      `)
+    } catch (error) {
+      this.db.close()
+      throw error
+    }
+  }
+
+  get(key: string): LeaderboardReferenceScores | undefined {
+    const row = this.select.get(key)
+    return row ? parseReferenceScores(row.value) : undefined
+  }
+
+  set(key: string, value: LeaderboardReferenceScores): void {
+    if (!Number.isFinite(value.benchmarkSimScore) || !Number.isFinite(value.perfectionSimScore)) {
+      throw new Error('Reference cache values must be finite')
+    }
+    // Both scores share one row so readers never see only one of them.
+    // Other workers see the row as soon as this write commits.
+    const json = JSON.stringify({
+      benchmarkSimScore: encodeScore(value.benchmarkSimScore),
+      perfectionSimScore: encodeScore(value.perfectionSimScore),
+    })
+    this.insert.run(key, json)
+  }
+
+  close(): void {
+    if (this.closed) return
+    this.db.close()
+    this.closed = true
+  }
+}
+
+function createTable(db: SqliteDatabase): void {
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS ${REFERENCE_CACHE_TABLE} (
+      key TEXT PRIMARY KEY NOT NULL,
+      value TEXT NOT NULL
+    )
+  `)
+}
+
+function parseReferenceScores(json: string): LeaderboardReferenceScores | undefined {
+  const pair = JSON.parse(json) as { benchmarkSimScore?: unknown, perfectionSimScore?: unknown }
+  const benchmarkSimScore = decodeScore(pair.benchmarkSimScore)
+  const perfectionSimScore = decodeScore(pair.perfectionSimScore)
+  if (benchmarkSimScore == null || perfectionSimScore == null) return undefined
+  return { benchmarkSimScore, perfectionSimScore }
+}
+
+// JSON drops the sign of zero, so encode -0 explicitly.
+function encodeScore(value: number): number | string {
+  return Object.is(value, -0) ? '-0' : value
+}
+
+function decodeScore(value: unknown): number | undefined {
+  if (value === '-0') return -0
+  return isFiniteNumber(value) ? value : undefined
+}

@@ -20,7 +20,6 @@ import { gradeConversion, statConversion } from 'lib/importer/characterConverter
 import { Constants, type SubStats } from 'lib/constants/constants'
 import { RelicRollFixer } from 'lib/relics/relicRollFixer'
 import { substatPotentialUnits } from 'lib/relics/scoring/scoringConstants'
-import { getSimScoreGrade } from 'lib/scoring/dpsScore'
 import { getGameMetadata } from 'lib/state/gameMetadata'
 import { precisionRound } from 'lib/utils/mathUtils'
 import { isFlat } from 'lib/utils/statUtils'
@@ -38,24 +37,6 @@ export function printResolvedConfig(options: LeaderboardCliOptions): void {
   console.log(JSON.stringify(options, null, 2))
 }
 
-export function printLeaderboardResults(privateOutput: PrivateRankedOutput, topNPublic: number): void {
-  console.log('\n========== LEADERBOARD RESULTS ==========')
-  for (const [, board] of Object.entries(privateOutput.boards)) {
-    const name = getCharacterLogName(board.characterId)
-    const topEntries = board.entries.slice(0, topNPublic)
-    console.log(`\n--- ${name} (${board.configType.toUpperCase()} ${board.teamId}) - ${board.entries.length} ranked ---`)
-    for (const e of topEntries) {
-      const pct = (e.score * 100).toFixed(1)
-      const grade = getSimScoreGrade(e.score, true, 6)
-      const eidolon = e.data.character.r || 0
-      const lc = e.data.character.q
-      const lcStr = lc ? `LC:${lc.t} S${lc.r}` : 'no LC'
-      console.log(`  #${String(e.rank).padStart(2)}  ${pct.padStart(6)}%  ${grade.padEnd(5)}  E${eidolon}  ${lcStr.padEnd(16)}`)
-    }
-  }
-  console.log('\n=========================================')
-}
-
 export function printTopNCoverageAnalysis(privateOutput: PrivateRankedOutput, topNPublic: number): void {
   type CharStats = {
     boards: number,
@@ -66,8 +47,12 @@ export function printTopNCoverageAnalysis(privateOutput: PrivateRankedOutput, to
     maxRankTopNAeons: number,
   }
   const charStats = new Map<string, CharStats>()
+  const boards = Object.values(privateOutput.boards)
+  let rankedEntries = 0
+  let topNAeonEntries = 0
 
-  for (const [, board] of Object.entries(privateOutput.boards)) {
+  for (const board of boards) {
+    rankedEntries += board.entries.length
     const charId = board.characterId
 
     let stats = charStats.get(charId)
@@ -87,6 +72,7 @@ export function printTopNCoverageAnalysis(privateOutput: PrivateRankedOutput, to
     const publicEntries = board.entries.slice(0, topNPublic)
     for (const entry of publicEntries) {
       if (entry.score >= AEON_SCORE) {
+        topNAeonEntries++
         stats.topNAeonUids.add(entry.uidHash)
         if (entry.preFilterRank > stats.maxRankTopNAeons) {
           stats.maxRankTopNAeons = entry.preFilterRank
@@ -110,16 +96,38 @@ export function printTopNCoverageAnalysis(privateOutput: PrivateRankedOutput, to
 
   const globalMaxRank = sorted.reduce((max, s) => Math.max(max, s.need), 0)
 
+  console.log(
+    `Leaderboard results across ${boards.length} boards and ${charStats.size} characters: `
+      + `${rankedEntries} ranked entries, `
+      + `${topNAeonEntries} Aeon entries in the top ${topNPublic} per board`,
+  )
   console.log('\n========== TOP-N COVERAGE ANALYSIS ==========')
-  console.log(`Question: what --top-n covers the best ${topNPublic} aeons (>=${AEON_SCORE * 100}%) per board?`)
+  console.log(
+    `Question: what --top-n covers the best ${topNPublic} aeons `
+      + `(>=${AEON_SCORE * 100}%) per board?`,
+  )
   console.log()
-  console.log(`${'Character'.padEnd(20)} ${'Aeons'.padStart(5)} ${'TopN'.padStart(5)} ${'k'.padStart(2)} ${'Surv'.padStart(5)} ${'Scored'.padStart(6)} ${'Need'.padStart(5)}`)
+  console.log([
+    'Character'.padEnd(20),
+    'Aeons'.padStart(5),
+    'TopN'.padStart(5),
+    'k'.padStart(2),
+    'Surv'.padStart(5),
+    'Scored'.padStart(6),
+    'Need'.padStart(5),
+  ].join(' '))
   console.log('-'.repeat(50))
   for (const s of sorted) {
     const need = s.need > 0 ? String(s.need) : '-'
-    console.log(
-      `${s.name.padEnd(20)} ${String(s.aeons).padStart(5)} ${String(s.topN).padStart(5)} ${String(s.boards).padStart(2)} ${String(s.survivors).padStart(5)} ${String(s.scored).padStart(6)} ${need.padStart(5)}`,
-    )
+    console.log([
+      s.name.padEnd(20),
+      String(s.aeons).padStart(5),
+      String(s.topN).padStart(5),
+      String(s.boards).padStart(2),
+      String(s.survivors).padStart(5),
+      String(s.scored).padStart(6),
+      need.padStart(5),
+    ].join(' '))
   }
   console.log('-'.repeat(50))
   console.log(`Global max pre-filter rank needed for top-${topNPublic} aeons: ${globalMaxRank}`)
@@ -127,12 +135,12 @@ export function printTopNCoverageAnalysis(privateOutput: PrivateRankedOutput, to
   console.log(`Recommended --top-n with 1.5x margin: ${margin}`)
   console.log('==============================================\n')
 
-  printWeightAnalysisSummary(sorted, privateOutput, topNPublic)
+  printWeightAnalysisSummary(sorted, boards, topNPublic)
 
   const DIAGNOSTIC_NEED_THRESHOLD = 500
   const highNeedChars = sorted.filter((s) => s.need >= DIAGNOSTIC_NEED_THRESHOLD)
   for (const charStat of highNeedChars) {
-    printDeepAeonDiagnostic(charStat.charId, charStat.name, privateOutput, topNPublic)
+    printDeepAeonDiagnostic(charStat.charId, charStat.name, boards, topNPublic)
   }
 }
 
@@ -217,11 +225,11 @@ function printEntryTable(entries: PrivateRankedEntry[], title: string): void {
   console.log(`  Sets: ${summaries.map((b) => b.sets).join(' | ')}`)
 }
 
-function printDeepAeonDiagnostic(charId: string, charName: string, privateOutput: PrivateRankedOutput, topNPublic: number): void {
+function printDeepAeonDiagnostic(charId: string, charName: string, boards: readonly PrivateBoard[], topNPublic: number): void {
   const aeonEntries: PrivateRankedEntry[] = []
   const nonAeonEntries: PrivateRankedEntry[] = []
 
-  for (const [, board] of Object.entries(privateOutput.boards)) {
+  for (const board of boards) {
     if (board.characterId !== charId) continue
     const publicEntries = board.entries.slice(0, topNPublic)
     for (const entry of publicEntries) {
@@ -355,12 +363,11 @@ function analyzeSubstatAllocation(charId: string, boards: PrivateBoard[], topNPu
 
 type CoverageCharStat = { charId: string, name: string, aeons: number, topN: number, boards: number, survivors: number, scored: number, need: number }
 
-function printWeightAnalysisSummary(chars: CoverageCharStat[], privateOutput: PrivateRankedOutput, topNPublic: number): void {
-
+function printWeightAnalysisSummary(chars: CoverageCharStat[], boards: readonly PrivateBoard[], topNPublic: number): void {
   console.log(`\n========== SUBSTAT ANALYSIS: top-${topNPublic} substat allocation (normalized to 1.00) ==========`)
 
   const boardsByCharId = new Map<string, PrivateBoard[]>()
-  for (const board of Object.values(privateOutput.boards)) {
+  for (const board of boards) {
     const existing = boardsByCharId.get(board.characterId)
     if (existing) {
       existing.push(board)

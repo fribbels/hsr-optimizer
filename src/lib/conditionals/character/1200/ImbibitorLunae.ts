@@ -1,4 +1,3 @@
-import i18next from 'i18next'
 import {
   aoe,
   ashblazingMulti,
@@ -17,6 +16,7 @@ import {
   type Conditionals,
   type ContentDefinition,
   createEnum,
+  getBetaMessage,
 } from 'lib/conditionals/conditionalUtils'
 import { hasExEidolon } from 'lib/conditionals/exEidolons'
 import { HitDefinitionBuilder } from 'lib/conditionals/hitDefinitionBuilder'
@@ -27,7 +27,6 @@ import { EarthlyEscapade } from 'lib/conditionals/lightcone/5star/EarthlyEscapad
 import { LiesAflutterInTheWind } from 'lib/conditionals/lightcone/5star/LiesAflutterInTheWind'
 import { ThoughWorldsApart } from 'lib/conditionals/lightcone/5star/ThoughWorldsApart'
 import {
-  CURRENT_DATA_VERSION,
   Parts,
   Sets,
   Stats,
@@ -82,7 +81,7 @@ export const ImbibitorLunaeAbilities: AbilityKind[] = [
 
 const conditionals = (e: Eidolon, withContent: boolean, ex: ExFlags): CharacterConditionalsController => {
   const ex1 = hasExEidolon(ex, ExEidolon.EX1)
-  const betaContent = i18next.t('BetaMessage', { ns: 'conditionals', Version: CURRENT_DATA_VERSION })
+  const betaContent = getBetaMessage()
   const t = wrappedFixedT(withContent).get(null, 'conditionals', 'Characters.ImbibitorLunae')
   const { basic, skill, ult, talent } = AbilityEidolon.SKILL_BASIC_3_ULT_TALENT_5
   const {
@@ -140,8 +139,8 @@ const conditionals = (e: Eidolon, withContent: boolean, ex: ExFlags): CharacterC
     basicEnhanced: {
       id: 'basicEnhanced',
       formItem: 'slider',
-      text: t('Content.basicEnhanced.text'),
-      content: t('Content.basicEnhanced.content', {
+      text: t(($) => $.Content.basicEnhanced.text),
+      content: t(($) => $.Content.basicEnhanced.content, {
         basicScaling: precisionRound(100 * basicScaling),
         basicEnhanced1Scaling: precisionRound(100 * basicEnhanced1Scaling),
         basicEnhanced2Scaling: precisionRound(100 * basicEnhanced2Scaling),
@@ -153,24 +152,24 @@ const conditionals = (e: Eidolon, withContent: boolean, ex: ExFlags): CharacterC
     skillOutroarStacks: {
       id: 'skillOutroarStacks',
       formItem: 'slider',
-      text: t('Content.skillOutroarStacks.text'),
-      content: t('Content.skillOutroarStacks.content', { outroarStackCdValue: precisionRound(100 * outroarStackCdValue) }),
+      text: t(($) => $.Content.skillOutroarStacks.text),
+      content: t(($) => $.Content.skillOutroarStacks.content, { outroarStackCdValue: precisionRound(100 * outroarStackCdValue) }),
       min: 0,
       max: 4,
     },
     talentRighteousHeartStacks: {
       id: 'talentRighteousHeartStacks',
       formItem: 'slider',
-      text: t('Content.talentRighteousHeartStacks.text'),
-      content: t('Content.talentRighteousHeartStacks.content', { righteousHeartDmgValue: precisionRound(100 * righteousHeartDmgValue) }),
+      text: t(($) => $.Content.talentRighteousHeartStacks.text),
+      content: t(($) => $.Content.talentRighteousHeartStacks.content, { righteousHeartDmgValue: precisionRound(100 * righteousHeartDmgValue) }),
       min: 0,
       max: righteousHeartStackMax,
     },
     e6ResPenStacks: {
       id: 'e6ResPenStacks',
       formItem: 'slider',
-      text: t('Content.e6ResPenStacks.text'),
-      content: t('Content.e6ResPenStacks.content'),
+      text: t(($) => $.Content.e6ResPenStacks.text),
+      content: t(($) => $.Content.e6ResPenStacks.content),
       min: 0,
       max: 3,
       disabled: e < 6,

@@ -19,9 +19,12 @@ import { SaveState } from 'lib/state/saveState'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
 import { BuffBuilder } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/BuffBuilder'
 import { loadBuffFromClipboard } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/useCombatBuffsStore'
-import { memo, useCallback } from 'react'
-import type { CombatBuff } from 'types/form'
+import {
+  memo,
+  useCallback,
+} from 'react'
 import { useTranslation } from 'react-i18next'
+import type { CombatBuff } from 'types/form'
 import { useShallow } from 'zustand/react/shallow'
 import { NestedDnD } from './nestedDnD/NestedDnD'
 
@@ -33,7 +36,7 @@ export function CombatBuffsDrawer() {
 
   return (
     <Drawer
-      title={t('Title')} // 'Extra combat buffs'
+      title={t(($) => $.Title)} // 'Extra combat buffs'
       position='right'
       onClose={closeBuffsDrawer}
       opened={isOpenBuffsDrawer}
@@ -46,7 +49,6 @@ export function CombatBuffsDrawer() {
 
 const CombatBuffsDrawerContent = memo(function CombatBuffsDrawerContent() {
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'CombatBuffs' })
-  const { t: tBuffPanel } = useTranslation('optimizerTab', { keyPrefix: 'ExpandedDataPanel.DamageTags' })
 
   const {
     clearCombatBuffs,
@@ -70,7 +72,7 @@ const CombatBuffsDrawerContent = memo(function CombatBuffsDrawerContent() {
           variant='default'
           leftSection={<IconTrash />}
         >
-          {t('Clear')}
+          {t(($) => $.Clear)}
         </Button>
         <ActionIcon onClick={loadBuffFromClipboard}>
           <IconClipboard />

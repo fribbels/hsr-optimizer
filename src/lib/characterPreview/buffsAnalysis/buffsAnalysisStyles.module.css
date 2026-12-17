@@ -1,0 +1,183 @@
+.showcase,
+.optimizer,
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.optimizer {
+  width: 600px;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(2, 450px);
+  align-items: start;
+  gap: inherit;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+  padding: 3px;
+  background: var(--layer-2);
+  box-shadow: var(--shadow-card);
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  object-fit: cover;
+  margin: 0 4px;
+}
+
+.cardBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.row,
+.cardHeader,
+.subHeader {
+  padding: 0 6px;
+  height: rem(26px);
+  line-height: rem(26px);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: rem(12px);
+}
+
+.row:not(:last-child),
+.subHeader {
+  border-bottom: 1px solid #ffffff0f;
+}
+
+.cardHeader,
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardHeader,
+.subHeader {
+  font-size: rem(11px);
+  letter-spacing: 0.5px;
+}
+
+.cardHeader {
+  font-weight: 600;
+  color: #ffffff73;
+  text-transform: uppercase;
+  border-bottom: 1px solid #ffffff40;
+  margin-bottom: 2px;
+}
+
+.subHeader {
+  color: #ffffff40;
+}
+
+.value {
+  min-width: 60px;
+  white-space: nowrap;
+}
+
+.statName {
+  min-width: 150px;
+}
+
+.summaryName {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow: hidden;
+}
+
+.source {
+  margin-left: auto;
+  color: #ffffff73;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tags {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.wrappingTags {
+  flex-wrap: wrap;
+}
+
+.showcase.compact {
+  width: 100%;
+  gap: rem(10px);
+
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stack {
+    gap: inherit;
+  }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .row,
+  .cardHeader,
+  .subHeader {
+    height: auto;
+    min-height: rem(26px);
+    line-height: 1.35;
+    padding: rem(3px) rem(6px);
+  }
+
+  .row {
+    flex-wrap: wrap;
+    row-gap: rem(2px);
+  }
+
+  .value {
+    min-width: rem(42px);
+  }
+
+  .statName {
+    min-width: 0;
+  }
+
+  .cardHeader,
+  .label,
+  .source {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .tags,
+  .source,
+  .hitLabel {
+    flex-shrink: 1;
+  }
+
+  .tags {
+    flex-wrap: wrap;
+  }
+}
+
+.hitValue,
+.hitLabel {
+  flex-shrink: 0;
+}

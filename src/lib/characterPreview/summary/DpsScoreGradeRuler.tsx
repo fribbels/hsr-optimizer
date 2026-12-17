@@ -1,3 +1,4 @@
+import { rem } from '@mantine/core'
 import styles from 'lib/characterPreview/summary/DpsScoreGradeRuler.module.css'
 import { useSimScore } from 'lib/characterPreview/useSimScoringHooks'
 import type { AKeyValue } from 'lib/optimization/engine/config/keys'
@@ -134,8 +135,11 @@ const emptyState: RulerState = {
   gradientVars: defaultGradientVars,
 }
 
-export const DpsScoreGradeRuler = memo(function DpsScoreGradeRuler({ configType }: { configType: ScoringConfigType }) {
-  const { t, i18n } = useTranslation('common')
+export const DpsScoreGradeRuler = memo(function DpsScoreGradeRuler({ configType, compact }: {
+  configType: ScoringConfigType,
+  compact: boolean,
+}) {
+  const { i18n } = useTranslation('common')
 
   const scoringResult = useSimScore(configType)
 
@@ -183,9 +187,15 @@ export const DpsScoreGradeRuler = memo(function DpsScoreGradeRuler({ configType 
   const numberOffset = reversedLabels ? LOW : HIGH
   const dmgOffset = reversedLabels ? HIGH : LOW
 
+  // Compact labels only SS (the benchmark) and AEON. Neither is a lifted grade, so the lifted label row and its LIFT height
+  // are dropped.
+  const chartMargin = compact ? 'clamp(20px, 8%, 36px)' : MARGIN_LR
   return (
-    <div className={styles.ruler} style={{ ...gradientVars, width: RULER_WIDTH, height: CHART_HEIGHT }}>
-      <div className={styles.chartArea} style={{ left: MARGIN_LR, right: MARGIN_LR }}>
+    <div
+      className={styles.ruler}
+      style={{ ...gradientVars, width: compact ? '100%' : RULER_WIDTH, height: compact ? CHART_HEIGHT - LIFT : CHART_HEIGHT }}
+    >
+      <div className={styles.chartArea} style={{ left: chartMargin, right: chartMargin }}>
         <BackgroundGradient transition={transition} />
 
         <ScoreFillBar barPercent={barPercent} transition={transition} />
@@ -225,7 +235,7 @@ export const DpsScoreGradeRuler = memo(function DpsScoreGradeRuler({ configType 
           thousands={thousands}
         />
 
-        <GradeTicks minimum={minimum} benchmark={benchmark} maximum={maximum} transition={transition} />
+        <GradeTicks minimum={minimum} benchmark={benchmark} maximum={maximum} transition={transition} compact={compact} />
       </div>
     </div>
   )
@@ -243,11 +253,9 @@ const BackgroundGradient = memo(function({ transition }: { transition: string | 
 const ScoreFillBar = memo(function({ barPercent, transition }: { barPercent: string, transition: string | undefined }) {
   return (
     <div
-      className={styles.scoreClip}
-      style={{ top: MARGIN_TOP, height: BAR_HEIGHT, width: barPercent, transition }}
-    >
-      <div className={styles.scoreFill} style={{ width: CHART_AREA_WIDTH, transition }} />
-    </div>
+      className={styles.scoreFill}
+      style={{ top: MARGIN_TOP, height: BAR_HEIGHT, clipPath: `inset(0 calc(100% - ${barPercent}) 0 0)`, transition }}
+    />
   )
 })
 
@@ -282,12 +290,12 @@ function ReferenceTick({ percent, dmgOffset, numberOffset, dmgLabel, value, buff
   return (
     <div className={styles.tick} style={{ left: percent, transition }}>
       <div className={styles.tickLine} style={{ top: MARGIN_TOP, height: BAR_HEIGHT }} />
-      <span className={styles.topLabel} style={{ top: MARGIN_TOP - dmgOffset, fontSize: 12 }}>{dmgLabel}</span>
-      <span className={styles.topLabel} style={{ top: MARGIN_TOP - numberOffset, fontSize: 12 }}>
+      <span className={styles.topLabel} style={{ top: MARGIN_TOP - dmgOffset }}>{dmgLabel}</span>
+      <span className={styles.topLabel} style={{ top: MARGIN_TOP - numberOffset }}>
         {formatSimScore(value, buffStat, thousands ? 0 : 1, thousands)}
       </span>
       {bottomLabel && (
-        <span className={styles.bottomLabel} style={{ top: BOTTOM_Y + LOW, fontSize: 12 }}>
+        <span className={styles.bottomLabel} style={{ top: BOTTOM_Y + LOW }}>
           {bottomLabel}
         </span>
       )}
@@ -307,29 +315,46 @@ const MaximumTick = memo(function(props: ReferenceTickProps) {
   return <ReferenceTick {...props} bottomLabel='200%' />
 })
 
-const GradeTicks = memo(function({ minimum, benchmark, maximum, transition }: {
+const GradeTicks = memo(function({ minimum, benchmark, maximum, transition, compact }: {
   minimum: number,
   benchmark: number,
   maximum: number,
   transition: string | undefined,
+  compact: boolean,
 }) {
   return (
     <>
-      {sortedGrades.map(([grade, gradeScore]) => {
-        const scaledValue = calculateScaledPosition(gradeScore, minimum, benchmark, maximum)
-        const base = liftedGrades[grade] ? LIFT : 0
-        return (
-          <div
-            key={grade}
-            className={styles.tick}
-            style={{ left: scaledValue, transition }}
-          >
-            <div className={styles.tickLine} style={{ top: MARGIN_TOP, height: BAR_HEIGHT }} />
-            <span className={styles.bottomLabel} style={{ top: BOTTOM_Y + base + LOW, fontSize: 12 }}>{grade}</span>
-            <span className={styles.bottomLabel} style={{ top: BOTTOM_Y + base + HIGH, fontSize: 11 }}>{gradeScore}%</span>
-          </div>
-        )
-      })}
+      {sortedGrades.map(([grade, gradeScore]) => (
+        <GradeTick
+          key={grade}
+          grade={grade}
+          gradeScore={gradeScore}
+          left={calculateScaledPosition(gradeScore, minimum, benchmark, maximum)}
+          transition={transition}
+          showLabel={!compact || gradeScore === SimScoreGrades.SS || gradeScore === SimScoreGrades.AEON}
+        />
+      ))}
     </>
   )
 })
+
+function GradeTick({ grade, gradeScore, left, transition, showLabel }: {
+  grade: string,
+  gradeScore: number,
+  left: string,
+  transition: string | undefined,
+  showLabel: boolean,
+}) {
+  const base = liftedGrades[grade] ? LIFT : 0
+  return (
+    <div className={styles.tick} style={{ left, transition }}>
+      <div className={styles.tickLine} style={{ top: MARGIN_TOP, height: BAR_HEIGHT }} />
+      {showLabel && (
+        <>
+          <span className={styles.bottomLabel} style={{ top: BOTTOM_Y + base + LOW }}>{grade}</span>
+          <span className={styles.bottomLabel} style={{ top: BOTTOM_Y + base + HIGH, fontSize: rem(11) }}>{gradeScore}%</span>
+        </>
+      )}
+    </div>
+  )
+}

@@ -4,7 +4,6 @@ import {
   Table,
 } from '@mantine/core'
 import chroma from 'chroma-js'
-import i18next from 'i18next'
 import { Assets } from 'lib/rendering/assets'
 import classes from 'lib/tabs/tabWarp/WarpCalculatorTab.module.css'
 import {
@@ -16,6 +15,7 @@ import { skinChancePercent } from 'lib/tabs/tabWarp/warpSkinBanners'
 import {
   localeNumber_0,
   localeNumberComma,
+  tNs,
 } from 'lib/utils/i18nUtils'
 import { precisionRound } from 'lib/utils/mathUtils'
 import type {
@@ -31,11 +31,18 @@ const warpChanceColorScale = chroma.scale(['#df524bcc', '#efe959cc', '#89d86dcc'
 const chanceThreshold = 0.0005
 
 function translateLabel(label: string) {
-  const t = i18next.getFixedT(null, ['warpCalculatorTab', 'common'])
-
-  if (/^S\d$/.test(label)) return t('common:SuperimpositionNShort', { superimposition: label.charAt(1) })
-  if (/^E\d$/.test(label)) return t('common:EidolonNShort', { eidolon: label.charAt(1) })
-  return t('warpCalculatorTab:TargetLabel', { superimposition: label.charAt(3), eidolon: label.charAt(1) })
+  const tCommon = tNs('common')
+  const tWarp = tNs('warpCalculatorTab')
+  if (/^S\d$/.test(label)) {
+    return tCommon(($) => $.SuperimpositionNShort, { superimposition: label.charAt(1) })
+  }
+  if (/^E\d$/.test(label)) {
+    return tCommon(($) => $.EidolonNShort, { eidolon: label.charAt(1) })
+  }
+  return tWarp(($) => $.TargetLabel, {
+    superimposition: label.charAt(3),
+    eidolon: label.charAt(1),
+  })
 }
 
 export function PassIcon({ size = 16 }: { size?: number }) {
@@ -47,12 +54,12 @@ export function WarpTableHeader({ request, goalColStyle }: { request: EnrichedWa
   return (
     <Table.Thead>
       <Table.Tr>
-        <Table.Th style={{ textAlign: 'center', ...goalColStyle }}>{t('Goal') /* Goal */}</Table.Th>
+        <Table.Th style={{ textAlign: 'center', ...goalColStyle }}>{t($ => $.Goal) /* Goal */}</Table.Th>
         <Table.Th style={{ textAlign: 'center' }}>
           <Flex justify='center' align='center' gap={4}>
             <Trans
               t={t}
-              i18nKey='Chance'
+              i18nKey={$ => $.Chance}
               values={{ ticketCount: localeNumberComma(request.warps) }}
               components={{ 1: <PassIcon /> }}
             />
@@ -60,12 +67,12 @@ export function WarpTableHeader({ request, goalColStyle }: { request: EnrichedWa
         </Table.Th>
         <Table.Th style={{ textAlign: 'center' }}>
           <Flex justify='center' align='center' gap={4}>
-            <Trans t={t} i18nKey='Average' components={{ 1: <PassIcon /> }} />
+            <Trans t={t} i18nKey={$ => $.Average} components={{ 1: <PassIcon /> }} />
           </Flex>
         </Table.Th>
       </Table.Tr>
     </Table.Thead>
-  )
+  );
 }
 
 export function WarpMilestoneRows({ milestones, rowKeyPrefix }: {

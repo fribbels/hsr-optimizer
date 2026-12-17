@@ -8,6 +8,7 @@ import type {
 import { BUFF_TYPE } from 'lib/optimization/buffSource'
 import type { AKeyType } from 'lib/optimization/engine/config/keys'
 import type { ComputedStatsContainer } from 'lib/optimization/engine/container/computedStatsContainer'
+import type { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
 import type {
   ActionBuffSnapshot,
   RotationBuffStep,
@@ -25,7 +26,7 @@ for (const entry of statConversionEntries) {
 export type BuffGroups = Record<BUFF_TYPE, Record<string, Buff[]>>
 
 export type RotationStepEntry = {
-  actionType: string,
+  actionType: AbilityKind,
   groups: BuffGroups,
 }
 

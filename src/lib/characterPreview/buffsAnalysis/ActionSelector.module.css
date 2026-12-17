@@ -3,14 +3,23 @@
 }
 
 .actionItem {
-  padding: 4px 12px;
-  font-size: 12px;
+  padding: rem(4px) rem(12px);
+  font-size: var(--mantine-font-size-xs);
   font-weight: 600;
   cursor: pointer;
   user-select: none;
   transition: color 0.15s, border-color 0.15s;
   margin-bottom: -1px;
+  border: 0;
   border-bottom: 2px solid transparent;
+  background: transparent;
+}
+
+.selectorBar.compact .actionItem {
+  padding-inline: rem(6px);
+  min-height: rem(34px);
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .actionItemActive {

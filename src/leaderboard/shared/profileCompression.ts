@@ -85,6 +85,11 @@ function minifyCharacter(char: Record<string, unknown>): MinifiedCharacter {
   return result
 }
 
+// Minified builds store the light cone id as a number.
+export function minifiedLightConeId(character: MinifiedCharacter): LightConeId | null {
+  return character.q?.t ? String(character.q.t) as LightConeId : null
+}
+
 export function expandProfile(minified: MinifiedProfile): UnconvertedCharacter[] {
   return minified.a.map(expandCharacter)
 }

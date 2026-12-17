@@ -1,5 +1,6 @@
 import { Flex } from '@mantine/core'
 import { PAGE_FEATURE_KEYS } from 'lib/constants/newFeatures'
+import { usePageViewport } from 'lib/layout/usePageViewport'
 import { useGlobalStore } from 'lib/stores/app/appStore'
 import { markFeatureSeen } from 'lib/stores/newFeatureStore'
 import { BenchmarksTab } from 'lib/tabs/tabBenchmarks/BenchmarksTab'
@@ -87,6 +88,7 @@ const Tabs = () => {
     setActiveKey: s.setActiveKey,
   })))
   const prevKeyRef = useRef(activeKey)
+  usePageViewport(activeKey)
 
   const setActivePage = useCallback((hash: string) => {
     const page: AppPages | undefined = HashToPage[hash as PageHash]

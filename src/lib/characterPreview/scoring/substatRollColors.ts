@@ -2,8 +2,6 @@ import chroma from 'chroma-js'
 
 export type TierColors = { high: string, mid: string, low: string }
 
-export const ROLL_WIDTH_RATIOS = { high: 1.0, mid: 0.9, low: 0.8 } as const
-
 const COLOR_ALPHA = 0.90
 const LOW_ALPHA_MULTIPLIER = 0.90
 

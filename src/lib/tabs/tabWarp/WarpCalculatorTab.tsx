@@ -21,7 +21,7 @@ import { markFeatureSeen, useIsNewFeature } from 'lib/stores/newFeatureStore'
 import { useWarpScannerSync } from 'lib/tabs/tabWarp/useWarpScannerSync'
 import { WarpSettingsPanel } from 'lib/tabs/tabWarp/WarpSettingsPanel'
 import { WarpUnifiedTable } from 'lib/tabs/tabWarp/WarpUnifiedTable'
-import { PassIcon, SkinDrawRows, WarpMilestoneRows, WarpTableHeader } from 'lib/tabs/tabWarp/WarpMilestoneTable'
+import { SkinDrawRows, WarpMilestoneRows, WarpTableHeader } from 'lib/tabs/tabWarp/WarpMilestoneTable'
 
 export function WarpCalculatorTab() {
   const { t } = useTranslation('warpCalculatorTab')
@@ -29,13 +29,13 @@ export function WarpCalculatorTab() {
   return (
     <Flex direction="column" style={{ maxWidth: 950, width: '100%' }} align='center' gap="xl">
       <ColorizedTitleWithInfo
-        text={t('SectionTitles.Planner')/* Warp Planner */}
+        text={t(($) => $.SectionTitles.Planner)}
         url='https://github.com/fribbels/hsr-optimizer/blob/main/docs/guides/en/warp-planner.md'
       />
 
       <WarpPlanner/>
     </Flex>
-  )
+  );
 }
 
 function WarpPlanner() {
@@ -77,13 +77,13 @@ function WarpPlanner() {
           fullWidth
           size='sm'
           data={[
-            { value: PlannerMode.SIMPLE, label: t('Simple')/* Simple */ },
+            { value: PlannerMode.SIMPLE, label: t(($) => $.Simple) },
             {
               value: PlannerMode.MULTI,
               label: (
                 <Flex align="center" justify="center" gap={6}>
-                  {t('MultiTarget')/* Multi Target */}
-                  {isMultiTargetNew && <Badge size="xs" color="blue" variant="filled">{tCommon('New')}</Badge>}
+                  {t(($) => $.MultiTarget)}
+                  {isMultiTargetNew && <Badge size="xs" color="blue" variant="filled">{tCommon($ => $.New)}</Badge>}
                 </Flex>
               ),
             },
@@ -103,7 +103,7 @@ function WarpPlanner() {
               w={210}
               size='xs'
               maxDropdownHeight={400}
-              leftSection={<span style={{ fontSize: 12, whiteSpace: 'nowrap', paddingLeft: 2 }}>{t('Strategy')/* Strategy */}:</span>}
+              leftSection={<span style={{ fontSize: 12, whiteSpace: 'nowrap', paddingLeft: 2 }}>{t(($) => $.Strategy)}:</span>}
               leftSectionWidth={62} leftSectionPointerEvents='none'
               styles={{ input: { paddingLeft: 68 } }}
               data={generateStrategyOptions()}
@@ -121,7 +121,9 @@ function WarpPlanner() {
           <>
             <SimpleSkinButton form={form}/>
             <SkinJadeWarning targetResults={warpResult.targetResults} request={warpResult.request} plannerMode={PlannerMode.SIMPLE} mt={12}/>
-            <QuickResultsTable form={form} targetResults={warpResult.targetResults} request={warpResult.request}/>
+            <div className={classes.tableViewport}>
+              <QuickResultsTable form={form} targetResults={warpResult.targetResults} request={warpResult.request}/>
+            </div>
           </>
         )}
         {plannerMode === PlannerMode.MULTI && (
@@ -129,7 +131,7 @@ function WarpPlanner() {
         )}
       </Paper>
     </div>
-  )
+  );
 }
 
 function SimpleSkinButton({ form }: { form: UseFormReturnType<WarpRequest> }) {
@@ -182,7 +184,7 @@ function QuickResultsTable(props: {
   const { form, targetResults, request } = props
 
   return (
-    <Table className={classes.warpTable} style={{ tableLayout: 'fixed', borderCollapse: 'separate', borderSpacing: 0, marginTop: 12 }}>
+    <Table className={`${classes.warpTable} ${classes.simpleResults}`} style={{ tableLayout: 'fixed', borderCollapse: 'separate', borderSpacing: 0, marginTop: 12 }}>
       <colgroup>
         <col style={{ width: '25%' }}/>
         <col/>
@@ -200,31 +202,22 @@ function QuickResultsTable(props: {
 
 function WarpSummary(props: { enriched: EnrichedWarpRequest }) {
   const { enriched } = props
+  const { t } = useTranslation('warpCalculatorTab', { keyPrefix: 'SectionTitles' })
+  const passIcon = <img src={Assets.getPass()} alt={t(($) => $.Passes)} />
 
   return (
     <Divider
       mt={20} mb={20}
       label={
-        <Flex align='center' gap={4} style={{ fontSize: 16 }}>
-          {localeNumberComma(enriched.totalJade)}
-          <img style={{ height: 16 }} src={Assets.getJade()}/>
-          <span>+</span>
-          {localeNumberComma(enriched.passes)}
-          <PassIcon/>
+        <div className={classes.resourceSum}>
+          <span>{localeNumberComma(enriched.totalJade)} <img src={Assets.getJade()} alt={t(($) => $.Jades)} /></span>
+          <span>+ {localeNumberComma(enriched.passes)} {passIcon}</span>
           {enriched.additionalPasses > 0 && (
-            <>
-              <span>+</span>
-              {localeNumberComma(enriched.additionalPasses)}
-              <PassIcon/>
-            </>
+            <span>+ {localeNumberComma(enriched.additionalPasses)} {passIcon}</span>
           )}
-          <span>+</span>
-          {localeNumberComma(enriched.totalStarlight)}
-          <img style={{ height: 16 }} src={Assets.getStarlight()}/>
-          <span>=</span>
-          {localeNumberComma(enriched.warps)}
-          <PassIcon/>
-        </Flex>
+          <span>+ {localeNumberComma(enriched.totalStarlight)} <img src={Assets.getStarlight()} alt={t(($) => $.Starlight)} /></span>
+          <span>= {localeNumberComma(enriched.warps)} {passIcon}</span>
+        </div>
       }
       labelPosition='center'
     />
@@ -234,13 +227,13 @@ function WarpSummary(props: { enriched: EnrichedWarpRequest }) {
 function generateStrategyOptions() {
   const t = i18next.getFixedT(null, 'warpCalculatorTab', 'StrategyLabels')
   return [
-    { value: String(WarpStrategy.S1), label: t('S1')/* 'S1 first' */ },
-    { value: String(WarpStrategy.E0), label: t('E0')/* 'E0 first' */ },
-    { value: String(WarpStrategy.E1), label: t('E1')/* 'E1 first' */ },
-    { value: String(WarpStrategy.E2), label: t('E2')/* 'E2 first' */ },
-    { value: String(WarpStrategy.E3), label: t('E3')/* 'E3 first' */ },
-    { value: String(WarpStrategy.E4), label: t('E4')/* 'E4 first' */ },
-    { value: String(WarpStrategy.E5), label: t('E5')/* 'E5 first' */ },
-    { value: String(WarpStrategy.E6), label: t('E6')/* 'E6 first' */ },
+    { value: String(WarpStrategy.S1), label: t(($) => $.S1) },
+    { value: String(WarpStrategy.E0), label: t(($) => $.E0) },
+    { value: String(WarpStrategy.E1), label: t(($) => $.E1) },
+    { value: String(WarpStrategy.E2), label: t(($) => $.E2) },
+    { value: String(WarpStrategy.E3), label: t(($) => $.E3) },
+    { value: String(WarpStrategy.E4), label: t(($) => $.E4) },
+    { value: String(WarpStrategy.E5), label: t(($) => $.E5) },
+    { value: String(WarpStrategy.E6), label: t(($) => $.E6) },
   ]
 }

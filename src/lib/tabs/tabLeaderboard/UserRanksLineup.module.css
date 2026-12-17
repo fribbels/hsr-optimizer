@@ -1,0 +1,376 @@
+/* ── "Your Aeons" status, in place of the lineup: no UID, loading, or no ranks. The surface is the header's glassPanel. ── */
+
+.statusPanel {
+  flex-direction: column;
+  gap: 8px;
+  width: 350px;
+}
+
+.statusMessage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lb-text-3);
+  font-size: 13px;
+  text-align: center;
+}
+
+[data-stacked] .statusPanel {
+  width: 100%;
+  padding: 0.875rem 1rem;
+}
+
+[data-stacked] .statusMessage {
+  justify-content: flex-start;
+}
+
+/* ── "Your Aeons": one column per rank, name and score over the portrait and light cone, rank and role below ── */
+
+.lineup {
+  /* Text colors. Top 3 and top 10 columns swap them all for the tier color. */
+  --ink-name: #a6b3c6;
+  --ink-score: #e6ebf3;
+  --ink-meta: #707d93;
+  /* One small radius shared by the portrait and the light cone strip. */
+  --card-radius: 4px;
+  --preferred-column-width: 158px;
+  --minimum-column-width: 72px;
+  flex: 0 1 auto;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--column-count) * var(--preferred-column-width) + 26px);
+  min-width: 0;
+  /* 840px is what remains at the 1576px header once Global Activity and the title column take their share. */
+  max-width: min(840px, 62vw, 100%);
+  padding: 16px 12px;
+  border: 1px solid var(--lb-divider);
+  border-radius: 8px;
+  /* The header's glassPanel surface. The lineup keeps its own padding and sizing. */
+  background: var(--lb-glass-bg);
+  backdrop-filter: blur(12px);
+}
+
+.heading {
+  margin-bottom: 6px;
+}
+
+/* Scrolls only when the header is too narrow for every column at its minimum width. */
+.rail {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #607289 transparent;
+}
+
+.columns {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: calc(var(--column-count) * var(--minimum-column-width));
+  height: 100%;
+}
+
+/* Columns touch, so the hover highlight is padded top and bottom to clear the text. */
+.column {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  max-width: var(--preferred-column-width);
+  height: 100%;
+  overflow: hidden;
+  padding: 8px 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  /* The E#S# label inherits this, so it keeps its color in top-tier columns. */
+  color: #f1f3f8;
+  text-align: center;
+  font: inherit;
+  cursor: pointer;
+}
+
+.column:hover {
+  background: #ffffff08;
+}
+
+.column:focus-visible {
+  outline: 2px solid var(--tier);
+  outline-offset: -3px;
+}
+
+/* The E#S# label in the light cone strip keeps its own color. */
+.topTier {
+  --ink-name: var(--tier);
+  --ink-score: var(--tier);
+  --ink-meta: var(--tier);
+}
+
+/* Set per item by hugArt (UserRanksLineup.tsx): keeps the text above and below a fixed distance from the art. */
+.column > :not(.artwork) {
+  translate: 0 var(--hug-shift, 0px);
+}
+
+/* ── Art: the slot takes all the height between the text and centers the portrait and strip in it ── */
+
+.artwork {
+  container-type: size;
+  display: flex;
+  flex: 1 1 0;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+
+/*
+ * Portrait and light cone strip at one shared width (--art-w): the largest that fits the slot. Portrait height is
+ * w * 248 / 200. The strip (the showcase light cone box, --lc-aspect = 422 / 150) adds w / --lc-aspect, plus the
+ * 9px gap between them.
+ */
+.artStack {
+  --art-w: min(100cqw - 10px, (100cqh - 9px) / (248 / 200 + 1 / var(--lc-aspect)));
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: var(--art-w);
+}
+
+/* The leaderboard banner portrait scaled down: 200 x 248, the safe crop's own shape, with its inner hairline. */
+.portraitFrame {
+  --art-inset: calc(var(--art-w) * 0.025);
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 200 / 248;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--card-radius);
+  background: #1b2130;
+  filter: saturate(1.25);
+}
+
+.portraitFrame::after {
+  position: absolute;
+  z-index: 2;
+  inset: var(--art-inset);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: max(0px, var(--card-radius) - var(--art-inset));
+  pointer-events: none;
+  content: "";
+}
+
+/* Sized and placed by getEidolonCropStyle, and zoomed about the safe box's center to keep the painted edge out of view. */
+.portraitImg {
+  position: absolute;
+  max-width: none;
+  transform: scale(var(--portrait-zoom));
+}
+
+/* A short horizontal crop of the light cone portrait, like the showcase card. */
+.lightConeStrip {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: var(--lc-aspect);
+  border: 1px solid #ffffff24;
+  border-radius: var(--card-radius);
+  background: #1b2130;
+}
+
+/* Taller than the strip. Flex centering lets it overflow evenly before the showcase offset shifts it. */
+.lightConeImg {
+  flex: none;
+  width: 100%;
+  max-width: none;
+  transform: translateY(var(--lc-dy)) scale(var(--lc-scale));
+}
+
+/* The showcase overlay label supplies the decoration. Here it only moves to the strip's corner at a smaller size. */
+.lightConeStrip .lightConeLabel {
+  right: 4px;
+  bottom: 4px;
+  font-size: 10px;
+  line-height: 10px;
+}
+
+/* ── Text ── */
+
+/*
+ * Names take up to two lines, the second truncated. The box is always two lines tall so the score, portrait, strip,
+ * and rank sit at the same height in every column. A one-line name sits low in it, close to the score. Words wider
+ * than the column break, so the second line still ends in an ellipsis instead of being clipped.
+ */
+.name {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  box-sizing: content-box;
+  height: calc(2 * 1.15em);
+  overflow: hidden;
+  padding: 2px 6px 1px;
+  color: var(--ink-name);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.nameText {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.namePart {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nameOneLine {
+  justify-content: flex-end;
+}
+
+.nameOneLine .nameText {
+  margin-bottom: 0.3em;
+}
+
+/* One-line copy of the name, measured against the box to decide whether the name fits on one line. */
+.nameMeasure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* A headline figure like the rank, one pixel smaller so it sits quieter beside the name above it. */
+.score {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  margin-bottom: 7px;
+  padding: 2px 0 3px;
+  color: var(--ink-score);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Clear space between the light cone strip and the rank. */
+.rank {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 7px;
+  color: var(--tier);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.teamMark {
+  display: inline-flex;
+  opacity: 0.85;
+}
+
+.role {
+  position: relative;
+  flex: none;
+  margin-top: 2px;
+  color: var(--ink-meta);
+  font-size: 10px;
+  line-height: 1.2;
+}
+
+/* ── Stacked (data-stacked is set on the tab wrapper by LeaderboardTab) ── */
+
+[data-stacked] .lightConeStrip .lightConeLabel {
+  right: 1px;
+  bottom: 1px;
+  min-width: 0;
+  padding: 2px 4px;
+  font-size: 0.5rem;
+  line-height: 1.1;
+}
+
+/* Narrow: up to four pennants per row, so every entry stays visible without panning. */
+[data-stacked] .lineup {
+  --grid-columns: min(var(--column-count), 4);
+  --grid-portrait: 4rem;
+  width: 100%;
+  max-width: none;
+  padding: 0.875rem 0.75rem;
+}
+
+[data-stacked] .columns {
+  display: grid;
+  width: min(100%, calc(var(--grid-columns) * 6rem));
+  min-width: 0;
+  height: auto;
+  margin-inline: auto;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  gap: 0.375rem 0.1875rem;
+}
+
+/* The background ties with .column:hover and wins by order, so a tile keeps its fill. */
+[data-stacked] .column {
+  width: 100%;
+  height: auto;
+  padding: 0.25rem 0 0.375rem;
+  background: rgb(15 18 28 / 52%);
+}
+
+[data-stacked] .column > :not(.artwork) {
+  translate: none;
+}
+
+/* The slot hugs a fixed-width portrait instead of filling the column, so it can't be a size container. */
+[data-stacked] .artwork {
+  flex: none;
+  container-type: normal;
+}
+
+[data-stacked] .artStack {
+  --art-w: min(var(--grid-portrait), 92%);
+  gap: 0.25rem;
+}
+
+[data-stacked] .name {
+  padding-inline: 2px;
+  font-size: 0.8125rem;
+}
+
+[data-stacked] .score {
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+}
+
+[data-stacked] .rank {
+  margin-top: 0.375rem;
+  font-size: 1rem;
+}

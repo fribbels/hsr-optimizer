@@ -13,9 +13,10 @@
   margin-left: 0;
 }
 
+/* RankListPanel shrinks the portraits through --rank-row-icon-size in its compact rows. */
 .teamIcon {
-  width: 36px;
-  height: 36px;
+  width: var(--rank-row-icon-size, 36px);
+  height: var(--rank-row-icon-size, 36px);
   border-radius: 50%;
   object-fit: cover;
   border: 1px solid rgba(255, 255, 255, 0.15);

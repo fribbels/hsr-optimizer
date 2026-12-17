@@ -28,6 +28,7 @@ import {
 import * as skinBanners from 'lib/tabs/tabWarp/warpSkinBanners'
 import {
   afterEach,
+  beforeEach,
   describe,
   expect,
   test,
@@ -359,6 +360,7 @@ test('normalizeWarpRequest drops legacy fields and preserves an empty target lis
 })
 
 const STAR_LOTTO = SKIN_BANNERS[0].id
+const lookupSkinBanner = skinBanners.getSkinBanner
 const DRAW_LABELS = ['Draw1', 'Draw2', 'Draw3', 'Draw4', 'Draw5', 'Draw6', 'Draw7', 'Draw8']
 
 // Hand-calculated reference: 8000 jades + 176 passes, character pity 62, E0 -> E2 with no light cone.
@@ -379,7 +381,14 @@ function skinTarget(drawsDone = 0, drawTarget = 8, id = 'skin') {
   return createSkinTarget(id, { bannerId: STAR_LOTTO, drawsDone, drawTarget })
 }
 
+function mockStarLottoEnabled(enabled: boolean) {
+  const banner = { ...SKIN_BANNERS[0], enabled }
+  vi.spyOn(skinBanners, 'getSkinBanner').mockImplementation((id) => id === STAR_LOTTO ? banner : lookupSkinBanner(id))
+}
+
 describe('skin target', () => {
+  beforeEach(() => mockStarLottoEnabled(true))
+
   test.each([
     { name: 'no refund', patch: {}, e2: 51.8, both: 12.0 },
     { name: 'average refund', patch: { starlight: StarlightRefund.REFUND_AVG }, e2: 59.1, both: 13.9 },
@@ -533,9 +542,7 @@ describe('skin target', () => {
     const request = { ...SKIN_REQUEST, targets: [skinTarget(3, 7), E2_TARGET, lightCone] }
     const savedTargets = structuredClone(request.targets)
     const expected = calculateWarps({ ...request, targets: [E2_TARGET, lightCone] })
-    const banner = SKIN_BANNERS[0]
-    const getSkinBanner = skinBanners.getSkinBanner
-    vi.spyOn(skinBanners, 'getSkinBanner').mockImplementation((id) => id === banner.id ? { ...banner, enabled: false } : getSkinBanner(id))
+    mockStarLottoEnabled(false)
 
     const result = calculateWarps(request)
 
@@ -596,6 +603,7 @@ describe('Simple skin planning', () => {
   })
 
   test('skin is first, shares jade with the combined goal, and preserves the Multi plan', () => {
+    mockStarLottoEnabled(true)
     const multiTargets = [E2_TARGET, skinTarget(2, 5, 'multi-skin')]
     const simpleSkinGoal = skinTarget(6, 7).skin
     const request = {
@@ -634,9 +642,7 @@ describe('Simple skin planning', () => {
     const simpleSkinGoal = skinTarget(6, 7).skin
     const request = { ...SKIN_REQUEST, simpleSkinGoal, targets: [E2_TARGET] }
     const expected = calculateWarps(createSimpleWarpRequest({ ...request, simpleSkinGoal: null }))
-    const banner = SKIN_BANNERS[0]
-    const getSkinBanner = skinBanners.getSkinBanner
-    vi.spyOn(skinBanners, 'getSkinBanner').mockImplementation((id) => id === banner.id ? { ...banner, enabled: false } : getSkinBanner(id))
+    mockStarLottoEnabled(false)
 
     const simpleRequest = createSimpleWarpRequest(request)
 
@@ -685,6 +691,7 @@ test.each([
 })
 
 test('unknown skins do not reserve the slot before a valid compact skin target', () => {
+  mockStarLottoEnabled(true)
   const unknown = createSkinTarget('unknown', { bannerId: 'unknown-banner', drawsDone: 0, drawTarget: 8 })
   const valid = skinTarget(3, 7)
   const request = { ...SKIN_REQUEST, targets: [unknown, valid] }

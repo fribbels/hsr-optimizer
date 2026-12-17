@@ -22,7 +22,10 @@ import {
   type HKeyValue,
   StatKey,
 } from 'lib/optimization/engine/config/keys'
-import { newStatsConfig } from 'lib/optimization/engine/config/statsConfig'
+import {
+  newStatsConfig,
+  Operator,
+} from 'lib/optimization/engine/config/statsConfig'
 import {
   ALL_DAMAGE_TAGS,
   ALL_DIRECTNESS_TAGS,
@@ -54,13 +57,7 @@ import {
   type OptimizerContext,
 } from 'types/optimizer'
 
-export enum Operator {
-  ADD,
-  SET,
-  MULTIPLY,
-  MULTIPLICATIVE_COMPLEMENT,
-  MULTIPLICATIVE_BOOST,
-}
+export { Operator }
 
 function applyOperator(a: Float64Array, index: number, operator: Operator, value: number): void {
   switch (operator) {

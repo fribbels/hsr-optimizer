@@ -1,9 +1,8 @@
-import i18next from 'i18next'
 import {
   type Conditionals,
   type ContentDefinition,
+  getBetaMessage,
 } from 'lib/conditionals/conditionalUtils'
-import { CURRENT_DATA_VERSION } from 'lib/constants/constants'
 import { Source } from 'lib/optimization/buffSource'
 import { StatKey } from 'lib/optimization/engine/config/keys'
 import {
@@ -20,7 +19,7 @@ import {
 } from 'types/optimizer'
 
 const conditionals = (s: SuperImpositionLevel, withContent: boolean): LightConeConditionalsController => {
-  const betaContent = i18next.t('BetaMessage', { ns: 'conditionals', Version: CURRENT_DATA_VERSION })
+  const betaContent = getBetaMessage()
   const { SOURCE_LC } = Source.lightCone(NoShiftsOnRainyDays.id)
   const sValuesAtk = [0.20, 0.23, 0.26, 0.29, 0.32]
   const sValuesDefPen = [0.12, 0.14, 0.16, 0.18, 0.20]

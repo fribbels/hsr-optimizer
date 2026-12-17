@@ -7,6 +7,7 @@ import { TabVisibilityContext } from 'lib/hooks/useTabVisibility'
 import { Assets } from 'lib/rendering/assets'
 import { useHashNavigation } from 'lib/tabs/navigation/useHashNavigation'
 import { AhaPanel } from 'lib/tabs/tabCalculators/AhaPanel'
+import classes from 'lib/tabs/tabCalculators/CalculatorPanel.module.css'
 import {
   CALCULATOR_PANELS,
   CalculatorPanel,
@@ -28,11 +29,6 @@ const PANEL_ICONS: Record<CalculatorPanel, string> = {
   [CalculatorPanel.AHA]: Stats.Elation,
   [CalculatorPanel.EHR]: Stats.EHR,
 }
-
-const PANEL_I18N_LABEL = {
-  [CalculatorPanel.AHA]: 'AHA.Label',
-  [CalculatorPanel.EHR]: 'EHR.Label',
-} as const
 
 export function CalculatorsTab() {
   const { t } = useTranslation('calculatorsTab')
@@ -61,8 +57,9 @@ export function CalculatorsTab() {
   }
 
   return (
-    <Flex direction='column' gap={5} w={950} style={{ margin: '0 auto' }}>
+    <div className={classes.calculatorViewport}>
       <Tabs
+        className={activePanel === CalculatorPanel.AHA ? classes.ahaLayout : undefined}
         value={activePanel}
         onChange={handleTabChange}
         variant='outline'
@@ -74,7 +71,7 @@ export function CalculatorsTab() {
             <Tabs.Tab key={panel} value={panel}>
               <Flex align='center' gap={8}>
                 <img src={Assets.getStatIcon(PANEL_ICONS[panel])} alt='' style={{ height: 20 }} />
-                {t(PANEL_I18N_LABEL[panel])}
+                {t(($) => $[panel].Label)}
               </Flex>
             </Tabs.Tab>
           ))}
@@ -87,6 +84,6 @@ export function CalculatorsTab() {
           <EhrPanel />
         </Tabs.Panel>
       </Tabs>
-    </Flex>
+    </div>
   )
 }

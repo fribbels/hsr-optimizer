@@ -14,7 +14,7 @@ export function DamageTagSelect<T extends DamageTagSelect.TagType>({
   onChange,
   options,
   label,
-  popoverText
+  popoverText,
 }: DamageTagSelect.Props<T>) {
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'ExpandedDataPanel.DamageTags' })
 
@@ -46,9 +46,9 @@ export namespace DamageTagSelect {
     disabled?: boolean,
     value: Array<NoInfer<T>>,
     onChange: (val: Array<NoInfer<T>>) => void,
-    options: ReadonlyArray<T>
-    label: string
-    popoverText?: string
+    options: ReadonlyArray<T>,
+    label: string,
+    popoverText?: string,
   }
   export const tagValues = [
     DamageTag.BASIC,
@@ -70,8 +70,7 @@ export namespace DamageTagSelect {
 }
 
 export function renderDamageTagPill(tag: DamageTag, t: TFunction<'optimizerTab', 'ExpandedDataPanel.DamageTags'>, active?: boolean) {
-  const label = t(DamageTag[tag])
-  const colour = DAMAGE_TAG_ENTRY_BY_TAG.get(tag)?.color
-  if (!colour) return null
-  return renderPill(DamageTag[tag], colour, label, { active })
+  const entry = DAMAGE_TAG_ENTRY_BY_TAG.get(tag)
+  if (!entry) return null
+  return renderPill(entry.key, entry.color, t(($) => $[entry.key]), { active })
 }

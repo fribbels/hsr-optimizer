@@ -37,16 +37,21 @@
 }
 
 .compact :is(th, td) {
-  padding: rem(7px) rem(10px);
+  padding: rem(7px) rem(4px);
+  font-size: rem(13px);
 }
 
 .compact thead th {
-  min-width: rem(146px);
+  min-width: rem(84px);
 }
 
 .compact thead th:first-child {
-  width: rem(176px);
-  min-width: rem(176px);
+  width: rem(144px);
+  min-width: rem(144px);
+}
+
+.compact .partIcon {
+  margin-inline: 0;
 }
 
 .compact .metricHeading {
@@ -63,7 +68,7 @@
 .table.compact :is(th, td):first-child {
   position: sticky;
   inset-inline-start: 0;
-  padding-inline: rem(12px);
+  padding-inline: rem(6px);
   background: var(--layer-1);
   z-index: 1;
 }

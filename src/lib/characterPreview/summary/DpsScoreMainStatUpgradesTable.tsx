@@ -121,7 +121,7 @@ export const DpsScoreMainStatUpgradesTable = memo(function DpsScoreMainStatUpgra
           return (
             <Table.Tr key={key} style={compact ? undefined : rankShiftStyle((sortedIndex.get(key) ?? index) - index)}>
               <Table.Td className={styles.centeredCell}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: compact ? 3 : 5 }}>
                   <img src={Assets.getPart(part)} className={styles.partIcon} style={{ width: iconSize, height: iconSize }} />
                   <span>➔</span>
                   <img src={Assets.getStatIcon(stat)} style={{ width: iconSize, height: iconSize }} />

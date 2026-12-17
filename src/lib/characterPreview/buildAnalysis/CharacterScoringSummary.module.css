@@ -66,6 +66,10 @@
   font-size: var(--mantine-font-size-lg);
 }
 
+.compact .upgradeThumb {
+  background: var(--text-tertiary);
+}
+
 .benchmarkViewport,
 .compact .wideDetail {
   display: block;

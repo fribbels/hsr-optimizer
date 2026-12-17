@@ -1,3 +1,4 @@
+import { ScrollArea } from '@mantine/core'
 import type { TFunction } from 'i18next'
 import { BenchmarkCarousel } from 'lib/characterPreview/buildAnalysis/BenchmarkCarousel'
 import { BuffsAnalysisDisplay } from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay'
@@ -307,7 +308,22 @@ function UpgradeTableSection({ title, compact, children }: { title: string, comp
     <DeferCreate>
       <div style={{ display: 'flex', gap: defaultGap, flexDirection: 'column', width: '100%', alignItems: 'center' }}>
         <div className={classes.sectionTitle}>{title}</div>
-        <div className={classes.wideDetail} tabIndex={compact ? 0 : undefined}>{children}</div>
+        {compact
+          ? (
+            <ScrollArea
+              w='100%'
+              type='auto'
+              scrollbars='x'
+              scrollbarSize={9}
+              offsetScrollbars='present'
+              overscrollBehavior='contain'
+              viewportProps={{ 'role': 'region', 'aria-label': title, 'tabIndex': 0 }}
+              classNames={{ thumb: classes.upgradeThumb }}
+            >
+              {children}
+            </ScrollArea>
+          )
+          : children}
       </div>
     </DeferCreate>
   )

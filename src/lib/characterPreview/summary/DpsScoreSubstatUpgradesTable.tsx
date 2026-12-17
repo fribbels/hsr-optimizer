@@ -70,7 +70,7 @@ export const DpsScoreSubstatUpgradesTable = memo(function({ meta, configType, co
             <Table.Td className={upgradeTableStyles.centeredCell}>
               <div style={{ display: 'flex' }}>
                 <img src={Assets.getStatIcon(stat)} className={styles.statIcon} style={{ width: iconSize, height: iconSize }} />
-                <span className={styles.statLabel}>
+                <span className={compact ? undefined : styles.statLabel}>
                   {t(($) =>
                     $.AddedRoll, {
                     stat: tCommon(($) =>

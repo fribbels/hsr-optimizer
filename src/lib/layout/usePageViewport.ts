@@ -6,7 +6,6 @@ const PHONE_LAYOUT_PAGES: ReadonlySet<AppPages> = new Set([
   AppPages.HOME,
   AppPages.SHOWCASE,
   AppPages.LEADERBOARD,
-  AppPages.CALCULATORS,
   AppPages.WARP,
 ])
 

@@ -70,6 +70,17 @@
     background-color: inherit !important;
 }
 
+@media (max-width: $mantine-breakpoint-sm) {
+    .mantine-Modal-root:not([data-full-screen]) .mantine-Modal-inner {
+        padding-inline: 8px;
+    }
+
+    .mantine-Modal-root:not([data-full-screen]) .mantine-Modal-header,
+    .mantine-Modal-root:not([data-full-screen]) .mantine-Modal-body {
+        padding-inline: 10px;
+    }
+}
+
 /* Bump pill font size at xs from 10px to 12px */
 .mantine-Pill-root {
     --pill-fz-xs: 12px;

@@ -122,16 +122,9 @@
 }
 
 @media (max-width: $mantine-breakpoint-sm) {
-  .modalInner {
-    padding-inline: 8px;
-  }
-
+  /* Let the picker use the full space between the mobile modal margins. */
   .modalPanel {
     flex-basis: 100%;
-  }
-
-  .modalPadding {
-    padding-inline: 10px;
   }
 }
 

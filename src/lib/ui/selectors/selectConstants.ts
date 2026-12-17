@@ -29,10 +29,7 @@ export const LC_CARD_IMAGE_HEIGHT = '112px'
 export const OVERLAY_SCROLLBAR_OPTIONS = { scrollbars: { autoHide: 'move' as const, autoHideDelay: 500 } }
 
 export const CARD_PICKER_CLASS_NAMES = {
-  inner: classes.modalInner,
   content: classes.modalPanel,
-  header: classes.modalPadding,
-  body: classes.modalPadding,
 }
 
 /** Shared modal styles for character selectors (both single and multi) */

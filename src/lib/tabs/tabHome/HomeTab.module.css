@@ -41,7 +41,7 @@
 .heroContent {
   --dock-inset: clamp(1.375rem, 4cqi, 2.5rem);
   position: relative;
-  /* Most of the window on desktop. The width term keeps phones from getting a hero taller than their screen. */
+  /* Limit the desktop hero by both window height and column width. */
   min-height: clamp(21rem, min(75svh, 56cqi), 52rem);
   display: flex;
   flex-direction: column;
@@ -92,6 +92,10 @@
 .searchBarLabel {
   font-size: 1rem;
   text-shadow: 0 2px 20px black, 0 0 5px black;
+}
+
+.compactLabel {
+  display: none;
 }
 
 .searchBarApi {
@@ -344,6 +348,53 @@
     margin: 0 0 16px;
   }
 
+  .heroContent {
+    --dock-inset: 0.875rem;
+    min-height: 0;
+    gap: 0;
+  }
+
+  .heroHeading {
+    /* Reserve the artwork's space independently of how many lines the UID form needs. */
+    min-height: clamp(16rem, 80cqi, 23rem);
+    padding: var(--dock-inset);
+  }
+
+  .heroWelcome {
+    margin-bottom: 3px;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .heroTitle {
+    font-size: clamp(1.25rem, 6.7cqi, 2rem);
+  }
+
+  .searchBarContainer {
+    gap: 8px;
+  }
+
+  .searchBarHeader {
+    flex-wrap: nowrap;
+    line-height: 1.35;
+  }
+
+  .searchBarLabel {
+    font-size: 0.875rem;
+  }
+
+  .fullLabel {
+    display: none;
+  }
+
+  .compactLabel {
+    display: inline;
+  }
+
+  .searchBarApi {
+    font-size: 0.8125rem;
+  }
+
   .featureCard {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'art' 'title' 'description' 'preview' 'list';
@@ -358,16 +409,14 @@
 
 @media (orientation: landscape) and (max-height: 30rem) {
   .heroContent {
+    --dock-inset: 0.875rem;
     min-height: 0;
-    gap: 0.75rem;
+    gap: 0;
   }
 
   .heroHeading {
-    padding-block: 1.75rem;
-  }
-
-  .heroTitle {
-    font-size: 2rem;
+    min-height: min(50svh, 13rem);
+    padding-block: 0.75rem;
   }
 }
 

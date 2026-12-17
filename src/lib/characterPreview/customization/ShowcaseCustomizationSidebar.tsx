@@ -206,13 +206,13 @@ function ShowcaseEditMenu({ onEditCharacter, onEditPortrait }: {
   const { t } = useTranslation('relicScorerTab', { keyPrefix: 'MobileCard' })
   const { t: tCharacter } = useTranslation('charactersTab', { keyPrefix: 'CharacterPreview' })
   return (
-    <Menu position='bottom-end'>
+    <Menu position='bottom-end' styles={{ item: { minHeight: 44, fontSize: 16, paddingInline: 14 } }}>
       <Menu.Target>
         <Button size='xs' variant='default' rightSection={<IconChevronDown size={14} />}>
           {t(($) => $.Edit)}
         </Button>
       </Menu.Target>
-      <Menu.Dropdown>
+      <Menu.Dropdown miw={160}>
         <Menu.Item onClick={onEditCharacter}>{tCharacter(($) => $.EditCharacter)}</Menu.Item>
         <Menu.Item onClick={onEditPortrait}>{tCharacter(($) => $.EditPortrait)}</Menu.Item>
       </Menu.Dropdown>

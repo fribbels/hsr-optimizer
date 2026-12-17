@@ -2,7 +2,7 @@ import i18next from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { HMRPlugin } from 'i18next-hmr/plugin'
 import Backend, { type HttpBackendOptions } from 'i18next-http-backend'
-import yaml from 'js-yaml'
+import * as yaml from 'js-yaml'
 import {
   BASE_PATH,
   BasePath,
@@ -66,12 +66,15 @@ i18n.init<HttpBackendOptions>({
   supportedLngs: supportedLanguages,
   load: 'currentOnly',
   fallbackLng: 'en_US',
+  returnEmptyString: true,
   interpolation: {
     escapeValue: false, // not needed for react as it escapes by default
   },
   backend: {
     loadPath: BASE_PATH + '/locales/{{lng}}/{{ns}}.yaml',
     parse: function(data: string) {
+      // Untranslated namespaces can be blank, which js-yaml 5 rejects.
+      if (!data.trim()) return {}
       return yaml.load(data) as Record<string, any>
     },
   },

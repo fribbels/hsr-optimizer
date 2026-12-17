@@ -263,8 +263,7 @@ function FormulaSummary({ rows, ahaSpeed, ahaBase, t }: {
   const { t: tStats } = useTranslation('common', { keyPrefix: 'ShortStats' })
 
   return (
-    <math display='block' className={`${classes.formula} ${classes.wrappingEquation}`}>
-      {/* The equation is a wrapping flex row. Each mrow is one term, so lines only break between terms. */}
+    <math display='block' className={`${classes.formula} ${classes.equation}`}>
       <mrow>
         <mtext>{t(($) => $.Calculator.Formula.Aha)}</mtext>
         <mo lspace='5px' rspace='5px'>=</mo>
@@ -272,7 +271,7 @@ function FormulaSummary({ rows, ahaSpeed, ahaBase, t }: {
       </mrow>
       {byRank.map((row, rank) => <AhaFormulaTerm key={rank} row={row} rank={rank} t={t} />)}
       <mrow>
-        <mo lspace='0' rspace='0.3em'>=</mo>
+        <mo lspace='0.3em' rspace='0.3em'>=</mo>
         <mn style={{ fontSize: 26, fontWeight: 750, color: 'rgba(255, 255, 255, 0.92)' }}>
           {localeNumber_000(ahaSpeed)}
         </mn>
@@ -300,7 +299,7 @@ function AhaFormulaTerm({ row, rank, t }: {
 
   return (
     <mrow>
-      <mo lspace='0' rspace='0.3em'>+</mo>
+      <mo lspace='0.3em' rspace='0.3em'>+</mo>
       <mo>(</mo>
       <mfrac>
         {numerator}

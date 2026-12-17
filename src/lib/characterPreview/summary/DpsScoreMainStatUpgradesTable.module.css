@@ -42,23 +42,30 @@
 }
 
 .compact thead th {
+  /* Allow six full-width characters per line so Japanese can break after a long vowel mark. */
   min-width: rem(84px);
+  padding-inline: rem(3px);
+  text-wrap: balance;
 }
 
 .compact thead th:first-child {
   width: rem(144px);
   min-width: rem(144px);
+  overflow-wrap: anywhere;
 }
 
 .compact .partIcon {
   margin-inline: 0;
 }
 
-.compact .metricHeading {
-  display: block;
-  max-width: rem(80px);
-  margin-inline: auto;
+.headingLine {
+  white-space: nowrap;
+}
+
+.compact td:first-child > div {
+  align-items: center;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .compact td:not(:first-child) {

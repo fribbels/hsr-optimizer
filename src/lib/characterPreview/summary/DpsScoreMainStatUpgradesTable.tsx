@@ -62,6 +62,23 @@ export function rankShiftStyle(shift: number): CSSProperties {
   return { transform: `translateY(${shift * 100}%)`, transition: 'transform ease-in-out 0.5s' }
 }
 
+// Let the table size each metric to the wider half of its translated heading.
+// Without spaces, keep the browser's native line breaks (e.g. Japanese).
+export function UpgradeMetricHeading({ title, compact }: { title: string, compact: boolean }) {
+  if (!compact) return title
+  const middle = title.length / 2
+  const before = title.lastIndexOf(' ', middle)
+  const after = title.indexOf(' ', Math.ceil(middle))
+  const split = before < 0 || (after >= 0 && after - middle < middle - before) ? after : before
+  if (split < 0) return title
+
+  return (
+    <>
+      <span className={styles.headingLine}>{title.slice(0, split)}</span> <span className={styles.headingLine}>{title.slice(split + 1)}</span>
+    </>
+  )
+}
+
 export const DpsScoreMainStatUpgradesTable = memo(function DpsScoreMainStatUpgradesTable({ meta, relics, configType, compact }: {
   meta: ShowcaseMetadata,
   relics: PreviewRelics,
@@ -110,7 +127,7 @@ export const DpsScoreMainStatUpgradesTable = memo(function DpsScoreMainStatUpgra
           <Table.Th className={styles.headerCell}>{t(($) => $.MainStatUpgrade)}</Table.Th>
           {sharedCols.map((col) => (
             <Table.Th key={col.key} className={styles.centeredCell}>
-              <span className={styles.metricHeading}>{col.title}</span>
+              <UpgradeMetricHeading title={col.title} compact={compact} />
             </Table.Th>
           ))}
         </Table.Tr>

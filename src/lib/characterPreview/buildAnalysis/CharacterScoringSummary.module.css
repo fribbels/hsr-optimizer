@@ -90,16 +90,52 @@
 
 .benchmarkViewport > .scoringColumns {
   --card-width: min(306px, max(254px, 100cqi - 68px), 100cqi - 30px);
+  /* Share the header, six sections and five dividers so translated headings can wrap without shifting comparisons. */
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--card-width);
+  grid-template-rows: repeat(12, auto);
   width: max-content;
   padding: 1px calc((100cqi - var(--card-width)) / 2);
-  gap: 8px;
+  gap: 0 8px;
 }
 
 .benchmarkViewport .columnCardFilled {
-  width: var(--card-width);
-  flex: 0 0 var(--card-width);
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
   scroll-snap-align: center;
   min-width: 0;
+}
+
+.benchmarkViewport .columnFilledBody {
+  display: grid;
+  grid-row: 2 / -1;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.benchmarkViewport .columnFilledHeader,
+.benchmarkViewport .sectionLabel {
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  align-content: center;
+}
+
+.benchmarkViewport .statPreviewSection {
+  margin-block: 0;
+  justify-content: flex-end;
+}
+
+.benchmarkViewport .statPreviewSection > div:last-child {
+  white-space: normal;
+}
+
+.benchmarkViewport .abilityDamageSection span:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .benchmarkViewport :is(.columnFilledBody, .columnFilledHeader) {

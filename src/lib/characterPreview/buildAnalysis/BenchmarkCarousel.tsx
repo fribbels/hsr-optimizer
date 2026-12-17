@@ -1,6 +1,7 @@
 import classes from 'lib/characterPreview/buildAnalysis/CharacterScoringSummary.module.css'
 import {
   type ReactNode,
+  type SyntheticEvent,
   useEffectEvent,
   useLayoutEffect,
   useRef,
@@ -62,6 +63,29 @@ export function BenchmarkCarousel({ children }: { children: ReactNode }) {
     animationFrame.current = requestAnimationFrame(tick)
   }
 
+  function trackScroll({ currentTarget: viewport }: SyntheticEvent<HTMLDivElement>) {
+    if (animationFrame.current !== null) return
+    const columns = viewport.firstElementChild
+    if (!columns || !viewport.clientWidth) return
+    let nearest = Infinity
+    let current = Build.Character
+    for (const [index, card] of Array.from(columns.children).entries()) {
+      const distance = Math.abs(offsetFromCenter(viewport, card))
+      if (distance < nearest) {
+        nearest = distance
+        current = index
+      }
+    }
+    setActive(current)
+  }
+
+  function interrupt(event: SyntheticEvent<HTMLDivElement>) {
+    if (animationFrame.current === null) return
+    stopAnimation(event.currentTarget)
+    // Cancelling before the first frame leaves the viewport still, so no scroll event will follow.
+    trackScroll(event)
+  }
+
   useLayoutEffect(() => {
     const viewport = viewportRef.current
     if (!viewport) return
@@ -70,30 +94,13 @@ export function BenchmarkCarousel({ children }: { children: ReactNode }) {
       const card = viewport.firstElementChild?.children[currentBuild()]
       if (card && viewport.clientWidth) viewport.scrollLeft += offsetFromCenter(viewport, card)
     }
-    const trackScroll = () => {
-      if (animationFrame.current !== null) return
-      const columns = viewport.firstElementChild
-      if (!columns || !viewport.clientWidth) return
-      let nearest = Infinity
-      let current = Build.Character
-      for (const [index, card] of Array.from(columns.children).entries()) {
-        const distance = Math.abs(offsetFromCenter(viewport, card))
-        if (distance < nearest) {
-          nearest = distance
-          current = index
-        }
-      }
-      setActive(current)
-    }
     const observer = new ResizeObserver(center)
     observer.observe(viewport)
     if (viewport.firstElementChild) observer.observe(viewport.firstElementChild)
     center()
-    viewport.addEventListener('scroll', trackScroll)
     return () => {
       stopAnimation(viewport)
       observer.disconnect()
-      viewport.removeEventListener('scroll', trackScroll)
     }
   }, [])
 
@@ -116,9 +123,10 @@ export function BenchmarkCarousel({ children }: { children: ReactNode }) {
       <div
         className={classes.benchmarkViewport}
         ref={viewportRef}
-        onPointerDown={(event) => stopAnimation(event.currentTarget)}
-        onWheel={(event) => stopAnimation(event.currentTarget)}
-        onKeyDown={(event) => stopAnimation(event.currentTarget)}
+        onScroll={trackScroll}
+        onPointerDown={interrupt}
+        onWheel={interrupt}
+        onKeyDown={interrupt}
         role='region'
         aria-label={label}
         tabIndex={0}

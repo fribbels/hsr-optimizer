@@ -83,7 +83,7 @@
 }
 
 .benchmarkViewport {
-  container: benchmark-rail / inline-size;
+  container-type: inline-size;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }

@@ -1,4 +1,6 @@
+import { ScrollArea } from '@mantine/core'
 import type { TFunction } from 'i18next'
+import { BenchmarkCarousel } from 'lib/characterPreview/buildAnalysis/BenchmarkCarousel'
 import { BuffsAnalysisDisplay } from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay'
 import classes from 'lib/characterPreview/buildAnalysis/CharacterScoringSummary.module.css'
 import {
@@ -19,6 +21,7 @@ import { DpsScoreMainStatUpgradesTable } from 'lib/characterPreview/summary/DpsS
 import { DpsScoreSubstatUpgradesTable } from 'lib/characterPreview/summary/DpsScoreSubstatUpgradesTable'
 import { DpsScoreTeammateUpgradesTable } from 'lib/characterPreview/summary/DpsScoreTeammateUpgradesTable'
 import { EstimatedTbpRelicsDisplay } from 'lib/characterPreview/summary/EstimatedTbpRelicsDisplay'
+import summaryStyles from 'lib/characterPreview/summary/summaryStyles.module.css'
 import {
   useScoringPipeline,
   useSimPreview,
@@ -48,9 +51,6 @@ import {
   Fragment,
   memo,
   type ReactNode,
-  type RefObject,
-  useLayoutEffect,
-  useRef,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Form } from 'types/form'
@@ -75,8 +75,8 @@ function ScoringNumber(props: {
     ?? `${numberToLocaleString(value, precision, props.useGrouping)}${props.suffix ?? ''}`
   return (
     <div style={{ display: 'flex', gap: 15, justifyContent: 'space-between' }}>
-      <span className={classes.dataLabel}>{props.label}</span>
-      <span className={classes.dataValue}>{show && formatted}</span>
+      <span className={summaryStyles.secondaryLabel}>{props.label}</span>
+      <span className={summaryStyles.value}>{show && formatted}</span>
     </div>
   )
 }
@@ -88,8 +88,8 @@ function ScoringText(props: {
   const value = props.text ?? ''
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 1, justifyContent: 'space-between' }}>
-      <span className={classes.dataLabel}>{props.label}</span>
-      <span className={classes.dataValue}>{value}</span>
+      <span className={summaryStyles.secondaryLabel}>{props.label}</span>
+      <span className={summaryStyles.value}>{value}</span>
     </div>
   )
 }
@@ -122,8 +122,6 @@ function ScoringTeammate({ form, index }: {
 
 function ScoringBenchmarksPanel({ configType, compact }: { configType: ScoringConfigType, compact: boolean }) {
   const { t } = useTranslation('charactersTab')
-  const { t: tShowcase } = useTranslation('relicScorerTab')
-  const viewportRef = useRef<HTMLDivElement>(null)
 
   const title = <div className={classes.sectionTitle}>{t(($) => $.CharacterPreview.BuildAnalysis.SimulatedBenchmarks)}</div>
   const summary = (
@@ -137,17 +135,9 @@ function ScoringBenchmarksPanel({ configType, compact }: { configType: ScoringCo
   const comparison = (
     <Fragment key='comparison'>
       {compact && title}
-      <div
-        ref={viewportRef}
-        className={classes.benchmarkViewport}
-        role={compact ? 'region' : undefined}
-        aria-label={compact ? tShowcase(($) => $.MobileCard.BenchmarkComparison) : undefined}
-        tabIndex={compact ? 0 : undefined}
-      >
-        <DeferCreate>
-          <ScoringColumnsSection configType={configType} compact={compact} viewportRef={viewportRef} />
-        </DeferCreate>
-      </div>
+      <DeferCreate>
+        <ScoringColumnsSection configType={configType} compact={compact} />
+      </DeferCreate>
     </Fragment>
   )
 
@@ -259,50 +249,18 @@ function BenchmarkDefaultLayout({ configType }: { configType: ScoringConfigType 
 }
 // ─── ScoringColumnsSection ────────────────────────────────────────────────────
 
-function ScoringColumnsSection({ configType, compact, viewportRef }: {
+function ScoringColumnsSection({ configType, compact }: {
   configType: ScoringConfigType,
   compact: boolean,
-  viewportRef: RefObject<HTMLDivElement | null>,
 }) {
   const characterMetadata = useSimPreview(configType)?.characterMetadata
-  const characterColumnRef = useRef<HTMLDivElement>(null)
-
-  // Keep the character column centered in the compact scroller while the viewport or the columns resize. Stop once the
-  // user scrolls, which shows as scrollLeft no longer matching the last centering. The baseline column sits to its left,
-  // so its resizes are observed too.
-  useLayoutEffect(() => {
-    const viewport = viewportRef.current
-    const character = characterColumnRef.current
-    if (!compact || !viewport || !character) return
-
-    let centeredScrollLeft: number | undefined
-    const centerCharacter = () => {
-      if (!viewport.clientWidth) return
-      if (centeredScrollLeft !== undefined && viewport.scrollLeft !== centeredScrollLeft) {
-        observer.disconnect()
-        return
-      }
-
-      const characterRect = character.getBoundingClientRect()
-      const viewportLeft = viewport.getBoundingClientRect().left
-      viewport.scrollLeft += characterRect.left + characterRect.width / 2 - viewportLeft - viewport.clientWidth / 2
-      centeredScrollLeft = viewport.scrollLeft
-    }
-
-    const observer = new ResizeObserver(centerCharacter)
-    centerCharacter()
-    observer.observe(viewport)
-    observer.observe(character)
-    if (character.previousElementSibling) observer.observe(character.previousElementSibling)
-    return () => observer.disconnect()
-  }, [characterMetadata?.id, compact, configType, viewportRef])
 
   if (!characterMetadata) return null
   const characterId = characterMetadata.id
   const elementalDmgValue = ElementToDamage[characterMetadata.element]
   const element = characterMetadata.element
 
-  return (
+  const columns = (
     <div className={classes.scoringColumns}>
       <BaselineScoringColumn
         characterId={characterId}
@@ -313,7 +271,6 @@ function ScoringColumnsSection({ configType, compact, viewportRef }: {
       />
 
       <CharacterScoringColumn
-        ref={characterColumnRef}
         characterId={characterId}
         elementalDmgValue={elementalDmgValue}
         element={element}
@@ -340,6 +297,8 @@ function ScoringColumnsSection({ configType, compact, viewportRef }: {
       />
     </div>
   )
+
+  return compact ? <BenchmarkCarousel key={characterId}>{columns}</BenchmarkCarousel> : columns
 }
 
 // ─── CharacterScoringSummary ──────────────────────────────────────────────────
@@ -349,7 +308,22 @@ function UpgradeTableSection({ title, compact, children }: { title: string, comp
     <DeferCreate>
       <div style={{ display: 'flex', gap: defaultGap, flexDirection: 'column', width: '100%', alignItems: 'center' }}>
         <div className={classes.sectionTitle}>{title}</div>
-        <div className={classes.wideDetail} tabIndex={compact ? 0 : undefined}>{children}</div>
+        {compact
+          ? (
+            <ScrollArea
+              w='100%'
+              type='auto'
+              scrollbars='x'
+              scrollbarSize={9}
+              offsetScrollbars='present'
+              overscrollBehavior='contain'
+              viewportProps={{ 'role': 'region', 'aria-label': title, 'tabIndex': 0 }}
+              classNames={{ thumb: classes.upgradeThumb }}
+            >
+              {children}
+            </ScrollArea>
+          )
+          : children}
       </div>
     </DeferCreate>
   )

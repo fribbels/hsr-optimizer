@@ -37,6 +37,8 @@ import { handleWork } from 'lib/worker/estTbpWorkerRunner'
 import {
   memo,
   useCallback,
+  useLayoutEffect,
+  useRef,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import iconClasses from 'style/icons.module.css'
@@ -48,6 +50,9 @@ import type {
   Relic,
   RelicSubstatMetadata,
 } from 'types/relic'
+
+const relicPairWidth = 500
+const nextColumnInset = 34
 
 export const EstimatedTbpRelicsDisplay = memo(function EstimatedTbpRelicsDisplay({
   displayRelics,
@@ -62,6 +67,24 @@ export const EstimatedTbpRelicsDisplay = memo(function EstimatedTbpRelicsDisplay
   const useDefaultScoring = useDefaultScoringEnabled()
   const { t } = useTranslation('common')
   const { t: tShowcase } = useTranslation('relicScorerTab')
+  const gridRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current
+    if (!compact || !grid) return
+
+    // Fit the whole pair together so each substat stays aligned with its roll breakdown.
+    const fit = (width: number) => {
+      if (width <= nextColumnInset) return
+      const columnWidth = Math.min(relicPairWidth, width - nextColumnInset)
+      grid.style.setProperty('--column-width', `${columnWidth}px`)
+      grid.style.setProperty('--pair-scale', String(columnWidth / relicPairWidth))
+    }
+    const observer = new ResizeObserver(([entry]) => fit(entry.contentRect.width))
+    fit(grid.getBoundingClientRect().width)
+    observer.observe(grid)
+    return () => observer.disconnect()
+  }, [compact])
 
   const scorer = useDefaultScoring
     ? new ScoringCache({ metadataResolver: getDefaultScoringMetadata })
@@ -83,8 +106,9 @@ export const EstimatedTbpRelicsDisplay = memo(function EstimatedTbpRelicsDisplay
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }} className={styles.fullWidth}>
+    <div className={styles.fullWidth}>
       <div
+        ref={gridRef}
         className={compact ? `${styles.grid} ${styles.compact}` : styles.grid}
         role={compact ? 'region' : undefined}
         aria-label={compact ? tShowcase(($) => $.MobileCard.RelicAnalysis) : undefined}

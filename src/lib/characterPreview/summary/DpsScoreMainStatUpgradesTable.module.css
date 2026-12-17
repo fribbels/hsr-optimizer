@@ -37,23 +37,35 @@
 }
 
 .compact :is(th, td) {
-  padding: rem(7px) rem(10px);
+  padding: rem(7px) rem(4px);
+  font-size: rem(13px);
 }
 
 .compact thead th {
-  min-width: rem(146px);
+  /* Allow six full-width characters per line so Japanese can break after a long vowel mark. */
+  min-width: rem(84px);
+  padding-inline: rem(3px);
+  text-wrap: balance;
 }
 
 .compact thead th:first-child {
-  width: rem(176px);
-  min-width: rem(176px);
+  width: rem(144px);
+  min-width: rem(144px);
+  overflow-wrap: anywhere;
 }
 
-.compact .metricHeading {
-  display: block;
-  max-width: rem(80px);
-  margin-inline: auto;
+.compact .partIcon {
+  margin-inline: 0;
+}
+
+.headingLine {
+  white-space: nowrap;
+}
+
+.compact td:first-child > div {
+  align-items: center;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .compact td:not(:first-child) {
@@ -63,7 +75,7 @@
 .table.compact :is(th, td):first-child {
   position: sticky;
   inset-inline-start: 0;
-  padding-inline: rem(12px);
+  padding-inline: rem(6px);
   background: var(--layer-1);
   z-index: 1;
 }

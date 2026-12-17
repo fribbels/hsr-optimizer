@@ -97,6 +97,7 @@ export default defineConfig({
     },
     watch: {
       ignored: [
+        '**/plans/**',
         '**/public/assets/**',
         '**/public/leaderboard/**',
         '**/.*/**',

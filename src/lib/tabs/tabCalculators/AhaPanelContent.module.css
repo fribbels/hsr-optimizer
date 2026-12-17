@@ -1,14 +1,8 @@
-.wrappingEquation {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem 0.5rem;
+.equation {
+  align-self: center;
+  width: max-content;
+  white-space: nowrap;
   padding-block: 8px;
-}
-
-.wrappingEquation > mrow {
-  display: math;
 }
 
 .integratedRows {

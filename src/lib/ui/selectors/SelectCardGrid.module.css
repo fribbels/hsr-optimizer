@@ -1,7 +1,12 @@
 .cardGrid {
+  --card-text-rows: 1;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   gap: 8px;
+}
+
+.cardGrid[data-text-rows="2"] {
+  --card-text-rows: 2;
 }
 
 .card {
@@ -34,6 +39,7 @@
 
 .textOverlay {
   position: absolute;
+  height: calc(18px * var(--card-text-rows));
   bottom: 0;
   left: 0;
   width: 100%;
@@ -49,11 +55,17 @@
 }
 
 .textInner {
+  max-height: 100%;
+  -webkit-line-clamp: var(--card-text-rows);
   text-overflow: ellipsis;
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   word-break: break-all;
+}
+
+.cardGrid[data-text-rows="2"] .textInner {
+  word-break: break-word;
 }
 
 .rarity5Card {
@@ -120,10 +132,45 @@
   flex-grow: 1;
 }
 
+@media (max-width: $mantine-breakpoint-sm) {
+  /* Let the picker use the full space between the mobile modal margins. */
+  .modalPanel {
+    flex-basis: 100%;
+  }
+}
+
 @container card-picker (width < 540px) {
+  .cardGrid {
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    gap: 5px;
+  }
+
+  .card {
+    height: 112px;
+    contain-intrinsic-size: 78px 112px;
+  }
+
+  .cardImage {
+    width: calc(var(--card-image-width) * 0.75);
+  }
+
+  .textOverlay {
+    height: calc(15px * var(--card-text-rows));
+    padding-inline: 3px;
+    font-size: 11px;
+    line-height: 14px;
+  }
+
   .filterWrapper {
     flex-basis: 100%;
     min-width: 0;
+  }
+}
+
+/* Keep four columns until five 78px cards and their gaps fit. */
+@container card-picker (width < 410px) {
+  .cardGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

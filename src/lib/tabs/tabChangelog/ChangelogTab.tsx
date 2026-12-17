@@ -2,12 +2,15 @@ import {
   Flex,
   Pagination,
   Title,
+  useMantineTheme,
 } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { Assets } from 'lib/rendering/assets'
 import {
   type ChangelogContent,
   getChangelogContent,
 } from 'lib/tabs/tabChangelog/changelogData'
+import classes from 'lib/tabs/tabChangelog/ChangelogTab.module.css'
 import { ColorizedLinkWithIcon } from 'lib/ui/ColorizedLink'
 import React, {
   useMemo,
@@ -22,23 +25,19 @@ function ChangelogEntry(props: { contentUpdate: ChangelogContent }) {
 
   return (
     <Flex direction='column'>
-      <Title style={{ marginLeft: 20 }}>
-        <u>{headerText}</u>
+      <Title className={classes.title}>
+        {headerText}
       </Title>
-      <ul>
+      <ul className={classes.list}>
         {contentUpdate.content.map((entry, i) => {
           if (entry.endsWith('.webp')) {
             return (
-              <img
-                key={i}
-                src={Assets.getChangelog(`${contentUpdate.date}/${entry}`)}
-                loading='lazy'
-                style={{
-                  border: '2px solid var(--layer-0)',
-                  margin: 5,
-                  maxWidth: 1200,
-                }}
-              />
+              <li key={i} className={classes.screenshot}>
+                <img
+                  src={Assets.getChangelog(`${contentUpdate.date}/${entry}`)}
+                  loading='lazy'
+                />
+              </li>
             )
           }
           if (entry.startsWith('https')) {
@@ -48,11 +47,7 @@ function ChangelogEntry(props: { contentUpdate: ChangelogContent }) {
               </li>
             )
           }
-          return (
-            <li key={i}>
-              <div style={{ fontSize: 16 }}>{entry}</div>
-            </li>
-          )
+          return <li key={i}>{entry}</li>
         })}
       </ul>
     </Flex>
@@ -62,38 +57,39 @@ function ChangelogEntry(props: { contentUpdate: ChangelogContent }) {
 export function ChangelogTab(): React.JSX.Element {
   const changelogContent = useMemo(() => getChangelogContent(), [])
   const [page, setPage] = useState(1)
+  const { breakpoints } = useMantineTheme()
+  const mobile = useMediaQuery(`(max-width: ${breakpoints.sm})`, undefined, { getInitialValueInEffect: false })
 
   const versionEntry = changelogContent[0]
   const entries = changelogContent.slice(1)
   const totalPages = Math.ceil(entries.length / PAGE_SIZE)
   const paginatedItems = entries.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
+  const pagination = totalPages > 1 && (
+    <Pagination
+      total={totalPages}
+      value={page}
+      onChange={(next) => {
+        if (mobile && next !== page) window.scrollTo(0, 0)
+        setPage(next)
+      }}
+      siblings={mobile ? 0 : 1}
+      size={mobile ? 'lg' : undefined}
+      gap={mobile ? 3 : 8}
+      className={classes.pagination}
+    />
+  )
+
   return (
-    <Flex direction='column' style={{ marginBottom: 400, width: 1250 }}>
+    <Flex direction='column' className={classes.page}>
       <ChangelogEntry contentUpdate={versionEntry} />
-      {totalPages > 1 && (
-        <Pagination
-          total={totalPages}
-          value={page}
-          onChange={setPage}
-          mb='md'
-          style={{ marginLeft: 20, marginTop: 20 }}
-        />
-      )}
+      {pagination}
       {paginatedItems.map((item, index) => (
         <div key={item.date || index}>
           <ChangelogEntry contentUpdate={item} />
         </div>
       ))}
-      {totalPages > 1 && (
-        <Pagination
-          total={totalPages}
-          value={page}
-          onChange={setPage}
-          mt='md'
-          style={{ marginLeft: 20 }}
-        />
-      )}
+      {pagination}
     </Flex>
   )
 }

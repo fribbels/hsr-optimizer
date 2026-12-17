@@ -3,6 +3,7 @@ import type {
   PathName,
 } from 'lib/constants/constants'
 import type { CharacterOptions } from 'lib/ui/selectors/optionGenerator'
+import classes from 'lib/ui/selectors/SelectCardGrid.module.css'
 import type { CharacterId } from 'types/character'
 
 /**
@@ -20,12 +21,12 @@ export const CHARACTER_CARD_IMAGE_Y_OFFSET = '-5%'
 export const LC_CARD_IMAGE_WIDTH = '115px'
 export const LC_CARD_IMAGE_Y_OFFSET = '0%'
 
-/** Card heights for gradient stop points */
-export const CHARACTER_CARD_IMAGE_HEIGHT = '130px'
-export const LC_CARD_IMAGE_HEIGHT = '112px'
-
 /** Shared OverlayScrollbars config */
 export const OVERLAY_SCROLLBAR_OPTIONS = { scrollbars: { autoHide: 'move' as const, autoHideDelay: 500 } }
+
+export const CARD_PICKER_CLASS_NAMES = {
+  content: classes.modalPanel,
+}
 
 /** Shared modal styles for character selectors (both single and multi) */
 export const CHARACTER_MODAL_STYLES = {

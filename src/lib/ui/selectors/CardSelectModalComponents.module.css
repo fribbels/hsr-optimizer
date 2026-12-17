@@ -28,7 +28,11 @@
   }
 
   .filterRow > button {
-    min-width: 35px;
+    min-width: 0;
     min-height: 40px;
+  }
+
+  .pathImage {
+    max-width: 85%;
   }
 }

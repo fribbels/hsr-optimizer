@@ -93,6 +93,11 @@
     overflow-x: auto;
   }
 
+  /* Showcase scrolls its wide content locally. Keep sticky build controls relative to the page. */
+  .pageContent:has(> [data-active-tab="SHOWCASE"]) {
+    overflow-x: clip;
+  }
+
   .desktopMenu,
   .discordLink,
   .siderBackground {

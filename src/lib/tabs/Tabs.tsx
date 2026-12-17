@@ -170,7 +170,7 @@ const Tabs = () => {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Flex justify='space-around' w='100%'>
+    <Flex justify='space-around' w='100%' data-active-tab={activeKey}>
       {TAB_COMPONENTS.map(([tabKey]) => (
         <TabRenderer key={tabKey} activeKey={activeKey} fallbackKey={fallbackKey} tabKey={tabKey}>
           {mountedTabs.has(tabKey) ? tabElements.get(tabKey)! : null}

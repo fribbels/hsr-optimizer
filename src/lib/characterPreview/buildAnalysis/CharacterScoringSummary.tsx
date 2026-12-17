@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import { BenchmarkTrials } from 'lib/characterPreview/buildAnalysis/BenchmarkTrials'
+import { BenchmarkCarousel } from 'lib/characterPreview/buildAnalysis/BenchmarkCarousel'
 import { BuffsAnalysisDisplay } from 'lib/characterPreview/buildAnalysis/BuffsAnalysisDisplay'
 import classes from 'lib/characterPreview/buildAnalysis/CharacterScoringSummary.module.css'
 import {
@@ -50,9 +50,6 @@ import {
   Fragment,
   memo,
   type ReactNode,
-  type RefObject,
-  useLayoutEffect,
-  useRef,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Form } from 'types/form'
@@ -124,8 +121,6 @@ function ScoringTeammate({ form, index }: {
 
 function ScoringBenchmarksPanel({ configType, compact }: { configType: ScoringConfigType, compact: boolean }) {
   const { t } = useTranslation('charactersTab')
-  const { t: tShowcase } = useTranslation('relicScorerTab')
-  const viewportRef = useRef<HTMLDivElement>(null)
 
   const title = <div className={classes.sectionTitle}>{t(($) => $.CharacterPreview.BuildAnalysis.SimulatedBenchmarks)}</div>
   const summary = (
@@ -136,33 +131,14 @@ function ScoringBenchmarksPanel({ configType, compact }: { configType: ScoringCo
       </div>
     </DeferCreate>
   )
-  const comparison = compact && import.meta.env.DEV
-    ? (
-      <Fragment key='trials'>
-        {title}
-        <DeferCreate>
-          <BenchmarkTrials label={tShowcase(($) => $.MobileCard.BenchmarkComparison)}>
-            <ScoringColumnsSection configType={configType} compact={false} viewportRef={viewportRef} />
-          </BenchmarkTrials>
-        </DeferCreate>
-      </Fragment>
-    )
-    : (
-      <Fragment key='comparison'>
-        {compact && title}
-        <div
-          ref={viewportRef}
-          className={classes.benchmarkViewport}
-          role={compact ? 'region' : undefined}
-          aria-label={compact ? tShowcase(($) => $.MobileCard.BenchmarkComparison) : undefined}
-          tabIndex={compact ? 0 : undefined}
-        >
-          <DeferCreate>
-            <ScoringColumnsSection configType={configType} compact={compact} viewportRef={viewportRef} />
-          </DeferCreate>
-        </div>
-      </Fragment>
-    )
+  const comparison = (
+    <Fragment key='comparison'>
+      {compact && title}
+      <DeferCreate>
+        <ScoringColumnsSection configType={configType} compact={compact} />
+      </DeferCreate>
+    </Fragment>
+  )
 
   // Compact leads with the scrolling column comparison under the title. Desktop leads with the teammate and result summary.
   return compact ? [comparison, summary] : [summary, comparison]
@@ -272,50 +248,18 @@ function BenchmarkDefaultLayout({ configType }: { configType: ScoringConfigType 
 }
 // ─── ScoringColumnsSection ────────────────────────────────────────────────────
 
-function ScoringColumnsSection({ configType, compact, viewportRef }: {
+function ScoringColumnsSection({ configType, compact }: {
   configType: ScoringConfigType,
   compact: boolean,
-  viewportRef: RefObject<HTMLDivElement | null>,
 }) {
   const characterMetadata = useSimPreview(configType)?.characterMetadata
-  const characterColumnRef = useRef<HTMLDivElement>(null)
-
-  // Keep the character column centered in the compact scroller while the viewport or the columns resize. Stop once the
-  // user scrolls, which shows as scrollLeft no longer matching the last centering. The baseline column sits to its left,
-  // so its resizes are observed too.
-  useLayoutEffect(() => {
-    const viewport = viewportRef.current
-    const character = characterColumnRef.current
-    if (!compact || !viewport || !character) return
-
-    let centeredScrollLeft: number | undefined
-    const centerCharacter = () => {
-      if (!viewport.clientWidth) return
-      if (centeredScrollLeft !== undefined && viewport.scrollLeft !== centeredScrollLeft) {
-        observer.disconnect()
-        return
-      }
-
-      const characterRect = character.getBoundingClientRect()
-      const viewportLeft = viewport.getBoundingClientRect().left
-      viewport.scrollLeft += characterRect.left + characterRect.width / 2 - viewportLeft - viewport.clientWidth / 2
-      centeredScrollLeft = viewport.scrollLeft
-    }
-
-    const observer = new ResizeObserver(centerCharacter)
-    centerCharacter()
-    observer.observe(viewport)
-    observer.observe(character)
-    if (character.previousElementSibling) observer.observe(character.previousElementSibling)
-    return () => observer.disconnect()
-  }, [characterMetadata?.id, compact, configType, viewportRef])
 
   if (!characterMetadata) return null
   const characterId = characterMetadata.id
   const elementalDmgValue = ElementToDamage[characterMetadata.element]
   const element = characterMetadata.element
 
-  return (
+  const columns = (
     <div className={classes.scoringColumns}>
       <BaselineScoringColumn
         characterId={characterId}
@@ -326,7 +270,6 @@ function ScoringColumnsSection({ configType, compact, viewportRef }: {
       />
 
       <CharacterScoringColumn
-        ref={characterColumnRef}
         characterId={characterId}
         elementalDmgValue={elementalDmgValue}
         element={element}
@@ -353,6 +296,8 @@ function ScoringColumnsSection({ configType, compact, viewportRef }: {
       />
     </div>
   )
+
+  return compact ? <BenchmarkCarousel key={characterId}>{columns}</BenchmarkCarousel> : columns
 }
 
 // ─── CharacterScoringSummary ──────────────────────────────────────────────────

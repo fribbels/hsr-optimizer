@@ -24,6 +24,8 @@ enum Build {
   Perfect,
 }
 
+const peekScrollMs = 200
+
 function offsetFromCenter(viewport: HTMLElement, card: Element) {
   const rect = card.getBoundingClientRect()
   return rect.left + rect.width / 2 - viewport.getBoundingClientRect().left - viewport.clientWidth / 2
@@ -36,10 +38,40 @@ export function BenchmarkTrials({ label, children }: { label: string, children: 
   const [active, setActive] = useState(Build.Character)
   const [comparison, setComparison] = useState(Build.Benchmark)
   const viewportRef = useRef<HTMLDivElement>(null)
+  const animationFrame = useRef<number | null>(null)
   const selected = trial === Trial.Pair ? comparison : active
   const labels = ['0%', t(($) => $.CharacterPreview.BuildAnalysis.CombatResults.Character), '100%', '200%']
   const scrollable = trial === Trial.Peek || trial === Trial.Original
   const currentBuild = useEffectEvent(() => active)
+
+  function stopAnimation(viewport: HTMLElement) {
+    if (animationFrame.current === null) return
+    cancelAnimationFrame(animationFrame.current)
+    animationFrame.current = null
+    viewport.style.removeProperty('scroll-snap-type')
+  }
+
+  function animateToCard(viewport: HTMLElement, card: Element) {
+    const start = viewport.scrollLeft
+    const distance = offsetFromCenter(viewport, card)
+    if (Math.abs(distance) < 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      stopAnimation(viewport)
+      viewport.scrollLeft = start + distance
+      return
+    }
+
+    // Native snap would pull each intermediate frame to the nearest card.
+    if (animationFrame.current !== null) cancelAnimationFrame(animationFrame.current)
+    viewport.style.scrollSnapType = 'none'
+    const startedAt = performance.now()
+    const tick = (now: number) => {
+      const progress = Math.min(1, Math.max(0, now - startedAt) / peekScrollMs)
+      viewport.scrollLeft = start + distance * (1 - (1 - progress) ** 3)
+      if (progress < 1) animationFrame.current = requestAnimationFrame(tick)
+      else stopAnimation(viewport)
+    }
+    animationFrame.current = requestAnimationFrame(tick)
+  }
 
   // The phone page's overflow-x: auto traps sticky elements. Only opt out while this trial is visible.
   useLayoutEffect(() => {
@@ -58,10 +90,12 @@ export function BenchmarkTrials({ label, children }: { label: string, children: 
     const viewport = viewportRef.current
     if (!viewport || !scrollable) return
     const center = () => {
+      stopAnimation(viewport)
       const card = viewport.firstElementChild?.children[currentBuild()]
       if (card && viewport.clientWidth) viewport.scrollLeft += offsetFromCenter(viewport, card)
     }
     const trackScroll = () => {
+      if (animationFrame.current !== null) return
       const columns = viewport.firstElementChild
       if (!columns || !viewport.clientWidth) return
       let nearest = Infinity
@@ -81,6 +115,7 @@ export function BenchmarkTrials({ label, children }: { label: string, children: 
     center()
     viewport.addEventListener('scroll', trackScroll)
     return () => {
+      stopAnimation(viewport)
       observer.disconnect()
       viewport.removeEventListener('scroll', trackScroll)
     }
@@ -98,7 +133,7 @@ export function BenchmarkTrials({ label, children }: { label: string, children: 
     }
     const viewport = viewportRef.current
     const card = viewport?.firstElementChild?.children[index]
-    if (scrollable && viewport && card) viewport.scrollLeft += offsetFromCenter(viewport, card)
+    if (trial === Trial.Peek && viewport && card) animateToCard(viewport, card)
     setActive(index)
   }
 
@@ -131,6 +166,9 @@ export function BenchmarkTrials({ label, children }: { label: string, children: 
       <div
         className={classes.benchmarkViewport}
         ref={viewportRef}
+        onPointerDown={(event) => stopAnimation(event.currentTarget)}
+        onWheel={(event) => stopAnimation(event.currentTarget)}
+        onKeyDown={(event) => stopAnimation(event.currentTarget)}
         role='region'
         aria-label={label}
         tabIndex={scrollable ? 0 : undefined}

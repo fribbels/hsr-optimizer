@@ -19,6 +19,7 @@ import { DpsScoreMainStatUpgradesTable } from 'lib/characterPreview/summary/DpsS
 import { DpsScoreSubstatUpgradesTable } from 'lib/characterPreview/summary/DpsScoreSubstatUpgradesTable'
 import { DpsScoreTeammateUpgradesTable } from 'lib/characterPreview/summary/DpsScoreTeammateUpgradesTable'
 import { EstimatedTbpRelicsDisplay } from 'lib/characterPreview/summary/EstimatedTbpRelicsDisplay'
+import summaryStyles from 'lib/characterPreview/summary/summaryStyles.module.css'
 import {
   useScoringPipeline,
   useSimPreview,
@@ -75,8 +76,8 @@ function ScoringNumber(props: {
     ?? `${numberToLocaleString(value, precision, props.useGrouping)}${props.suffix ?? ''}`
   return (
     <div style={{ display: 'flex', gap: 15, justifyContent: 'space-between' }}>
-      <span className={classes.dataLabel}>{props.label}</span>
-      <span className={classes.dataValue}>{show && formatted}</span>
+      <span className={summaryStyles.secondaryLabel}>{props.label}</span>
+      <span className={summaryStyles.value}>{show && formatted}</span>
     </div>
   )
 }
@@ -88,8 +89,8 @@ function ScoringText(props: {
   const value = props.text ?? ''
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 1, justifyContent: 'space-between' }}>
-      <span className={classes.dataLabel}>{props.label}</span>
-      <span className={classes.dataValue}>{value}</span>
+      <span className={summaryStyles.secondaryLabel}>{props.label}</span>
+      <span className={summaryStyles.value}>{value}</span>
     </div>
   )
 }

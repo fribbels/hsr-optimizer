@@ -152,16 +152,6 @@
   gap: 15px;
 }
 
-/* Typography for data rows and labels */
-.dataLabel {
-  composes: label from '../summary/summaryStyles.module.css';
-  color: var(--text-secondary);
-}
-
-.dataValue {
-  composes: value from '../summary/summaryStyles.module.css';
-}
-
 .sectionLabel {
   font-size: rem(13px);
   font-weight: 500;

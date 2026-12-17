@@ -11,10 +11,15 @@
 }
 
 .grid.compact {
-  grid-template-columns: repeat(2, minmax(500px, 1fr));
+  grid-template-columns: repeat(2, minmax(var(--column-width, 500px), 1fr));
   grid-template-rows: none;
+  width: auto;
+  margin-inline: calc(-1 * var(--section-padding, 0px));
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  gap: 8px;
 }
 
 .spinnerContainer {
@@ -44,6 +49,26 @@
   gap: 6px 10px;
   min-height: 0;
   overflow: clip;
+  zoom: var(--pair-scale, 1);
+  scroll-snap-align: start;
+}
+
+.compact .card:nth-child(even) {
+  scroll-snap-align: end;
+}
+
+/* Long TBP estimates and translated labels share the original fixed-height metric row. */
+.compact .metricCard {
+  padding: 4px 6px;
+  line-height: 1.15;
+}
+
+.compact .metricCard:first-child {
+  min-width: min-content;
+}
+
+.compact .perfectionSection {
+  padding-bottom: 5px;
 }
 
 .emptySlot {

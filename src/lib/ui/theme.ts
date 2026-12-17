@@ -38,6 +38,7 @@ export function createMantineTheme(seed: string): MantineThemeOverride {
   const [h] = chroma(safeSeed).hsl()
   const layers = deriveCustomLayers(h)
   return createTheme({
+    cursorType: 'pointer',
     primaryColor: 'primary',
     primaryShade: { light: 6, dark: 5 },
     colors: {

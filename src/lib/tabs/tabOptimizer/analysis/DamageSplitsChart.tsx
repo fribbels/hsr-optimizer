@@ -293,7 +293,7 @@ export function DamageSplitsChart({ data }: { data: DamageSplitEntry[] }) {
         {/* Only animate opacity (not position) to prevent fly-in from corner on first render */}
         <Tooltip
           content={<CustomTooltip bars={bars} />}
-          cursor={{ fill: 'rgba(255, 255, 255, 0.05)' }}
+          cursor={{ fill: 'rgba(255, 255, 255, 0.05)', stroke: 'none' }}
           isAnimationActive={false}
           wrapperStyle={RECHARTS_TOOLTIP_WRAPPER_STYLE}
         />

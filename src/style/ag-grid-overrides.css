@@ -3,6 +3,7 @@
    ═══════════════════════════════════════════ */
 
 .ag-theme-balham-dark {
+    --grid-scrollbar-size: 10px;
     --ag-background-color: var(--layer-2);
     --ag-odd-row-background-color: rgba(0, 0, 0, 0.15);
     --ag-header-background-color: var(--layer-1);
@@ -16,27 +17,31 @@
 
 /* Override smooth scrolling — it causes jank with AG Grid's row virtualization
    by splitting one scroll event into many small animated frames */
-.ag-body-viewport {
+.ag-grid-viewport {
     scroll-behavior: auto;
 }
 
-/* AG Grid overlay scrollbar — matches OverlayScrollbars style */
+/* AG Grid positions the vertical scrollbar absolutely. Keep it outside the column viewport. */
+.ag-root {
+    padding-right: var(--grid-scrollbar-size);
+}
+
 [class^='ag-body-horizontal-scroll'] {
-    min-height: 10px !important;
-    max-height: 10px !important;
-    height: 10px !important;
+    min-height: var(--grid-scrollbar-size) !important;
+    max-height: var(--grid-scrollbar-size) !important;
+    height: var(--grid-scrollbar-size) !important;
 }
 
 [class^='ag-body-vertical-scroll'] {
-    min-width: 10px !important;
-    max-width: 10px !important;
-    width: 10px !important;
+    min-width: var(--grid-scrollbar-size) !important;
+    max-width: var(--grid-scrollbar-size) !important;
+    width: var(--grid-scrollbar-size) !important;
 }
 
 .ag-body-horizontal-scroll-viewport::-webkit-scrollbar,
 .ag-body-vertical-scroll-viewport::-webkit-scrollbar {
-    height: 10px;
-    width: 10px;
+    height: var(--grid-scrollbar-size);
+    width: var(--grid-scrollbar-size);
 }
 
 .ag-body-horizontal-scroll-viewport::-webkit-scrollbar-track,
@@ -57,9 +62,9 @@
     background: rgba(149, 149, 149, 0.55);
 }
 
-/* Overlay hover-fade — float scrollbars over content, show on hover */
+/* Fade both scrollbars in on hover. Only the horizontal bar overlays the grid. */
 .ag-body-horizontal-scroll {
-    margin-top: -10px;
+    margin-top: calc(-1 * var(--grid-scrollbar-size));
     position: relative;
     z-index: 3;
     opacity: 0;
@@ -67,8 +72,6 @@
 }
 
 .ag-body-vertical-scroll {
-    margin-left: -10px;
-    position: relative;
     z-index: 3;
     opacity: 0;
     transition: opacity 0.3s;
@@ -169,7 +172,7 @@
     background: var(--cell-bg, transparent);
 }
 
-.ag-cell-focus {
+.ag-cell-focus::before {
     border: none !important;
 }
 

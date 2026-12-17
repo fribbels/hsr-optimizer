@@ -71,7 +71,8 @@ ModuleRegistry.registerModules([
   RowSelectionModule,
   ScrollApiModule,
 ])
-provideGlobalGridOptions({ theme: 'legacy' })
+// Grid CSS reserves the vertical scrollbar gutter. Don't add it to the column widths again.
+provideGlobalGridOptions({ theme: 'legacy', scrollbarWidth: 0 })
 import 'style/selecto.css'
 import 'style/components.css'
 import 'style/mantine-overrides.css'

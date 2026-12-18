@@ -323,7 +323,7 @@ export const BreakDamageFunction: DamageFunction = {
     computeCommonMultipliers(x, hitIndex, context)
 
     const dmgBoostMulti = 1 + x.getHitValue(HKey.BOOST, hitIndex)
-    const breakBaseMulti = 3767.5533 * context.elementalBreakScaling
+    const breakBaseMulti = 3767.5533 * (hit.elementalBreakScaling ?? context.elementalBreakScaling)
       * (0.5 + context.enemyMaxToughness / 120)
       * (hit.specialScaling ?? 1)
     const beMulti = 1 + x.getValue(StatKey.BE, hitIndex)
@@ -351,7 +351,7 @@ export const BreakDamageFunction: DamageFunction = {
 
     // Break-specific constants from hit definition and context
     const specialScaling = hit.specialScaling ?? 1
-    const elementalBreakScaling = context.elementalBreakScaling
+    const elementalBreakScaling = hit.elementalBreakScaling ?? context.elementalBreakScaling
     const enemyMaxToughness = context.enemyMaxToughness
     const hitTrueDmgModifier = hit.trueDmgModifier ?? 0
     const shouldRecord = hit.recorded !== false
@@ -402,7 +402,7 @@ export const SuperBreakDamageFunction: DamageFunction = {
     const hit = action.hits![hitIndex] as SuperBreakHit
     computeCommonMultipliers(x, hitIndex, context)
 
-    const superBreakModMulti = x.getValue(StatKey.SUPER_BREAK_MODIFIER, hitIndex) + (hit.extraSuperBreakModifier ?? 0)
+    const superBreakModMulti = hit.superBreakScalingOverride ?? (x.getValue(StatKey.SUPER_BREAK_MODIFIER, hitIndex) + (hit.extraSuperBreakModifier ?? 0))
     if (superBreakModMulti === 0) return 0
 
     const dmgBoostMulti = 1 + x.getHitValue(HKey.BOOST, hitIndex)
@@ -441,7 +441,7 @@ export const SuperBreakDamageFunction: DamageFunction = {
     const toughnessDmg = hit.referenceHit?.toughnessDmg ?? 0
     const fixedToughnessDmg = hit.referenceHit?.fixedToughnessDmg ?? 0
     const referenceHitIndex = hit.referenceHit?.localHitIndex ?? hitIndex
-    const extraSuperBreakModMulti = hit.extraSuperBreakModifier ?? 0
+    const superBreakScaling = hit.superBreakScalingOverride ?? wgsl`${getValue(StatKey.SUPER_BREAK_MODIFIER)} + ${hit.extraSuperBreakModifier ?? 0}`
     const hitTrueDmgModifier = hit.trueDmgModifier ?? 0
     const shouldRecord = hit.recorded !== false
 
@@ -468,7 +468,7 @@ export const SuperBreakDamageFunction: DamageFunction = {
   let beMulti = 1.0 + ${getValue(StatKey.BE)};
 
   // SuperBreak modifier
-  let superBreakModMulti = ${getValue(StatKey.SUPER_BREAK_MODIFIER)} + ${extraSuperBreakModMulti};
+  let superBreakModMulti = ${superBreakScaling};
 
   // True damage multiplier
   let trueDmgMulti = 1.0 + ${getValue(StatKey.TRUE_DMG_MODIFIER)} + ${hitTrueDmgModifier};

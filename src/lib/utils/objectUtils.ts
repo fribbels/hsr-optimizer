@@ -1,3 +1,7 @@
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
 export function sortKeys(val: unknown): unknown {
   if (val === null || typeof val !== 'object') return val
   if (Array.isArray(val)) return val.map(sortKeys)
@@ -69,8 +73,4 @@ export function omit<T extends Record<string, unknown>>(obj: T, key: string): T 
 /** Set a key if value is truthy, otherwise remove it. */
 export function setOrOmit<T>(record: Record<string, T>, key: string, value: T | undefined): Record<string, T> {
   return value ? { ...record, [key]: value } : omit(record, key)
-}
-
-export function entries<K extends string | number | symbol, V>(obj: Record<K, V>) {
-  return Object.entries(obj) as Array<[K, V]>
 }

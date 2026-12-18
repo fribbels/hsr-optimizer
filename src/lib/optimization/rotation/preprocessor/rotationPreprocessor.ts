@@ -31,6 +31,7 @@ import {
   TheEdaciousHereticPreprocessor,
   WavestriderCaptainPreprocessor,
 } from 'lib/optimization/rotation/preprocessor/preprocessSets'
+import { getTeammateAbilityPreprocessors } from 'lib/optimization/rotation/preprocessor/preprocessTeammate'
 import { type AbilityPreprocessorBase } from 'lib/optimization/rotation/preprocessor/utils/preprocessUtils'
 import {
   AbilityKind,
@@ -39,7 +40,6 @@ import {
 } from 'lib/optimization/rotation/turnAbilityConfig'
 import { preprocessTurnAbilities } from 'lib/optimization/rotation/turnPreprocessor'
 import { type Form } from 'types/form'
-import { getTeammateAbilityPreprocessors } from 'lib/optimization/rotation/preprocessor/preprocessTeammate'
 
 const characterPreprocessors: AbilityPreprocessorBase[] = [
   new AshveilPreprocessor(),

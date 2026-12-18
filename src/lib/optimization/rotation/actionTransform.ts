@@ -60,8 +60,6 @@ export function newTransformStateActions(comboState: ComboState, request: Form, 
     }
 
     for (const modifier of context.actionModifiers) {
-      // modifiers coming from external combat buffs don't have the metadata needed to create the ModifierContext (self)
-      // however this parameter is not used by the `modify` fnuction they provide so this is not an issue
       const self = buildModifierContext(action, modifier)
       modifier.modify(action, context, self)
     }
@@ -90,8 +88,6 @@ export function newTransformStateActions(comboState: ComboState, request: Form, 
       }
 
       for (const modifier of context.actionModifiers) {
-        // modifiers coming from external combat buffs don't have the metadata needed to create the ModifierContext (self)
-        // however this parameter is not used by the `modify` fnuction they provide so this is not an issue
         const self = buildModifierContext(action, modifier)
         modifier.modify(action, context, self)
       }

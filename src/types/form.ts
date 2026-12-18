@@ -1,36 +1,32 @@
 import type { SetConditionals } from 'lib/optimization/combo/comboTypes'
+import type { AKeyType } from 'lib/optimization/engine/config/keys'
+import type { ElementTag } from 'lib/optimization/engine/config/tag'
+import type { DamageFunctionType } from 'lib/optimization/engine/damage/damageCalculator'
+import type {
+  combatAbilities,
+  combatDamageTypes,
+  combatElements,
+  combatTargets,
+  critDamageTypes,
+  scalingStats,
+} from 'lib/optimization/rotation/combatBuffOptions'
 import type { ComboType } from 'lib/optimization/rotation/comboType'
 import type { TurnAbilityName } from 'lib/optimization/rotation/turnAbilityConfig'
 import type { SortOption } from 'lib/optimization/sortOptions'
 import type {
+  SetsOrnaments,
+  SetsRelics,
+} from 'lib/sets/setConfigRegistry'
+import type {
   Simulation,
   SimulationRequest,
 } from 'lib/simulations/statSimulationTypes'
+import type { SetFilters } from 'lib/stores/optimizerForm/setFilterTypes'
 import type {
   CharacterId,
   Eidolon,
   ExFlags,
 } from 'types/character'
-
-import type { AKeyValue } from 'lib/optimization/engine/config/keys'
-import type {
-  DamageTag,
-  ElementTag,
-  TargetTag,
-} from 'lib/optimization/engine/config/tag'
-import { DamageFunctionType } from 'lib/optimization/engine/damage/damageCalculator'
-import type {
-  SetsOrnaments,
-  SetsRelics,
-} from 'lib/sets/setConfigRegistry'
-import type { SetFilters } from 'lib/stores/optimizerForm/setFilterTypes'
-import { AbilitySelect } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/ActionModifierBuilder/AbilitySelect'
-import { CritModifier } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/ActionModifierBuilder/ActionModifierBuilder'
-import { DamageElementSelect } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/ActionModifierBuilder/DamageElementSelect'
-import { ModifierKindSelect } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/ActionModifierBuilder/ModifierKindSelect'
-import { DamageTagSelect } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/common/DamageTagSelect'
-import { ElementTagSelect } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/StatBuffBuilder/ElementTagSelect'
-import { TargetTagSelect } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/StatBuffBuilder/TargetTagSelect'
 import type { Prettify } from 'types/common'
 import type { ConditionalValueMap } from 'types/conditionals'
 import type {
@@ -113,7 +109,7 @@ export type Form =
 
     weights: ScoringMetadata['stats'],
 
-    combatBuffs: Array<CombatBuff | CombatBuffGroup>,
+    combatBuffs: CombatBuffItem[],
 
     // Optimizer additional data
     statSim?: {
@@ -161,31 +157,31 @@ export enum CombatBuffType {
 export interface CombatBuffGroup extends CombatBuffCommon {
   type: CombatBuffType.Group
   name: string
-  buffs: Array<CombatBuff>
+  buffs: CombatBuff[]
 }
 
 export type CombatBuff = Prettify<CombatStatBuff | CombatActionModifier>
+export type CombatBuffItem = CombatBuff | CombatBuffGroup
 
 export interface CombatStatBuff extends CombatBuffCommon {
-  targetTag: TargetTagSelect.TagType
-  damageTags: Array<DamageTagSelect.TagType>
-  elementTags: Array<ElementTagSelect.TagType>
-  statKey: AKeyValue
+  targetTag: typeof combatTargets[number]
+  damageTags: Array<typeof combatDamageTypes[number]>
+  elementTags: Array<typeof combatElements[number]>
+  statKey: AKeyType
   value: number
   type: CombatBuffType.StatBuff
 }
 
 interface AbstractCombatActionModifier extends CombatBuffCommon {
   type: CombatBuffType.ActionModifier
-  kind: ModifierKindSelect.TagType
-  element: DamageElementSelect.TagType
-  abilities: Array<AbilitySelect.TagType>
+  element: ElementTag
+  abilities: Array<typeof combatAbilities[number]>
 }
 
 export interface CritActionModifier extends AbstractCombatActionModifier {
   kind: DamageFunctionType.Crit
-  critDamageType: Array<CritModifier.DamageType>
-  critScalingStat: CritModifier.ScalingStat
+  critDamageType: Array<typeof critDamageTypes[number]>
+  critScalingStat: typeof scalingStats[number]
   critScalingValue: number
 }
 
@@ -204,6 +200,9 @@ export type CombatActionModifier =
   | CritActionModifier
   | BreakActionModifier
   | ElationActionModifier
+  | (AbstractCombatActionModifier & { kind: DamageFunctionType.Dot, atkScaling: number, dotBaseChance: number })
+  | (AbstractCombatActionModifier & { kind: DamageFunctionType.Additional, atkScaling: number, critRate: number, critDamage: number })
+  | (AbstractCombatActionModifier & { kind: DamageFunctionType.SuperBreak, superBreakScaling: number })
 
 export type RelicSetFilters = Array<[pieces: string] | [pieces: string, set: SetsRelics] | [pieces: string, set1: SetsRelics, set2: SetsRelics]>
 export type OrnamentSetFilters = Array<SetsOrnaments>

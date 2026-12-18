@@ -23,6 +23,7 @@ import {
 } from 'lib/relics/relicUtils'
 import { migrateBuild } from 'lib/services/buildMigration'
 import * as equipmentService from 'lib/services/equipmentService'
+import { migrateCombatBuffs } from 'lib/services/migrations/combatBuffs'
 import { migrateNovaflare } from 'lib/services/migrations/novaflare'
 import { migrateSilverWolfLv999EvanesciaMainStats } from 'lib/services/migrations/silverWolfLv999EvanesciaMainStats'
 import type { Simulation } from 'lib/simulations/statSimulationTypes'
@@ -74,7 +75,6 @@ import type {
   HsrOptimizerSaveFormat,
   UserSettings,
 } from 'types/store'
-import { migrateCombatBuffs } from 'lib/services/migrations/combatBuffs'
 
 // ─── Public API ────────────────────────────────────────────────
 
@@ -95,8 +95,6 @@ export function loadSaveData(saveData: HsrOptimizerSaveFormat, autosave = true, 
   saveData.characters = saveData.characters.filter((x) => dbCharacters[x.id])
 
   migrateCombatBuffs(saveData)
-
-  console.log('migrated buffs', saveData)
 
   try {
     migrateNovaflare(saveData, dbCharacters)

@@ -69,12 +69,15 @@ export interface DotHitDefinition extends BaseHitDefinition {
 
 export interface BreakHitDefinition extends BaseHitDefinition {
   damageFunctionType: DamageFunctionType.Break
+  elementalBreakScaling?: number
   specialScaling?: number
 }
 
 export interface SuperBreakHitDefinition extends BaseHitDefinition {
   damageFunctionType: DamageFunctionType.SuperBreak
   extraSuperBreakModifier?: number
+  // A separate extra hit must not reapply the team's existing Super Break multiplier.
+  superBreakScalingOverride?: number
 }
 
 export interface AdditionalHitDefinition extends BaseHitDefinition {

@@ -1,99 +1,124 @@
 import { HitDefinitionBuilder } from 'lib/conditionals/hitDefinitionBuilder'
+import { Stats } from 'lib/constants/constants'
 import { Source } from 'lib/optimization/buffSource'
+import {
+  AKey,
+  getAKeyConfig,
+} from 'lib/optimization/engine/config/keys'
+import {
+  DamageTag,
+  elementalBreakScaling,
+  ElementTag,
+} from 'lib/optimization/engine/config/tag'
 import {
   type ComputedStatsContainer,
   Operator,
 } from 'lib/optimization/engine/container/computedStatsContainer'
+import { DamageFunctionType } from 'lib/optimization/engine/damage/damageCalculator'
+import type { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
 import { arrayIncludes } from 'lib/utils/arrayUtils'
 import {
   type CombatActionModifier,
+  type CombatBuff,
+  type CombatBuffItem,
   CombatBuffType,
   type CombatStatBuff,
   type Form,
 } from 'types/form'
-import {
+import type {
   AdditionalHit,
-  type BreakHit,
-  type CritHit,
+  BreakHit,
+  CritHit,
   DotHit,
-  type ElationHit,
+  ElationHit,
   SuperBreakHit,
 } from 'types/hitConditionalTypes'
 import type {
   OptimizerAction,
   OptimizerContext,
 } from 'types/optimizer'
-import { Stats } from './../../constants/constants'
-import {
-  getAKeyConfig,
-  isHitAKey,
-} from '../engine/config/keys'
-import { DamageTag } from '../engine/config/tag'
-import { DamageFunctionType } from '../engine/damage/damageCalculator'
-import type { AbilityKind } from './turnAbilityConfig'
+
+function forEachEnabledBuff(items: CombatBuffItem[], apply: (buff: CombatBuff) => void) {
+  for (const item of items) {
+    if (item.disabled) continue
+    if (item.type === CombatBuffType.Group) {
+      for (const buff of item.buffs) {
+        if (!buff.disabled) apply(buff)
+      }
+    } else {
+      apply(item)
+    }
+  }
+}
 
 export function precomputeExtraCombatBuffs(x: ComputedStatsContainer, request: Form): void {
-  request.combatBuffs.forEach((buff) => {
-    if (buff.disabled) return
+  forEachEnabledBuff(request.combatBuffs, (buff) => {
     if (buff.type === CombatBuffType.StatBuff) applyStatBuff(x, buff)
-    if (buff.type === CombatBuffType.Group) {
-      buff.buffs.forEach((buff) => {
-        if (buff.disabled) return
-        if (buff.type === CombatBuffType.StatBuff) applyStatBuff(x, buff)
-      })
-    }
   })
 }
 
 function applyStatBuff(x: ComputedStatsContainer, buff: CombatStatBuff) {
-  const { statKey, value: preValue, targetTag, damageTags, elementTags } = buff
-  const keyConfig = getAKeyConfig(statKey)
-  const value = keyConfig.flat ? preValue : (preValue / 100)
-  if (isHitAKey(statKey)) {
-    let config
-    if (damageTags.length && elementTags.length) {
-      config = x
-        .damageType(damageTags.reduce((acc, cur) => acc |= cur))
-        .elements(elementTags.reduce((acc, cur) => acc |= cur))
-        .targets(targetTag)
-    } else if (damageTags.length) {
-      config = x
-        .damageType(damageTags.reduce((acc, cur) => acc |= cur))
-        .targets(targetTag)
-    } else if (elementTags.length) {
-      config = x
-        .elements(elementTags.reduce((acc, cur) => acc |= cur))
-        .targets(targetTag)
-    } else {
-      config = x.targets(targetTag)
+  const { value: displayValue, targetTag, damageTags, elementTags } = buff
+  const statKey = AKey[buff.statKey]
+  const keyConfig = getAKeyConfig(buff.statKey)
+  const value = keyConfig.flat ? displayValue : displayValue / 100
+  const config = x.targets(targetTag)
+  if (keyConfig.hit) {
+    if (damageTags.length) {
+      config.damageType(damageTags.reduce((mask, tag) => mask | tag, DamageTag.None))
     }
-    config = config.source(Source.EXTRA_COMBAT_BUFFS)
-    x.internalBuff(statKey, value, keyConfig.buffOperator ?? Operator.ADD, config)
-  } else {
-    const config = x
-      .targets(targetTag)
-      .source(Source.EXTRA_COMBAT_BUFFS)
-    x.internalBuff(statKey, value, keyConfig.buffOperator ?? Operator.ADD, config)
+    if (elementTags.length) {
+      config.elements(elementTags.reduce((mask, tag) => mask | tag, ElementTag.None))
+    }
   }
+  x.internalBuff(statKey, value, keyConfig.buffOperator ?? Operator.ADD, config.source(Source.EXTRA_COMBAT_BUFFS))
 }
 
 export function precomputeExtraActionModifiers(request: Form, context: OptimizerContext) {
-  request.combatBuffs.forEach((buff) => {
-    if (buff.disabled) return
+  forEachEnabledBuff(request.combatBuffs, (buff) => {
     if (buff.type === CombatBuffType.ActionModifier) applyActionModifier(context, buff)
-    if (buff.type === CombatBuffType.Group) {
-      buff.buffs.forEach((buff) => {
-        if (buff.disabled) return
-        if (buff.type === CombatBuffType.ActionModifier) applyActionModifier(context, buff)
-      })
-    }
   })
 }
 
 function applyActionModifier(context: OptimizerContext, buff: CombatActionModifier) {
-  const modify = (action: OptimizerAction, context: OptimizerContext) => {
+  const modify = (action: OptimizerAction) => {
+    if (!action.hits) return
     if (buff.abilities.length && !arrayIncludes<AbilityKind>(buff.abilities, action.actionType)) return
     switch (buff.kind) {
+      case DamageFunctionType.Dot: {
+        action.hits.push(
+          HitDefinitionBuilder.standardDot()
+            .damageElement(buff.element)
+            .atkScaling(buff.atkScaling / 100)
+            .dotBaseChance(buff.dotBaseChance / 100)
+            .build() as DotHit,
+        )
+        break
+      }
+      case DamageFunctionType.Additional: {
+        action.hits.push(
+          HitDefinitionBuilder.standardAdditional()
+            .damageElement(buff.element)
+            .atkScaling(buff.atkScaling / 100)
+            .crOverride(buff.critRate / 100)
+            .cdOverride(buff.critDamage / 100)
+            .build() as AdditionalHit,
+        )
+        break
+      }
+      case DamageFunctionType.SuperBreak: {
+        const sources = action.hits.filter((hit) => hit.toughnessDmg || hit.fixedToughnessDmg)
+        for (const source of sources) {
+          action.hits.push(
+            HitDefinitionBuilder.standardSuperBreak(buff.element)
+              .referenceHit(source)
+              .sourceEntity(source.sourceEntity)
+              .superBreakScalingOverride(buff.superBreakScaling / 100)
+              .build() as SuperBreakHit,
+          )
+        }
+        break
+      }
       case DamageFunctionType.Crit: {
         let builder = HitDefinitionBuilder.crit()
           .damageType(buff.critDamageType.reduce((acc, cur) => acc |= cur, DamageTag.None))
@@ -110,16 +135,17 @@ function applyActionModifier(context: OptimizerContext, buff: CombatActionModifi
             builder = builder.hpScaling(buff.critScalingValue / 100)
             break
         }
-        action.hits!.push(builder.build() as CritHit)
+        action.hits.push(builder.build() as CritHit)
         break
       }
       case DamageFunctionType.Break: {
         const hit = HitDefinitionBuilder.standardBreak(buff.element)
+          .elementalBreakScaling(elementalBreakScaling[buff.element])
           .damageType(DamageTag.BREAK)
           .directHit(false)
           .specialScaling(buff.breakScaling / 100)
           .build()
-        action.hits!.push(hit as BreakHit)
+        action.hits.push(hit as BreakHit)
         break
       }
       case DamageFunctionType.Elation: {
@@ -130,10 +156,11 @@ function applyActionModifier(context: OptimizerContext, buff: CombatActionModifi
           .elationScaling(buff.elationScaling / 100)
           .punchlineStacks(buff.punchlineStacks)
           .build()
-        action.hits!.push(hit as ElationHit)
+        action.hits.push(hit as ElationHit)
         break
       }
     }
   }
+  // Extra buffs have no character owner. Their modifier uses only the action and ignores the owner context.
   context.actionModifiers.push({ modify })
 }

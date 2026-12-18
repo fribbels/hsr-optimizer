@@ -1,0 +1,215 @@
+// @vitest-environment jsdom
+import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
+import { Metadata } from 'lib/state/metadataInitializer'
+import { SaveState } from 'lib/state/saveState'
+import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
+import { locateItem } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/combatBuffList'
+import {
+  makeHit,
+  makeStat,
+} from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/effects'
+import {
+  type Editor,
+  useCombatBuffEditor,
+} from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/useCombatBuffEditor'
+import {
+  act,
+  createElement,
+} from 'react'
+import {
+  createRoot,
+  type Root,
+} from 'react-dom/client'
+import {
+  type CombatBuff,
+  type CombatBuffGroup,
+  type CombatBuffItem,
+  CombatBuffType,
+} from 'types/form'
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  test,
+  vi,
+} from 'vitest'
+
+Metadata.initialize()
+
+let root: Root | undefined
+let editor: Editor
+
+function mount(items: CombatBuffItem[] = []) {
+  useOptimizerRequestStore.setState({ combatBuffs: items, characterId: '1102' })
+  const container = document.createElement('div')
+  const activeRoot = createRoot(container)
+  root = activeRoot
+  function Harness() {
+    editor = useCombatBuffEditor()
+    return null
+  }
+  act(() => activeRoot.render(createElement(Harness)))
+}
+
+function group(id: string, buffs: CombatBuff[] = []): CombatBuffGroup {
+  return { id, type: CombatBuffType.Group, name: id, buffs, disabled: false }
+}
+
+beforeEach(() => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.spyOn(SaveState, 'delayedSave').mockImplementation(() => {})
+  useOptimizerRequestStore.setState(useOptimizerRequestStore.getInitialState())
+})
+
+afterEach(() => {
+  if (root) act(() => root?.unmount())
+  root = undefined
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+test('starts a new hit on base Seele with Basic when Skill is unavailable', () => {
+  mount()
+  act(() => editor.start(makeHit()))
+  expect(editor.draft?.buff).toMatchObject({ abilities: [AbilityKind.BASIC] })
+  act(() => editor.cancel())
+  expect(editor.draft).toBeNull()
+  expect(editor.items).toEqual([])
+  expect(SaveState.delayedSave).not.toHaveBeenCalled()
+})
+
+test('preserves a selected save group through reordering and follows a real parent change', () => {
+  const edited = makeStat()
+  const sibling = makeStat()
+  const source = group('source', [edited, sibling])
+  const target = group('target')
+  const other = group('other')
+  const original = [source, target, other]
+  mount(original)
+
+  act(() => editor.edit(edited))
+  act(() => editor.chooseGroup(target.id))
+  act(() => editor.move(edited.id, { groupId: source.id, beforeId: sibling.id }))
+  expect(editor.items).toBe(original)
+  expect(SaveState.delayedSave).not.toHaveBeenCalled()
+  act(() => editor.move(edited.id, { groupId: source.id }))
+  expect(editor.draft).toMatchObject({ groupId: source.id, destination: target.id })
+  act(() => editor.move(edited.id, { groupId: other.id }))
+  expect(editor.draft).toMatchObject({ groupId: other.id, destination: other.id })
+  expect(SaveState.delayedSave).toHaveBeenCalledTimes(2)
+  act(() => editor.undo?.())
+  expect(editor.draft).toBeNull()
+  expect(locateItem(editor.items, edited.id)?.group?.id).toBe(source.id)
+  act(() => editor.redo?.())
+  expect(locateItem(editor.items, edited.id)?.group?.id).toBe(other.id)
+})
+
+test('clears a removed destination, cancels a removed anchor, and saves the live disabled flag', () => {
+  const edited = makeStat()
+  const source = group('source', [edited])
+  const target = group('target')
+  mount([source, target])
+  act(() => editor.edit(edited))
+  act(() => editor.chooseGroup(target.id))
+  act(() => editor.remove(target.id))
+  expect(editor.draft).toMatchObject({ groupId: source.id, destination: undefined })
+
+  act(() => editor.toggle(edited.id))
+  act(() => editor.revise({ ...edited, value: 42 }))
+  act(() => editor.commit())
+  expect(editor.items).toEqual([{ ...source, buffs: [] }, { ...edited, value: 42, disabled: true }])
+  expect(SaveState.delayedSave).toHaveBeenCalledTimes(3)
+
+  act(() => editor.undo?.())
+  expect(locateItem(editor.items, edited.id)?.item).toMatchObject({ value: edited.value, disabled: true })
+  act(() => editor.redo?.())
+  expect(locateItem(editor.items, edited.id)?.item).toMatchObject({ value: 42, disabled: true })
+  act(() => editor.undo?.())
+  act(() => editor.edit(edited))
+  act(() => editor.remove(source.id))
+  expect(editor.draft).toBeNull()
+  expect(editor.redo).toBeUndefined()
+})
+
+test('groups through the same history and clears it on external replacement or a character change', () => {
+  const effect = makeStat()
+  const original = [effect]
+  mount(original)
+  act(() => editor.group('Effects', [effect.id]))
+  const grouped = editor.items
+  expect(grouped).toEqual([expect.objectContaining({ name: 'Effects', buffs: [effect] })])
+  act(() => editor.undo?.())
+  expect(editor.items).toBe(original)
+  act(() => editor.redo?.())
+  expect(editor.items).toBe(grouped)
+
+  act(() => editor.start(makeStat()))
+  act(() => useOptimizerRequestStore.getState().setCombatBuffs([...grouped]))
+  expect(editor.draft).toBeNull()
+  expect(editor.undo).toBeUndefined()
+  act(() => editor.start(makeStat()))
+  act(() => useOptimizerRequestStore.setState({ characterId: '1005' }))
+  expect(editor.draft).toBeNull()
+  expect(editor.undo).toBeUndefined()
+  expect(SaveState.delayedSave).toHaveBeenCalledTimes(3)
+})
+
+test('keeps only fifty undo entries', () => {
+  const effect = makeStat()
+  mount([effect])
+  for (let index = 0; index < 51; index++) act(() => editor.toggle(effect.id))
+  for (let index = 0; index < 50; index++) act(() => editor.undo?.())
+  expect(editor.undo).toBeUndefined()
+  expect(editor.items[0].disabled).toBe(true)
+})
+
+test('discards a pending paste after an edit and undo to the original list, and after closing', async () => {
+  const effect = makeStat()
+  const original = [effect]
+  mount(original)
+  const invalid = vi.fn()
+  const failed = vi.fn()
+  const deferred = Promise.withResolvers<CombatBuffItem | null>()
+  const pending = editor.paste(() => deferred.promise, invalid, failed)
+  act(() => editor.toggle(effect.id))
+  act(() => editor.undo?.())
+  expect(editor.items).toBe(original)
+  await act(async () => {
+    deferred.resolve(makeStat())
+    await pending
+  })
+  expect(editor.items).toBe(original)
+
+  const closing = Promise.withResolvers<CombatBuffItem | null>()
+  const pendingClose = editor.paste(() => closing.promise, invalid, failed)
+  act(() => root?.unmount())
+  root = undefined
+  closing.reject(Error('clipboard unavailable'))
+  await pendingClose
+  expect(invalid).not.toHaveBeenCalled()
+  expect(failed).not.toHaveBeenCalled()
+  expect(SaveState.delayedSave).toHaveBeenCalledTimes(2)
+})
+
+test('only the first successful parallel paste commits and its history can be replayed', async () => {
+  mount()
+  const first = Promise.withResolvers<CombatBuffItem | null>()
+  const second = Promise.withResolvers<CombatBuffItem | null>()
+  const invalid = vi.fn()
+  const failed = vi.fn()
+  const pending = [editor.paste(() => first.promise, invalid, failed), editor.paste(() => second.promise, invalid, failed)]
+  const pasted = makeStat()
+  await act(async () => {
+    second.resolve(pasted)
+    first.resolve(makeStat())
+    await Promise.all(pending)
+  })
+  expect(editor.items).toEqual([pasted])
+  expect(SaveState.delayedSave).toHaveBeenCalledOnce()
+  act(() => editor.undo?.())
+  expect(editor.items).toEqual([])
+  act(() => editor.redo?.())
+  expect(editor.items).toEqual([pasted])
+  expect(invalid).not.toHaveBeenCalled()
+  expect(failed).not.toHaveBeenCalled()
+})

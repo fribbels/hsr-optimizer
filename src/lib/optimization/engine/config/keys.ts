@@ -39,22 +39,14 @@ export function getAKeyName(key: AKeyValue): AKeyType {
   return AKeyNames[key]
 }
 
-export function getAKeyConfig(key: AKeyValue): StatConfigEntry {
-  return newStatsConfig[getAKeyName(key)]
-}
-
-export function isHitAKey(key: AKeyValue): key is HitAKeyValue {
-  return getAKeyConfig(key).hit === true
-}
-
-export function isAKeyValue(key: unknown): key is AKeyValue {
-  return typeof key === 'number' && key >= 0 && key < ACTION_STATS_LENGTH
+export function getAKeyConfig(key: AKeyType): StatConfigEntry {
+  return newStatsConfig[key]
 }
 
 // ============== HKey ==============
 
-const hitStatEntries = Object.entries(newStatsConfig)
-  .filter(([_, value]) => (value as StatConfigEntry).hit)
+const hitStatEntries = Object.entries<StatConfigEntry>(newStatsConfig)
+  .filter(([_, value]) => value.hit)
 
 export type HKeyType = (typeof hitStatEntries)[number][0]
 

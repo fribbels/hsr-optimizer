@@ -546,6 +546,108 @@ CombatBuffs:
   EHR: Effect Hit Rate %
   Title: Extra combat buffs
   Clear: Clear
+  Enabled: '{{enabled}} of {{total}} enabled'
+  NewStat: New stat bonus
+  EditStat: Edit stat bonus
+  StatBonus: Stat bonus
+  ExtraHit: Extra hit
+  NewHit: New extra hit
+  EditHit: Edit extra hit
+  AddHit: Add hit
+  AddBonus: Add bonus
+  Group: Group
+  GroupName: Group name
+  NewGroup: New group
+  CreateGroup: Create group
+  Include: Include existing effects
+  AddTo: Add to {{name}}
+  MoveTo: Move to…
+  Ungroup: Ungroup
+  Ungrouped: Ungrouped
+  Untitled: Untitled group
+  EmptyGroup: Drop an effect here or use + to add one.
+  MoveOut: Move outside groups
+  Disabled: 'Off'
+  Copy: Copy
+  Duplicate: Duplicate
+  Delete: Delete
+  DeleteGroup: Delete with effects
+  Paste: Paste
+  Copied: Copied to clipboard
+  ClipboardError: Could not access the clipboard.
+  InvalidClipboard: No valid effect or group on the clipboard.
+  Undo: Undo
+  Redo: Redo
+  Cancel: Cancel
+  Save: Save changes
+  Empty: No effects yet
+  ChooseEffect: Choose an effect to edit
+  Hint: Select an effect on the left or add a new one.
+  Stat: Stat
+  Amount: Amount
+  Target: Applies to
+  Types: Damage types
+  Elements: Damage Elements
+  All: All
+  Reset: Reset to all
+  WholeAction: '{{stat}} applies to the whole action.'
+  Attack: Attack and CRIT
+  Damage: Damage and penetration
+  Defense: HP and defense
+  BreakElation: Break and Elation
+  Effects: Effects, energy and healing
+  Elemental: Elemental damage
+  Advanced: Advanced
+  FullTeam: Full team
+  SingleTarget: Single target
+  Pet: Pet
+  Memosprite: Memosprite
+  Summon: Summon
+  SelfAndPet: Character + pet
+  SelfAndMemosprite: Character + memosprite
+  SelfAndSummon: Character + summon
+  AddHitTo: Add a hit to
+  Trigger: Trigger
+  AllAbilities: All abilities
+  Basic: Basic ATK
+  Skill: Skill
+  Ultimate: Ultimate
+  FollowUp: Follow-up attack
+  Dot: DOT
+  WeaknessBreak: Weakness Break
+  MemoSkill: Memosprite Skill
+  MemoTalent: Memosprite Talent
+  ElationSkill: Elation Skill
+  Unique: Unique ability
+  Formula: Damage formula
+  Crit: CRIT-based
+  Override: CRIT Override
+  Break: Break
+  SuperBreak: Super Break
+  Elation: Elation
+  Additional: Additional
+  Assist: Assist
+  Multiplier: Multiplier
+  AtkMultiplier: ATK multiplier
+  Scaling: Scaling stat
+  BreakScaling: Break scaling
+  SuperScaling: Super Break multiplier
+  Toughness: Applies once per hit that deals toughness damage.
+  ElationScaling: Elation scaling
+  Stacks: Punchline stacks
+  StackCount: '{{count}} stacks'
+  Chance: Base chance
+  Element: Damage Element
+  None: None
+  NoElement: No element
+  CountsAs: Extra hit counts as
+  NeedType: Choose at least one damage type for this hit.
+  Positive: Enter a positive amount
+  Nonzero: Enter a nonzero bonus to continue.
+  Hit: hit
+  DamageType: '{{type}} DMG'
+  Preview: Attack preview
+  PerHit: Per toughness hit
 Target_one: target
 Target_other: targets
 EnemyConfiguration:

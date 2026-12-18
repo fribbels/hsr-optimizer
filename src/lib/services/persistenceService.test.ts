@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import sampleSave from 'data/sample-save.json' with { type: 'json' }
 import { Herta } from 'lib/conditionals/character/1000/Herta'
 import { Kafka } from 'lib/conditionals/character/1000/Kafka'
 import { Bronya } from 'lib/conditionals/character/1100/Bronya'
@@ -17,6 +18,7 @@ import {
   SettingOptions,
 } from 'lib/constants/settingsConstants'
 import { ReliquaryArchiverParser } from 'lib/importer/importConfig'
+import { generateContext } from 'lib/optimization/context/calculateContext'
 import { getDefaultForm } from 'lib/optimization/defaultForm'
 import {
   loadSaveData,
@@ -34,6 +36,7 @@ import {
   getCharacters,
   useCharacterStore,
 } from 'lib/stores/character/characterStore'
+import { normalizeForm } from 'lib/stores/optimizerForm/optimizerFormConversions'
 import { useOptimizerDisplayStore } from 'lib/stores/optimizerUI/useOptimizerDisplayStore'
 import {
   getRelicById,
@@ -254,6 +257,15 @@ describe('EX import ownership', () => {
     expect(getCharacters()[0].form.characterEx).toBe(characterEx ?? 0)
   })
 
+  it('generates a Showcase stats context when the converted form omits combat buffs', async () => {
+    const { CharacterConverter } = await import('lib/importer/characterConverter')
+    const { form: showcaseForm } = CharacterConverter.convert({ avatarId: Kafka.id })
+    expect(showcaseForm).not.toHaveProperty('combatBuffs')
+    const form = normalizeForm(showcaseForm as Form)
+    expect(form.combatBuffs).toEqual([])
+    expect(generateContext(form).rotationActions.length).toBeGreaterThan(0)
+  })
+
   it.each([0, 1])('imports a manually edited Showcase EX setting (%s)', async (characterEx) => {
     const { CharacterConverter } = await import('lib/importer/characterConverter')
     const { handleCharacterModalOk, importShowcaseCharacters } = await import('lib/tabs/tabShowcase/showcaseTabController')
@@ -466,6 +478,14 @@ describe('mergeRelics', () => {
 })
 
 describe('loadSaveData', () => {
+  it('loads the bundled sample into the character store with empty combat buffs', () => {
+    const save = JSON.parse(JSON.stringify(sampleSave)) as HsrOptimizerSaveFormat
+    loadSaveData(save, false, false)
+    expect(getCharacters().map((character) => character.id)).toEqual(sampleSave.characters.map((character) => character.id))
+    expect(getCharacters().map((character) => character.form.combatBuffs)).toEqual(Array.from({ length: 8 }, () => []))
+    expect(useGlobalStore.getState().completedMigrations.COMBAT_BUFFS).toBe(1)
+  })
+
   // resetAll must clear scoring overrides even though the empty save format has no overrides field
   it('resetAll clears scoring overrides from store', () => {
     useScoringStore.getState().setScoringMetadataOverrides({

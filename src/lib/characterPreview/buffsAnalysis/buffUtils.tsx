@@ -77,7 +77,7 @@ const statLabelTranslators = {
   stats: tNs('optimizerTab', 'ExpandedDataPanel.BuffsAnalysisDisplay.Stats'),
 }
 
-export function labelToString(label: StatLabel, isMemo = false): string {
+function labelToString(label: StatLabel, isMemo = false): string {
   const text = label(statLabelTranslators)
   return isMemo ? statLabelTranslators.common(($) => $.MemospriteLabel, { label: text }) : text
 }

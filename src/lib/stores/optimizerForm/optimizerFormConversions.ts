@@ -18,12 +18,14 @@ import {
   DEFAULT_SET_FILTERS,
   expandSetFilters,
 } from 'lib/stores/optimizerForm/setFilterConversions'
-import {
-  type Form,
-  type Teammate,
+import type {
+  CombatBuffItem,
+  Form,
+  Teammate,
 } from 'types/form'
 
 const MAX_INT = Constants.MAX_INT
+const EMPTY_COMBAT_BUFFS: CombatBuffItem[] = []
 
 // Stat filter keys that are percentages and need ÷100 for internal format
 const PERCENTAGE_STAT_KEYS = new Set([
@@ -255,7 +257,7 @@ export function internalFormToState(form: Form): Partial<OptimizerRequestState> 
     // Weights — shallow-clone to prevent shared references (mirrors displayToInternal)
     weights: { ...form.weights },
 
-    combatBuffs: form.combatBuffs,
+    combatBuffs: form.combatBuffs ?? EMPTY_COMBAT_BUFFS,
 
     // Combo
     comboStateJson: form.comboStateJson ?? '{}',

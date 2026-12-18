@@ -24,6 +24,17 @@ export enum ElementTag {
   Imaginary = 64,
 }
 
+export const elementalBreakScaling = {
+  [ElementTag.None]: 1.0,
+  [ElementTag.Physical]: 2.0,
+  [ElementTag.Fire]: 2.0,
+  [ElementTag.Ice]: 1.0,
+  [ElementTag.Lightning]: 1.0,
+  [ElementTag.Wind]: 1.5,
+  [ElementTag.Quantum]: 0.5,
+  [ElementTag.Imaginary]: 0.5,
+}
+
 export enum TargetTag {
   None = 0,
 

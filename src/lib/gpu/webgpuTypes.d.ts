@@ -10,6 +10,7 @@ export type GpuResult = {
 }
 
 export type GpuConstants = {
+  USE_UNIFORM_STATS: boolean,
   WORKGROUP_SIZE: number,
   BLOCK_SIZE: number,
   CYCLES_PER_INVOCATION: number,

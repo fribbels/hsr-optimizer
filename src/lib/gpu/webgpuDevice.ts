@@ -3,11 +3,15 @@ import { SavedSessionKeys } from 'lib/constants/constantsSession'
 import { webgpuNotSupportedNotification } from 'lib/interactions/notifications'
 import { SaveState } from 'lib/state/saveState'
 import { useGlobalStore } from 'lib/stores/app/appStore'
+import type { OptimizerContext } from 'types/optimizer'
 
 // Firefox and some GPUs require storage address space — uniform array<f32> violates the 16-byte stride
 // requirement unless the 'uniform_buffer_standard_layout' feature is supported.
-export function uniformCompatible(): boolean {
-  return navigator.gpu?.wgslLanguageFeatures?.has('uniform_buffer_standard_layout') ?? false
+export function canUseUniformStats(context: OptimizerContext, maxBindingSize: number): boolean {
+  if (!navigator.gpu?.wgslLanguageFeatures?.has('uniform_buffer_standard_layout')) return false
+  // Extra hits grow every action's stats buffer, which can exceed the device's uniform binding limit.
+  const bytes = context.allActions.length * context.maxContainerArrayLength * Float32Array.BYTES_PER_ELEMENT
+  return bytes <= maxBindingSize
 }
 
 // Reuse one device, Firefox leaks memory for each new device

@@ -951,6 +951,42 @@ Characters:
         text: E6 Ult buffs
         content: >-
           Increases the All-Type RES PEN for the Ultimate DMG dealt by Acheron by 20%. The DMG dealt by Basic ATK and Skill will also be considered as Ultimate DMG and can reduce enemy toughness regardless of Weakness Types. When breaking Weaknesses, triggers the Lightning Weakness Break effect.
+  AeonAha:
+    Content:
+      punchlineStacks:
+        text: Punchline stacks
+        content: Select the number of punchline the team possesses. This is used to calculate the damage of Elation skills.
+      certifiedBangerStacks:
+        text: Certified Banger stacks
+        content: Set the number of Certified Banger points used to calculate the DMG of Aeon Aha's Skill and Ultimate.
+      talentCdBuff:
+        text: Talent CD buff
+        content: After allies' Punchline reaches 40 for the first time, Aeon ★ Aha will immediately gain 1 "Wishpower" and then increase all allies' CRIT DMG by {{TalentCdBuff}}%, lasting for 3 turns.
+      facesOfElation:
+        text: Faces of Elation
+        content: While holding the "Faces of Elation" state, Aeon ★ Aha enables allies' Path of Elation to ascend, and enhances Punchline and "Certified Banger" into Bliss and "Party Trick," respectively. Bliss recovers 10% of its consumed amount when Aha Instant ends. During "Faces of Elation," Aeon ★ Aha's CRIT Rate increases by {{FacesCritRate}}%, and the DMG dealt ignores {{FacesDefPen}}% of the enemy target's DEF.
+      traceFuaElationDmg:
+        text: Trace FUA Elation DMG
+        content: Skill's Follow-Up ATK additionally deals 20% Elation DMG of the same Type as the target who holds the "Emanator of Elation" state.
+      traceSpdElation:
+        text: SPD to Elation
+        content: When Aeon ★ Aha's SPD reaches 125/150 or higher, the Elation stat increases by 120%/150%, respectively.
+      e1Merrymake:
+        text: E1 Merrymake
+        content: When Aeon ★ Aha is present, Elation DMG dealt by all ally targets merrymakes by 15%.
+      e4TeammateCertifiedBangerStacks:
+        text: E4 teammate CB stacks
+        content: When Aeon ★ Aha deals Elation DMG, an additional 100% of the total "Certified Banger" held by teammates will be taken into account.
+    TeammateContent:
+      emanatorElationBuff:
+        text: Emanator of Elation
+        content: The target with the "Emanator of Elation" state has their Elation stat increased by {{EmanatorElationBuff}}%.
+      elationSkillTrueDmg:
+        text: Aha Instant True DMG
+        content: >-
+          At the end of an Aha Instant, Aeon Aha deals True DMG based on 20% of total non-True DMG dealt by ally targets during this Aha Instant, distributed evenly among all enemies.
+          ::BR::
+          E4: The multiplier of the True DMG dealt by Elation Skill increases by 25% of its original value.
   Aglaea:
     Content:
       supremeStanceState:

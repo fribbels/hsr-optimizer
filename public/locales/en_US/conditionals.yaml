@@ -456,6 +456,11 @@ Lightcones:
       vulnerability:
         text: Elation Skill vulnerability
         content: When the wearer uses an Elation Skill, increases the DMG received by enemy targets by {{vuln}}% for 2 turns.
+  UponTheFirstEchoOfAha:
+    Content:
+      teamDefPen:
+        text: Team DEF PEN
+        content: Enables all allies to ignore {{DefPen}}% of the enemy target's DEF when they deal DMG
   WelcomeToTheCosmicCity:
     Content:
       elationDefPen:

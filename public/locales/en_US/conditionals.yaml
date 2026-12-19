@@ -356,6 +356,11 @@ Lightcones:
       hpLostDmgBuff:
         text: HP lost DMG buff
         content: When the wearer's HP is reduced, all allies' DMG dealt increases by {{DmgBuff}}%, lasting for 2 turns.
+  ShineBrightLikeHer:
+    Content:
+      ourMelody:
+        text: Team CD buff
+        content: After the wearer uses their Ultimate, gains "Our Melody," which increases all allies' CRIT DMG by {{CDBuff}}%, lasting for 4 turns.
   SleepLikeTheDead:
     Content:
       missedCritCrBuff:

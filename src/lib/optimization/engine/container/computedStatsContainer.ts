@@ -57,7 +57,9 @@ import {
   type OptimizerContext,
 } from 'types/optimizer'
 
-export { Operator }
+function combineMultiplicativeBoosts(a: number, b: number): number {
+  return (1 + a) * (1 + b) - 1
+}
 
 function applyOperator(a: Float64Array, index: number, operator: Operator, value: number): void {
   switch (operator) {
@@ -74,7 +76,7 @@ function applyOperator(a: Float64Array, index: number, operator: Operator, value
       a[index] = 1 - (1 - a[index]) * (1 - value)
       return
     case Operator.MULTIPLICATIVE_BOOST:
-      a[index] = (1 + a[index]) * (1 + value) - 1
+      a[index] = combineMultiplicativeBoosts(a[index], value)
       return
   }
 }
@@ -667,6 +669,7 @@ export class ComputedStatsContainer {
     const actionValue = this.a[this.getActionIndex(resolvedEntityIndex, key)]
     const hitValue = hitKey !== undefined ? this.a[this.getHitIndex(resolvedEntityIndex, hitIndex, hitKey)] : 0
 
+    if (key === StatKey.FINAL_DMG_BOOST) return combineMultiplicativeBoosts(actionValue, hitValue)
     return actionValue + hitValue
   }
 

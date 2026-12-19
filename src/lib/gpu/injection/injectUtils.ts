@@ -5,6 +5,7 @@ import type {
 import {
   AToHKey,
   GLOBAL_REGISTERS_LENGTH,
+  StatKey,
 } from 'lib/optimization/engine/config/keys'
 import type { ComputedStatsContainerConfig } from 'lib/optimization/engine/container/computedStatsContainer'
 import type { Hit } from 'types/hitConditionalTypes'
@@ -78,14 +79,16 @@ export function containerHitVal(entityIndex: number, hitIndex: number, hitKey: H
   return `(*p_container)[${getHitIndex(entityIndex, hitIndex, hitKey, config)}]`
 }
 
-// Combined value accessor (action + hit) for WGSL
-// Returns expression that computes actionValue + hitValue for hit stats, or just actionValue for action-only stats
+// Keep action and hit composition in sync with ComputedStatsContainer.getValue.
 export function containerGetValue(entityIndex: number, hitIndex: number, actionKey: AKeyValue, config: ComputedStatsContainerConfig): string {
   const actionIdx = getActionIndex(entityIndex, actionKey, config)
   const hitKey = AToHKey[actionKey]
 
   if (hitKey !== undefined) {
     const hitIdx = getHitIndex(entityIndex, hitIndex, hitKey, config)
+    if (actionKey === StatKey.FINAL_DMG_BOOST) {
+      return `((1.0 + (*p_container)[${actionIdx}]) * (1.0 + (*p_container)[${hitIdx}]) - 1.0)`
+    }
     return `((*p_container)[${actionIdx}] + (*p_container)[${hitIdx}])`
   }
   return `(*p_container)[${actionIdx}]`

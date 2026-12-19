@@ -9,6 +9,7 @@ import { generateContext } from 'lib/optimization/context/calculateContext'
 import {
   AKey,
   type AKeyType,
+  HKey,
 } from 'lib/optimization/engine/config/keys'
 import {
   DamageTag,
@@ -28,6 +29,7 @@ import {
 import { generateFullDefaultForm } from 'lib/simulations/utils/benchmarkForm'
 import { Metadata } from 'lib/state/metadataInitializer'
 import {
+  type CombatActionModifier,
   type CombatBuff,
   type CombatBuffGroup,
   type CombatBuffItem,
@@ -166,6 +168,22 @@ describe('extra combat stat buffs', () => {
       expect(x.getValue(AKey.DMG_RED, 0)).toBeCloseTo(1 - (1 - baseline.getValue(AKey.DMG_RED, 0)) * 0.8 * 0.7)
       expect(1 + x.getValue(AKey.FINAL_DMG_BOOST, 0)).toBeCloseTo((1 + baseline.getValue(AKey.FINAL_DMG_BOOST, 0)) * 1.1 * 1.2)
     }
+  })
+
+  test('multiplies unrestricted and filtered final damage only for matching hits', () => {
+    const skill: CombatActionModifier = { ...crit, id: 'skill', critDamageType: [DamageTag.SKILL] }
+    const attack = stat('ATK', 1000)
+    const base = seeleContext(attack, skill)
+    const boosted = seeleContext(attack, skill, stat('FINAL_DMG_BOOST', 10), stat('FINAL_DMG_BOOST', 20, { damageTags: [DamageTag.SKILL] }))
+    const action = boosted.rotationActions[0]
+    const basic = evaluate(boosted, action, 0)
+    const extra = evaluate(boosted, action, 1)
+    expect(basic.damage / evaluate(base, base.rotationActions[0], 0).damage).toBeCloseTo(1.10)
+    expect(extra.damage / evaluate(base, base.rotationActions[0], 1).damage).toBeCloseTo(1.32)
+
+    const actionIndex = action.precomputedStats.getActionIndex(0, AKey.FINAL_DMG_BOOST)
+    const hitIndex = action.precomputedStats.getHitIndex(0, 1, HKey.FINAL_DMG_BOOST)
+    expect(extra.shader).toContain(`(1.0 + (*p_container)[${actionIndex}]) * (1.0 + (*p_container)[${hitIndex}])`)
   })
 
   test('combines entity, damage, and element filters on existing and added hits', () => {

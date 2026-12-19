@@ -1,8 +1,5 @@
-import { HuohuoB1 } from 'lib/conditionals/character/1200/HuohuoB1'
 import { AeonAha } from 'lib/conditionals/character/1500/AeonAha'
 import { Pearl } from 'lib/conditionals/character/1500/Pearl'
-import { SilverWolfLv999 } from 'lib/conditionals/character/1500/SilverWolfLv999'
-import { Sparxie } from 'lib/conditionals/character/1500/Sparxie'
 import {
   getYaoguangAhaPunchlineValue,
   Yaoguang,
@@ -16,7 +13,6 @@ import {
   type Conditionals,
   type ContentDefinition,
   createEnum,
-  getBetaMessage,
 } from 'lib/conditionals/conditionalUtils'
 import {
   AhaAscension,
@@ -95,7 +91,6 @@ export const TrailblazerElationAbilities: AbilityKind[] = [
 
 const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsController => {
   const t = wrappedFixedT(withContent).get(null, 'conditionals', 'Characters.TrailblazerElation.Content')
-  const betaContent = getBetaMessage()
   const { basic, skill, ult, talent, elationSkill } = AbilityEidolon.SKILL_TALENT_ELATION_SKILL_3_ULT_BASIC_ELATION_SKILL_5
   const {
     SOURCE_BASIC,
@@ -182,8 +177,8 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
     highestAllyPartyTrick: {
       id: 'highestAllyPartyTrick',
       formItem: 'slider',
-      text: 'Highest ally Party Trick',
-      content: betaContent,
+      text: t(($) => $.highestAllyPartyTrick.text),
+      content: t(($) => $.highestAllyPartyTrick.content),
       min: 0,
       max: 1200,
     },

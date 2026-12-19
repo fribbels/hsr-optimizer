@@ -14,7 +14,6 @@ import {
   type Conditionals,
   type ContentDefinition,
   createEnum,
-  getBetaMessage,
 } from 'lib/conditionals/conditionalUtils'
 import { HitDefinitionBuilder } from 'lib/conditionals/hitDefinitionBuilder'
 import { MushyShroomysAdventures } from 'lib/conditionals/lightcone/4star/MushyShroomysAdventures'
@@ -56,6 +55,8 @@ import {
 } from 'lib/scoring/scoringConstants'
 import { ScoringType } from 'lib/scoring/scoringTypes'
 import { relics2pByStats } from 'lib/sets/setConfigRegistry'
+import { wrappedFixedT } from 'lib/utils/i18nUtils'
+import { precisionRound } from 'lib/utils/mathUtils'
 import { type Eidolon } from 'types/character'
 import { type CharacterConfig } from 'types/characterConfig'
 import { type CharacterConditionalsController } from 'types/conditionals'
@@ -78,7 +79,6 @@ export const AeonAhaAbilities: AbilityKind[] = [
 ]
 
 const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsController => {
-  const betaContent = getBetaMessage()
 
   const { basic, skill, ult, talent, elationSkill } = AbilityEidolon.ULT_BASIC_ELATION_SKILL_3_SKILL_TALENT_ELATION_SKILL_5
   const {
@@ -90,6 +90,8 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
     SOURCE_ELATION_SKILL,
   } = Source.character(AeonAha.id)
 
+  const t = wrappedFixedT(withContent).get(null, 'conditionals', 'Characters.AeonAha')
+
   const basicScaling = basic(e, 0.50, 0.55)
   const skillEmanatorElationBuff = skill(e, 0.20, 0.22)
   const skillFuaScaling = skill(e, 0.50, 0.55)
@@ -97,6 +99,9 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
   const ultBounceScaling = ult(e, 0.60, 0.648)
   const talentCdBuffValue = talent(e, 0.40, 0.44)
   const elationSkillScaling = elationSkill(e, 0.60, 0.63, 0.66)
+
+  const facesOfElationDefPen = e >= 2 ? 0.60 : 0.30
+  const facesOfElationCritRate = e >= 2 ? 0.20 : 0.12
 
   // Not modeled: Wishpower economy, Bliss refund, SP recovery, Technique, Aha Instant base SPD,
   // Ult/A6/E6 action advances (rotation timing), E6 first-Ult Punchline; Elation Debt requires enemy Max HP occupation.
@@ -126,55 +131,58 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
     punchlineStacks: {
       id: 'punchlineStacks',
       formItem: 'slider',
-      text: 'Punchline stacks',
-      content: betaContent,
+      text: t(($) => $.Content.punchlineStacks.text),
+      content: t($ => $.Content.punchlineStacks.content),
       min: 0,
       max: PUNCHLINE_STACKS_MAX,
     },
     certifiedBangerStacks: {
       id: 'certifiedBangerStacks',
       formItem: 'slider',
-      text: 'Certified Banger stacks',
-      content: betaContent,
+      text: t(($) => $.Content.certifiedBangerStacks.text),
+      content: t($ => $.Content.certifiedBangerStacks.content),
       min: 0,
       max: CERTIFIED_BANGER_STACKS_MAX,
     },
     talentCdBuff: {
       id: 'talentCdBuff',
       formItem: 'switch',
-      text: 'Talent CD buff',
-      content: betaContent,
+      text: t(($) => $.Content.talentCdBuff.text),
+      content: t($ => $.Content.talentCdBuff.content, {TalentCdBuff: precisionRound(100 * talentCdBuffValue)}),
     },
     facesOfElation: {
       id: 'facesOfElation',
       formItem: 'switch',
-      text: 'Faces of Elation',
-      content: betaContent,
+      text: t(($) => $.Content.facesOfElation.text),
+      content: t($ => $.Content.facesOfElation.content, {
+        FacesCritRate: precisionRound(100 * facesOfElationCritRate),
+        FacesDefPen: precisionRound(100 * facesOfElationDefPen)
+      }),
     },
     traceFuaElationDmg: {
       id: 'traceFuaElationDmg',
       formItem: 'switch',
-      text: 'Trace FUA Elation DMG',
-      content: betaContent,
+      text: t(($) => $.Content.traceFuaElationDmg.text),
+      content: t($ => $.Content.traceFuaElationDmg.content),
     },
     traceSpdElation: {
       id: 'traceSpdElation',
       formItem: 'switch',
-      text: 'SPD to Elation',
-      content: betaContent,
+      text: t(($) => $.Content.traceSpdElation.text),
+      content: t($ => $.Content.traceSpdElation.content),
     },
     e1Merrymake: {
       id: 'e1Merrymake',
       formItem: 'switch',
-      text: 'E1 Merrymake',
-      content: betaContent,
+      text: t(($) => $.Content.e1Merrymake.text),
+      content: t($ => $.Content.e1Merrymake.content),
       disabled: e < 1,
     },
     e4TeammateCertifiedBangerStacks: {
       id: 'e4TeammateCertifiedBangerStacks',
       formItem: 'slider',
-      text: 'E4 teammate CB stacks',
-      content: betaContent,
+      text: t(($) => $.Content.e4TeammateCertifiedBangerStacks.text),
+      content: t($ => $.Content.e4TeammateCertifiedBangerStacks.content),
       min: 0,
       max: 600,
       disabled: e < 4,
@@ -185,16 +193,18 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
     emanatorElationBuff: {
       id: 'emanatorElationBuff',
       formItem: 'switch',
-      text: 'Emanator of Elation',
-      content: betaContent,
+      text: t(($) => $.TeammateContent.emanatorElationBuff.text),
+      content: t(($) => $.TeammateContent.emanatorElationBuff.content, {
+        EmanatorElationBuff: precisionRound(100 * skillEmanatorElationBuff)
+      }),
     },
     talentCdBuff: content.talentCdBuff,
     facesOfElation: content.facesOfElation,
     elationSkillTrueDmg: {
       id: 'elationSkillTrueDmg',
       formItem: 'switch',
-      text: 'Aha Instant True DMG',
-      content: betaContent,
+      text: t(($) => $.TeammateContent.elationSkillTrueDmg.text),
+      content: t(($) => $.TeammateContent.elationSkillTrueDmg.content),
     },
     e1Merrymake: content.e1Merrymake,
   }
@@ -275,8 +285,8 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       const r = action.characterConditionals as Conditionals<typeof content>
 
       // Faces of Elation: self CRIT Rate and DEF ignore increase at E2.
-      x.buff(StatKey.CR, r.facesOfElation ? ((e >= 2) ? 0.20 : 0.12) : 0, x.source(SOURCE_ULT))
-      x.buff(StatKey.DEF_PEN, r.facesOfElation ? ((e >= 2) ? 0.60 : 0.30) : 0, x.source(SOURCE_ULT))
+      x.buff(StatKey.CR, r.facesOfElation ? facesOfElationCritRate : 0, x.source(SOURCE_ULT))
+      x.buff(StatKey.DEF_PEN, r.facesOfElation ? facesOfElationDefPen : 0, x.source(SOURCE_ULT))
     },
 
     precomputeMutualEffectsContainer: (x: ComputedStatsContainer, action: OptimizerAction, context: OptimizerContext) => {

@@ -1,7 +1,6 @@
 import {
   type Conditionals,
   type ContentDefinition,
-  getBetaMessage,
 } from 'lib/conditionals/conditionalUtils'
 import { Source } from 'lib/optimization/buffSource'
 import { StatKey } from 'lib/optimization/engine/config/keys'
@@ -16,7 +15,6 @@ import {
 } from 'types/optimizer'
 
 const conditionals = (s: SuperImpositionLevel, withContent: boolean): LightConeConditionalsController => {
-  const betaContent = getBetaMessage()
   const { SOURCE_LC } = Source.lightCone(UponTheFirstEchoOfAha.id)
 
   const sValuesDefPen = [0.16, 0.18, 0.20, 0.22, 0.24]

@@ -285,6 +285,20 @@ Lightcones:
       enemyWeaknessBreakDmgBuff:
         text: Enemy broken DMG buff
         content: When an enemy is inflicted with Weakness Break, the DMG dealt by the wearer increases by {{DmgBuff}}% for 1 turn.
+  NoShiftsOnRainyDays:
+    Content:
+      atkBuff:
+        text: ATK buff
+        content: >-
+          When the wearer uses a Basic ATK, they gain "Snack," lasting for 2 turns. While "Snack" is active, the wearer's ATK increases by {{AtkBuff}}%.
+          ::BR::
+          When the wearer has both "Snack" and "Iced Drink" simultaneously, they additionally gain "Good Mood," and Basic ATK and Ultimate DMG dealt additionally ignores {{DefPen}}% of the target's DEF.
+      basicUltDefPen:
+        text: Basic / Ult DEF PEN
+        content: >-
+          At the start of battle or when the wearer uses their Ultimate, they gain "Iced Drink," lasting for 3 turns. While "Iced Drink" is active, Basic ATK and Ultimate DMG dealt by the wearer ignores {{DefPen}}% of the target's DEF.
+          ::BR::
+          When the wearer has both "Snack" and "Iced Drink" simultaneously, they additionally gain "Good Mood," and Basic ATK and Ultimate DMG dealt additionally ignores {{DefPen}}% of the target's DEF.
   OnTheFallOfAnAeon:
     Content:
       atkBoostStacks:

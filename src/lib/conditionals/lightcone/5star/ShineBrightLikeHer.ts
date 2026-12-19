@@ -1,7 +1,6 @@
 import {
   type Conditionals,
   type ContentDefinition,
-  getBetaMessage,
 } from 'lib/conditionals/conditionalUtils'
 import { Source } from 'lib/optimization/buffSource'
 import { StatKey } from 'lib/optimization/engine/config/keys'
@@ -16,7 +15,6 @@ import {
 } from 'types/optimizer'
 
 const conditionals = (s: SuperImpositionLevel, withContent: boolean): LightConeConditionalsController => {
-  const betaContent = getBetaMessage()
   const { SOURCE_LC } = Source.lightCone(ShineBrightLikeHer.id)
   const sValuesCd = [0.40, 0.50, 0.60, 0.70, 0.80]
 

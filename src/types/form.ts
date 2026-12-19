@@ -1,5 +1,4 @@
 import type { SetConditionals } from 'lib/optimization/combo/comboTypes'
-import type { AKeyType } from 'lib/optimization/engine/config/keys'
 import type { ElementTag } from 'lib/optimization/engine/config/tag'
 import type { DamageFunctionType } from 'lib/optimization/engine/damage/damageCalculator'
 import type {
@@ -10,6 +9,7 @@ import type {
   critDamageTypes,
   scalingStats,
 } from 'lib/optimization/rotation/combatBuffOptions'
+import type { CombatStatKey } from 'lib/optimization/rotation/combatStatKey'
 import type { ComboType } from 'lib/optimization/rotation/comboType'
 import type { TurnAbilityName } from 'lib/optimization/rotation/turnAbilityConfig'
 import type { SortOption } from 'lib/optimization/sortOptions'
@@ -167,7 +167,7 @@ export interface CombatStatBuff extends CombatBuffCommon {
   targetTag: CombatTarget
   damageTags: CombatDamageType[]
   elementTags: CombatElement[]
-  statKey: AKeyType
+  statKey: CombatStatKey
   value: number
   type: CombatBuffType.StatBuff
 }

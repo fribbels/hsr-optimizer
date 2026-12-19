@@ -2,6 +2,10 @@ export function arrayIncludes<T>(array: ReadonlyArray<T>, element: T): boolean {
   return array.includes(element)
 }
 
+export function toggleElement<T>(array: readonly T[], element: T): T[] {
+  return array.includes(element) ? array.filter((value) => value !== element) : [...array, element]
+}
+
 /** ([{'x': 'y'}], 'x') => {'y': {'x': 'y'}} */
 export function arrayToMap<
   T,

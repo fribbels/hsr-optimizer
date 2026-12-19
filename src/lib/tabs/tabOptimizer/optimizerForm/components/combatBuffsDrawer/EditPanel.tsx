@@ -6,11 +6,18 @@ import {
   Stack,
   Text,
 } from '@mantine/core'
-import { IconX } from '@tabler/icons-react'
+import {
+  IconCheck,
+  IconFolder,
+  IconPlus,
+  IconX,
+} from '@tabler/icons-react'
+import { validEffect } from 'lib/optimization/rotation/combatBuffFields'
 import css from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/CombatBuffsDrawer.module.css'
 import {
+  groupLabel,
   t,
-  validEffect,
+  tCommon,
 } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/effects'
 import {
   HitEditor,
@@ -18,54 +25,54 @@ import {
 } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/HitEditor'
 import { StatEditor } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/StatEditor'
 import type { Editor } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/useCombatBuffEditor'
+import type { Ref } from 'react'
 import { CombatBuffType } from 'types/form'
 
-export function EditPanel({ editor }: { editor: Editor }) {
+const UNGROUPED = 'none'
+
+export function EditPanel({ editor, ref }: { editor: Editor, ref: Ref<HTMLElement> }) {
   const draft = editor.draft
   if (!draft) return null
   const { buff, editing, targetGroupId } = draft
   const stat = buff.type === CombatBuffType.StatBuff
-  let label: string
-  let submitLabel: string
-  if (editing) {
-    label = stat ? t(($) => $.EditStat) : t(($) => $.EditHit)
-    submitLabel = t(($) => $.Save)
-  } else if (stat) {
-    label = t(($) => $.NewStat)
-    submitLabel = t(($) => $.AddBonus)
-  } else {
-    label = t(($) => $.NewHit)
-    submitLabel = t(($) => $.AddHit)
-  }
+  const label = stat ? t(($) => $.StatBonus) : t(($) => $.ExtraHit)
+  const submitLabel = editing ? tCommon(($) => $.Save) : t(($) => $.Add)
   const valid = validEffect(buff)
   return (
-    <section aria-label={label} className={css.editor}>
+    <section ref={ref} aria-label={label} className={css.editor}>
       <Group justify='space-between' wrap='nowrap' gap={8} mb={12}>
         <Text fw={600} size='md' flex={1}>{label}</Text>
         {!!editor.groups.length && (
           <Select
             aria-label={t(($) => $.Group)}
+            leftSection={<IconFolder size={15} />}
             w='44%'
             size='xs'
-            value={targetGroupId ?? 'none'}
+            value={targetGroupId ?? UNGROUPED}
             allowDeselect={false}
             comboboxProps={{ keepMounted: false }}
-            data={[{ value: 'none', label: t(($) => $.Ungrouped) }, ...editor.groups.map((g) => ({ value: g.id, label: g.name || t(($) => $.Untitled) }))]}
-            onChange={(v) => editor.chooseGroup(v && v !== 'none' ? v : undefined)}
+            data={[{ value: UNGROUPED, label: t(($) => $.Ungrouped) }, ...editor.groups.map((group) => ({ value: group.id, label: groupLabel(group) }))]}
+            onChange={(v) => editor.chooseGroup(v && v !== UNGROUPED ? v : undefined)}
           />
         )}
-        <ActionIcon aria-label={t(($) => $.Cancel)} variant='subtle' color='gray' onClick={editor.cancel}>
+        <ActionIcon aria-label={tCommon(($) => $.Cancel)} variant='subtle' color='gray' onClick={editor.cancel}>
           <IconX size={16} />
         </ActionIcon>
       </Group>
       <Stack gap={14}>
         {stat ? <StatEditor buff={buff} onChange={editor.updateDraft} /> : <HitEditor buff={buff} onChange={editor.updateDraft} />}
-        {stat && !valid && <Text size='xs' c='orange'>{t(($) => $.Nonzero)}</Text>}
+        {stat && !valid && (
+          <Text size='xs' c='orange'>
+            {buff.statKey === 'DMG_RED' && buff.value > 0 ? t(($) => $.ReductionLimit) : t(($) => $.Nonzero)}
+          </Text>
+        )}
       </Stack>
       <Group className={css.footer} gap={8} justify='flex-end'>
         {!stat && <HitPreview buff={buff} />}
-        <Button size='xs' variant='default' onClick={editor.cancel}>{t(($) => $.Cancel)}</Button>
-        <Button size='xs' disabled={!valid} onClick={editor.commit}>{submitLabel}</Button>
+        <Button size='xs' variant='default' onClick={editor.cancel}>{tCommon(($) => $.Cancel)}</Button>
+        <Button size='xs' disabled={!valid} leftSection={editing ? <IconCheck size={15} /> : <IconPlus size={15} />} onClick={editor.commit}>
+          {submitLabel}
+        </Button>
       </Group>
     </section>
   )

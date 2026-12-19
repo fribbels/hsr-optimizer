@@ -782,7 +782,7 @@ export class ComputedStatsContainer {
 export type ComputedStatsObjectExternal = Record<StatsValues | AKeyType, number>
 
 // Mapping from new AKey names to ComputedStatsObjectExternal keys
-const ContainerKeyToExternal: Partial<Record<AKeyType, StatsValues>> = {
+export const ContainerKeyToExternal: Partial<Record<AKeyType, StatsValues>> = {
   ATK_P: Stats.ATK_P,
   ATK: Stats.ATK,
   BE: Stats.BE,

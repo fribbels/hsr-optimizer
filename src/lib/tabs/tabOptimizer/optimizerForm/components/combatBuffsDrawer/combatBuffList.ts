@@ -13,7 +13,7 @@ export function countCombatBuffs(items: readonly CombatBuffItem[]): number {
   return items.reduce((total, item) => total + (isGroup(item) ? item.buffs.length : 1), 0)
 }
 
-export function flatten(items: CombatBuffItem[]): CombatBuff[] {
+function flatten(items: CombatBuffItem[]): CombatBuff[] {
   return items.flatMap((item) => isGroup(item) ? item.buffs : [item])
 }
 

@@ -8,15 +8,15 @@ import {
   Text,
   TextInput,
 } from '@mantine/core'
-import { useElementSize } from '@mantine/hooks'
+import { useMediaQuery } from '@mantine/hooks'
 import {
   IconArrowBackUp,
   IconArrowForwardUp,
-  IconBolt,
+  IconCirclePlus,
   IconClipboard,
   IconFolderPlus,
+  IconPlus,
   IconTrash,
-  IconTrendingUp,
 } from '@tabler/icons-react'
 import {
   OpenCloseIDs,
@@ -26,25 +26,21 @@ import { Message } from 'lib/interactions/message'
 import { useScrollLock } from 'lib/layout/scrollController'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
 import { readBuffFromClipboard } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/clipboard'
-import {
-  countCombatBuffs,
-  flatten,
-} from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/combatBuffList'
 import css from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/CombatBuffsDrawer.module.css'
 import { EditPanel } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/EditPanel'
+import { EffectLabel } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/EffectLabel'
 import { EffectRows } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/EffectRows'
 import {
-  amount,
-  detail,
   makeHit,
   makeStat,
   t,
-  title,
+  tCommon,
 } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/effects'
 import {
   type Editor,
   useCombatBuffEditor,
 } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/useCombatBuffEditor'
+import { toggleElement } from 'lib/utils/arrayUtils'
 import {
   useLayoutEffect,
   useRef,
@@ -53,17 +49,22 @@ import {
 import { useTranslation } from 'react-i18next'
 import { CombatBuffType } from 'types/form'
 
+// Leave the edited row visible above the inline editor.
+const INLINE_EDITOR_SCROLL_OFFSET = 48
+
 export function CombatBuffsDrawer() {
   const { close, isOpen } = useOpenClose(OpenCloseIDs.COMBAT_BUFFS_DRAWER)
   return isOpen ? <ActiveDrawer close={close} /> : null
 }
+
 function ActiveDrawer({ close }: { close: () => void }) {
   useScrollLock(true)
   const character = useOptimizerRequestStore((s) => s.characterId)
   return <DrawerContent key={character} close={close} />
 }
+
 function DrawerContent({ close }: { close: () => void }) {
-  const { t: translate } = useTranslation('optimizerTab', { keyPrefix: 'CombatBuffs' })
+  const { t: translate } = useTranslation('optimizerTab')
   const editor = useCombatBuffEditor()
   function paste() {
     void editor.paste(
@@ -74,7 +75,7 @@ function DrawerContent({ close }: { close: () => void }) {
   }
   const toolbar = (
     <Group gap={4} wrap='nowrap' mr={6}>
-      <Text fw={600} flex={1}>{translate(($) => $.Title)}</Text>
+      <Text fw={600} flex={1}>{translate(($) => $.AdvancedOptions.CombatBuffsButtonTextNone)}</Text>
       <ActionIcon aria-label={t(($) => $.Undo)} title={t(($) => $.Undo)} disabled={!editor.undo} variant='subtle' onClick={editor.undo}>
         <IconArrowBackUp size={17} />
       </ActionIcon>
@@ -96,41 +97,37 @@ function DrawerContent({ close }: { close: () => void }) {
       onClose={close}
       opened
       size={1010}
-      classNames={{ title: css.headerTitle, header: css.header, body: css.body, content: css.workspace }}
+      classNames={{ title: css.headerTitle, header: css.header, body: css.body, content: css.workspace, overlay: css.overlay }}
     >
       <Workspace editor={editor} />
     </Drawer>
   )
 }
+
 function Workspace({ editor }: { editor: Editor }) {
-  const { ref, width } = useElementSize()
+  // Allow 740px for both panes plus the drawer's 16px padding on each side.
+  const split = useMediaQuery('(min-width: 772px)', undefined, { getInitialValueInEffect: false })
   const [grouping, setGrouping] = useState(false)
   const list = useRef<HTMLDivElement>(null)
-  const { draft, items } = editor
+  const editPanel = useRef<HTMLElement>(null)
+  const { draft } = editor
   if (grouping && draft) setGrouping(false)
-  const split = width >= 740
-  const panel = draft ? <EditPanel key={draft.buff.id} editor={editor} /> : null
+  const panel = draft ? <EditPanel key={draft.buff.id} editor={editor} ref={editPanel} /> : null
   const groupForm = grouping && !draft ? <GroupForm editor={editor} close={() => setGrouping(false)} /> : null
-  const enabled = flatten(items.filter((i) => !i.disabled)).filter((i) => !i.disabled).length
-  const total = countCombatBuffs(items)
   useLayoutEffect(() => {
     const root = list.current
     if (!root || split) return
     if (grouping || (draft && !draft.editing && !draft.currentGroupId)) root.scrollTop = 0
-    else if (draft) {
-      const panel = root.querySelector('section[aria-label]')
-      if (panel) root.scrollTop += panel.getBoundingClientRect().top - root.getBoundingClientRect().top - 48
+    else if (editPanel.current) {
+      root.scrollTop += editPanel.current.getBoundingClientRect().top - root.getBoundingClientRect().top - INLINE_EDITOR_SCROLL_OFFSET
     }
   }, [draft?.buff.id, draft?.currentGroupId, split, grouping])
   return (
-    <div className={css.stage} ref={ref} data-split={split}>
+    <div className={css.stage} data-split={split}>
       <div className={css.listPane}>
-        <Group justify='flex-end' mb={8}>
-          <Text c='dimmed' size='xs'>{t(($) => $.Enabled, { enabled, total })}</Text>
-        </Group>
         <div className={css.actions}>
-          <Button size='xs' leftSection={<IconTrendingUp size={15} />} onClick={() => editor.start(makeStat())}>{t(($) => $.StatBonus)}</Button>
-          <Button size='xs' variant='light' leftSection={<IconBolt size={15} />} onClick={() => editor.start(makeHit())}>{t(($) => $.ExtraHit)}</Button>
+          <Button size='xs' leftSection={<IconPlus size={16} />} onClick={() => editor.start(makeStat())}>{t(($) => $.StatBonus)}</Button>
+          <Button size='xs' variant='light' leftSection={<IconCirclePlus size={16} />} onClick={() => editor.start(makeHit())}>{t(($) => $.ExtraHit)}</Button>
           <Button
             size='xs'
             variant='default'
@@ -149,34 +146,31 @@ function Workspace({ editor }: { editor: Editor }) {
         </div>
       </div>
       {split && (
-        <div key={draft?.buff.id ?? 'empty'} className={css.inspector}>
-          {groupForm ?? panel ?? (
-            <Stack gap={9} p={28}>
-              <Text fw={600}>{t(($) => $.ChooseEffect)}</Text>
-              <Text size='sm' c='dimmed'>{t(($) => $.Hint)}</Text>
-            </Stack>
-          )}
+        // Remount the inspector to reset its scroll position when switching effects.
+        <div key={draft?.buff.id ?? 'group'} className={css.inspector}>
+          {groupForm ?? panel}
         </div>
       )}
     </div>
   )
 }
+
 function GroupForm({ editor, close }: { editor: Editor, close: () => void }) {
-  const [name, rename] = useState('')
-  const [ids, select] = useState<string[]>([])
+  const [name, setName] = useState('')
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
   const available = editor.items.filter((item) => item.type !== CombatBuffType.Group)
   return (
     <form
       className={css.editor}
       onSubmit={(e) => {
         e.preventDefault()
-        const selected = available.filter((item) => ids.includes(item.id))
+        const selected = available.filter((item) => selectedIds.includes(item.id))
         editor.group(name.trim(), selected.map((item) => item.id))
         close()
       }}
     >
       <Stack gap='sm'>
-        <TextInput size='sm' label={t(($) => $.GroupName)} autoFocus value={name} onChange={(e) => rename(e.currentTarget.value)} />
+        <TextInput size='sm' label={t(($) => $.GroupName)} autoFocus value={name} onChange={(e) => setName(e.currentTarget.value)} />
         {!!available.length && (
           <>
             <Text size='sm'>{t(($) => $.Include)}</Text>
@@ -184,21 +178,16 @@ function GroupForm({ editor, close }: { editor: Editor, close: () => void }) {
               <Checkbox
                 key={b.id}
                 size='xs'
-                label={title(b) + ' ' + amount(b) + ' · ' + detail(b)}
-                checked={ids.includes(b.id)}
-                onChange={() =>
-                  select(
-                    ids.includes(b.id)
-                      ? ids.filter((id) => id !== b.id)
-                      : [...ids, b.id],
-                  )}
+                label={<EffectLabel buff={b} showAmount />}
+                checked={selectedIds.includes(b.id)}
+                onChange={() => setSelectedIds(toggleElement(selectedIds, b.id))}
               />
             ))}
           </>
         )}
         <Group justify='end' gap={8}>
-          <Button size='xs' variant='default' onClick={close}>{t(($) => $.Cancel)}</Button>
-          <Button size='xs' type='submit'>{t(($) => $.CreateGroup)}</Button>
+          <Button size='xs' variant='default' onClick={close}>{tCommon(($) => $.Cancel)}</Button>
+          <Button size='xs' type='submit' leftSection={<IconFolderPlus size={15} />}>{t(($) => $.Add)}</Button>
         </Group>
       </Stack>
     </form>

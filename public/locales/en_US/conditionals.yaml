@@ -1915,6 +1915,9 @@ Characters:
         content: While Jingliu is in the "Spectral Transmigration" state, her Ice RES PEN increases by 30%.
   JingYuan:
     Content:
+      ex1EnhancedState:
+        text: EX1 enhanced state
+        content: At the start of combat and after every time "Lightning-Lord" takes action, "Lightning-Lord" gets enhanced, and Jing Yuan's DMG dealt increases by 240%.
       skillCritBuff:
         text: Skill CR buff
         content: After using Skill, CRIT Rate increases by 10% for 2 turns.

@@ -20,7 +20,7 @@ import {
   precomputeConditionals,
 } from 'lib/optimization/rotation/comboStateTransform'
 import {
-  precomputeExtraActionModifiers,
+  applyExtraHits,
   precomputeExtraCombatBuffs,
 } from 'lib/optimization/rotation/precomputeExtraCombatBuffs'
 import { type TurnAbilityName } from 'lib/optimization/rotation/turnAbilityConfig'
@@ -43,7 +43,6 @@ import {
 export function newTransformStateActions(comboState: ComboState, request: Form, context: OptimizerContext) {
   const { comboTurnAbilities } = getComboTypeAbilities(request)
   calculateActionDeclarations(request, context)
-  precomputeExtraActionModifiers(request, context)
 
   // ========== PHASE 1: STRUCTURE DEFINITION ==========
 
@@ -103,6 +102,7 @@ export function newTransformStateActions(comboState: ComboState, request: Form, 
   const allActions = [...defaultActions, ...rotationActions]
 
   for (const action of allActions) {
+    applyExtraHits(action, request.combatBuffs)
     for (let i = 0; i < action.hits!.length; i++) {
       const hit = action.hits![i]
       hit.localHitIndex = i

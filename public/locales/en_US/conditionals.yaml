@@ -1126,6 +1126,48 @@ Characters:
       fireDmgBoost:
         text: Fire DMG buff
         content: When Asta is on the field, all allies' Fire DMG increases by 18%.
+  AstraYao:
+    Content:
+      enhancedBasic:
+        text: Enhanced Basic
+        content: When Astra Yao uses her skill, enhances her basic attack, dealing increased damage to all enemy targets, lasting 3 turns.
+      skillAtkBuff:
+        text: Skill ATK buff
+        content: Increases the ATK of all ally targets by an amount equal to {{SkillBuffScaling}}% of Astra Yao's ATK plus {{SkillBuffFlat}}
+      ultZone:
+        text: Ult Zone
+        content: When Astra Yao uses her ultimate, deploys a zone that lasts for 4 turns. At the start of this unit's every turn, the Zone's duration decreases by 1. While the Zone is active, DMG taken by all enemies increases by 32%. After an ally character uses a Basic ATK to attack enemies, Astra Yao deals 1 instance of Quantum Additional DMG equal to {{ZoneAdditionalScaling}}% of her ATK to the target hit by this Basic ATK.
+      syncopationStacks:
+        text: Team DMG buff stacks
+        content: When an ally target attacks an enemy, Astra Yao gains 1 "Syncopation." Each "Syncopation" increases DMG dealt by all ally targets' Basic ATK by {{SyncopationDmgBuff}}%.
+      crBuff:
+        text: CR buff
+        content: Increases CRIT Rate by 50%.
+      atkToCdConversion:
+        text: ATK to CD conversion
+        content: When Astra Yao's ATK exceeds 2000, for every 200 ATK above that, increases this unit's CRIT DMG by 20%, up to a max increase of 200%.
+      teamDmgBuff:
+        text: Team DMG buff
+        content: While possessing "Syncopation," DMG dealt by all ally targets increases by 40%.
+      e1TrueDmg:
+        text: E1 Basic True DMG
+        content: While the Zone is active, after an ally character uses an attack that deals Basic ATK DMG, they additionally deal 1 instance of True DMG equal to 24% of the total DMG of this attack to the hit target with the highest current HP.
+      e2Buffs:
+        text: E2 Buffs
+        content: The Skill increases the ATK of all allies by an amount equal to 12% of Astra Yao's ATK. Each "Syncopation" additionally increases all allies' CRIT DMG by 4%, up to a max increase of 40%.
+      e4Buffs:
+        text: E4 buffs
+        content: The DMG multiplier of "Cadenza Cascade" increases by 60% of the original multiplier, and the DMG multiplier of the Ultimate increases by 100% of the original multiplier.
+      e6ResPen:
+        text: E6 RES PEN
+        content: While the Zone is active, all ally targets' All-Type RES PEN increases by 20%. After Astra Yao uses her Ultimate, regenerates a fixed 240 Energy. This effect can be triggered again after every 4 Ultimate(s) used. At the start of combat, Astra Yao gains 10 "Syncopation."
+    TeammateContent:
+      teammateATKValue:
+        text: Astra\'s combat ATK
+        content: >-
+          Increases the ATK of all ally targets by an amount equal to {{SkillBuffScaling}}% of Astra Yao's ATK plus {{SkillBuffFlat}}
+          ::BR::
+          Set this to the Astra Yao's self ATK stat that she uses to buff teammates.
   Aventurine:
     Content:
       defToCrBoost:

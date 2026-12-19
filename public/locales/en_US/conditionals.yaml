@@ -1486,6 +1486,29 @@ Characters:
         text: Enemy debuff stacks
         content: >-
           When using his Skill, Dr. Ratio has a 40% fixed chance of launching a follow-up attack against his target for 1 time, dealing Imaginary DMG equal to {{FuaScaling}}% of Dr. Ratio's ATK. For each debuff the target enemy has, the fixed chance of launching follow-up attack increases by 20%. If the target enemy is defeated before the follow-up attack triggers, the follow-up attack will be directed at a single random enemy instead.::BR::When dealing DMG to a target that has 3 or more debuffs, for each debuff the target has, the DMG dealt by Dr. Ratio to this target increases by 10%, up to a maximum increase of 50%.::BR::E2: When his Talent's follow-up attack hits a target, for every debuff the target has, additionally deals Imaginary Additional DMG equal to 20% of Dr. Ratio's ATK. This effect can be triggered for a maximum of 4 times during each follow-up attack.
+  Ellen:
+    Content:
+      sharkBiteCharges:
+        text: Basic charges
+        content: When Ellen possesses 3 or more "Shark's Gotta Bite", her basic attack is enhanced and her next basic attack will consume all "Shark's Gotta Bite". If the "Shark's Gotta Bite" consumed exceeds 3, each additional "Shark's Gotta Bite" consumed deals 1 instance of Ice DMG equal to {{EBARandomScaling}}% of Ellen's ATK to one random enemy, prioritizing the primary target of this "Ice Sea Diving" and its adjacent targets.
+      biteMark:
+        text: Bite Mark
+        content: When using ultimate, targets in the "Bite Mark" state additionally takes Ice DMG equal to {{BiteMarkScaling}}% of Ellen's ATK.
+      roamingModeBuffProviders:
+        text: Teammate buff providers
+        content: For every ally target other than Ellen that provides Ellen with at least 1 active buff, Ellen's CRIT DMG increases by 64%, up to a max of 2 ally targets taken into account. When 2 ally targets are taken into account, DMG dealt by Ellen additionally increases by 48%.
+      e1ResPen:
+        text: E1 Basic RES PEN
+        content: When Ellen uses "Ice Sea Diving," the Ice RES PEN of all DMG dealt by this use of "Ice Sea Diving" increases by 20%.
+      e2CritDmg:
+        text: E2 Basic CD
+        content: When using each attack, "Sharkboo" causes Ellen to additionally gain 1 "Shark's Gotta Bite," and increases all CRIT DMG dealt by her next "Ice Sea Diving" by 40%. This effect does not stack.
+      e4DefPen:
+        text: E4 Basic DEF PEN
+        content: When Ellen uses "Ice Sea Diving," all DMG dealt by this use of "Ice Sea Diving" ignores 24% of the targets' DEF.
+      e6Buffs:
+        text: E6 buffs
+        content: When Ellen uses "Ice Sea Diving," the Ice RES PEN of all DMG dealt by this use of "Ice Sea Diving" increases by 20%.
   Evanescia:
     Content:
       punchlineStacks:

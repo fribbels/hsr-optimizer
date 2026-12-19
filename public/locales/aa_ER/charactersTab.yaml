@@ -51,6 +51,8 @@ CharacterPreview:
   ScoringSidebar:
     Stats:
       Header: crwdns44470:0crwdne44470:0
+      GuideLink: crwdns48163:0crwdne48163:0
+      Options: crwdns48165:0crwdne48165:0
       ButtonText: crwdns44472:0crwdne44472:0
       WeightsButton: crwdns46718:0crwdne46718:0
     SpdPrecision:
@@ -73,6 +75,10 @@ CharacterPreview:
       Low: crwdns44883:0crwdne44883:0
   CustomizationSidebar:
     Label: crwdns39656:0crwdne39656:0
+    CardColor: crwdns48167:0crwdne48167:0
+    CardStyle: crwdns48169:0crwdne48169:0
+    CardBrightness: crwdns48171:0crwdne48171:0
+    ColorMode: crwdns48173:0crwdne48173:0
     Modes:
       Auto: crwdns39658:0crwdne39658:0
       Custom: crwdns39660:0crwdne39660:0
@@ -176,7 +182,6 @@ CharacterPreview:
         MEMO_SKILL: crwdns44750:0crwdne44750:0
         MEMO_TALENT: crwdns44752:0crwdne44752:0
         ELATION_SKILL: crwdns46476:0crwdne46476:0
-        UNIQUE: crwdns46704:0crwdne46704:0
         COMBO: crwdns39756:0crwdne39756:0
         BUFF: crwdns47203:0crwdne47203:0
         COMBO_HEAL: crwdns47205:0crwdne47205:0

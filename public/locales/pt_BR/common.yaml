@@ -189,3 +189,5 @@ ShortDMGTypes:
   Break: Dano Break
   CV: CV
 CurrentVersion: 'Versão atual: ({{Version}})'
+UniqueAbilityNames:
+  1403: Numinosidade

@@ -1,5 +1,4 @@
 AHA:
-  Label: 阿哈速度
   Solver:
     Title: 目标速度求解器
     Output:
@@ -9,18 +8,13 @@ AHA:
       Teammate3: 4号队友速度
       AllFilled: 所有槽位均已占用
       AlreadyMet: 已达到目标速度
-    Input:
-      DesiredAha: 目标阿哈速度
   Calculator:
-    Title: 阿哈速度计算器
     TeammateN: 队友 {{position}}
     Constant: 阿哈速度切换
     Header:
       ElationTeammate: "欢愉\n队友"
       CombatSpeed: "战斗\n速度"
-      AhaSpeed: "阿哈\n速度"
     Formula:
-      Aha: 阿哈速度
       TeammateSymbol: 队友
 EHR:
   Label: 效果命中

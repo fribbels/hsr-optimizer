@@ -239,9 +239,6 @@ Grid:
       ELATION_SKILL: |-
         愉悦
         スキル
-      UNIQUE: |-
-        特殊
-        ダメージ
       DOT: |-
         持続
       BREAK: |-
@@ -742,7 +739,6 @@ ExpandedDataPanel:
     ADDITIONAL: 付加
     ELATION: 愉悦
     ASSIST: アシスト
-    UNIQUE: 特殊
   DamageSplits:
     Title: スキル回しの内訳
     PieTitle: スキル回し分布

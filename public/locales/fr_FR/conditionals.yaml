@@ -297,6 +297,10 @@ Lightcones:
       hpLostDmgBuff:
         text: Bonus de DGT PV perdus
         content: Lorsque les PV du porteur sont réduits, les DGT infligés par tous les alliés augmentent de {{DmgBuff}}% pendant 2 tours.
+  ShineBrightLikeHer:
+    Content:
+      ourMelody:
+        text: Bonus d'équipe de DC
   SleepLikeTheDead:
     Content:
       missedCritCrBuff:
@@ -830,6 +834,10 @@ Characters:
         text: 'E6: Bonus d''ULT'
         content: >-
           Augmente de 20% la PÉN de RÉS à tous les types des DGT d'ultime infligés par Achéron. Les DGT infligés par l'ATQ normale et la compétence sont également considérés comme des DGT d'ultime et peuvent réduire la robustesse de l'ennemi, quels que soient ses types de faiblesse. En cas de Rupture de faiblesse, c'est l'effet de Rupture de faiblesse de foudre qui est déclenché.
+  AeonAha:
+    Content:
+      talentCdBuff:
+        text: Bonus de DC du Talent
   Aglaea:
     Content:
       supremeStanceState:
@@ -938,6 +946,20 @@ Characters:
       fireDmgBoost:
         text: Bonus de DGT feu
         content: Lorsqu'Asta est sur le champ de bataille, les DGT de feu de tous les alliés augmentent de 18%.
+  AstraYao:
+    Content:
+      enhancedBasic:
+        text: Normale améliorée
+      skillAtkBuff:
+        text: Bonus d'ATQ de la Compétence
+      crBuff:
+        text: Bonus de TC
+      teamDmgBuff:
+        text: Bonus d'équipe de DGT
+      e4Buffs:
+        text: 'E4: Divers bonus'
+      e6ResPen:
+        text: 'E6: PÉN de RÉS'
   Aventurine:
     Content:
       defToCrBoost:
@@ -1193,6 +1215,10 @@ Characters:
         text: Nombre de malus sur la cible
         content: >-
           Dr Ratio a 40% de chances fixes de déclencher 1 attaque de suivi contre sa cible lorsqu'il utilise sa compétence, lui infligeant des DGT imaginaires équivalents à {{FuaScaling}}% de l'ATQ de Dr Ratio. Les chances fixes de déclencher l'attaque de suivi augmentent de 20% pour chaque malus appliqué à la cible ennemie. L'attaque de suivi est lancée sur un autre ennemi aléatoire si la cible ennemie est vaincue avant que l'attaque de suivi ne soit déclenchée.::BR::Lorsque Dr Ratio inflige des DGT à une cible ayant au moins 3 malus, les DGT infligés par Dr Ratio à cette cible augmentent de 10% pour chaque malus appliqué à la cible, jusqu'à une augmentation maximale de 50%.::BR::E2: Lorsque l'attaque de suivi de son talent touche une cible, cette dernière subit des DGT imaginaires supplémentaires équivalents à 20% de l'ATQ de Dr Ratio pour chaque malus qui lui est appliqué. Cet effet peut être déclenché un maximum de 4 fois durant chaque attaque de suivi.
+  Ellen:
+    Content:
+      e6Buffs:
+        text: 'E6: Divers bonus'
   Evanescia:
     Content:
       masterFoxVuln:

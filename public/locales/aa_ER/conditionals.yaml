@@ -285,6 +285,16 @@ Lightcones:
       enemyWeaknessBreakDmgBuff:
         text: crwdns40290:0crwdne40290:0
         content: crwdns40292:0{{DmgBuff}}crwdne40292:0
+  NoShiftsOnRainyDays:
+    Content:
+      atkBuff:
+        text: crwdns48221:0crwdne48221:0
+        content: >-
+          crwdns48223:0{{AtkBuff}}crwdnd48223:0:BR:crwdnd48223:0{{DefPen}}crwdne48223:0
+      basicUltDefPen:
+        text: crwdns48225:0crwdne48225:0
+        content: >-
+          crwdns48227:0{{DefPen}}crwdnd48227:0:BR:crwdnd48227:0{{DefPen}}crwdne48227:0
   OnTheFallOfAnAeon:
     Content:
       atkBoostStacks:
@@ -342,6 +352,11 @@ Lightcones:
       hpLostDmgBuff:
         text: crwdns40334:0crwdne40334:0
         content: crwdns44000:0{{DmgBuff}}crwdne44000:0
+  ShineBrightLikeHer:
+    Content:
+      ourMelody:
+        text: crwdns48229:0crwdne48229:0
+        content: crwdns48231:0{{CDBuff}}crwdne48231:0
   SleepLikeTheDead:
     Content:
       missedCritCrBuff:
@@ -437,6 +452,11 @@ Lightcones:
       vulnerability:
         text: crwdns46798:0crwdne46798:0
         content: crwdns46800:0{{vuln}}crwdne46800:0
+  UponTheFirstEchoOfAha:
+    Content:
+      teamDefPen:
+        text: crwdns48233:0crwdne48233:0
+        content: crwdns48235:0{{DefPen}}crwdne48235:0
   WelcomeToTheCosmicCity:
     Content:
       elationDefPen:
@@ -951,6 +971,40 @@ Characters:
         text: crwdns40646:0crwdne40646:0
         content: >-
           crwdns40648:0crwdne40648:0
+  AeonAha:
+    Content:
+      punchlineStacks:
+        text: crwdns48237:0crwdne48237:0
+        content: crwdns48239:0crwdne48239:0
+      certifiedBangerStacks:
+        text: crwdns48241:0crwdne48241:0
+        content: crwdns48243:0crwdne48243:0
+      talentCdBuff:
+        text: crwdns48245:0crwdne48245:0
+        content: crwdns48247:0{{TalentCdBuff}}crwdne48247:0
+      facesOfElation:
+        text: crwdns48249:0crwdne48249:0
+        content: crwdns48251:0{{FacesCritRate}}crwdnd48251:0{{FacesDefPen}}crwdne48251:0
+      traceFuaElationDmg:
+        text: crwdns48253:0crwdne48253:0
+        content: crwdns48255:0crwdne48255:0
+      traceSpdElation:
+        text: crwdns48257:0crwdne48257:0
+        content: crwdns48259:0crwdne48259:0
+      e1Merrymake:
+        text: crwdns48261:0crwdne48261:0
+        content: crwdns48263:0crwdne48263:0
+      e4TeammateCertifiedBangerStacks:
+        text: crwdns48265:0crwdne48265:0
+        content: crwdns48267:0crwdne48267:0
+    TeammateContent:
+      emanatorElationBuff:
+        text: crwdns48269:0crwdne48269:0
+        content: crwdns48271:0{{EmanatorElationBuff}}crwdne48271:0
+      elationSkillTrueDmg:
+        text: crwdns48273:0crwdne48273:0
+        content: >-
+          crwdns48275:0:BR:crwdne48275:0
   Aglaea:
     Content:
       supremeStanceState:
@@ -1090,6 +1144,46 @@ Characters:
       fireDmgBoost:
         text: crwdns40686:0crwdne40686:0
         content: crwdns40688:0crwdne40688:0
+  AstraYao:
+    Content:
+      enhancedBasic:
+        text: crwdns48277:0crwdne48277:0
+        content: crwdns48279:0crwdne48279:0
+      skillAtkBuff:
+        text: crwdns48281:0crwdne48281:0
+        content: crwdns48283:0{{SkillBuffScaling}}crwdnd48283:0{{SkillBuffFlat}}crwdne48283:0
+      ultZone:
+        text: crwdns48285:0crwdne48285:0
+        content: crwdns48287:0{{ZoneVulnerability}}crwdnd48287:0{{ZoneAdditionalScaling}}crwdne48287:0
+      syncopationStacks:
+        text: crwdns48289:0crwdne48289:0
+        content: crwdns48291:0{{SyncopationDmgBuff}}crwdne48291:0
+      crBuff:
+        text: crwdns48293:0crwdne48293:0
+        content: crwdns48295:0crwdne48295:0
+      atkToCdConversion:
+        text: crwdns48297:0crwdne48297:0
+        content: crwdns48299:0crwdne48299:0
+      teamDmgBuff:
+        text: crwdns48301:0crwdne48301:0
+        content: crwdns48303:0crwdne48303:0
+      e1TrueDmg:
+        text: crwdns48305:0crwdne48305:0
+        content: crwdns48307:0crwdne48307:0
+      e2Buffs:
+        text: crwdns48309:0crwdne48309:0
+        content: crwdns48311:0crwdne48311:0
+      e4Buffs:
+        text: crwdns48313:0crwdne48313:0
+        content: crwdns48315:0crwdne48315:0
+      e6ResPen:
+        text: crwdns48317:0crwdne48317:0
+        content: crwdns48319:0crwdne48319:0
+    TeammateContent:
+      teammateATKValue:
+        text: crwdns48321:0crwdne48321:0
+        content: >-
+          crwdns48323:0{{SkillBuffScaling}}crwdnd48323:0{{SkillBuffFlat}}crwdnd48323:0:BR:crwdne48323:0
   Aventurine:
     Content:
       defToCrBoost:
@@ -1408,6 +1502,29 @@ Characters:
         text: crwdns40858:0crwdne40858:0
         content: >-
           crwdns44112:0{{FuaScaling}}crwdnd44112:0:BR:crwdnd44112:0:BR:crwdnd44112:0:E2:crwdne44112:0
+  Ellen:
+    Content:
+      sharkBiteCharges:
+        text: crwdns48325:0crwdne48325:0
+        content: crwdns48327:0{{EBARandomScaling}}crwdne48327:0
+      biteMark:
+        text: crwdns48329:0crwdne48329:0
+        content: crwdns48331:0{{BiteMarkVulnerability}}crwdnd48331:0{{BiteMarkScaling}}crwdne48331:0
+      roamingModeBuffProviders:
+        text: crwdns48333:0crwdne48333:0
+        content: crwdns48335:0crwdne48335:0
+      e1ResPen:
+        text: crwdns48337:0crwdne48337:0
+        content: crwdns48339:0crwdne48339:0
+      e2CritDmg:
+        text: crwdns48341:0crwdne48341:0
+        content: crwdns48343:0crwdne48343:0
+      e4DefPen:
+        text: crwdns48345:0crwdne48345:0
+        content: crwdns48347:0crwdne48347:0
+      e6Buffs:
+        text: crwdns48349:0crwdne48349:0
+        content: crwdns48351:0crwdne48351:0
   Evanescia:
     Content:
       punchlineStacks:
@@ -1421,6 +1538,9 @@ Characters:
         text: crwdns46818:0crwdne46818:0
         content: >-
           crwdns46820:0:BR:crwdnd46820:0{{skillElationScaling}}crwdnd46820:0:BR:crwdnd46820:0{{ultElationScaling}}crwdnd46820:0{{ultBounceElationScaling}}crwdnd46820:0:BR:crwdnd46820:0{{foxElationScaling}}crwdne46820:0
+      ascensionUltActive:
+        text: crwdns48353:0crwdne48353:0
+        content: crwdns48355:0crwdne48355:0
       cdToElation:
         text: crwdns46822:0crwdne46822:0
         content: crwdns46824:0crwdne46824:0
@@ -1823,6 +1943,9 @@ Characters:
           crwdns45870:0:BR:crwdne45870:0
   ImbibitorLunae:
     Content:
+      ex1DmgBuff:
+        text: crwdns48357:0crwdne48357:0
+        content: crwdns48359:0crwdne48359:0
       basicEnhanced:
         text: crwdns41102:0crwdne41102:0
         content: >-
@@ -1910,6 +2033,9 @@ Characters:
         content: crwdns45576:0crwdne45576:0
   JingYuan:
     Content:
+      ex1EnhancedState:
+        text: crwdns48361:0crwdne48361:0
+        content: crwdns48363:0crwdne48363:0
       skillCritBuff:
         text: crwdns41186:0crwdne41186:0
         content: crwdns41188:0crwdne41188:0
@@ -2478,6 +2604,7 @@ Characters:
         content: crwdns45718:0crwdne45718:0
       gilgameshFuaSaberUltBoost:
         text: crwdns48047:0crwdne48047:0
+        content: "crwdns48117:0crwdne48117:0"
   Sampo:
     Content:
       targetDotTakenDebuff:
@@ -2809,6 +2936,9 @@ Characters:
       certifiedBangerStacks:
         text: crwdns46958:0crwdne46958:0
         content: crwdns46960:0{{skillAdditionalElationScaling}}crwdne46960:0
+      highestAllyPartyTrick:
+        text: crwdns48365:0crwdne48365:0
+        content: crwdns48367:0crwdne48367:0
       ultCdBuff:
         text: crwdns46962:0crwdne46962:0
         content: crwdns46964:0crwdne46964:0

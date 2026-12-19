@@ -42,6 +42,7 @@ CharacterPreview:
   ScoringSidebar:
     Stats:
       Header: Statistiche
+      Options: Opzioni
       ButtonText: Tracce
     SpdPrecision:
       Header: Precisione VEL

@@ -189,3 +189,5 @@ ShortDMGTypes:
   Break: DGT Rupture
   CV: CV
 CurrentVersion: 'Version actuelle : ({{Version}})'
+UniqueAbilityNames:
+  1403: Révélation

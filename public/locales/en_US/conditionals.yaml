@@ -1825,6 +1825,9 @@ Characters:
           While the Zone is active, the DMG Boost effect from Trace "The Fiddle of Pearls" applies to all allies. ::BR:: The Fiddle of Pearls: For every 10% of Hysilens's Effect Hit Rate that exceeds 60%, increases her DMG dealt by 15%, up to a max increase of 90%.
   ImbibitorLunae:
     Content:
+      ex1DmgBuff:
+        text: EX1 DMG buff
+        content: For every 5 Skill Points consumed by allies, Dan Heng • Imbibitor Lunae launches Follow-Up ATK and increases own DMG dealt by 240%, lasting for 3 turns.
       basicEnhanced:
         text: Basic enhancements
         content: >-

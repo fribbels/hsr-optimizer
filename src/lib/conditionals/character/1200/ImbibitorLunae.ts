@@ -16,7 +16,6 @@ import {
   type Conditionals,
   type ContentDefinition,
   createEnum,
-  getBetaMessage,
 } from 'lib/conditionals/conditionalUtils'
 import { hasExEidolon } from 'lib/conditionals/exEidolons'
 import { HitDefinitionBuilder } from 'lib/conditionals/hitDefinitionBuilder'
@@ -81,8 +80,7 @@ export const ImbibitorLunaeAbilities: AbilityKind[] = [
 
 const conditionals = (e: Eidolon, withContent: boolean, ex: ExFlags): CharacterConditionalsController => {
   const ex1 = hasExEidolon(ex, ExEidolon.EX1)
-  const betaContent = getBetaMessage()
-  const t = wrappedFixedT(withContent).get(null, 'conditionals', 'Characters.ImbibitorLunae')
+  const t = wrappedFixedT(withContent).get(null, 'conditionals', 'Characters.ImbibitorLunae.Content')
   const { basic, skill, ult, talent } = AbilityEidolon.SKILL_BASIC_3_ULT_TALENT_5
   const {
     SOURCE_BASIC,
@@ -132,15 +130,15 @@ const conditionals = (e: Eidolon, withContent: boolean, ex: ExFlags): CharacterC
     ex1DmgBuff: {
       id: 'ex1DmgBuff',
       formItem: 'switch',
-      text: 'EX1 DMG buff',
-      content: betaContent,
+      text: t(($) => $.ex1DmgBuff.text),
+      content: t(($) => $.ex1DmgBuff.content),
       disabled: !ex1,
     },
     basicEnhanced: {
       id: 'basicEnhanced',
       formItem: 'slider',
-      text: t(($) => $.Content.basicEnhanced.text),
-      content: t(($) => $.Content.basicEnhanced.content, {
+      text: t(($) => $.basicEnhanced.text),
+      content: t(($) => $.basicEnhanced.content, {
         basicScaling: precisionRound(100 * basicScaling),
         basicEnhanced1Scaling: precisionRound(100 * basicEnhanced1Scaling),
         basicEnhanced2Scaling: precisionRound(100 * basicEnhanced2Scaling),
@@ -152,24 +150,24 @@ const conditionals = (e: Eidolon, withContent: boolean, ex: ExFlags): CharacterC
     skillOutroarStacks: {
       id: 'skillOutroarStacks',
       formItem: 'slider',
-      text: t(($) => $.Content.skillOutroarStacks.text),
-      content: t(($) => $.Content.skillOutroarStacks.content, { outroarStackCdValue: precisionRound(100 * outroarStackCdValue) }),
+      text: t(($) => $.skillOutroarStacks.text),
+      content: t(($) => $.skillOutroarStacks.content, { outroarStackCdValue: precisionRound(100 * outroarStackCdValue) }),
       min: 0,
       max: 4,
     },
     talentRighteousHeartStacks: {
       id: 'talentRighteousHeartStacks',
       formItem: 'slider',
-      text: t(($) => $.Content.talentRighteousHeartStacks.text),
-      content: t(($) => $.Content.talentRighteousHeartStacks.content, { righteousHeartDmgValue: precisionRound(100 * righteousHeartDmgValue) }),
+      text: t(($) => $.talentRighteousHeartStacks.text),
+      content: t(($) => $.talentRighteousHeartStacks.content, { righteousHeartDmgValue: precisionRound(100 * righteousHeartDmgValue) }),
       min: 0,
       max: righteousHeartStackMax,
     },
     e6ResPenStacks: {
       id: 'e6ResPenStacks',
       formItem: 'slider',
-      text: t(($) => $.Content.e6ResPenStacks.text),
-      content: t(($) => $.Content.e6ResPenStacks.content),
+      text: t(($) => $.e6ResPenStacks.text),
+      content: t(($) => $.e6ResPenStacks.content),
       min: 0,
       max: 3,
       disabled: e < 6,

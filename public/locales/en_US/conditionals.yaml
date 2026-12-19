@@ -360,7 +360,7 @@ Lightcones:
     Content:
       ourMelody:
         text: Team CD buff
-        content: After the wearer uses their Ultimate, gains "Our Melody," which increases all allies' CRIT DMG by {{CDBuff}}%, lasting for 4 turns.
+        content: After the wearer uses their Ultimate, they gain "Our Melody," which increases all allies' CRIT DMG by {{CDBuff}}%, lasting for 4 turns.
   SleepLikeTheDead:
     Content:
       missedCritCrBuff:
@@ -982,7 +982,7 @@ Characters:
         content: Select the number of punchline the team possesses. This is used to calculate the damage of Elation skills.
       certifiedBangerStacks:
         text: Certified Banger stacks
-        content: Set the number of Certified Banger points used to calculate the DMG of Aeon Aha's Skill and Ultimate.
+        content: Set the number of Certified Banger points used to calculate the DMG of Aeon Aha's Basic ATK, Skill, and Ultimate.
       talentCdBuff:
         text: Talent CD buff
         content: After allies' Punchline reaches 40 for the first time, Aeon ★ Aha will immediately gain 1 "Wishpower" and then increase all allies' CRIT DMG by {{TalentCdBuff}}%, lasting for 3 turns.
@@ -1160,7 +1160,7 @@ Characters:
         content: Increases the ATK of all ally targets by an amount equal to {{SkillBuffScaling}}% of Astra Yao's ATK plus {{SkillBuffFlat}}
       ultZone:
         text: Ult Zone
-        content: When Astra Yao uses her ultimate, deploys a zone that lasts for 4 turns. At the start of this unit's every turn, the Zone's duration decreases by 1. While the Zone is active, DMG taken by all enemies increases by 32%. After an ally character uses a Basic ATK to attack enemies, Astra Yao deals 1 instance of Quantum Additional DMG equal to {{ZoneAdditionalScaling}}% of her ATK to the target hit by this Basic ATK.
+        content: When Astra Yao uses her ultimate, deploys a zone that lasts for 4 turns. At the start of this unit's every turn, the Zone's duration decreases by 1. While the Zone is active, DMG taken by all enemies increases by {{ZoneVulnerability}}%. After an ally character uses a Basic ATK to attack enemies, Astra Yao deals 1 instance of Quantum Additional DMG equal to {{ZoneAdditionalScaling}}% of her ATK to the target hit by this Basic ATK.
       syncopationStacks:
         text: Team DMG buff stacks
         content: When an ally target attacks an enemy, Astra Yao gains 1 "Syncopation." Each "Syncopation" increases DMG dealt by all ally targets' Basic ATK by {{SyncopationDmgBuff}}%.
@@ -1187,7 +1187,7 @@ Characters:
         content: While the Zone is active, all ally targets' All-Type RES PEN increases by 20%. After Astra Yao uses her Ultimate, regenerates a fixed 240 Energy. This effect can be triggered again after every 4 Ultimate(s) used. At the start of combat, Astra Yao gains 10 "Syncopation."
     TeammateContent:
       teammateATKValue:
-        text: Astra\'s combat ATK
+        text: Astra's combat ATK
         content: >-
           Increases the ATK of all ally targets by an amount equal to {{SkillBuffScaling}}% of Astra Yao's ATK plus {{SkillBuffFlat}}
           ::BR::
@@ -1517,7 +1517,7 @@ Characters:
         content: When Ellen possesses 3 or more "Shark's Gotta Bite", her basic attack is enhanced and her next basic attack will consume all "Shark's Gotta Bite". If the "Shark's Gotta Bite" consumed exceeds 3, each additional "Shark's Gotta Bite" consumed deals 1 instance of Ice DMG equal to {{EBARandomScaling}}% of Ellen's ATK to one random enemy, prioritizing the primary target of this "Ice Sea Diving" and its adjacent targets.
       biteMark:
         text: Bite Mark
-        content: When using ultimate, targets in the "Bite Mark" state additionally takes Ice DMG equal to {{BiteMarkScaling}}% of Ellen's ATK.
+        content: When using her skill, Ellen inflicts the "Bite Mark" state upon the enemy target, increasing the Basic ATK DMG taken by {{BiteMarkVulnerability}}%. When Ellen uses her Ultimate, targets in the "Bite Mark" state additionally take Ice DMG equal to {{BiteMarkScaling}}% of Ellen's ATK.
       roamingModeBuffProviders:
         text: Teammate buff providers
         content: For every ally target other than Ellen that provides Ellen with at least 1 active buff, Ellen's CRIT DMG increases by 64%, up to a max of 2 ally targets taken into account. When 2 ally targets are taken into account, DMG dealt by Ellen additionally increases by 48%.
@@ -1548,7 +1548,7 @@ Characters:
           When Evanescia possesses "Certified Banger": ::BR:: Using her Skill deals Physical Elation DMG equal to {{skillElationScaling}}% to the attacked enemy target. ::BR:: Using her Ultimate deals Physical Elation DMG equal to {{ultElationScaling}}% to all enemies and deals Physical Elation DMG equal to {{ultBounceElationScaling}}% to the enemy target randomly attacked by Ultimate. When Ultimate deals Elation DMG, it takes into account "Certified Banger" at least equal to Max Energy. ::BR:: "Master Fox's" attack deals Physical Elation DMG equal to {{foxElationScaling}}% of ATK to all enemies.
       ascensionUltActive:
         text: Faces of Elation Ultimate bonus
-        content: The DMG dealt ignores 10%/24% of the enemy target's DEF. For every 480 "Party Trick" accumulated, the DMG multiplier of the next Ultimate and the multiplier of the Elation DMG dealt by that Ultimate via the Talent increases by 75%/150% of their respective original values. This effect cannot stack.
+        content: For every 480 "Party Trick" accumulated, the DMG multiplier of the next Ultimate and the multiplier of the Elation DMG dealt by that Ultimate via the Talent increases by 75%/150% of their respective original values. This effect cannot stack.
       cdToElation:
         text: CD to Elation conversion
         content: Evanescia gains Elation equal to 20% of her CRIT DMG.

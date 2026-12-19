@@ -127,6 +127,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       formItem: 'switch',
       text: t(($) =>$.biteMark.text),
       content: t(($) => $.biteMark.content, {
+        BiteMarkVulnerability: precisionRound(100 * skillVulnerability),
         BiteMarkScaling: precisionRound(100 * ultMarkedScaling)
       }),
     },

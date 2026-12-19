@@ -117,7 +117,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       formItem: 'switch',
       text: t(($) => $.Content.skillAtkBuff.text),
       content: t(($) => $.Content.skillAtkBuff.content, {
-        SkillBuffFlat: precisionRound(100 * skillAtkFlat),
+        SkillBuffFlat: precisionRound(skillAtkFlat),
         SkillBuffScaling: precisionRound(100 * skillAtkScaling),
       }),
     },
@@ -126,6 +126,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       formItem: 'switch',
       text: t(($) => $.Content.ultZone.text),
       content: t(($) => $.Content.ultZone.content, {
+        ZoneVulnerability: precisionRound(100 * ultVulnerability),
         ZoneAdditionalScaling: precisionRound(100 * ultAdditionalScaling)
       }),
     },
@@ -205,7 +206,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
       formItem: 'slider',
       text: t(($) => $.TeammateContent.teammateATKValue.text),
       content: t(($) => $.TeammateContent.teammateATKValue.content, {
-        SkillBuffFlat: precisionRound(100 * skillAtkFlat),
+        SkillBuffFlat: precisionRound(skillAtkFlat),
         SkillBuffScaling: precisionRound(100 * skillAtkScaling),
       }),
       min: 0,

@@ -70,9 +70,9 @@ export function useCombatBuffEditor() {
   const cancel = () => setDraft(null)
   const append = (item: CombatBuffItem) => change([...items, item])
 
-  async function paste(read: () => Promise<CombatBuffItem | null>, invalid: () => void, failed: () => void) {
+  async function paste(read: () => Promise<CombatBuffItem | undefined>, invalid: () => void, failed: () => void) {
     const pending = revision.current
-    let item: CombatBuffItem | null
+    let item: CombatBuffItem | undefined
     try {
       item = await read()
     } catch {

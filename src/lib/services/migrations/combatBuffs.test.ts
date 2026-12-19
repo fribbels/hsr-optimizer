@@ -98,6 +98,7 @@ describe('migrateCombatBuffs', () => {
       {
         combatBuffs: [
           damaged,
+          { ...legacyStat, statKey: 44, damageTags: [], elementTags: [] },
           { ...legacyGroup, buffs: [legacyStat, damaged, legacyGroup, legacyHit] },
           { ...legacyHit, kind: 999 },
           { ...legacyStat, damageTags: null },
@@ -113,6 +114,31 @@ describe('migrateCombatBuffs', () => {
       [expect.objectContaining({ statKey: 'ATK', value: 300 }), expect.objectContaining({ statKey: 'CR', value: 7 })],
       [{ ...legacyGroup, buffs: [{ ...legacyStat, statKey: 'ATK' }, legacyHit] }, namedStat],
     ])
+  })
+
+  it('drops unsafe amounts and hit parameters while retaining valid group members', () => {
+    const reduction = { ...namedStat, statKey: 'DMG_RED', value: 30, damageTags: [], elementTags: [] }
+    const elation = {
+      id: 'elation',
+      type: CombatBuffType.ActionModifier,
+      disabled: false,
+      abilities: [],
+      element: ElementTag.None,
+      kind: DamageFunctionType.Elation,
+      elationScaling: 30,
+      punchlineStacks: 0,
+    }
+    const buffs = [
+      { ...elation, punchlineStacks: -240 },
+      { ...elation, punchlineStacks: 1.5 },
+      { ...legacyHit, kind: DamageFunctionType.Additional, atkScaling: 100, critRate: 101, critDamage: 100 },
+      { ...legacyHit, kind: DamageFunctionType.Dot, atkScaling: 100, dotBaseChance: -10 },
+      { ...legacyHit, breakScaling: -1 },
+      elation,
+    ]
+    const save = saveWithForms([{ combatBuffs: [{ ...reduction, value: 100 }, { ...legacyGroup, buffs }, reduction] }])
+    migrateCombatBuffs(save)
+    expect(save.characters[0].form.combatBuffs).toEqual([{ ...legacyGroup, buffs: [elation] }, reduction])
   })
 
   it('converts the 18 beta stats and preserves generated IDs on another load', () => {
@@ -138,7 +164,7 @@ describe('migrateCombatBuffs', () => {
     }
     const save = saveWithForms([
       { combatBuffs: dict },
-      { combatBuffs: { HP: 0, DEF: '300', CR: Infinity, CD: NaN, SPD: null, BOOST: true, unexpected: 2, constructor: 3 } },
+      { combatBuffs: { HP: 0, HP_P: 1e-8, DEF: '300', CR: Infinity, CD: NaN, SPD: null, BOOST: true, unexpected: 2, constructor: 3 } },
     ])
     migrateCombatBuffs(save)
     const expected = [
@@ -193,7 +219,7 @@ describe('persisted identifiers', () => {
     expect(parseCombatStatKey(value)).toBe(expected)
   })
 
-  it.each([-1, 1.5, 49, '0', NaN, Infinity, 'toString', '__proto__', null, undefined])('rejects an invalid stat key %s', (value) => {
+  it.each([-1, 1.5, 44, 'EHP', 49, '0', NaN, Infinity, 'toString', '__proto__', null, undefined])('rejects an invalid stat key %s', (value) => {
     expect(parseCombatStatKey(value)).toBeUndefined()
   })
 

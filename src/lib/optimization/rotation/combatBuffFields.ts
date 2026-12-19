@@ -12,19 +12,26 @@ import {
 import { parseCombatStatKey } from 'lib/optimization/rotation/combatStatKey'
 import {
   type CombatActionModifier,
+  type CombatActionModifierCommon,
   type CombatBuff,
   CombatBuffType,
 } from 'types/form'
 
+// Saves keep valid siblings and paste rejects the whole group. Both need the same
+// numeric limits as the editor before any effect reaches CPU or shader calculations.
 export function readCombatBuffFields(input: Record<string, unknown>, id: string): CombatBuff | undefined {
+  const buff = readFields(input, id)
+  return buff && validEffect(buff) ? buff : undefined
+}
+
+function readFields(input: Record<string, unknown>, id: string): CombatBuff | undefined {
   const { type, disabled } = input
   if (typeof disabled !== 'boolean') return undefined
   if (type === CombatBuffType.StatBuff) {
     const { value, targetTag, damageTags, elementTags } = input
     const statKey = parseCombatStatKey(input.statKey)
-    if (!statKey || !finite(value) || !has(combatTargets, targetTag) || !selection(combatDamageTypes, damageTags) || !selection(combatElements, elementTags)) {
-      return undefined
-    }
+    if (!statKey || !finite(value)) return undefined
+    if (!has(combatTargets, targetTag) || !selection(combatDamageTypes, damageTags) || !selection(combatElements, elementTags)) return undefined
     if ((damageTags.length || elementTags.length) && !getAKeyConfig(statKey).hit) return undefined
     return { type, id, disabled, statKey, value, targetTag, damageTags, elementTags }
   }
@@ -35,7 +42,7 @@ export function readCombatBuffFields(input: Record<string, unknown>, id: string)
 function readActionModifier(input: Record<string, unknown>, id: string, disabled: boolean): CombatActionModifier | undefined {
   const { kind, element, abilities } = input
   if ((element !== ElementTag.None && !has(combatElements, element)) || !selection(combatAbilities, abilities)) return undefined
-  const common = { type: CombatBuffType.ActionModifier as const, id, disabled, element, abilities }
+  const common: CombatActionModifierCommon = { type: CombatBuffType.ActionModifier, id, disabled, element, abilities }
   switch (kind) {
     case DamageFunctionType.Crit: {
       const { critScalingStat, critScalingValue, critDamageType } = input
@@ -67,7 +74,33 @@ function readActionModifier(input: Record<string, unknown>, id: string, disabled
   }
 }
 
-function finite(value: unknown): value is number {
+export function validEffect(buff: CombatBuff): boolean {
+  if (buff.type === CombatBuffType.StatBuff) {
+    if (!Number.isFinite(buff.value) || buff.value === 0) return false
+    // EHP divides by 1 - reduction. The GPU stores the fraction as a float32.
+    return buff.statKey !== 'DMG_RED' || Math.fround(buff.value / 100) < 1
+  }
+  switch (buff.kind) {
+    case DamageFunctionType.Crit:
+      return positive(buff.critScalingValue) && buff.critDamageType.length > 0
+    case DamageFunctionType.Elation:
+      return positive(buff.elationScaling) && Number.isSafeInteger(buff.punchlineStacks) && buff.punchlineStacks >= 0
+    case DamageFunctionType.Dot:
+      return positive(buff.atkScaling) && Number.isFinite(buff.dotBaseChance) && buff.dotBaseChance >= 0
+    case DamageFunctionType.Additional:
+      return positive(buff.atkScaling) && Number.isFinite(buff.critDamage) && buff.critDamage >= 0 && buff.critRate >= 0 && buff.critRate <= 100
+    case DamageFunctionType.Break:
+      return positive(buff.breakScaling)
+    case DamageFunctionType.SuperBreak:
+      return positive(buff.superBreakScaling)
+  }
+}
+
+function positive(value: number): boolean {
+  return Number.isFinite(value) && value > 0
+}
+
+export function finite(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value)
 }
 

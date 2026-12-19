@@ -79,13 +79,15 @@ test('round-trips all six variants with fresh group and child IDs', () => {
 })
 
 test.each([0.5, -1, 49, '5', 'toString'])('rejects invalid stat key %s', (statKey) => {
-  expect(parseClipboardItem({ ...makeStat(), statKey })).toBeNull()
+  expect(parseClipboardItem({ ...makeStat(), statKey })).toBeUndefined()
 })
 
 test.each([
   { ...makeStat(), damageTags: [DamageTag.None] },
   { ...makeStat(), elementTags: [ElementTag.Fire, ElementTag.Fire] },
   { ...makeStat(), statKey: 'PHYSICAL_DMG_BOOST', damageTags: [DamageTag.BASIC] },
+  { ...makeStat(), statKey: 'EHP', value: 100 },
+  { ...makeStat(), statKey: 'DMG_RED', value: 100 },
   { ...makeStat(), targetTag: TargetTag.None },
   { ...makeHit(), abilities: ['BASIC', 'BASIC'] },
   { ...makeHit(), critDamageType: [DamageTag.ASSIST, DamageTag.ASSIST] },
@@ -96,7 +98,7 @@ test.each([
   group(),
 ])('rejects malformed or nested group members atomically (case %#)', (member) => {
   const original = group()
-  expect(parseClipboardItem({ ...original, buffs: [...original.buffs, member] })).toBeNull()
+  expect(parseClipboardItem({ ...original, buffs: [...original.buffs, member] })).toBeUndefined()
 })
 
 test('writes only the stable stat key and keeps permission failure distinct from invalid content', async () => {
@@ -109,6 +111,6 @@ test('writes only the stable stat key and keeps permission failure distinct from
   await writeBuffToClipboard(item)
   expect(writeText).toHaveBeenCalledOnce()
   expect(JSON.parse(writeText.mock.calls[0][0])).toEqual({ ...JSON.parse(historicalStat), id: item.id, statKey: 'ATK' })
-  await expect(readBuffFromClipboard()).resolves.toBeNull()
+  await expect(readBuffFromClipboard()).resolves.toBeUndefined()
   await expect(readBuffFromClipboard()).rejects.toBe(failure)
 })

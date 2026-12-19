@@ -1,6 +1,9 @@
-import type { AKeyType } from 'lib/optimization/engine/config/keys'
 import { TargetTag } from 'lib/optimization/engine/config/tag'
-import { readCombatBuffFields } from 'lib/optimization/rotation/combatBuffFields'
+import {
+  finite,
+  readCombatBuffFields,
+} from 'lib/optimization/rotation/combatBuffFields'
+import type { CombatStatKey } from 'lib/optimization/rotation/combatStatKey'
 import { precisionRound } from 'lib/utils/mathUtils'
 import { uuid } from 'lib/utils/miscUtils'
 import { isRecord } from 'lib/utils/objectUtils'
@@ -15,7 +18,7 @@ import type { HsrOptimizerSaveFormat } from 'types/store'
 const MIGRATION_KEY = 'COMBAT_BUFFS'
 const MIGRATION_VALUE = 1
 
-const BETA_STATS: Partial<Record<string, { statKey: AKeyType, multiplier: 1 | 100 }>> = {
+const BETA_STATS: Partial<Record<string, { statKey: CombatStatKey, multiplier: 1 | 100 }>> = {
   HP: { statKey: 'HP', multiplier: 1 },
   ATK: { statKey: 'ATK', multiplier: 1 },
   DEF: { statKey: 'DEF', multiplier: 1 },
@@ -52,11 +55,11 @@ function normalizeCombatBuffs(input: unknown): CombatBuffItem[] {
 }
 
 function readBetaStat(key: string, value: unknown): CombatStatBuff | undefined {
-  if (!finite(value) || value === 0 || !Object.hasOwn(BETA_STATS, key)) return undefined
+  if (!finite(value) || !Object.hasOwn(BETA_STATS, key)) return undefined
   const mapping = BETA_STATS[key]
   if (!mapping) return undefined
   const amount = mapping.multiplier === 1 ? value : precisionRound(value * mapping.multiplier)
-  if (!Number.isFinite(amount)) return undefined
+  if (!Number.isFinite(amount) || amount === 0) return undefined
   return {
     statKey: mapping.statKey,
     value: amount,
@@ -80,8 +83,4 @@ function readItem(input: unknown): CombatBuffItem | undefined {
 function readEffect(input: unknown): CombatBuff | undefined {
   if (!isRecord(input) || typeof input.id !== 'string') return undefined
   return readCombatBuffFields(input, input.id)
-}
-
-function finite(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
 }

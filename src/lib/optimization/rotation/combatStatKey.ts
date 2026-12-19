@@ -3,8 +3,15 @@ import {
   type AKeyType,
 } from 'lib/optimization/engine/config/keys'
 
-// Numeric stat keys were written by PR #1925 before saves used names.
-// Keep this ordering fixed when the engine's stat indices change.
+// Effective HP is a calculated result, so it cannot be buffed directly.
+export type CombatStatKey = Exclude<AKeyType, 'EHP'>
+
+export function isCombatStatKey(value: unknown): value is CombatStatKey {
+  return typeof value === 'string' && value !== 'EHP' && Object.hasOwn(AKey, value)
+}
+
+// Early editor builds stored numeric stat indices.
+// Preserve this order when adding or reordering engine stats.
 const LEGACY_COMBAT_STAT_KEYS = Object.freeze(
   [
     'HP_P',
@@ -59,8 +66,7 @@ const LEGACY_COMBAT_STAT_KEYS = Object.freeze(
   ] satisfies AKeyType[],
 )
 
-export function parseCombatStatKey(value: unknown): AKeyType | undefined {
-  if (typeof value === 'string' && Object.hasOwn(AKey, value)) return value as AKeyType
-  if (typeof value === 'number' && Number.isInteger(value)) return LEGACY_COMBAT_STAT_KEYS[value]
-  return undefined
+export function parseCombatStatKey(value: unknown): CombatStatKey | undefined {
+  const key = typeof value === 'number' && Number.isInteger(value) ? LEGACY_COMBAT_STAT_KEYS[value] : value
+  return isCombatStatKey(key) ? key : undefined
 }

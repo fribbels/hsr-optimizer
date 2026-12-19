@@ -169,7 +169,7 @@ test('discards a pending paste after an edit and undo to the original list, and 
   mount(original)
   const invalid = vi.fn()
   const failed = vi.fn()
-  const deferred = Promise.withResolvers<CombatBuffItem | null>()
+  const deferred = Promise.withResolvers<CombatBuffItem | undefined>()
   const pending = editor.paste(() => deferred.promise, invalid, failed)
   act(() => editor.toggle(effect.id))
   act(() => editor.undo?.())
@@ -180,7 +180,7 @@ test('discards a pending paste after an edit and undo to the original list, and 
   })
   expect(editor.items).toBe(original)
 
-  const closing = Promise.withResolvers<CombatBuffItem | null>()
+  const closing = Promise.withResolvers<CombatBuffItem | undefined>()
   const pendingClose = editor.paste(() => closing.promise, invalid, failed)
   act(() => root?.unmount())
   root = undefined
@@ -193,8 +193,8 @@ test('discards a pending paste after an edit and undo to the original list, and 
 
 test('only the first successful parallel paste commits and its history can be replayed', async () => {
   mount()
-  const first = Promise.withResolvers<CombatBuffItem | null>()
-  const second = Promise.withResolvers<CombatBuffItem | null>()
+  const first = Promise.withResolvers<CombatBuffItem | undefined>()
+  const second = Promise.withResolvers<CombatBuffItem | undefined>()
   const invalid = vi.fn()
   const failed = vi.fn()
   const pending = [editor.paste(() => first.promise, invalid, failed), editor.paste(() => second.promise, invalid, failed)]

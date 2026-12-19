@@ -8,7 +8,6 @@ import { containerGetValue } from 'lib/gpu/injection/injectUtils'
 import { generateContext } from 'lib/optimization/context/calculateContext'
 import {
   AKey,
-  type AKeyType,
   HKey,
 } from 'lib/optimization/engine/config/keys'
 import {
@@ -20,6 +19,7 @@ import {
   DamageFunctionType as Kind,
   getDamageFunction,
 } from 'lib/optimization/engine/damage/damageCalculator'
+import type { CombatStatKey } from 'lib/optimization/rotation/combatStatKey'
 import { ComboType } from 'lib/optimization/rotation/comboType'
 import {
   AbilityKind,
@@ -30,12 +30,12 @@ import { generateFullDefaultForm } from 'lib/simulations/utils/benchmarkForm'
 import { Metadata } from 'lib/state/metadataInitializer'
 import {
   type CombatActionModifier,
+  type CombatActionModifierCommon,
   type CombatBuff,
   type CombatBuffGroup,
   type CombatBuffItem,
   CombatBuffType,
   type CombatStatBuff,
-  type CritActionModifier,
 } from 'types/form'
 import type {
   OptimizerAction,
@@ -52,7 +52,7 @@ beforeAll(() => {
   Metadata.initialize()
 })
 
-function stat(statKey: AKeyType, value: number, overrides: Partial<CombatStatBuff> = {}): CombatStatBuff {
+function stat(statKey: CombatStatKey, value: number, overrides: Partial<CombatStatBuff> = {}): CombatStatBuff {
   return {
     type: CombatBuffType.StatBuff,
     id: statKey,
@@ -70,14 +70,14 @@ function group(id: string, buffs: CombatBuff[], disabled = false): CombatBuffGro
   return { type: CombatBuffType.Group, id, name: id, buffs, disabled }
 }
 
-const basicModifier = {
+const basicModifier: Omit<CombatActionModifierCommon, 'id'> = {
   type: CombatBuffType.ActionModifier,
   disabled: false,
   element: ElementTag.None,
   abilities: [AbilityKind.BASIC],
-} satisfies Pick<CritActionModifier, 'type' | 'disabled' | 'element' | 'abilities'>
+}
 
-const crit = {
+const crit: CombatActionModifier = {
   ...basicModifier,
   id: 'crit',
   kind: Kind.Crit,
@@ -85,7 +85,7 @@ const crit = {
   critDamageType: [DamageTag.BASIC],
   critScalingStat: Stats.ATK,
   critScalingValue: 150,
-} satisfies CritActionModifier
+}
 
 function seeleContext(...combatBuffs: CombatBuffItem[]) {
   const form = generateFullDefaultForm('1102', '23000', 0, 1)
@@ -138,7 +138,7 @@ describe('extra combat stat buffs', () => {
       ['VULNERABILITY', 15, 0.15],
       ['BREAK_EFFICIENCY_BOOST', 25, 0.25],
       ['EHR', 16, 0.16],
-    ] as const satisfies readonly (readonly [AKeyType, number, number])[]
+    ] as const satisfies readonly (readonly [CombatStatKey, number, number])[]
     const form = generateFullDefaultForm(Castorice.id, Castorice.defaultLightCone, 0, 1)
     const baseline = defaultAction(generateContext(form), AbilityKind.BASIC)
     const buffed = defaultAction(generateContext({ ...form, combatBuffs: entries.map(([key, value]) => stat(key, value)) }), AbilityKind.BASIC)
@@ -189,7 +189,7 @@ describe('extra combat stat buffs', () => {
   test('combines entity, damage, and element filters on existing and added hits', () => {
     const form = generateFullDefaultForm(Castorice.id, Castorice.defaultLightCone, 0, 1)
     form.characterConditionals = { ...form.characterConditionals, memospriteActive: true }
-    const extraSkill: CritActionModifier = { ...crit, abilities: [AbilityKind.SKILL], critDamageType: [DamageTag.SKILL] }
+    const extraSkill: CombatActionModifier = { ...crit, abilities: [AbilityKind.SKILL], critDamageType: [DamageTag.SKILL] }
     const extraHits = [
       extraSkill,
       { ...extraSkill, id: 'wrong-element', element: ElementTag.Fire },

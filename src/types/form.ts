@@ -3,10 +3,10 @@ import type { AKeyType } from 'lib/optimization/engine/config/keys'
 import type { ElementTag } from 'lib/optimization/engine/config/tag'
 import type { DamageFunctionType } from 'lib/optimization/engine/damage/damageCalculator'
 import type {
-  combatAbilities,
-  combatDamageTypes,
-  combatElements,
-  combatTargets,
+  CombatAbility,
+  CombatDamageType,
+  CombatElement,
+  CombatTarget,
   critDamageTypes,
   scalingStats,
 } from 'lib/optimization/rotation/combatBuffOptions'
@@ -27,7 +27,6 @@ import type {
   Eidolon,
   ExFlags,
 } from 'types/character'
-import type { Prettify } from 'types/common'
 import type { ConditionalValueMap } from 'types/conditionals'
 import type {
   LightConeId,
@@ -148,10 +147,11 @@ interface CombatBuffCommon {
   id: string
 }
 
+// Stored in saves and clipboard payloads. Preserve existing values.
 export enum CombatBuffType {
-  StatBuff,
-  ActionModifier,
-  Group,
+  StatBuff = 0,
+  ActionModifier = 1,
+  Group = 2,
 }
 
 export interface CombatBuffGroup extends CombatBuffCommon {
@@ -160,49 +160,39 @@ export interface CombatBuffGroup extends CombatBuffCommon {
   buffs: CombatBuff[]
 }
 
-export type CombatBuff = Prettify<CombatStatBuff | CombatActionModifier>
+export type CombatBuff = CombatStatBuff | CombatActionModifier
 export type CombatBuffItem = CombatBuff | CombatBuffGroup
 
 export interface CombatStatBuff extends CombatBuffCommon {
-  targetTag: typeof combatTargets[number]
-  damageTags: Array<typeof combatDamageTypes[number]>
-  elementTags: Array<typeof combatElements[number]>
+  targetTag: CombatTarget
+  damageTags: CombatDamageType[]
+  elementTags: CombatElement[]
   statKey: AKeyType
   value: number
   type: CombatBuffType.StatBuff
 }
 
-interface AbstractCombatActionModifier extends CombatBuffCommon {
+export interface CombatActionModifierCommon extends CombatBuffCommon {
   type: CombatBuffType.ActionModifier
   element: ElementTag
-  abilities: Array<typeof combatAbilities[number]>
-}
-
-export interface CritActionModifier extends AbstractCombatActionModifier {
-  kind: DamageFunctionType.Crit
-  critDamageType: Array<typeof critDamageTypes[number]>
-  critScalingStat: typeof scalingStats[number]
-  critScalingValue: number
-}
-
-export interface BreakActionModifier extends AbstractCombatActionModifier {
-  kind: DamageFunctionType.Break
-  breakScaling: number
-}
-
-export interface ElationActionModifier extends AbstractCombatActionModifier {
-  kind: DamageFunctionType.Elation
-  elationScaling: number
-  punchlineStacks: number
+  abilities: CombatAbility[]
 }
 
 export type CombatActionModifier =
-  | CritActionModifier
-  | BreakActionModifier
-  | ElationActionModifier
-  | (AbstractCombatActionModifier & { kind: DamageFunctionType.Dot, atkScaling: number, dotBaseChance: number })
-  | (AbstractCombatActionModifier & { kind: DamageFunctionType.Additional, atkScaling: number, critRate: number, critDamage: number })
-  | (AbstractCombatActionModifier & { kind: DamageFunctionType.SuperBreak, superBreakScaling: number })
+  & CombatActionModifierCommon
+  & (
+    | {
+      kind: DamageFunctionType.Crit,
+      critDamageType: Array<typeof critDamageTypes[number]>,
+      critScalingStat: typeof scalingStats[number],
+      critScalingValue: number,
+    }
+    | { kind: DamageFunctionType.Dot, atkScaling: number, dotBaseChance: number }
+    | { kind: DamageFunctionType.Break, breakScaling: number }
+    | { kind: DamageFunctionType.SuperBreak, superBreakScaling: number }
+    | { kind: DamageFunctionType.Additional, atkScaling: number, critRate: number, critDamage: number }
+    | { kind: DamageFunctionType.Elation, elationScaling: number, punchlineStacks: number }
+  )
 
 export type RelicSetFilters = Array<[pieces: string] | [pieces: string, set: SetsRelics] | [pieces: string, set1: SetsRelics, set2: SetsRelics]>
 export type OrnamentSetFilters = Array<SetsOrnaments>

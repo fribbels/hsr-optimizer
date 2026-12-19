@@ -36,18 +36,19 @@ import {
 
 const cLevelConst = 20 + 80
 
+// Extra combat buffs persist these values as their damage formula.
 export enum DamageFunctionType {
-  Default,
-  Crit,
-  Dot,
-  Break,
-  SuperBreak,
-  Additional,
-  Heal,
-  Shield,
-  HealTally,
-  Elation,
-  Buff,
+  Default = 0,
+  Crit = 1,
+  Dot = 2,
+  Break = 3,
+  SuperBreak = 4,
+  Additional = 5,
+  Heal = 6,
+  Shield = 7,
+  HealTally = 8,
+  Elation = 9,
+  Buff = 10,
 }
 
 interface DamageMultipliers {

@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 import { generateContext } from 'lib/optimization/context/calculateContext'
+import { AKeyNames } from 'lib/optimization/engine/config/keys'
 import { ElementTag } from 'lib/optimization/engine/config/tag'
 import {
   DamageFunctionType as Kind,
   getDamageFunction,
   SuperBreakDamageFunction,
 } from 'lib/optimization/engine/damage/damageCalculator'
+import { validEffect } from 'lib/optimization/rotation/combatBuffFields'
+import { combatStatGroups } from 'lib/optimization/rotation/combatBuffOptions'
 import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
 import { generateFullDefaultForm } from 'lib/simulations/utils/benchmarkForm'
 import { Metadata } from 'lib/state/metadataInitializer'
@@ -16,7 +19,6 @@ import {
   makeHit,
   makeStat,
   switchHitFormula,
-  validEffect,
 } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/effects'
 import {
   type CombatBuffGroup,
@@ -29,7 +31,14 @@ import {
 } from 'vitest'
 
 Metadata.initialize()
+
+test('the stat picker offers every buffable stat exactly once', () => {
+  const expected = AKeyNames.filter((key) => key !== 'EHP')
+  expect(combatStatGroups.flat().toSorted()).toEqual(expected.toSorted())
+})
+
 const kinds = [Kind.Crit, Kind.Additional, Kind.Dot, Kind.Break, Kind.SuperBreak, Kind.Elation] as const
+
 function makeGroup(): CombatBuffGroup {
   return {
     type: CombatBuffType.Group,
@@ -84,6 +93,16 @@ describe('extra combat buffs', () => {
     expect(validEffect({ ...flat, value: -4.5 })).toBe(true)
     expect(validEffect({ ...flat, value: 0 })).toBe(false)
     expect(validEffect({ ...flat, value: NaN })).toBe(false)
+  })
+
+  test('keeps damage reduction below 100% at CPU and GPU precision', () => {
+    const reduction = { ...makeStat(), statKey: 'DMG_RED' as const }
+    expect(validEffect({ ...reduction, value: -10 })).toBe(true)
+    expect(validEffect({ ...reduction, value: 99.9 })).toBe(true)
+    expect(validEffect({ ...reduction, value: 99.999999 })).toBe(false)
+    expect(validEffect({ ...reduction, value: 100 })).toBe(false)
+    expect(validEffect({ ...reduction, value: 120 })).toBe(false)
+    expect(validEffect({ ...makeStat(), statKey: 'CD', value: 120 })).toBe(true)
   })
 
   test('builds real extra hits only for matching abilities and enabled groups', () => {

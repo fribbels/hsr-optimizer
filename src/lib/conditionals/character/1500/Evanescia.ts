@@ -95,7 +95,6 @@ export const EvanesciaAbilities: AbilityKind[] = [
 
 const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsController => {
   const t = wrappedFixedT(withContent).get(null, 'conditionals', 'Characters.Evanescia.Content')
-  const betaContent = getBetaMessage()
   const { basic, skill, ult, talent, elationSkill } = AbilityEidolon.ULT_BASIC_ELATION_SKILL_3_SKILL_TALENT_ELATION_SKILL_5
   const {
     SOURCE_BASIC,
@@ -196,8 +195,8 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
     ascensionUltActive: {
       id: 'ascensionUltActive',
       formItem: 'switch',
-      text: 'Faces of Elation Ultimate bonus',
-      content: betaContent,
+      text: t(($) => $.ascensionUltActive.text),
+      content: t(($) => $.ascensionUltActive.content),
     },
     cdToElation: {
       id: 'cdToElation',

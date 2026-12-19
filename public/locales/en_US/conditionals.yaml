@@ -1522,6 +1522,9 @@ Characters:
         text: Certified Banger stacks
         content: >-
           When Evanescia possesses "Certified Banger": ::BR:: Using her Skill deals Physical Elation DMG equal to {{skillElationScaling}}% to the attacked enemy target. ::BR:: Using her Ultimate deals Physical Elation DMG equal to {{ultElationScaling}}% to all enemies and deals Physical Elation DMG equal to {{ultBounceElationScaling}}% to the enemy target randomly attacked by Ultimate. When Ultimate deals Elation DMG, it takes into account "Certified Banger" at least equal to Max Energy. ::BR:: "Master Fox's" attack deals Physical Elation DMG equal to {{foxElationScaling}}% of ATK to all enemies.
+      ascensionUltActive:
+        text: Faces of Elation Ultimate bonus
+        content: The DMG dealt ignores 10%/24% of the enemy target's DEF. For every 480 "Party Trick" accumulated, the DMG multiplier of the next Ultimate and the multiplier of the Elation DMG dealt by that Ultimate via the Talent increases by 75%/150% of their respective original values. This effect cannot stack.
       cdToElation:
         text: CD to Elation conversion
         content: Evanescia gains Elation equal to 20% of her CRIT DMG.

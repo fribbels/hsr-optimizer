@@ -78,6 +78,60 @@ test('starts a new hit on base Seele with Basic when Skill is unavailable', () =
   expect(SaveState.delayedSave).not.toHaveBeenCalled()
 })
 
+test('saving an untouched effect closes the editor without writing or creating undo history', () => {
+  const effect = makeStat()
+  const original = [group('source', [effect])]
+  mount(original)
+  act(() => editor.edit(effect))
+  act(() => editor.commit())
+  expect(editor.draft).toBeNull()
+  expect(editor.items).toBe(original)
+  expect(editor.undo).toBeUndefined()
+  expect(SaveState.delayedSave).not.toHaveBeenCalled()
+})
+
+test('saving an untouched draft after toggling the row keeps the toggle as the only undo step', () => {
+  const effect = makeStat()
+  const original = [effect]
+  mount(original)
+  act(() => editor.edit(effect))
+  act(() => editor.toggle(effect.id))
+  act(() => editor.commit())
+  expect(editor.items[0].disabled).toBe(true)
+  expect(SaveState.delayedSave).toHaveBeenCalledOnce()
+  act(() => editor.undo?.())
+  expect(editor.items).toBe(original)
+  expect(editor.undo).toBeUndefined()
+})
+
+test('selecting the same row again keeps the draft and its pending group change', () => {
+  const effect = makeStat()
+  const target = group('target')
+  mount([effect, target])
+  const revised = { ...effect, value: 42 }
+  act(() => editor.edit(effect))
+  act(() => editor.updateDraft(revised))
+  act(() => editor.chooseGroup(target.id))
+  act(() => editor.edit(effect))
+  expect(editor.draft).toMatchObject({ buff: revised, targetGroupId: target.id })
+  expect(SaveState.delayedSave).not.toHaveBeenCalled()
+})
+
+test('saving only a group change moves the original effect in one undo step', () => {
+  const effect = makeHit()
+  const target = group('target')
+  const original = [effect, target]
+  mount(original)
+  act(() => editor.edit(effect))
+  act(() => editor.chooseGroup(target.id))
+  act(() => editor.commit())
+  expect(editor.items).toEqual([{ ...target, buffs: [effect] }])
+  expect(SaveState.delayedSave).toHaveBeenCalledOnce()
+  act(() => editor.undo?.())
+  expect(editor.items).toBe(original)
+  expect(editor.undo).toBeUndefined()
+})
+
 test('preserves a selected save group through reordering and follows a real parent change', () => {
   const edited = makeStat()
   const sibling = makeStat()
@@ -93,9 +147,9 @@ test('preserves a selected save group through reordering and follows a real pare
   expect(editor.items).toBe(original)
   expect(SaveState.delayedSave).not.toHaveBeenCalled()
   act(() => editor.move(edited.id, { groupId: source.id }))
-  expect(editor.draft).toMatchObject({ groupId: source.id, destination: target.id })
+  expect(editor.draft).toMatchObject({ currentGroupId: source.id, targetGroupId: target.id })
   act(() => editor.move(edited.id, { groupId: other.id }))
-  expect(editor.draft).toMatchObject({ groupId: other.id, destination: other.id })
+  expect(editor.draft).toMatchObject({ currentGroupId: other.id, targetGroupId: other.id })
   expect(SaveState.delayedSave).toHaveBeenCalledTimes(2)
   act(() => editor.undo?.())
   expect(editor.draft).toBeNull()
@@ -112,10 +166,10 @@ test('clears a removed destination, cancels a removed anchor, and saves the live
   act(() => editor.edit(edited))
   act(() => editor.chooseGroup(target.id))
   act(() => editor.remove(target.id))
-  expect(editor.draft).toMatchObject({ groupId: source.id, destination: undefined })
+  expect(editor.draft).toMatchObject({ currentGroupId: source.id, targetGroupId: undefined })
 
   act(() => editor.toggle(edited.id))
-  act(() => editor.revise({ ...edited, value: 42 }))
+  act(() => editor.updateDraft({ ...edited, value: 42 }))
   act(() => editor.commit())
   expect(editor.items).toEqual([{ ...source, buffs: [] }, { ...edited, value: 42, disabled: true }])
   expect(SaveState.delayedSave).toHaveBeenCalledTimes(3)

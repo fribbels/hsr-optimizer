@@ -86,7 +86,7 @@ export function EffectRows({ editor, inline }: Props) {
       }}
     >
       <div className={css.list}>
-        {creating && !draft.groupId && inline}
+        {creating && !draft.currentGroupId && inline}
         {items.map((item) => isGroup(item) ? <Branch {...context} key={item.id} group={item} /> : <Leaf {...context} key={item.id} buff={item} />)}
         {dragging && <End />}
         {!items.length && !(inline && creating) && <Text size='sm' ta='center' py='sm' c='dimmed'>{t(($) => $.Empty)}</Text>}
@@ -111,8 +111,8 @@ function Branch({ group, ...context }: Context & { group: CombatBuffGroup }) {
   const before = useDropTarget('before-' + group.id, { beforeId: group.id })
   const into = useDropTarget(group.id, { groupId: group.id }, !leafDrag)
   const draft = editor.draft
-  const adding = draft && !draft.editing && draft.groupId === group.id
-  const showEditor = !!inline && draft?.groupId === group.id
+  const adding = draft && !draft.editing && draft.currentGroupId === group.id
+  const showEditor = !!inline && draft?.currentGroupId === group.id
   const expanded = open || showEditor
   function add(buff: CombatBuff) {
     setOpen(true)
@@ -222,7 +222,7 @@ function Leaf({ editor, buff, parent, inline, dragging }: Context & { buff: Comb
                 const updated = update(next)
                 const valid = validEffect(updated)
                 e.currentTarget.value = String(valid ? next : value)
-                if (valid && next !== value) editor.put(updated)
+                if (valid && next !== value) editor.replaceBuff(updated)
               }}
             />
             {unit}

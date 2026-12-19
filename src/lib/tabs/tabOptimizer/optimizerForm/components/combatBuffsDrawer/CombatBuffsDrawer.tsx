@@ -116,12 +116,12 @@ function Workspace({ editor }: { editor: Editor }) {
   useLayoutEffect(() => {
     const root = list.current
     if (!root || split) return
-    if (grouping || (draft && !draft.editing && !draft.groupId)) root.scrollTop = 0
+    if (grouping || (draft && !draft.editing && !draft.currentGroupId)) root.scrollTop = 0
     else if (draft) {
       const panel = root.querySelector('section[aria-label]')
       if (panel) root.scrollTop += panel.getBoundingClientRect().top - root.getBoundingClientRect().top - 48
     }
-  }, [draft?.buff.id, draft?.groupId, split, grouping])
+  }, [draft?.buff.id, draft?.currentGroupId, split, grouping])
   return (
     <div className={css.stage} ref={ref} data-split={split}>
       <div className={css.listPane}>
@@ -170,7 +170,8 @@ function GroupForm({ editor, close }: { editor: Editor, close: () => void }) {
       className={css.editor}
       onSubmit={(e) => {
         e.preventDefault()
-        editor.group(name.trim(), ids)
+        const selected = available.filter((item) => ids.includes(item.id))
+        editor.group(name.trim(), selected.map((item) => item.id))
         close()
       }}
     >

@@ -39,6 +39,10 @@ export function replaceItem(items: CombatBuffItem[], id: string, update: (item: 
   return items.with(items.indexOf(group), { ...group, buffs })
 }
 
+export function removeItem(items: CombatBuffItem[], id: string): CombatBuffItem[] {
+  return replaceItem(items, id, () => undefined)
+}
+
 export function moveItem(items: CombatBuffItem[], id: string, { groupId, beforeId }: Destination): CombatBuffItem[] {
   const source = locateItem(items, id)
   if (!source) return items
@@ -50,7 +54,7 @@ export function moveItem(items: CombatBuffItem[], id: string, { groupId, beforeI
   if (index === -1) return items
   if (source.group === group && (index === source.index || index === source.index + 1)) return items
 
-  const remaining = replaceItem(items, id, () => undefined)
+  const remaining = removeItem(items, id)
   const insertionIndex = source.group === group && source.index < index ? index - 1 : index
   if (group && !isGroup(source.item)) {
     const member = source.item
@@ -61,8 +65,12 @@ export function moveItem(items: CombatBuffItem[], id: string, { groupId, beforeI
 
 export function groupItems(items: CombatBuffItem[], group: CombatBuffGroup, ids: string[]): CombatBuffItem[] {
   const selected = new Set(ids)
-  const buffs = flatten(items).filter((buff) => selected.has(buff.id))
-  return [...buffs.reduce((list, buff) => replaceItem(list, buff.id, () => undefined), items), { ...group, buffs }]
+  const members = flatten(items).filter((buff) => selected.has(buff.id))
+  let remaining = items
+  for (const member of members) {
+    remaining = removeItem(remaining, member.id)
+  }
+  return [...remaining, { ...group, buffs: members }]
 }
 
 export function ungroupItems(items: CombatBuffItem[], id: string): CombatBuffItem[] {

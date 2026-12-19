@@ -23,7 +23,7 @@ import { CombatBuffType } from 'types/form'
 export function EditPanel({ editor }: { editor: Editor }) {
   const draft = editor.draft
   if (!draft) return null
-  const { buff, editing, destination } = draft
+  const { buff, editing, targetGroupId } = draft
   const stat = buff.type === CombatBuffType.StatBuff
   let label: string
   let submitLabel: string
@@ -47,7 +47,7 @@ export function EditPanel({ editor }: { editor: Editor }) {
             aria-label={t(($) => $.Group)}
             w='44%'
             size='xs'
-            value={destination ?? 'none'}
+            value={targetGroupId ?? 'none'}
             allowDeselect={false}
             comboboxProps={{ keepMounted: false }}
             data={[{ value: 'none', label: t(($) => $.Ungrouped) }, ...editor.groups.map((g) => ({ value: g.id, label: g.name || t(($) => $.Untitled) }))]}
@@ -59,7 +59,7 @@ export function EditPanel({ editor }: { editor: Editor }) {
         </ActionIcon>
       </Group>
       <Stack gap={14}>
-        {stat ? <StatEditor buff={buff} onChange={editor.revise} /> : <HitEditor buff={buff} onChange={editor.revise} />}
+        {stat ? <StatEditor buff={buff} onChange={editor.updateDraft} /> : <HitEditor buff={buff} onChange={editor.updateDraft} />}
         {stat && !valid && <Text size='xs' c='orange'>{t(($) => $.Nonzero)}</Text>}
       </Stack>
       <Group className={css.footer} gap={8} justify='flex-end'>

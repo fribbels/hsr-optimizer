@@ -1,3 +1,4 @@
+import { validEffect } from 'lib/optimization/rotation/combatBuffFields'
 import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
 import { SaveState } from 'lib/state/saveState'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
@@ -8,13 +9,13 @@ import {
   isGroup,
   locateItem,
   moveItem,
+  removeItem,
   replaceItem,
   ungroupItems,
 } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/combatBuffList'
 import {
   characterAbilities,
   t,
-  validEffect,
 } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/effects'
 import { uuid } from 'lib/utils/miscUtils'
 import {
@@ -27,8 +28,9 @@ import {
   type CombatBuffItem,
   CombatBuffType,
 } from 'types/form'
+import { shallow } from 'zustand/shallow'
 
-type Draft = { buff: CombatBuff, editing: boolean, groupId?: string, destination?: string }
+type Draft = { buff: CombatBuff, editing: boolean, currentGroupId?: string, targetGroupId?: string }
 type History = { past: CombatBuffItem[][], present: CombatBuffItem[], future: CombatBuffItem[][] }
 const HISTORY_LIMIT = 50
 
@@ -60,8 +62,9 @@ export function useCombatBuffEditor() {
     setDraft(null)
   }
 
-  function change(next: CombatBuffItem[], past = [...history.past.slice(1 - HISTORY_LIMIT), items], future: CombatBuffItem[][] = []) {
+  function change(next: CombatBuffItem[], past?: CombatBuffItem[][], future: CombatBuffItem[][] = []) {
     if (next === items) return
+    past ??= [...history.past, items].slice(-HISTORY_LIMIT)
     setHistory({ past, present: next, future })
     useOptimizerRequestStore.getState().setCombatBuffs(next)
     SaveState.delayedSave()
@@ -87,15 +90,15 @@ export function useCombatBuffEditor() {
   function move(id: string, destination: Destination) {
     const next = moveItem(items, id, destination)
     if (next === items) return
-    if (draft?.buff.id === id && draft.groupId !== destination.groupId) {
-      setDraft({ ...draft, groupId: destination.groupId, destination: destination.groupId })
+    if (draft?.buff.id === id && draft.currentGroupId !== destination.groupId) {
+      setDraft({ ...draft, currentGroupId: destination.groupId, targetGroupId: destination.groupId })
     }
     change(next)
   }
 
-  function group(name: string, ids: string[] = []) {
+  function group(name: string, ids: string[]) {
     const id = uuid()
-    if (draft && ids.includes(draft.buff.id)) setDraft({ ...draft, groupId: id, destination: id })
+    if (draft && ids.includes(draft.buff.id)) setDraft({ ...draft, currentGroupId: id, targetGroupId: id })
     change(groupItems(items, {
       id,
       name: name || t(($) => $.Group) + ' ' + (groups.length + 1),
@@ -106,22 +109,23 @@ export function useCombatBuffEditor() {
   }
 
   function removeGroupFromDraft(id: string) {
-    if (draft?.groupId === id) cancel()
-    else if (draft?.destination === id) setDraft({ ...draft, destination: undefined })
+    if (draft?.currentGroupId === id) cancel()
+    else if (draft?.targetGroupId === id) setDraft({ ...draft, targetGroupId: undefined })
   }
 
+  const previous = history.past.at(-1)
   return {
     items,
     groups,
     draft,
     cancel,
-    put: (buff: CombatBuff) => change(replaceItem(items, buff.id, (item) => isGroup(item) ? item : buff)),
+    replaceBuff: (buff: CombatBuff) => change(replaceItem(items, buff.id, (item) => isGroup(item) ? item : buff)),
     move,
     group,
-    undo: history.past.length
+    undo: previous !== undefined
       ? () => {
         cancel()
-        change(history.past.at(-1)!, history.past.slice(0, -1), [items, ...history.future])
+        change(previous, history.past.slice(0, -1), [items, ...history.future])
       }
       : undefined,
     redo: history.future.length
@@ -140,26 +144,32 @@ export function useCombatBuffEditor() {
         const available = characterAbilities(useOptimizerRequestStore.getState())
         if (available.length && !available.includes(AbilityKind.SKILL)) buff = { ...buff, abilities: [available[0]] }
       }
-      setDraft({ buff, editing: false, groupId, destination: groupId })
+      setDraft({ buff, editing: false, currentGroupId: groupId, targetGroupId: groupId })
     },
     edit: (buff: CombatBuff) => {
+      if (draft?.editing && draft.buff.id === buff.id) return
       const groupId = locateItem(items, buff.id)?.group?.id
-      setDraft({ buff, editing: true, groupId, destination: groupId })
+      setDraft({ buff, editing: true, currentGroupId: groupId, targetGroupId: groupId })
     },
-    revise: (buff: CombatBuff) => setDraft((draft) => draft?.buff.id === buff.id ? { ...draft, buff } : draft),
-    chooseGroup: (destination?: string) => setDraft((draft) => draft ? { ...draft, destination } : draft),
+    updateDraft: (buff: CombatBuff) => setDraft((draft) => draft?.buff.id === buff.id ? { ...draft, buff } : draft),
+    chooseGroup: (targetGroupId?: string) => setDraft((draft) => draft ? { ...draft, targetGroupId } : draft),
     commit: () => {
       if (!draft || !validEffect(draft.buff)) return
-      const { buff, destination, editing } = draft
-      const next = editing ? replaceItem(items, buff.id, (item) => ({ ...buff, disabled: item.disabled })) : [...items, buff]
+      const { buff, targetGroupId, editing } = draft
+      const next = editing
+        ? replaceItem(items, buff.id, (item) => {
+          const updated = { ...buff, disabled: item.disabled }
+          return shallow(item, updated) ? item : updated
+        })
+        : [...items, buff]
       const groupId = locateItem(next, buff.id)?.group?.id
       cancel()
-      change(destination === groupId ? next : moveItem(next, buff.id, { groupId: destination }))
+      change(targetGroupId === groupId ? next : moveItem(next, buff.id, { groupId: targetGroupId }))
     },
     remove: (id: string) => {
       if (draft?.buff.id === id) cancel()
       else removeGroupFromDraft(id)
-      change(replaceItem(items, id, () => undefined))
+      change(removeItem(items, id))
     },
     toggle: (id: string) => change(replaceItem(items, id, (item) => ({ ...item, disabled: !item.disabled }))),
     rename: (id: string, name: string) => change(replaceItem(items, id, (item) => isGroup(item) && item.name !== name ? { ...item, name } : item)),

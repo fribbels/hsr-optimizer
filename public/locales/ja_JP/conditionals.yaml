@@ -342,6 +342,10 @@ Lightcones:
       hpLostDmgBuff:
         text: HP減少時の味方与ダメージバフ
         content: 装備キャラのHPが減った時、味方全体の与ダメージ+{{DmgBuff}}%、2ターン継続。
+  ShineBrightLikeHer:
+    Content:
+      ourMelody:
+        text: 味方全体の会心ダメバフ
   SleepLikeTheDead:
     Content:
       missedCritCrBuff:
@@ -926,6 +930,15 @@ Characters:
         text: 6凸 必殺技バフ
         content: >-
           黄泉が与える必殺技ダメージの全属性耐性貫通+20%。通常攻撃ダメージ、戦闘スキルダメージが同時に必殺技ダメージと見なされ、弱点属性を無視して敵の靭性を削る。敵を弱点撃破した時、雷属性の弱点撃破効果を触発する。
+  AeonAha:
+    Content:
+      punchlineStacks:
+        text: 爆笑ネタの層数
+        content: 味方全体が持っている爆笑ネタの数を指定します。愉悦スキルのダメージ計算に使います。
+      certifiedBangerStacks:
+        text: '「爆笑の褒美」層数'
+      talentCdBuff:
+        text: 味方全体の会心ダメバフ
   Aglaea:
     Content:
       supremeStanceState:
@@ -1065,6 +1078,20 @@ Characters:
       fireDmgBoost:
         text: 炎ダメバフ
         content: アスターがフィールド上にいる時、味方全体の炎属性ダメージ+18%。
+  AstraYao:
+    Content:
+      enhancedBasic:
+        text: 強化通常攻撃
+      skillAtkBuff:
+        text: スキル時の攻撃力バフ
+      crBuff:
+        text: 会心率バフ
+      teamDmgBuff:
+        text: 味方全体のダメバフ
+      e4Buffs:
+        text: 4凸 追加攻撃の強化
+      e6ResPen:
+        text: 6凸 全属性耐性貫通
   Aventurine:
     Content:
       defToCrBoost:
@@ -1384,6 +1411,10 @@ Characters:
         text: 敵デバフ数
         content: >-
           戦闘スキルを発動する時、40%の固定確率でターゲットに追加攻撃を1回行い、Dr.レイシオの攻撃力{{FuaScaling}}%分の虚数属性ダメージを与える。敵にあるデバフ1つにつき、追加攻撃を行う固定確率+20%。追加攻撃を行う前にターゲットが倒された場合、ランダムな敵単体に追加攻撃を行う。::BR::ダメージを与える時、敵にあるデバフが3つ以上の場合、デバフ1つにつき、その敵に対するDr.レイシオの与ダメージ+10%、最大で+50%。::BR::2凸：天賦の追加攻撃が命中した時、敵にあるデバフ1つにつき、さらにDr.レイシオの攻撃力20%の虚数属性付加ダメージを与える。この効果は1回の追加攻撃で4回まで発動できる。
+  Ellen:
+    Content:
+      e6Buffs:
+        text: 6凸 必殺/追加攻撃強化
   Evanescia:
     Content:
       punchlineStacks:

@@ -2926,6 +2926,9 @@ Characters:
       certifiedBangerStacks:
         text: Certified Banger stacks
         content: When the Trailblazer holds "Certified Banger," their Skill additionally deals {{skillAdditionalElationScaling}}% Lightning Elation DMG to all enemies.
+      highestAllyPartyTrick:
+        text: Highest ally Party Trick
+        content: Before the Ultimate triggers Aeon ★ Aha's Elation Skill, additionally triggers one instance of the Trailblazer's Elation Skill. And the DMG multiplier of this Elation Skill increases by 200%/300% of its original value, and is calculated based on the highest value of "Party Trick" held by ally characters.
       ultCdBuff:
         text: Ult CD buff
         content: Increases the CRIT DMG of a designated ally by 50% for 3 turns.

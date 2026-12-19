@@ -2,6 +2,14 @@ import type { TFunction } from 'i18next'
 import { OutputTag } from 'lib/optimization/engine/config/tag'
 import type Resources from 'types/resources'
 
+export enum Operator {
+  ADD,
+  SET,
+  MULTIPLY,
+  MULTIPLICATIVE_COMPLEMENT,
+  MULTIPLICATIVE_BOOST,
+}
+
 type StatLabelTranslators = {
   common: TFunction<'common'>,
   stats: TFunction<'optimizerTab', 'ExpandedDataPanel.BuffsAnalysisDisplay.Stats'>,
@@ -15,6 +23,7 @@ export interface StatConfigEntry {
   bool?: boolean
   default?: number
   label: StatLabel
+  buffOperator?: Operator
 }
 
 type StatTranslations = Resources['optimizerTab']['ExpandedDataPanel']['BuffsAnalysisDisplay']['Stats']
@@ -70,7 +79,7 @@ export const newStatsConfig = {
   RES_PEN: { hit: true, label: optimizerTabCompositeSuffix('RES PEN') },
   DEF_PEN: { hit: true, label: optimizerTabCompositeSuffix('DEF PEN') },
   BREAK_EFFICIENCY_BOOST: { hit: true, label: optimizerTabCompositeSuffix('Break Efficiency boost') },
-  FINAL_DMG_BOOST: { hit: true, label: optimizerTabCompositeSuffix('Final DMG multiplier') },
+  FINAL_DMG_BOOST: { hit: true, label: optimizerTabCompositeSuffix('Final DMG multiplier'), buffOperator: Operator.MULTIPLICATIVE_BOOST },
   TRUE_DMG_MODIFIER: { hit: true, label: optimizerTabCompositeSuffix('True DMG multiplier') },
 
   // ================ Action Stats ================
@@ -101,7 +110,7 @@ export const newStatsConfig = {
   UNCONVERTIBLE_ELATION_BUFF: { label: optimizerTabUnconvertible('Elation') },
 
   // EHP
-  DMG_RED: { label: optimizerTabMisc('DMG reduction') }, // Dmg reduction for EHP calcs - defaults to 0 (no reduction), uses MULTIPLICATIVE_COMPLEMENT operator
+  DMG_RED: { label: optimizerTabMisc('DMG reduction'), buffOperator: Operator.MULTIPLICATIVE_COMPLEMENT }, // Dmg reduction for EHP calcs - defaults to 0 (no reduction)
   EHP: { flat: true, label: optimizerTabMisc('Effective HP') },
 
   EFFECT_RES_PEN: { label: optimizerTabMisc('Effect RES PEN') },

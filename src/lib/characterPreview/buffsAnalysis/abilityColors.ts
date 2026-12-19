@@ -35,6 +35,10 @@ export const DAMAGE_TAG_ENTRIES = [
   { tag: DamageTag.ASSIST, key: 'ASSIST', color: ABILITY_COLORS.ASSIST },
 ] as const
 
+export const DAMAGE_TAG_ENTRY_BY_TAG = new Map<DamageTag, typeof DAMAGE_TAG_ENTRIES[number]>(
+  DAMAGE_TAG_ENTRIES.map((entry) => [entry.tag, entry]),
+)
+
 export const ACTION_COLORS: Partial<Record<AbilityKind, string>> = {
   [AbilityKind.BASIC]: ABILITY_COLORS.BASIC,
   [AbilityKind.SKILL]: ABILITY_COLORS.SKILL,

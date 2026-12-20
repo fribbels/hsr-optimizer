@@ -5,10 +5,6 @@ import {
 } from 'lib/constants/constants'
 import { calculateCustomTraces } from 'lib/optimization/calculateTraces'
 import { generateConditionalResolverMetadata } from 'lib/optimization/combo/comboInitializers'
-import {
-  elementalBreakScaling,
-  ElementTag,
-} from 'lib/optimization/engine/config/tag'
 import { emptyLightCone } from 'lib/optimization/optimizerUtils'
 import { transformComboState } from 'lib/optimization/rotation/comboStateTransform'
 import { StatCalculator } from 'lib/relics/statCalculator'
@@ -74,7 +70,6 @@ function generateCharacterMetadataContext(request: Form, context: Partial<Optimi
   context.element = element
   context.elementalDamageType = ElementToDamage[element]
   context.elementalResPenType = ElementToResPenType[element]
-  context.elementalBreakScaling = elementalBreakScaling[ElementTag[element]]
 
   context.teammate0Metadata = generateTeammateMetadata(dbMetadata, request.teammate0)!
   context.teammate1Metadata = generateTeammateMetadata(dbMetadata, request.teammate1)!

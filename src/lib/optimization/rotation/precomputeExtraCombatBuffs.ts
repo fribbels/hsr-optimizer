@@ -8,7 +8,6 @@ import {
 import { Operator } from 'lib/optimization/engine/config/statsConfig'
 import {
   DamageTag,
-  elementalBreakScaling,
   ElementTag,
   OutputTag,
 } from 'lib/optimization/engine/config/tag'
@@ -161,7 +160,6 @@ function applyExtraHit(action: OptimizerAction, buff: CombatActionModifier) {
 
     case DamageFunctionType.Break: {
       const hit = HitDefinitionBuilder.standardBreak(buff.element)
-        .elementalBreakScaling(elementalBreakScaling[buff.element])
         .specialScaling(buff.breakScaling / 100)
         .build()
 

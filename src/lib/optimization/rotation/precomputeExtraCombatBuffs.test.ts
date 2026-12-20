@@ -308,7 +308,7 @@ describe('extra action modifiers', () => {
       expect(hits.slice(1).map((hit) => hit.damageFunctionType)).toEqual(kinds)
       expect(hits[2]).toMatchObject({ atkScaling: 1, crOverride: 0.5, cdOverride: 1 })
       expect(hits[3]).toMatchObject({ atkScaling: 1, dotBaseChance: 1 })
-      expect(hits[4]).toMatchObject({ damageElement: ElementTag.Physical, elementalBreakScaling: 2 })
+      expect(hits[4].damageElement).toBe(ElementTag.Physical)
       expect(hits[5].referenceHit).toBe(hits[0])
       expect(hits[5]).toMatchObject({ superBreakScalingOverride: 1 })
       for (const hit of hits.slice(1)) {
@@ -317,7 +317,6 @@ describe('extra action modifiers', () => {
         if (hit.damageFunctionType === Kind.SuperBreak) expect(shader).toContain('let superBreakModMulti = 1.0;')
       }
     }
-    expect(context.elementalBreakScaling).toBe(0.5)
     expect(defaultAction(context, AbilityKind.BREAK).hits!.map((hit) => hit.damageFunctionType)).toEqual([Kind.Break])
   })
 
@@ -392,7 +391,7 @@ describe('extra action modifiers', () => {
     expect(elationSixty.shader).toMatch(/7535\.107\s*\* 0\.5/)
   })
 
-  test('scales added Break by the selected element and leaves ordinary Break on the character fallback', () => {
+  test('scales ordinary and added Break hits by their own elements', () => {
     const noElement = { ...basicModifier, id: 'elementless', kind: Kind.Break, breakScaling: 75 } as const
     const context = seeleContext(noElement, { ...noElement, id: 'physical', element: ElementTag.Physical })
     const basic = defaultAction(context, AbilityKind.BASIC)

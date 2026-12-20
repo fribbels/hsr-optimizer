@@ -69,7 +69,6 @@ export interface DotHitDefinition extends BaseHitDefinition {
 
 export interface BreakHitDefinition extends BaseHitDefinition {
   damageFunctionType: DamageFunctionType.Break
-  elementalBreakScaling?: number
   specialScaling?: number
 }
 

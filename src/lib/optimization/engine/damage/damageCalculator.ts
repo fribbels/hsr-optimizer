@@ -12,7 +12,10 @@ import {
   StatKey,
   type StatKeyValue,
 } from 'lib/optimization/engine/config/keys'
-import { ElementTag } from 'lib/optimization/engine/config/tag'
+import {
+  elementalBreakScaling,
+  ElementTag,
+} from 'lib/optimization/engine/config/tag'
 import { type ComputedStatsContainer } from 'lib/optimization/engine/container/computedStatsContainer'
 import { floorSafe } from 'lib/utils/mathUtils'
 import {
@@ -324,7 +327,7 @@ export const BreakDamageFunction: DamageFunction = {
     computeCommonMultipliers(x, hitIndex, context)
 
     const dmgBoostMulti = 1 + x.getHitValue(HKey.BOOST, hitIndex)
-    const breakBaseMulti = 3767.5533 * (hit.elementalBreakScaling ?? context.elementalBreakScaling)
+    const breakBaseMulti = 3767.5533 * elementalBreakScaling[hit.damageElement]
       * (0.5 + context.enemyMaxToughness / 120)
       * (hit.specialScaling ?? 1)
     const beMulti = 1 + x.getValue(StatKey.BE, hitIndex)
@@ -352,7 +355,6 @@ export const BreakDamageFunction: DamageFunction = {
 
     // Break-specific constants from hit definition and context
     const specialScaling = hit.specialScaling ?? 1
-    const elementalBreakScaling = hit.elementalBreakScaling ?? context.elementalBreakScaling
     const enemyMaxToughness = context.enemyMaxToughness
     const hitTrueDmgModifier = hit.trueDmgModifier ?? 0
     const shouldRecord = hit.recorded !== false
@@ -370,7 +372,7 @@ export const BreakDamageFunction: DamageFunction = {
   let dmgBoostMulti = 1.0 + ${getHitValue(HKey.BOOST)};
 
   // Break base damage calculation
-  let breakBaseMulti = 3767.5533 * ${elementalBreakScaling}
+  let breakBaseMulti = 3767.5533 * ${elementalBreakScaling[hit.damageElement]}
     * (0.5 + ${enemyMaxToughness} / 120.0)
     * ${specialScaling};
 

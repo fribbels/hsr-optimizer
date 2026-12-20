@@ -147,7 +147,6 @@ export type OptimizerContext = CharacterMetadata & {
   // Character data
   elementalDamageType: ElementalDamageType, // Ice DMG Boost
   elementalResPenType: ElementalResPenType, // ICE_RES_PEN
-  elementalBreakScaling: number, // Ice: 1.0
   characterStatsBreakdown: CharacterStatsBreakdown,
 
   // Base stats

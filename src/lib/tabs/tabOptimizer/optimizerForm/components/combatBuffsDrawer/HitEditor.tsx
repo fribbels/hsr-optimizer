@@ -49,13 +49,13 @@ const tCalculator = tNs('calculatorsTab')
 
 const colors: Record<ElementTag, string> = {
   [ElementTag.None]: 'var(--text-primary)',
-  [ElementTag.Physical]: '#bebebe',
-  [ElementTag.Fire]: '#ea7866',
-  [ElementTag.Ice]: '#5ec7db',
-  [ElementTag.Lightning]: '#eb77ea',
-  [ElementTag.Wind]: '#62d3a2',
-  [ElementTag.Quantum]: '#9c96f4',
-  [ElementTag.Imaginary]: '#e8d85d',
+  [ElementTag.Physical]: 'var(--element-physical)',
+  [ElementTag.Fire]: 'var(--element-fire)',
+  [ElementTag.Ice]: 'var(--element-ice)',
+  [ElementTag.Lightning]: 'var(--element-lightning)',
+  [ElementTag.Wind]: 'var(--element-wind)',
+  [ElementTag.Quantum]: 'var(--element-quantum)',
+  [ElementTag.Imaginary]: 'var(--element-imaginary)',
 }
 
 function Choice({ label, active, onChange }: { label: string, active: boolean, onChange: () => void }) {

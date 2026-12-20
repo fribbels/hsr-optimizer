@@ -1,7 +1,10 @@
 import { translatedLabel } from 'lib/characterPreview/buffsAnalysis/buffUtils'
 import { CharacterConditionalsResolver } from 'lib/conditionals/resolver/characterConditionalsResolver'
 import { Stats } from 'lib/constants/constants'
-import { getAKeyConfig } from 'lib/optimization/engine/config/keys'
+import {
+  AKeyName,
+  getAKeyConfig,
+} from 'lib/optimization/engine/config/keys'
 import {
   DamageTag,
   ElementTag,
@@ -46,7 +49,7 @@ export function makeStat(): CombatStatBuff {
   return {
     id: uuid(),
     type: CombatBuffType.StatBuff,
-    statKey: 'CD',
+    statKey: AKeyName.CD,
     value: 30,
     disabled: false,
     targetTag: TargetTag.FullTeam,

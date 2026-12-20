@@ -36,12 +36,14 @@ import type { OptimizerAction } from 'types/optimizer'
 function forEachEnabledBuff(items: CombatBuffItem[], apply: (buff: CombatBuff) => void) {
   for (const item of items) {
     if (item.disabled) continue
-    if (item.type === CombatBuffType.Group) {
-      for (const buff of item.buffs) {
-        if (!buff.disabled) apply(buff)
-      }
-    } else {
+
+    if (item.type !== CombatBuffType.Group) {
       apply(item)
+      continue
+    }
+
+    for (const buff of item.buffs) {
+      if (!buff.disabled) apply(buff)
     }
   }
 }
@@ -54,18 +56,24 @@ export function precomputeExtraCombatBuffs(x: ComputedStatsContainer, request: F
 
 function applyStatBuff(x: ComputedStatsContainer, buff: CombatStatBuff) {
   const { value: displayValue, targetTag, damageTags, elementTags } = buff
+
   const statKey = AKey[buff.statKey]
   const keyConfig = getAKeyConfig(buff.statKey)
+
+  // The editor stores percentages in display units.
   const value = keyConfig.flat ? displayValue : displayValue / 100
   const config = x.targets(targetTag)
+
   if (keyConfig.hit) {
     if (damageTags.length) {
       config.damageType(damageTags.reduce((mask, tag) => mask | tag, DamageTag.None))
     }
+
     if (elementTags.length) {
       config.elements(elementTags.reduce((mask, tag) => mask | tag, ElementTag.None))
     }
   }
+
   x.internalBuff(statKey, value, keyConfig.buffOperator ?? Operator.ADD, config.source(Source.EXTRA_COMBAT_BUFFS))
 }
 
@@ -77,8 +85,12 @@ export function applyExtraHits(action: OptimizerAction, items: CombatBuffItem[])
 
 function applyExtraHit(action: OptimizerAction, buff: CombatActionModifier) {
   if (!action.hits) return
+
+  // An empty selection applies to every ability, including heals and shields.
   if (buff.abilities.length && !arrayIncludes<AbilityKind>(buff.abilities, action.actionType)) return
-  switch (buff.kind) {
+
+  const kind = buff.kind
+  switch (kind) {
     case DamageFunctionType.Dot: {
       action.hits.push(
         HitDefinitionBuilder.standardDot()
@@ -89,6 +101,7 @@ function applyExtraHit(action: OptimizerAction, buff: CombatActionModifier) {
       )
       break
     }
+
     case DamageFunctionType.Additional: {
       action.hits.push(
         HitDefinitionBuilder.standardAdditional()
@@ -100,8 +113,12 @@ function applyExtraHit(action: OptimizerAction, buff: CombatActionModifier) {
       )
       break
     }
+
     case DamageFunctionType.SuperBreak: {
+      // Each toughness hit produces its own Super Break hit.
+      // Snapshot the sources before appending to the same array.
       const sources = action.hits.filter((hit) => hit.toughnessDmg || hit.fixedToughnessDmg)
+
       for (const source of sources) {
         action.hits.push(
           HitDefinitionBuilder.standardSuperBreak(buff.element)
@@ -113,11 +130,13 @@ function applyExtraHit(action: OptimizerAction, buff: CombatActionModifier) {
       }
       break
     }
+
     case DamageFunctionType.Crit: {
       let builder = HitDefinitionBuilder.crit()
         .damageType(buff.critDamageType.reduce((mask, tag) => mask | tag, DamageTag.None))
         .damageElement(buff.element)
         .directHit(false)
+
       switch (buff.critScalingStat) {
         case Stats.ATK:
           builder = builder.atkScaling(buff.critScalingValue / 100)
@@ -129,19 +148,23 @@ function applyExtraHit(action: OptimizerAction, buff: CombatActionModifier) {
           builder = builder.hpScaling(buff.critScalingValue / 100)
           break
         default:
-          buff.critScalingStat satisfies never
+          throw new Error(`Unsupported CRIT scaling stat: ${buff.critScalingStat satisfies never}`)
       }
+
       action.hits.push(builder.build() as CritHit)
       break
     }
+
     case DamageFunctionType.Break: {
       const hit = HitDefinitionBuilder.standardBreak(buff.element)
         .elementalBreakScaling(elementalBreakScaling[buff.element])
         .specialScaling(buff.breakScaling / 100)
         .build()
+
       action.hits.push(hit as BreakHit)
       break
     }
+
     case DamageFunctionType.Elation: {
       const hit = HitDefinitionBuilder.elation()
         .damageType(DamageTag.ELATION)
@@ -150,10 +173,12 @@ function applyExtraHit(action: OptimizerAction, buff: CombatActionModifier) {
         .elationScaling(buff.elationScaling / 100)
         .punchlineStacks(buff.punchlineStacks)
         .build()
+
       action.hits.push(hit as ElationHit)
       break
     }
+
     default:
-      buff satisfies never
+      throw new Error(`Unsupported extra hit formula: ${kind satisfies never}`)
   }
 }

@@ -91,8 +91,8 @@ useCharacterStore.subscribe((state, prev) => {
   }
 })
 
-// update combat buffs in real time via subscription to allow early buffs to be saved without an optimizer run
-// can not be done via a setter in useOptimizerRequestStore due to cyclical dependancy
+// Persist combat buff edits before the optimizer runs.
+// Subscribing here avoids a circular dependency between the two stores.
 useOptimizerRequestStore.subscribe((state, prev) => {
   if (state.combatBuffs === prev.combatBuffs) return
   const currentFocusId = state.characterId

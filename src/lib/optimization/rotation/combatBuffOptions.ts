@@ -1,5 +1,8 @@
 import { Stats } from 'lib/constants/constants'
-import { AKeyNames } from 'lib/optimization/engine/config/keys'
+import {
+  AKeyName,
+  AKeyNames,
+} from 'lib/optimization/engine/config/keys'
 import {
   DamageTag,
   ElementTag,
@@ -11,20 +14,54 @@ import {
 } from 'lib/optimization/rotation/combatStatKey'
 import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
 
-export const combatStatGroups: CombatStatKey[][] = [
-  ['ATK_P', 'ATK', 'CR', 'CD', 'SPD', 'SPD_P', 'CR_BOOST', 'CD_BOOST'],
-  ['BOOST', 'DEF_PEN', 'RES_PEN', 'VULNERABILITY', 'FINAL_DMG_BOOST', 'TRUE_DMG_MODIFIER'],
-  ['HP_P', 'HP', 'DEF_P', 'DEF', 'DMG_RED'],
-  ['BE', 'BREAK_EFFICIENCY_BOOST', 'SUPER_BREAK_MODIFIER', 'ELATION', 'MERRYMAKING'],
-  ['EHR', 'RES', 'EFFECT_RES_PEN', 'ERR', 'OHB'],
+export const combatStatGroups: readonly (readonly CombatStatKey[])[] = [
   [
-    'PHYSICAL_DMG_BOOST',
-    'FIRE_DMG_BOOST',
-    'ICE_DMG_BOOST',
-    'LIGHTNING_DMG_BOOST',
-    'WIND_DMG_BOOST',
-    'QUANTUM_DMG_BOOST',
-    'IMAGINARY_DMG_BOOST',
+    AKeyName.ATK_P,
+    AKeyName.ATK,
+    AKeyName.CR,
+    AKeyName.CD,
+    AKeyName.SPD,
+    AKeyName.SPD_P,
+    AKeyName.CR_BOOST,
+    AKeyName.CD_BOOST,
+  ],
+  [
+    AKeyName.BOOST,
+    AKeyName.DEF_PEN,
+    AKeyName.RES_PEN,
+    AKeyName.VULNERABILITY,
+    AKeyName.FINAL_DMG_BOOST,
+    AKeyName.TRUE_DMG_MODIFIER,
+  ],
+  [
+    AKeyName.HP_P,
+    AKeyName.HP,
+    AKeyName.DEF_P,
+    AKeyName.DEF,
+    AKeyName.DMG_RED,
+  ],
+  [
+    AKeyName.BE,
+    AKeyName.BREAK_EFFICIENCY_BOOST,
+    AKeyName.SUPER_BREAK_MODIFIER,
+    AKeyName.ELATION,
+    AKeyName.MERRYMAKING,
+  ],
+  [
+    AKeyName.EHR,
+    AKeyName.RES,
+    AKeyName.EFFECT_RES_PEN,
+    AKeyName.ERR,
+    AKeyName.OHB,
+  ],
+  [
+    AKeyName.PHYSICAL_DMG_BOOST,
+    AKeyName.FIRE_DMG_BOOST,
+    AKeyName.ICE_DMG_BOOST,
+    AKeyName.LIGHTNING_DMG_BOOST,
+    AKeyName.WIND_DMG_BOOST,
+    AKeyName.QUANTUM_DMG_BOOST,
+    AKeyName.IMAGINARY_DMG_BOOST,
   ],
   AKeyNames.filter(isCombatStatKey).filter((key) => key.startsWith('UNCONVERTIBLE_')),
 ]

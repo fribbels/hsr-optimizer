@@ -57,7 +57,6 @@ import {
 } from 'lib/tabs/tabTeamShowcase/pointerDragSensors'
 import {
   type MouseEvent,
-  type ReactNode,
   type TouchEvent,
   useState,
 } from 'react'
@@ -67,8 +66,7 @@ import type {
   CombatBuffItem,
 } from 'types/form'
 
-type Props = { editor: Editor, inline?: ReactNode }
-type RowProps = Props & { draggingGroup: boolean }
+type RowProps = { editor: Editor, draggingGroup: boolean }
 
 function useDropTarget(id: string, data: Destination, disabled = false) {
   return useDroppable({ id, data, disabled })
@@ -86,12 +84,11 @@ function useRowDrag(id: string) {
   return { setNodeRef, isDragging, listeners: { onMouseDown: start, onTouchStart: start } }
 }
 
-export function EffectRows({ editor, inline }: Props) {
+export function EffectRows({ editor }: { editor: Editor }) {
   const sensors = usePointerDragSensors()
   const [dragging, setDragging] = useState<CombatBuffItem | null>(null)
-  const { draft, items } = editor
-  const creating = draft && !draft.editing
-  const rowProps = { editor, inline, draggingGroup: !!dragging && isGroup(dragging) }
+  const { items } = editor
+  const rowProps = { editor, draggingGroup: !!dragging && isGroup(dragging) }
   return (
     <DndContext
       sensors={sensors}
@@ -106,7 +103,6 @@ export function EffectRows({ editor, inline }: Props) {
       }}
     >
       <div className={css.list}>
-        {creating && !draft.currentGroupId && inline}
         {items.map((item, index) =>
           isGroup(item)
             ? <GroupRow {...rowProps} key={item.id} group={item} />
@@ -138,19 +134,15 @@ function UngroupedDropZone() {
 }
 
 function GroupRow({ group, ...rowProps }: RowProps & { group: CombatBuffGroup }) {
-  const { editor, draggingGroup, inline } = rowProps
-  const [open, setOpen] = useState(true)
+  const { editor, draggingGroup } = rowProps
+  const [expanded, setExpanded] = useState(true)
   const [renaming, setRenaming] = useState(false)
   const name = groupLabel(group)
   const drag = useRowDrag(group.id)
   const before = useDropTarget('before-' + group.id, { beforeId: group.id })
   const into = useDropTarget(group.id, { groupId: group.id }, draggingGroup)
-  const draft = editor.draft
-  const adding = draft && !draft.editing && draft.currentGroupId === group.id
-  const showEditor = !!inline && draft?.currentGroupId === group.id
-  const expanded = open || showEditor
   function add(buff: CombatBuff) {
-    setOpen(true)
+    setExpanded(true)
     editor.start(buff, group.id)
   }
   return (
@@ -168,10 +160,7 @@ function GroupRow({ group, ...rowProps }: RowProps & { group: CombatBuffGroup })
           color='gray'
           aria-expanded={expanded}
           aria-label={name}
-          onClick={() => {
-            if (showEditor) editor.cancel()
-            setOpen(!expanded)
-          }}
+          onClick={() => setExpanded(!expanded)}
         >
           {expanded ? <IconFolderOpen size={17} /> : <IconFolder size={17} />}
         </ActionIcon>
@@ -208,7 +197,6 @@ function GroupRow({ group, ...rowProps }: RowProps & { group: CombatBuffGroup })
       </div>
       {expanded && (
         <div className={css.members}>
-          {adding && inline}
           {group.buffs.map((buff, index) => <EffectRow {...rowProps} key={buff.id} buff={buff} parent={group} nextId={group.buffs[index + 1]?.id} />)}
         </div>
       )}
@@ -229,7 +217,7 @@ function commitOnKey(e: React.KeyboardEvent<HTMLInputElement>, original: string)
 
 type EffectRowProps = RowProps & { buff: CombatBuff, parent?: CombatBuffGroup, nextId?: string }
 
-function EffectRow({ editor, buff, parent, nextId, inline, draggingGroup }: EffectRowProps) {
+function EffectRow({ editor, buff, parent, nextId, draggingGroup }: EffectRowProps) {
   const drag = useRowDrag(buff.id)
   const wouldNestGroup = draggingGroup && !!parent
   const before = useDropTarget('before-' + buff.id, { groupId: parent?.id, beforeId: buff.id }, wouldNestGroup)
@@ -240,49 +228,46 @@ function EffectRow({ editor, buff, parent, nextId, inline, draggingGroup }: Effe
   const { value, unit, update } = amountField(buff)
   const label = buffTitle(buff)
   return (
-    <>
-      <div
-        ref={drag.setNodeRef}
-        {...drag.listeners}
-        className={css.row}
-        data-inserting={drag.isDragging ? undefined : insertion}
-        data-editing={editing}
-        data-muted={parent?.disabled || buff.disabled || drag.isDragging}
-      >
-        <div className={css.dropTop} ref={before.setNodeRef} />
-        <div className={css.dropBottom} ref={after.setNodeRef} />
-        <span className={css.grip}>
-          <IconGripVertical size={15} />
-        </span>
-        <Checkbox size='xs' checked={!buff.disabled} aria-label={label} onChange={() => editor.toggle(buff.id)} />
-        <UnstyledButton data-drag-surface className={css.description} onClick={() => editor.edit(buff)}>
-          <EffectLabel buff={buff} />
-        </UnstyledButton>
-        <label className={css.value}>
-          <input
-            // Recreate the uncontrolled input when undo, redo or panel edits change its value.
-            key={value}
-            data-mantine-stop-propagation
-            aria-label={t(($) => $.Amount) + ' · ' + label}
-            defaultValue={value}
-            inputMode='decimal'
-            disabled={editing}
-            onFocus={(e) => e.currentTarget.select()}
-            onKeyDown={(e) => commitOnKey(e, String(value))}
-            onBlur={(e) => {
-              const next = Number(e.currentTarget.value.trim().replace(/%$/, '').replace(',', '.'))
-              const updated = update(next)
-              const valid = validEffect(updated)
-              e.currentTarget.value = String(valid ? next : value)
-              if (valid && next !== value) editor.replaceBuff(updated)
-            }}
-          />
-          {unit}
-        </label>
-        <RowMenu editor={editor} item={buff} label={label} parent={parent} />
-      </div>
-      {editing && inline}
-    </>
+    <div
+      ref={drag.setNodeRef}
+      {...drag.listeners}
+      className={css.row}
+      data-inserting={drag.isDragging ? undefined : insertion}
+      data-editing={editing}
+      data-muted={parent?.disabled || buff.disabled || drag.isDragging}
+    >
+      <div className={css.dropTop} ref={before.setNodeRef} />
+      <div className={css.dropBottom} ref={after.setNodeRef} />
+      <span className={css.grip}>
+        <IconGripVertical size={15} />
+      </span>
+      <Checkbox size='xs' checked={!buff.disabled} aria-label={label} onChange={() => editor.toggle(buff.id)} />
+      <UnstyledButton data-drag-surface className={css.description} onClick={() => editor.edit(buff)}>
+        <EffectLabel buff={buff} />
+      </UnstyledButton>
+      <label className={css.value}>
+        <input
+          // Recreate the uncontrolled input when undo, redo or panel edits change its value.
+          key={value}
+          data-mantine-stop-propagation
+          aria-label={t(($) => $.Amount) + ' · ' + label}
+          defaultValue={value}
+          inputMode='decimal'
+          disabled={editing}
+          onFocus={(e) => e.currentTarget.select()}
+          onKeyDown={(e) => commitOnKey(e, String(value))}
+          onBlur={(e) => {
+            const next = Number(e.currentTarget.value.trim().replace(/%$/, '').replace(',', '.'))
+            const updated = update(next)
+            const valid = validEffect(updated)
+            e.currentTarget.value = String(valid ? next : value)
+            if (valid && next !== value) editor.replaceBuff(updated)
+          }}
+        />
+        {unit}
+      </label>
+      <RowMenu editor={editor} item={buff} label={label} parent={parent} />
+    </div>
   )
 }
 

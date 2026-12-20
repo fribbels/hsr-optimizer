@@ -12,6 +12,7 @@ import {
   IconPlus,
   IconX,
 } from '@tabler/icons-react'
+import { AKeyName } from 'lib/optimization/engine/config/keys'
 import { validEffect } from 'lib/optimization/rotation/combatBuffFields'
 import css from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/CombatBuffsDrawer.module.css'
 import {
@@ -25,12 +26,11 @@ import {
 } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/HitEditor'
 import { StatEditor } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/StatEditor'
 import type { Editor } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/useCombatBuffEditor'
-import type { Ref } from 'react'
 import { CombatBuffType } from 'types/form'
 
 const UNGROUPED = 'none'
 
-export function EditPanel({ editor, ref }: { editor: Editor, ref: Ref<HTMLElement> }) {
+export function EditPanel({ editor }: { editor: Editor }) {
   const draft = editor.draft
   if (!draft) return null
   const { buff, editing, targetGroupId } = draft
@@ -39,7 +39,7 @@ export function EditPanel({ editor, ref }: { editor: Editor, ref: Ref<HTMLElemen
   const submitLabel = editing ? tCommon(($) => $.Save) : t(($) => $.Add)
   const valid = validEffect(buff)
   return (
-    <section ref={ref} aria-label={label} className={css.editor}>
+    <section aria-label={label} className={css.editor}>
       <Group justify='space-between' wrap='nowrap' gap={8} mb={12}>
         <Text fw={600} size='md' flex={1}>{label}</Text>
         {!!editor.groups.length && (
@@ -63,7 +63,7 @@ export function EditPanel({ editor, ref }: { editor: Editor, ref: Ref<HTMLElemen
         {stat ? <StatEditor buff={buff} onChange={editor.updateDraft} /> : <HitEditor buff={buff} onChange={editor.updateDraft} />}
         {stat && !valid && (
           <Text size='xs' c='orange'>
-            {buff.statKey === 'DMG_RED' && buff.value > 0 ? t(($) => $.ReductionLimit) : t(($) => $.Nonzero)}
+            {buff.statKey === AKeyName.DMG_RED && buff.value > 0 ? t(($) => $.ReductionLimit) : t(($) => $.Nonzero)}
           </Text>
         )}
       </Stack>

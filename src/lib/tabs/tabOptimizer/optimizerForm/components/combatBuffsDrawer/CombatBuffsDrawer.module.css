@@ -24,7 +24,8 @@
 .workspace .body {
   flex: 1;
   min-height: 0;
-  padding: 16px;
+  padding: 0;
+  overflow-x: auto;
 }
 .workspace .header {
   padding: 10px 12px;
@@ -36,13 +37,12 @@
   min-width: 0;
 }
 .stage {
+  width: var(--drawer-size);
   height: 100%;
+  padding: 16px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-}
-.stage[data-split='true'] {
   grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 16px;
 }
 .stage :global(.mantine-InputWrapper-root) {
@@ -53,7 +53,6 @@
   flex-direction: column;
   min-height: 0;
   min-width: 0;
-  container-type: inline-size;
 }
 .listBody,
 .inspector {
@@ -85,14 +84,7 @@
 }
 .editor {
   padding: 16px;
-  background: var(--layer-1);
-  border-radius: 10px;
   min-width: 0;
-}
-.listBody .editor {
-  margin-block: 6px 12px;
-  padding: 12px;
-  border: 1px solid var(--primary-default);
 }
 .footer {
   background: var(--layer-1);
@@ -102,24 +94,4 @@
   margin: 14px -3px -6px;
   padding: 10px 3px;
   border-top: var(--border-subtle);
-}
-@container (max-width:330px) {
-  .actions {
-    gap: 4px;
-  }
-  .actions button {
-    font-size: 11px;
-    padding: 0 3px;
-  }
-  .actions :global(.mantine-Button-section) {
-    margin-right: 3px;
-  }
-}
-@media (max-width: 420px) {
-  .workspace .body {
-    padding: 10px;
-  }
-  .headerTitle {
-    font-size: 15px;
-  }
 }

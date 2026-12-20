@@ -1,5 +1,4 @@
 .list {
-  container-type: inline-size;
   min-width: 0;
 }
 .header,
@@ -261,19 +260,4 @@
   font: inherit;
   font-variant-numeric: tabular-nums;
   padding: 0;
-}
-@container (max-width:330px) {
-  .row,
-  .header {
-    gap: 4px;
-    padding-inline: 2px;
-  }
-  .members {
-    margin-inline-start: 9px;
-    padding-inline-start: 3px;
-  }
-  .value {
-    width: 62px;
-    padding-inline: 4px;
-  }
 }

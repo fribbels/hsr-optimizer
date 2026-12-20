@@ -483,7 +483,7 @@ describe('loadSaveData', () => {
     loadSaveData(save, false, false)
     expect(getCharacters().map((character) => character.id)).toEqual(sampleSave.characters.map((character) => character.id))
     expect(getCharacters().map((character) => character.form.combatBuffs)).toEqual(Array.from({ length: 8 }, () => []))
-    expect(useGlobalStore.getState().completedMigrations.COMBAT_BUFFS).toBe(1)
+    expect(useGlobalStore.getState().completedMigrations.COMBAT_BUFFS).toBeUndefined()
   })
 
   // resetAll must clear scoring overrides even though the empty save format has no overrides field

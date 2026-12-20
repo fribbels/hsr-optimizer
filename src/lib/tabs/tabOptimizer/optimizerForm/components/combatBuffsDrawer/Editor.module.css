@@ -1,5 +1,4 @@
 .editor {
-  container-type: inline-size;
   min-width: 0;
 }
 .statGroup + .statGroup {
@@ -152,34 +151,4 @@
   gap: 4px;
   background: color-mix(in srgb, currentColor 10%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 21%, transparent);
-}
-@container (max-width:470px) {
-  .icons[data-single='true'] {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@container (max-width:405px) {
-  .icons {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .formulas {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .checkLabel {
-    padding-block: 6px;
-  }
-}
-@container (max-width:365px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@container (max-width:265px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .icons,
-  .icons[data-single='true'] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }

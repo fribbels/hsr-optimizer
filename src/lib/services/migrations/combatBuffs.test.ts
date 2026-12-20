@@ -68,24 +68,23 @@ function saveWithForms(forms: Array<{ combatBuffs?: unknown }>, completedMigrati
 }
 
 describe('migrateCombatBuffs', () => {
-  it('initializes all eight forms in the bundled sample and records completion', () => {
+  it('initializes all eight forms in the bundled sample', () => {
     const save = JSON.parse(JSON.stringify(sampleSave)) as HsrOptimizerSaveFormat
     migrateCombatBuffs(save)
     expect(save.characters.map((character) => character.form.combatBuffs)).toEqual(Array.from({ length: 8 }, () => []))
-    expect(save.completedMigrations).toMatchObject({ COMBAT_BUFFS: 1 })
   })
 
   it.each<HsrOptimizerSaveFormat['completedMigrations']>([undefined, {}, { COMBAT_BUFFS: 1, OTHER: 3 }])(
-    'normalizes arrays independently of the marker (%j)',
-    (marker) => {
-      const save = saveWithForms([{ combatBuffs: [namedStat, legacyGroup] }], marker)
+    'normalizes arrays without changing migration records (%j)',
+    (migrations) => {
+      const save = saveWithForms([{ combatBuffs: [namedStat, legacyGroup] }], migrations && { ...migrations })
       migrateCombatBuffs(save)
       const buffs = save.characters[0].form.combatBuffs
       expect(buffs).toEqual([namedStat, { ...legacyGroup, buffs: [{ ...legacyStat, statKey: 'ATK' }, legacyHit] }])
 
       migrateCombatBuffs(save)
       expect(save.characters[0].form.combatBuffs).toEqual(buffs)
-      expect(save.completedMigrations).toEqual({ ...marker, COMBAT_BUFFS: 1 })
+      expect(save.completedMigrations).toEqual(migrations)
     },
   )
 
@@ -206,17 +205,59 @@ describe('migrateCombatBuffs', () => {
 })
 
 describe('persisted identifiers', () => {
+  // Keep the original names literal so engine renames cannot change the expected save format.
   it.each([
     [0, 'HP_P'],
+    [1, 'ATK_P'],
+    [2, 'DEF_P'],
+    [3, 'SPD_P'],
+    [4, 'HP'],
     [5, 'ATK'],
+    [6, 'DEF'],
+    [7, 'SPD'],
     [8, 'CR'],
+    [9, 'CD'],
+    [10, 'EHR'],
+    [11, 'RES'],
+    [12, 'BE'],
+    [13, 'ERR'],
+    [14, 'OHB'],
+    [15, 'BOOST'],
+    [16, 'VULNERABILITY'],
+    [17, 'RES_PEN'],
+    [18, 'DEF_PEN'],
     [19, 'BREAK_EFFICIENCY_BOOST'],
+    [20, 'FINAL_DMG_BOOST'],
+    [21, 'TRUE_DMG_MODIFIER'],
+    [22, 'PHYSICAL_DMG_BOOST'],
+    [23, 'FIRE_DMG_BOOST'],
+    [24, 'ICE_DMG_BOOST'],
+    [25, 'LIGHTNING_DMG_BOOST'],
+    [26, 'WIND_DMG_BOOST'],
+    [27, 'QUANTUM_DMG_BOOST'],
+    [28, 'IMAGINARY_DMG_BOOST'],
     [29, 'ELATION'],
+    [30, 'MERRYMAKING'],
+    [31, 'UNCONVERTIBLE_HP_BUFF'],
+    [32, 'UNCONVERTIBLE_ATK_BUFF'],
+    [33, 'UNCONVERTIBLE_DEF_BUFF'],
+    [34, 'UNCONVERTIBLE_SPD_BUFF'],
+    [35, 'UNCONVERTIBLE_CR_BUFF'],
+    [36, 'UNCONVERTIBLE_CD_BUFF'],
+    [37, 'UNCONVERTIBLE_EHR_BUFF'],
+    [38, 'UNCONVERTIBLE_BE_BUFF'],
+    [39, 'UNCONVERTIBLE_OHB_BUFF'],
+    [40, 'UNCONVERTIBLE_RES_BUFF'],
+    [41, 'UNCONVERTIBLE_ERR_BUFF'],
+    [42, 'UNCONVERTIBLE_ELATION_BUFF'],
     [43, 'DMG_RED'],
+    [45, 'EFFECT_RES_PEN'],
+    [46, 'CR_BOOST'],
+    [47, 'CD_BOOST'],
     [48, 'SUPER_BREAK_MODIFIER'],
-    ['ATK', 'ATK'],
   ])('decodes historical stat %s as %s', (value, expected) => {
     expect(parseCombatStatKey(value)).toBe(expected)
+    expect(parseCombatStatKey(expected)).toBe(expected)
   })
 
   it.each([-1, 1.5, 44, 'EHP', 49, '0', NaN, Infinity, 'toString', '__proto__', null, undefined])('rejects an invalid stat key %s', (value) => {

@@ -442,7 +442,8 @@ export const SuperBreakDamageFunction: DamageFunction = {
     const toughnessDmg = hit.referenceHit?.toughnessDmg ?? 0
     const fixedToughnessDmg = hit.referenceHit?.fixedToughnessDmg ?? 0
     const referenceHitIndex = hit.referenceHit?.localHitIndex ?? hitIndex
-    const superBreakScaling = hit.superBreakScalingOverride ?? wgsl`${getValue(StatKey.SUPER_BREAK_MODIFIER)} + ${hit.extraSuperBreakModifier ?? 0}`
+    const scalingOverride = hit.superBreakScalingOverride
+    const extraModifier = hit.extraSuperBreakModifier ?? 0
     const hitTrueDmgModifier = hit.trueDmgModifier ?? 0
     const shouldRecord = hit.recorded !== false
 
@@ -469,7 +470,7 @@ export const SuperBreakDamageFunction: DamageFunction = {
   let beMulti = 1.0 + ${getValue(StatKey.BE)};
 
   // SuperBreak modifier
-  let superBreakModMulti = ${superBreakScaling};
+  let superBreakModMulti = ${scalingOverride ?? wgsl`${getValue(StatKey.SUPER_BREAK_MODIFIER)} + ${extraModifier}`};
 
   // True damage multiplier
   let trueDmgMulti = 1.0 + ${getValue(StatKey.TRUE_DMG_MODIFIER)} + ${hitTrueDmgModifier};

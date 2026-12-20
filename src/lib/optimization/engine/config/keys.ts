@@ -35,6 +35,11 @@ export const AKey = Object.keys(newStatsConfig).reduce(
 
 export const AKeyNames = Object.keys(newStatsConfig) as AKeyType[]
 
+// Saved forms use stat names because numeric indices depend on config order.
+export const AKeyName = Object.fromEntries(
+  AKeyNames.map((key) => [key, key]),
+) as { readonly [K in AKeyType]: K }
+
 export function getAKeyName(key: AKeyValue): AKeyType {
   return AKeyNames[key]
 }

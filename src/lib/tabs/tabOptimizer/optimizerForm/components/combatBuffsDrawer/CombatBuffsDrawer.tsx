@@ -9,10 +9,7 @@ import {
   Text,
   TextInput,
 } from '@mantine/core'
-import {
-  useDisclosure,
-  useMediaQuery,
-} from '@mantine/hooks'
+import { useDisclosure } from '@mantine/hooks'
 import {
   IconArrowBackUp,
   IconArrowForwardUp,
@@ -45,16 +42,9 @@ import {
   useCombatBuffEditor,
 } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/useCombatBuffEditor'
 import { toggleElement } from 'lib/utils/arrayUtils'
-import {
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CombatBuffType } from 'types/form'
-
-// Leave the edited row visible above the inline editor.
-const INLINE_EDITOR_SCROLL_OFFSET = 48
 
 export function CombatBuffsDrawer() {
   const { close, isOpen } = useOpenClose(OpenCloseIDs.COMBAT_BUFFS_DRAWER)
@@ -130,25 +120,12 @@ function DrawerContent({ close }: { close: () => void }) {
 }
 
 function Workspace({ editor }: { editor: Editor }) {
-  // Allow 740px for both panes plus the drawer's 16px padding on each side.
-  const split = useMediaQuery('(min-width: 772px)', undefined, { getInitialValueInEffect: false })
   const [grouping, setGrouping] = useState(false)
-  const list = useRef<HTMLDivElement>(null)
-  const editPanel = useRef<HTMLElement>(null)
   const { draft } = editor
   if (grouping && draft) setGrouping(false)
-  const panel = draft ? <EditPanel key={draft.buff.id} editor={editor} ref={editPanel} /> : null
-  const groupForm = grouping && !draft ? <GroupForm editor={editor} close={() => setGrouping(false)} /> : null
-  useLayoutEffect(() => {
-    const root = list.current
-    if (!root || split) return
-    if (grouping || (draft && !draft.editing && !draft.currentGroupId)) root.scrollTop = 0
-    else if (editPanel.current) {
-      root.scrollTop += editPanel.current.getBoundingClientRect().top - root.getBoundingClientRect().top - INLINE_EDITOR_SCROLL_OFFSET
-    }
-  }, [draft?.buff.id, draft?.currentGroupId, split, grouping])
+
   return (
-    <div className={css.stage} data-split={split}>
+    <div className={css.stage}>
       <div className={css.listPane}>
         <div className={css.actions}>
           <Button size='xs' leftSection={<IconPlus size={16} />} onClick={() => editor.start(makeStat())}>{t(($) => $.StatBonus)}</Button>
@@ -165,17 +142,14 @@ function Workspace({ editor }: { editor: Editor }) {
             {t(($) => $.Group)}
           </Button>
         </div>
-        <div ref={list} className={css.listBody}>
-          {!split && groupForm}
-          <EffectRows editor={editor} inline={split ? null : panel} />
+        <div className={css.listBody}>
+          <EffectRows editor={editor} />
         </div>
       </div>
-      {split && (
-        // Remount the inspector to reset its scroll position when switching effects.
-        <div key={draft?.buff.id ?? 'group'} className={css.inspector}>
-          {groupForm ?? panel}
-        </div>
-      )}
+      {/* Remount the inspector to reset its scroll position when switching effects. */}
+      <div key={draft?.buff.id ?? 'group'} className={css.inspector}>
+        {grouping ? <GroupForm editor={editor} close={() => setGrouping(false)} /> : <EditPanel editor={editor} />}
+      </div>
     </div>
   )
 }

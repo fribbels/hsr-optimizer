@@ -19,7 +19,7 @@ type Props =
 
 export function ElementPicker({ single, value, onChange }: Props) {
   return (
-    <div className={css.icons} data-single={!!single} role='group' aria-label={tCommon(($) => $.Element)}>
+    <div className={css.icons} role='group' aria-label={tCommon(($) => $.Element)}>
       {combatElements.map((tag) => {
         const active = single ? value === tag : value.includes(tag)
         return (

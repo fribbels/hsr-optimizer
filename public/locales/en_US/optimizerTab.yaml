@@ -529,11 +529,8 @@ CombatBuffs:
   Clear: Clear
   StatBonus: Stat bonus
   ExtraHit: Extra hit
-  Add: Add
   Group: Group
-  GroupName: Group name
   NewGroup: New group
-  Include: Include existing effects
   AddTo: Add to {{name}}
   MoveTo: Move to…
   Ungroup: Ungroup
@@ -543,7 +540,6 @@ CombatBuffs:
   Delete: Delete
   DeleteGroup: Delete with effects
   Paste: Paste
-  Copied: Copied to clipboard
   ClipboardError: Could not access the clipboard.
   InvalidClipboard: No valid effect or group on the clipboard.
   Undo: Undo
@@ -558,17 +554,13 @@ CombatBuffs:
   SingleTarget: Single target
   Pet: Pet
   Summon: Summon
-  AddHitTo: Add a hit to
   AllAbilities: All abilities
   Formula: Damage formula
   Crit: CRIT-based
   Override: CRIT Override
   Multiplier: Multiplier
   NeedType: Choose at least one damage type for this hit.
-  Positive: Enter a positive amount
-  Nonzero: Enter a nonzero bonus to continue.
   ReductionLimit: Damage reduction must be below 100%.
-  Preview: Attack preview
 Target_one: target
 Target_other: targets
 EnemyConfiguration:

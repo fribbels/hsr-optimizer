@@ -9,7 +9,10 @@ import {
   Text,
   TextInput,
 } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import {
+  useDisclosure,
+  useFocusReturn,
+} from '@mantine/hooks'
 import {
   IconArrowBackUp,
   IconArrowForwardUp,
@@ -23,10 +26,8 @@ import {
   OpenCloseIDs,
   useOpenClose,
 } from 'lib/hooks/useOpenClose'
-import { Message } from 'lib/interactions/message'
 import { useScrollLock } from 'lib/layout/scrollController'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
-import { readBuffFromClipboard } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/clipboard'
 import css from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/CombatBuffsDrawer.module.css'
 import { EditPanel } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/EditPanel'
 import { EffectLabel } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/EffectLabel'
@@ -48,6 +49,7 @@ import { CombatBuffType } from 'types/form'
 
 export function CombatBuffsDrawer() {
   const { close, isOpen } = useOpenClose(OpenCloseIDs.COMBAT_BUFFS_DRAWER)
+  useFocusReturn({ opened: isOpen })
   return isOpen ? <ActiveDrawer close={close} /> : null
 }
 
@@ -62,13 +64,6 @@ function DrawerContent({ close }: { close: () => void }) {
   const editor = useCombatBuffEditor()
   const [confirmingClear, clearPrompt] = useDisclosure()
 
-  function paste() {
-    void editor.paste(
-      readBuffFromClipboard,
-      () => Message.error(t(($) => $.InvalidClipboard)),
-      () => Message.error(t(($) => $.ClipboardError)),
-    )
-  }
   const toolbar = (
     <Group gap={4} wrap='nowrap' mr={6}>
       <Text fw={600} flex={1}>{translate(($) => $.AdvancedOptions.CombatBuffsButtonTextNone)}</Text>
@@ -78,7 +73,7 @@ function DrawerContent({ close }: { close: () => void }) {
       <ActionIcon aria-label={t(($) => $.Redo)} title={t(($) => $.Redo)} disabled={!editor.redo} variant='subtle' onClick={editor.redo}>
         <IconArrowForwardUp size={17} />
       </ActionIcon>
-      <ActionIcon aria-label={t(($) => $.Paste)} title={t(($) => $.Paste)} variant='subtle' onClick={paste}>
+      <ActionIcon aria-label={t(($) => $.Paste)} title={t(($) => $.Paste)} variant='subtle' onClick={() => void editor.paste()}>
         <IconClipboard size={17} />
       </ActionIcon>
       <Popover opened={confirmingClear} onDismiss={clearPrompt.close} position='bottom-end' withArrow trapFocus returnFocus>
@@ -163,30 +158,24 @@ function GroupForm({ editor, close }: { editor: Editor, close: () => void }) {
       className={css.editor}
       onSubmit={(e) => {
         e.preventDefault()
-        const selected = available.filter((item) => selectedIds.includes(item.id))
-        editor.group(name.trim(), selected.map((item) => item.id))
+        editor.group(name.trim(), selectedIds)
         close()
       }}
     >
       <Stack gap='sm'>
-        <TextInput size='sm' label={t(($) => $.GroupName)} autoFocus value={name} onChange={(e) => setName(e.currentTarget.value)} />
-        {!!available.length && (
-          <>
-            <Text size='sm'>{t(($) => $.Include)}</Text>
-            {available.map((b) => (
-              <Checkbox
-                key={b.id}
-                size='xs'
-                label={<EffectLabel buff={b} showAmount />}
-                checked={selectedIds.includes(b.id)}
-                onChange={() => setSelectedIds(toggleElement(selectedIds, b.id))}
-              />
-            ))}
-          </>
-        )}
+        <TextInput size='sm' label={t(($) => $.Group)} autoFocus value={name} onChange={(e) => setName(e.currentTarget.value)} />
+        {available.map((buff) => (
+          <Checkbox
+            key={buff.id}
+            size='xs'
+            label={<EffectLabel buff={buff} showAmount />}
+            checked={selectedIds.includes(buff.id)}
+            onChange={() => setSelectedIds(toggleElement(selectedIds, buff.id))}
+          />
+        ))}
         <Group justify='end' gap={8}>
           <Button size='xs' variant='default' onClick={close}>{tCommon(($) => $.Cancel)}</Button>
-          <Button size='xs' type='submit' leftSection={<IconFolderPlus size={15} />}>{t(($) => $.Add)}</Button>
+          <Button size='xs' type='submit' leftSection={<IconFolderPlus size={15} />}>{tCommon(($) => $.Save)}</Button>
         </Group>
       </Stack>
     </form>

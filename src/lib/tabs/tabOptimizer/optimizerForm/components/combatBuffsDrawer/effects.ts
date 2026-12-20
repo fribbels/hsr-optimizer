@@ -41,9 +41,8 @@ export const tCommon = tNs('common')
 const tOptimizer = tNs('optimizerTab')
 export const tHit = tNs('optimizerTab', 'ExpandedDataPanel.BuffsAnalysisDisplay.HitDefinition')
 
-export type HitKind = CombatActionModifier['kind']
-
 export const hitFormulas = [Kind.Crit, Kind.Additional, Kind.Dot, Kind.Break, Kind.SuperBreak, Kind.Elation] as const
+export type HitKind = typeof hitFormulas[number]
 
 export function makeStat(): CombatStatBuff {
   return {
@@ -76,11 +75,23 @@ export function makeHit(kind: HitKind = Kind.Crit): CombatActionModifier {
   }
   switch (kind) {
     case Kind.Crit:
-      return { ...common, kind, critScalingStat: Stats.ATK, critScalingValue: 100, critDamageType: [DamageTag.ASSIST] }
+      return {
+        ...common,
+        kind,
+        critScalingStat: Stats.ATK,
+        critScalingValue: 100,
+        critDamageType: [DamageTag.ASSIST],
+      }
     case Kind.Dot:
       return { ...common, kind, atkScaling: 100, dotBaseChance: 100 }
     case Kind.Additional:
-      return { ...common, kind, atkScaling: 100, critRate: 50, critDamage: 100 }
+      return {
+        ...common,
+        kind,
+        atkScaling: 100,
+        critRate: 50,
+        critDamage: 100,
+      }
     case Kind.Break:
       return { ...common, kind, breakScaling: 100 }
     case Kind.SuperBreak:
@@ -91,7 +102,13 @@ export function makeHit(kind: HitKind = Kind.Crit): CombatActionModifier {
 }
 
 export function switchHitFormula(buff: CombatActionModifier, kind: HitKind, saved: Partial<Record<HitKind, CombatActionModifier>>): CombatActionModifier {
-  return { ...(saved[kind] ?? makeHit(kind)), id: buff.id, disabled: buff.disabled, abilities: buff.abilities, element: buff.element }
+  return {
+    ...(saved[kind] ?? makeHit(kind)),
+    id: buff.id,
+    disabled: buff.disabled,
+    abilities: buff.abilities,
+    element: buff.element,
+  }
 }
 
 export function targetName(tag: CombatTarget): string {
@@ -172,7 +189,11 @@ export function buffDetail(buff: CombatBuff) {
 
 export function amountField(buff: CombatBuff) {
   if (buff.type === CombatBuffType.StatBuff) {
-    return { value: buff.value, unit: getAKeyConfig(buff.statKey).flat ? '' : '%', update: (value: number) => ({ ...buff, value }) }
+    return {
+      value: buff.value,
+      unit: getAKeyConfig(buff.statKey).flat ? '' : '%',
+      update: (value: number) => ({ ...buff, value }),
+    }
   }
   return { ...hitAmountField(buff), unit: '%' }
 }

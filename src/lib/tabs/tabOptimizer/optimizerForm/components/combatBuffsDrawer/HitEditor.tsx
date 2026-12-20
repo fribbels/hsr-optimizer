@@ -62,12 +62,20 @@ function Choice({ label, active, onChange }: { label: string, active: boolean, o
   return <Checkbox label={label} size='sm' checked={active} onChange={onChange} classNames={{ root: css.checkRow, label: css.checkLabel }} />
 }
 
-function Numeric({ label, value, onChange, max, integer }: { label: string, value: number, onChange: (v: number) => void, max?: number, integer?: boolean }) {
+function Numeric({ label, value, onChange, max, integer, error }: {
+  label: string,
+  value: number,
+  onChange: (v: number) => void,
+  max?: number,
+  integer?: boolean,
+  error?: string,
+}) {
   const [entry, setEntry] = useState<number | string | null>(null)
   return (
     <NumberInput
       size='sm'
       label={label}
+      error={error}
       min={0}
       max={max}
       allowNegative={false}
@@ -98,6 +106,7 @@ function FormulaFields({ buff, onChange }: Props) {
       <Group gap={8} align='flex-start'>
         <Numeric
           value={field.value}
+          error={field.value <= 0 ? '> 0' : undefined}
           label={buff.kind === Kind.Dot || buff.kind === Kind.Additional ? tHit(($) => $.AtkScaling) : t(($) => $.Multiplier)}
           onChange={(value) => onChange(field.update(value))}
         />
@@ -144,7 +153,6 @@ function FormulaFields({ buff, onChange }: Props) {
           <Numeric label={tCommon(($) => $.Stats[Stats.CD])} value={buff.critDamage} onChange={(critDamage) => onChange({ ...buff, critDamage })} />
         </Group>
       )}
-      {field.value <= 0 && <Text size='xs' c='orange'>{t(($) => $.Positive)}</Text>}
       <Text size='xs' fw={600} mt={6}>{tCommon(($) => $.Element)}</Text>
       <ElementPicker single value={buff.element} onChange={(element) => onChange({ ...buff, element })} />
     </Stack>
@@ -168,8 +176,8 @@ export function HitEditor({ buff, onChange }: Props) {
   return (
     <Stack className={css.editor} gap={18}>
       <Stack gap={6}>
-        <Text size='sm' fw={650}>{t(($) => $.AddHitTo)}</Text>
-        <div role='group' aria-label={t(($) => $.AddHitTo)} className={css.checks}>
+        <Text size='sm' fw={650}>{t(($) => $.Target)}</Text>
+        <div role='group' aria-label={t(($) => $.Target)} className={css.checks}>
           <Choice active={!buff.abilities.length} label={t(($) => $.AllAbilities)} onChange={() => onChange({ ...buff, abilities: [] })} />
           {ordered.map((a) => (
             <Choice
@@ -233,7 +241,7 @@ export function HitPreview({ buff }: { buff: CombatActionModifier }) {
   const tag = buff.element
   const info = previewInfo(buff)
   return (
-    <div className={css.tags} role='status' aria-label={t(($) => $.Preview)}>
+    <div className={css.tags} role='status'>
       <div>
         <strong>{buff.abilities.map(abilityLabel).join(' / ') || t(($) => $.AllAbilities)}</strong>
         <IconArrowRight size={16} aria-hidden />

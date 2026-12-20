@@ -33,11 +33,18 @@ const UNGROUPED = 'none'
 export function EditPanel({ editor }: { editor: Editor }) {
   const draft = editor.draft
   if (!draft) return null
+
   const { buff, editing, targetGroupId } = draft
   const stat = buff.type === CombatBuffType.StatBuff
   const label = stat ? t(($) => $.StatBonus) : t(($) => $.ExtraHit)
-  const submitLabel = editing ? tCommon(($) => $.Save) : t(($) => $.Add)
   const valid = validEffect(buff)
+  const exceedsReductionLimit = stat && buff.statKey === AKeyName.DMG_RED && buff.value > 0 && !valid
+
+  const groupOptions = [
+    { value: UNGROUPED, label: t(($) => $.Ungrouped) },
+    ...editor.groups.map((group) => ({ value: group.id, label: groupLabel(group) })),
+  ]
+
   return (
     <section aria-label={label} className={css.editor}>
       <Group justify='space-between' wrap='nowrap' gap={8} mb={12}>
@@ -51,8 +58,8 @@ export function EditPanel({ editor }: { editor: Editor }) {
             value={targetGroupId ?? UNGROUPED}
             allowDeselect={false}
             comboboxProps={{ keepMounted: false }}
-            data={[{ value: UNGROUPED, label: t(($) => $.Ungrouped) }, ...editor.groups.map((group) => ({ value: group.id, label: groupLabel(group) }))]}
-            onChange={(v) => editor.chooseGroup(v && v !== UNGROUPED ? v : undefined)}
+            data={groupOptions}
+            onChange={(id) => editor.chooseGroup(id && id !== UNGROUPED ? id : undefined)}
           />
         )}
         <ActionIcon aria-label={tCommon(($) => $.Cancel)} variant='subtle' color='gray' onClick={editor.cancel}>
@@ -61,17 +68,13 @@ export function EditPanel({ editor }: { editor: Editor }) {
       </Group>
       <Stack gap={14}>
         {stat ? <StatEditor buff={buff} onChange={editor.updateDraft} /> : <HitEditor buff={buff} onChange={editor.updateDraft} />}
-        {stat && !valid && (
-          <Text size='xs' c='orange'>
-            {buff.statKey === AKeyName.DMG_RED && buff.value > 0 ? t(($) => $.ReductionLimit) : t(($) => $.Nonzero)}
-          </Text>
-        )}
+        {exceedsReductionLimit && <Text size='xs' c='orange'>{t(($) => $.ReductionLimit)}</Text>}
       </Stack>
       <Group className={css.footer} gap={8} justify='flex-end'>
         {!stat && <HitPreview buff={buff} />}
         <Button size='xs' variant='default' onClick={editor.cancel}>{tCommon(($) => $.Cancel)}</Button>
         <Button size='xs' disabled={!valid} leftSection={editing ? <IconCheck size={15} /> : <IconPlus size={15} />} onClick={editor.commit}>
-          {submitLabel}
+          {tCommon(($) => $.Save)}
         </Button>
       </Group>
     </section>

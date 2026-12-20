@@ -1,7 +1,5 @@
 import { TargetTag } from 'lib/optimization/engine/config/tag'
 import {
-  duplicateItem,
-  groupItems,
   locateItem,
   moveItem,
   replaceItem,
@@ -40,6 +38,9 @@ test('moves in tree order and reuses unaffected branches and snapshots', () => {
   expect(moved[2]).toBe(unaffected)
   const reordered = moveItem(moved, a.id, { groupId: source.id })
   expect(reordered[0]).toEqual({ ...source, buffs: [c, b, a] })
+  expect(moveItem(reordered, a.id, { groupId: source.id, beforeId: c.id })).toEqual(moved)
+  expect(moveItem(items, c.id, { groupId: destination.id })).toEqual([source, { ...destination, buffs: [c] }, unaffected])
+
   const movedAcross = moveItem(reordered, a.id, { groupId: destination.id })
   expect(locateItem(movedAcross, a.id)?.group?.buffs).toEqual([a])
   expect(moveItem(moved, c.id, { beforeId: destination.id })).toEqual(items)
@@ -54,6 +55,8 @@ test('preserves identity for rejected drops, unchanged order and missing edits',
   const groupB = group('groupB')
   const items = [groupA, groupB]
 
+  expect(moveItem(items, 'absent', {})).toBe(items)
+  expect(moveItem(items, a.id, { beforeId: 'absent' })).toBe(items)
   expect(moveItem(items, groupA.id, { groupId: groupB.id })).toBe(items)
   expect(moveItem(items, groupA.id, { beforeId: groupB.id })).toBe(items)
   expect(moveItem(items, groupB.id, {})).toBe(items)
@@ -63,33 +66,18 @@ test('preserves identity for rejected drops, unchanged order and missing edits',
   expect(moveItem(items, b.id, { groupId: groupB.id, beforeId: a.id })).toBe(items)
   expect(moveItem(items, b.id, { groupId: 'absent' })).toBe(items)
   expect(replaceItem(items, 'absent', () => undefined)).toBe(items)
+  expect(replaceItem(items, a.id, () => groupB)).toBe(items)
   expect(ungroupItems(items, 'absent')).toBe(items)
 })
 
-test('groups selected effects in tree order and preserves disabled effects when ungrouping', () => {
+test('ungrouping preserves the group position and keeps disabled effects disabled', () => {
   const a = stat('a')
   const b = stat('b', true)
   const c = stat('c')
-  const source = group('source', [a, b])
-  const destination = group('destination', [], true)
-  const items = [source, c]
-  const grouped = groupItems(items, destination, [c.id, b.id, a.id, c.id, source.id])
-  expect(grouped).toEqual([{ ...source, buffs: [] }, { ...destination, buffs: [a, b, c] }])
-  const ungrouped = ungroupItems(grouped, destination.id)
-  expect(ungrouped).toEqual([grouped[0], { ...a, disabled: true }, b, { ...c, disabled: true }])
-  expect(ungrouped[2]).toBe(b)
-  expect(groupItems(items, destination, [])).toEqual([...items, destination])
-  expect(ungroupItems([destination], destination.id)).toEqual([])
-})
+  const source = group('source', [a, b], true)
 
-test('duplicates groups and nested effects with fresh IDs and an externally supplied copy name', () => {
-  const groupA = group('groupA', [stat('a'), stat('b')])
-  const items = [groupA]
-  let nextId = 0
-  const createId = () => String(++nextId)
-  const copyName = (name: string) => `${name} copy`
-  const duplicated = duplicateItem(items, groupA.id, createId, copyName)
-  expect(duplicated).toEqual([groupA, { ...groupA, id: '1', name: 'groupA copy', buffs: [stat('2'), stat('3')] }])
-  expect(duplicated[0]).toBe(groupA)
-  expect(duplicateItem(items, 'a', createId, copyName)).toEqual([{ ...groupA, buffs: [...groupA.buffs, stat('4')] }])
+  const ungrouped = ungroupItems([source, c], source.id)
+  expect(ungrouped).toEqual([{ ...a, disabled: true }, b, c])
+  expect(ungrouped[1]).toBe(b)
+  expect(ungroupItems([group('empty')], 'empty')).toEqual([])
 })

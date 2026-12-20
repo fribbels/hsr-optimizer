@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { Message } from 'lib/interactions/message'
 import { getDefaultForm } from 'lib/optimization/defaultForm'
 import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
 import { Metadata } from 'lib/state/metadataInitializer'
@@ -8,6 +9,7 @@ import {
   useCharacterStore,
 } from 'lib/stores/character/characterStore'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
+import * as clipboard from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/clipboard'
 import { locateItem } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/combatBuffList'
 import {
   makeHit,
@@ -53,7 +55,13 @@ function mount(items: CombatBuffItem[] = []) {
     editor = useCombatBuffEditor()
     return null
   }
-  act(() => activeRoot.render(createElement(Harness)))
+
+  function Session() {
+    const characterId = useOptimizerRequestStore((s) => s.characterId)
+    return createElement(Harness, { key: characterId })
+  }
+
+  act(() => activeRoot.render(createElement(Session)))
 }
 
 function group(id: string, buffs: CombatBuff[] = []): CombatBuffGroup {
@@ -220,6 +228,109 @@ test('clears a removed destination, cancels a removed anchor, and saves the live
   expect(editor.redo).toBeUndefined()
 })
 
+test('saves a new effect directly into an empty group in one undo step', () => {
+  const target = group('target')
+  const original = [target]
+  const effect = makeStat()
+  mount(original)
+
+  act(() => editor.start(effect, target.id))
+  act(() => editor.commit())
+
+  expect(editor.items).toEqual([{ ...target, buffs: [effect] }])
+  expect(editor.draft).toBeNull()
+  expect(SaveState.delayedSave).toHaveBeenCalledOnce()
+  act(() => editor.undo?.())
+  expect(editor.items).toBe(original)
+  expect(editor.undo).toBeUndefined()
+})
+
+test('creates an empty group and groups selected root effects in display order', () => {
+  const first = makeStat()
+  const keep = makeHit()
+  const last = makeStat()
+  const existing = group('existing', [makeStat()])
+  mount([first, existing, keep, last])
+
+  act(() => editor.group('Empty', []))
+  const empty = editor.groups[1]
+  expect(empty).toMatchObject({ name: 'Empty', buffs: [] })
+
+  act(() => editor.group('Selected', [last.id, first.id]))
+  expect(editor.items).toEqual([
+    existing,
+    keep,
+    empty,
+    expect.objectContaining({ name: 'Selected', buffs: [first, last] }),
+  ])
+  expect(editor.items[0]).toBe(existing)
+  expect(SaveState.delayedSave).toHaveBeenCalledTimes(2)
+})
+
+test('ignores a selected effect moved into another group before submission', () => {
+  const moved = makeStat()
+  const remaining = makeHit()
+  const target = group('Target')
+  mount([moved, remaining, target])
+
+  const selection = [moved.id, remaining.id]
+  act(() => editor.move(moved.id, { groupId: target.id }))
+  act(() => editor.group('Selected', selection))
+  expect(editor.groups.map((g) => g.buffs)).toEqual([[moved], [remaining]])
+
+  act(() => editor.undo!())
+  expect(editor.items).toEqual([remaining, { ...target, buffs: [moved] }])
+})
+
+test('moving a row into a new group keeps its draft and leaves its original group intact on undo', () => {
+  const effect = makeStat()
+  const source = group('source', [effect])
+  const original = [source]
+  mount(original)
+
+  act(() => editor.edit(effect))
+  act(() => editor.updateDraft({ ...effect, value: 42 }))
+  act(() => editor.groupEffect(effect))
+
+  const target = editor.groups[1]
+  expect(editor.items).toEqual([{ ...source, buffs: [] }, expect.objectContaining({ buffs: [effect] })])
+  expect(editor.draft).toMatchObject({ currentGroupId: target.id, targetGroupId: target.id, buff: { value: 42 } })
+  expect(SaveState.delayedSave).toHaveBeenCalledOnce()
+  act(() => editor.undo?.())
+  expect(editor.items).toBe(original)
+  expect(source.buffs).toEqual([effect])
+})
+
+test('duplicates groups and individual rows at the end of their own lists with fresh IDs', () => {
+  const effect = { ...makeStat(), disabled: true }
+  const source = group('Effects', [effect, makeHit()])
+  const rootEffect = makeStat()
+  const original = [rootEffect, source]
+  mount(original)
+
+  act(() => editor.duplicate(source))
+  const copy = editor.groups[1]
+  expect(copy.name).toBe('Effects (2)')
+  expect(copy.buffs).toEqual(source.buffs.map((buff) => ({ ...buff, id: expect.any(String) })))
+  const ids = [source, copy, ...source.buffs, ...copy.buffs].map((item) => item.id)
+  expect(new Set(ids).size).toBe(ids.length)
+  expect(editor.items[1]).toBe(source)
+
+  act(() => editor.duplicate(effect, source.id))
+  expect(editor.groups[0].buffs).toEqual([...source.buffs, { ...effect, id: expect.any(String) }])
+  expect(editor.groups[0].buffs.at(-1)?.id).not.toBe(effect.id)
+
+  act(() => editor.duplicate(rootEffect))
+  expect(editor.items.at(-1)).toEqual({ ...rootEffect, id: expect.any(String) })
+  expect(editor.items.at(-1)?.id).not.toBe(rootEffect.id)
+  expect(SaveState.delayedSave).toHaveBeenCalledTimes(3)
+
+  act(() => editor.undo?.())
+  act(() => editor.undo?.())
+  act(() => editor.undo?.())
+  expect(editor.items).toBe(original)
+})
+
 test('groups through the same history and clears it on external replacement or a character change', () => {
   const effect = makeStat()
   const original = [effect]
@@ -236,11 +347,14 @@ test('groups through the same history and clears it on external replacement or a
   act(() => useOptimizerRequestStore.setState({ combatBuffs: [...grouped] }))
   expect(editor.draft).toBeNull()
   expect(editor.undo).toBeUndefined()
+
+  act(() => editor.toggle(grouped[0].id))
+  expect(editor.undo).toBeDefined()
   act(() => editor.start(makeStat()))
   act(() => useOptimizerRequestStore.setState({ characterId: '1005' }))
   expect(editor.draft).toBeNull()
   expect(editor.undo).toBeUndefined()
-  expect(SaveState.delayedSave).toHaveBeenCalledTimes(3)
+  expect(SaveState.delayedSave).toHaveBeenCalledTimes(4)
 })
 
 test('keeps only fifty undo entries', () => {
@@ -252,14 +366,31 @@ test('keeps only fifty undo entries', () => {
   expect(editor.items[0].disabled).toBe(true)
 })
 
+test('reports invalid and inaccessible clipboard data without saving or adding undo steps', async () => {
+  mount()
+  const error = vi.spyOn(Message, 'error').mockImplementation(() => {})
+  vi.spyOn(clipboard, 'readBuffFromClipboard')
+    .mockResolvedValueOnce(undefined)
+    .mockRejectedValueOnce(Error('clipboard unavailable'))
+
+  await editor.paste()
+  await editor.paste()
+
+  expect(error).toHaveBeenCalledTimes(2)
+  expect(editor.items).toEqual([])
+  expect(editor.undo).toBeUndefined()
+  expect(SaveState.delayedSave).not.toHaveBeenCalled()
+})
+
 test('discards a pending paste after an edit and undo to the original list, and after closing', async () => {
   const effect = makeStat()
   const original = [effect]
   mount(original)
-  const invalid = vi.fn()
-  const failed = vi.fn()
+  const error = vi.spyOn(Message, 'error').mockImplementation(() => {})
+  const read = vi.spyOn(clipboard, 'readBuffFromClipboard')
   const deferred = Promise.withResolvers<CombatBuffItem | undefined>()
-  const pending = editor.paste(() => deferred.promise, invalid, failed)
+  read.mockReturnValueOnce(deferred.promise)
+  const pending = editor.paste()
   act(() => editor.toggle(effect.id))
   act(() => editor.undo?.())
   expect(editor.items).toBe(original)
@@ -270,13 +401,13 @@ test('discards a pending paste after an edit and undo to the original list, and 
   expect(editor.items).toBe(original)
 
   const closing = Promise.withResolvers<CombatBuffItem | undefined>()
-  const pendingClose = editor.paste(() => closing.promise, invalid, failed)
+  read.mockReturnValueOnce(closing.promise)
+  const pendingClose = editor.paste()
   act(() => root?.unmount())
   root = undefined
   closing.reject(Error('clipboard unavailable'))
   await pendingClose
-  expect(invalid).not.toHaveBeenCalled()
-  expect(failed).not.toHaveBeenCalled()
+  expect(error).not.toHaveBeenCalled()
   expect(SaveState.delayedSave).toHaveBeenCalledTimes(2)
 })
 
@@ -284,9 +415,12 @@ test('only the first successful parallel paste commits and its history can be re
   mount()
   const first = Promise.withResolvers<CombatBuffItem | undefined>()
   const second = Promise.withResolvers<CombatBuffItem | undefined>()
-  const invalid = vi.fn()
-  const failed = vi.fn()
-  const pending = [editor.paste(() => first.promise, invalid, failed), editor.paste(() => second.promise, invalid, failed)]
+  const error = vi.spyOn(Message, 'error').mockImplementation(() => {})
+  vi.spyOn(clipboard, 'readBuffFromClipboard')
+    .mockReturnValueOnce(first.promise)
+    .mockReturnValueOnce(second.promise)
+
+  const pending = [editor.paste(), editor.paste()]
   const pasted = makeStat()
   await act(async () => {
     second.resolve(pasted)
@@ -299,6 +433,5 @@ test('only the first successful parallel paste commits and its history can be re
   expect(editor.items).toEqual([])
   act(() => editor.redo?.())
   expect(editor.items).toEqual([pasted])
-  expect(invalid).not.toHaveBeenCalled()
-  expect(failed).not.toHaveBeenCalled()
+  expect(error).not.toHaveBeenCalled()
 })

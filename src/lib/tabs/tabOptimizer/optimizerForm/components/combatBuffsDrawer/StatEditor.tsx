@@ -72,6 +72,7 @@ export function StatEditor({ buff, onChange }: { buff: CombatStatBuff, onChange:
         <NumberInput
           size='sm'
           label={t(($) => $.Amount)}
+          error={buff.value === 0 ? '≠ 0' : undefined}
           hideControls
           suffix={config.flat ? '' : '%'}
           value={entry ?? (buff.value || '')}

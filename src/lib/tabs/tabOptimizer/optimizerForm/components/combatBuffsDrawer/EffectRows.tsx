@@ -16,7 +16,9 @@ import {
   Portal,
   UnstyledButton,
 } from '@mantine/core'
+import { useTimeout } from '@mantine/hooks'
 import {
+  IconCheck,
   IconChevronDown,
   IconChevronUp,
   IconCirclePlus,
@@ -171,7 +173,7 @@ function GroupRow({ group, ...rowProps }: RowProps & { group: CombatBuffGroup })
               autoFocus
               className={css.name}
               defaultValue={group.name}
-              aria-label={t(($) => $.GroupName)}
+              aria-label={t(($) => $.Group)}
               onFocus={(e) => e.currentTarget.select()}
               onKeyDown={(e) => commitOnKey(e, group.name)}
               onBlur={(e) => {
@@ -271,31 +273,37 @@ function EffectRow({ editor, buff, parent, nextId, draggingGroup }: EffectRowPro
   )
 }
 
-async function copy(item: CombatBuffItem) {
-  try {
-    await writeBuffToClipboard(item)
-    Message.success(t(($) => $.Copied))
-  } catch {
-    Message.error(t(($) => $.ClipboardError))
-  }
-}
-
 function RowMenu({ editor, item, label, parent }: { editor: Editor, item: CombatBuffItem, label: string, parent?: CombatBuffGroup }) {
   const [moving, setMoving] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const resetCopied = useTimeout(() => setCopied(false), 1500)
+
+  async function copy() {
+    try {
+      await writeBuffToClipboard(item)
+      setCopied(true)
+      resetCopied.clear()
+      resetCopied.start()
+    } catch {
+      setCopied(false)
+      Message.error(t(($) => $.ClipboardError))
+    }
+  }
+
   const group = isGroup(item)
-  const newGroup = !group && (
-    <Menu.Item leftSection={<IconFolderPlus size={14} />} onClick={() => editor.group('', [item.id])}>{t(($) => $.NewGroup)}</Menu.Item>
-  )
+  const newGroup = !group && <Menu.Item leftSection={<IconFolderPlus size={14} />} onClick={() => editor.groupEffect(item)}>{t(($) => $.NewGroup)}</Menu.Item>
   return (
     <Menu position='bottom-end' keepMounted={false} width={184} onClose={() => setMoving(false)}>
       <Menu.Target>
         <ActionIcon size='sm' variant='subtle' color='gray' aria-label={label} aria-haspopup='menu'>
-          <IconDots size={17} />
+          {copied ? <IconCheck size={17} color='var(--mantine-color-green-5)' /> : <IconDots size={17} />}
         </ActionIcon>
       </Menu.Target>
       <Menu.Dropdown mah='60dvh' style={{ overflowY: 'auto' }}>
-        <Menu.Item leftSection={<IconCopyPlus size={14} />} onClick={() => editor.duplicate(item)}>{t(($) => $.Duplicate)}</Menu.Item>
-        <Menu.Item leftSection={<IconCopy size={14} />} onClick={() => void copy(item)}>{t(($) => $.Copy)}</Menu.Item>
+        <Menu.Item leftSection={<IconCopyPlus size={14} />} onClick={() => editor.duplicate(item, parent?.id)}>
+          {t(($) => $.Duplicate)}
+        </Menu.Item>
+        <Menu.Item leftSection={<IconCopy size={14} />} onClick={() => void copy()}>{t(($) => $.Copy)}</Menu.Item>
         {group && <Menu.Item leftSection={<IconFolderMinus size={14} />} onClick={() => editor.ungroup(item.id)}>{t(($) => $.Ungroup)}</Menu.Item>}
         {!editor.groups.length && newGroup}
         {!group && editor.groups.length > 0 && (

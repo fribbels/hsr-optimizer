@@ -6,23 +6,11 @@ import {
   ConditionalDataType,
   Sets,
 } from 'lib/constants/constants'
-import { TargetTag } from 'lib/optimization/engine/config/tag'
-import {
-  getCharacterById,
-  useCharacterStore,
-} from 'lib/stores/character/characterStore'
 import { displayToInternal } from 'lib/stores/optimizerForm/optimizerFormConversions'
-import {
-  createDefaultFormState,
-  createDefaultTeammate,
-} from 'lib/stores/optimizerForm/optimizerFormDefaults'
+import { createDefaultTeammate } from 'lib/stores/optimizerForm/optimizerFormDefaults'
 import { type SetFilters } from 'lib/stores/optimizerForm/setFilterTypes'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
 import { ExEidolon } from 'types/character'
-import {
-  CombatBuffType,
-  type CombatStatBuff,
-} from 'types/form'
 import { type LightConeId } from 'types/lightCone'
 import {
   beforeEach,
@@ -44,7 +32,6 @@ function state() {
 // ---- Reset ----
 
 beforeEach(() => {
-  useCharacterStore.setState(useCharacterStore.getInitialState())
   useOptimizerRequestStore.setState(useOptimizerRequestStore.getInitialState())
 })
 
@@ -139,51 +126,6 @@ describe('useOptimizerRequestStore', () => {
 
       state().setRatingFilter('minBasic', 10000)
       expect(state().ratingFilters.minBasic).toBe(10000)
-    })
-
-    it('commits buffs to the focused character before a run and restores them after switching characters', () => {
-      const kafkaForm = displayToInternal({ ...createDefaultFormState(), characterId: Kafka.id })
-      const jingliuForm = displayToInternal({ ...createDefaultFormState(), characterId: Jingliu.id })
-      const jingliu = { id: Jingliu.id, form: jingliuForm, equipped: {} }
-      useCharacterStore.getState().setCharacters([{ id: Kafka.id, form: kafkaForm, equipped: {} }, jingliu])
-      state().loadForm(kafkaForm)
-      const buff: CombatStatBuff = {
-        id: 'attack',
-        type: CombatBuffType.StatBuff,
-        statKey: 'ATK',
-        value: 300,
-        disabled: false,
-        targetTag: TargetTag.FullTeam,
-        damageTags: [],
-        elementTags: [],
-      }
-      const buffs = [buff]
-
-      state().setCombatBuffs(buffs)
-      const savedKafka = getCharacterById(Kafka.id)
-      if (!savedKafka) throw new Error('Missing saved character')
-      expect(savedKafka.form.combatBuffs).toBe(buffs)
-      expect(getCharacterById(Jingliu.id)).toBe(jingliu)
-
-      state().setCombatBuffs(buffs)
-      expect(getCharacterById(Kafka.id)).toBe(savedKafka)
-      const replacement = [...buffs]
-      state().setCombatBuffs(replacement)
-      expect(state().combatBuffs).toBe(replacement)
-      expect(getCharacterById(Kafka.id)?.form.combatBuffs).toBe(replacement)
-
-      const edited = [{ ...buff, value: 341 }]
-      state().setCombatBuffs(edited)
-      state().loadForm(jingliuForm)
-      expect(state().characterId).toBe(Jingliu.id)
-      expect(state().combatBuffs).toEqual([])
-      const latestKafka = getCharacterById(Kafka.id)
-      if (!latestKafka) throw new Error('Missing saved character')
-      expect(latestKafka.form.combatBuffs).toBe(edited)
-
-      state().loadForm(latestKafka.form)
-      expect(state().characterId).toBe(Kafka.id)
-      expect(state().combatBuffs).toEqual(edited)
     })
 
     it('display and config setters update their fields', () => {

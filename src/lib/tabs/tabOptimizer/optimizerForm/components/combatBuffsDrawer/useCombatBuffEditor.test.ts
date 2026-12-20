@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
+import { getDefaultForm } from 'lib/optimization/defaultForm'
 import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
 import { Metadata } from 'lib/state/metadataInitializer'
 import { SaveState } from 'lib/state/saveState'
+import {
+  getCharacterById,
+  useCharacterStore,
+} from 'lib/stores/character/characterStore'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
 import { locateItem } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/combatBuffList'
 import {
@@ -58,6 +63,7 @@ function group(id: string, buffs: CombatBuff[] = []): CombatBuffGroup {
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.spyOn(SaveState, 'delayedSave').mockImplementation(() => {})
+  useCharacterStore.setState(useCharacterStore.getInitialState())
   useOptimizerRequestStore.setState(useOptimizerRequestStore.getInitialState())
 })
 
@@ -76,6 +82,35 @@ test('starts a new hit on base Seele with Basic when Skill is unavailable', () =
   expect(editor.draft).toBeNull()
   expect(editor.items).toEqual([])
   expect(SaveState.delayedSave).not.toHaveBeenCalled()
+})
+
+test('commits only buff edits before a run and restores them after switching characters', () => {
+  const form = getDefaultForm({ id: '1102' })
+  const other = getDefaultForm({ id: '1005' })
+  useCharacterStore.getState().setCharacters([
+    { id: '1102', form, equipped: {} },
+    { id: '1005', form: other, equipped: {} },
+  ])
+  mount()
+
+  const effect = makeStat()
+  act(() => editor.start(effect))
+  expect(getCharacterById('1102')?.form).toBe(form)
+  act(() => editor.commit())
+  expect(getCharacterById('1102')?.form).toEqual({ ...form, combatBuffs: [effect] })
+  act(() => editor.undo!())
+  expect(getCharacterById('1102')?.form.combatBuffs).toEqual([])
+  act(() => editor.redo!())
+
+  const saved = getCharacterById('1102')!.form
+  expect(saved.combatBuffs).toBe(editor.items)
+  act(() => useOptimizerRequestStore.getState().loadForm(other))
+  expect(editor.items).toEqual([])
+  expect(getCharacterById('1005')?.form).toBe(other)
+  act(() => useOptimizerRequestStore.getState().loadForm(saved))
+  expect(editor.items).toEqual([effect])
+  expect(getCharacterById('1102')?.form).toBe(saved)
+  expect(SaveState.delayedSave).toHaveBeenCalledTimes(3)
 })
 
 test('saving an untouched effect closes the editor without writing or creating undo history', () => {
@@ -198,7 +233,7 @@ test('groups through the same history and clears it on external replacement or a
   expect(editor.items).toBe(grouped)
 
   act(() => editor.start(makeStat()))
-  act(() => useOptimizerRequestStore.getState().setCombatBuffs([...grouped]))
+  act(() => useOptimizerRequestStore.setState({ combatBuffs: [...grouped] }))
   expect(editor.draft).toBeNull()
   expect(editor.undo).toBeUndefined()
   act(() => editor.start(makeStat()))

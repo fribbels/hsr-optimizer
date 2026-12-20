@@ -1,6 +1,5 @@
 import { validEffect } from 'lib/optimization/rotation/combatBuffFields'
 import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
-import { SaveState } from 'lib/state/saveState'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
 import {
   type Destination,
@@ -17,6 +16,7 @@ import {
   characterAbilities,
   t,
 } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/effects'
+import { commitCombatBuffs } from 'lib/tabs/tabOptimizer/optimizerForm/optimizerFormActions'
 import { uuid } from 'lib/utils/miscUtils'
 import {
   useLayoutEffect,
@@ -66,8 +66,7 @@ export function useCombatBuffEditor() {
     if (next === items) return
     past ??= [...history.past, items].slice(-HISTORY_LIMIT)
     setHistory({ past, present: next, future })
-    useOptimizerRequestStore.getState().setCombatBuffs(next)
-    SaveState.delayedSave()
+    commitCombatBuffs(next)
   }
 
   const cancel = () => setDraft(null)

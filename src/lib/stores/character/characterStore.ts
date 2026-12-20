@@ -90,14 +90,3 @@ useCharacterStore.subscribe((state, prev) => {
     useOptimizerRequestStore.getState().setRelicFilterField('rank', rank)
   }
 })
-
-// Persist combat buff edits before the optimizer runs.
-// Subscribing here avoids a circular dependency between the two stores.
-useOptimizerRequestStore.subscribe((state, prev) => {
-  if (state.combatBuffs === prev.combatBuffs) return
-  const currentFocusId = state.characterId
-  if (!currentFocusId) return
-  const character = useCharacterStore.getState().charactersById[currentFocusId]
-  if (!character) return
-  useCharacterStore.getState().setCharacter({ ...character, form: { ...character.form, combatBuffs: state.combatBuffs } })
-})

@@ -4,6 +4,7 @@ import {
   AKeyNames,
 } from 'lib/optimization/engine/config/keys'
 import {
+  type DAMAGE_TAG_FLAGS,
   DamageTag,
   ElementTag,
   TargetTag,
@@ -87,20 +88,6 @@ export const combatElements = [
   ElementTag.Imaginary,
 ] as const
 
-export const combatDamageTypes = [
-  DamageTag.BASIC,
-  DamageTag.SKILL,
-  DamageTag.ULT,
-  DamageTag.FUA,
-  DamageTag.DOT,
-  DamageTag.BREAK,
-  DamageTag.SUPER_BREAK,
-  DamageTag.MEMO,
-  DamageTag.ADDITIONAL,
-  DamageTag.ELATION,
-  DamageTag.ASSIST,
-] as const
-
 export const combatAbilities = [
   AbilityKind.BASIC,
   AbilityKind.SKILL,
@@ -127,5 +114,7 @@ export const scalingStats = [Stats.ATK, Stats.HP, Stats.DEF] as const
 
 export type CombatTarget = typeof combatTargets[number]
 export type CombatElement = typeof combatElements[number]
-export type CombatDamageType = typeof combatDamageTypes[number]
+export type CombatDamageType = typeof DAMAGE_TAG_FLAGS[number]
 export type CombatAbility = typeof combatAbilities[number]
+export type CritDamageType = typeof critDamageTypes[number]
+export type CritScalingStat = typeof scalingStats[number]

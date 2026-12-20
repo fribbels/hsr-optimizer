@@ -8,8 +8,8 @@ import {
 } from '@mantine/core'
 import { translatedLabel } from 'lib/characterPreview/buffsAnalysis/buffUtils'
 import { getAKeyConfig } from 'lib/optimization/engine/config/keys'
+import { DAMAGE_TAG_FLAGS } from 'lib/optimization/engine/config/tag'
 import {
-  combatDamageTypes,
   combatStatGroups,
   combatTargets,
 } from 'lib/optimization/rotation/combatBuffOptions'
@@ -100,7 +100,7 @@ export function StatEditor({ buff, onChange }: { buff: CombatStatBuff, onChange:
           <div>
             <FilterTitle label={t(($) => $.Types)} count={damageTags.length} onSelectAll={() => onChange({ ...buff, damageTags: [] })} />
             <div className={css.grid}>
-              {combatDamageTypes.map((tag) => (
+              {DAMAGE_TAG_FLAGS.map((tag) => (
                 <UnstyledButton
                   key={tag}
                   className={css.choice}

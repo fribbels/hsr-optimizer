@@ -2,17 +2,20 @@ import {
   AKeyName,
   getAKeyConfig,
 } from 'lib/optimization/engine/config/keys'
-import { ElementTag } from 'lib/optimization/engine/config/tag'
+import {
+  DAMAGE_TAG_FLAGS,
+  ElementTag,
+} from 'lib/optimization/engine/config/tag'
 import { DamageFunctionType } from 'lib/optimization/engine/damage/damageCalculator'
 import {
   combatAbilities,
-  combatDamageTypes,
   combatElements,
   combatTargets,
   critDamageTypes,
   scalingStats,
 } from 'lib/optimization/rotation/combatBuffOptions'
 import { parseCombatStatKey } from 'lib/optimization/rotation/combatStatKey'
+import { isPositiveNumber } from 'lib/utils/mathUtils'
 import {
   type CombatActionModifier,
   type CombatActionModifierCommon,
@@ -35,9 +38,9 @@ function readFields(input: Record<string, unknown>, id: string): CombatBuff | un
     const { value, targetTag, damageTags, elementTags } = input
     const statKey = parseCombatStatKey(input.statKey)
 
-    if (!statKey || !finite(value)) return undefined
+    if (!statKey || typeof value !== 'number') return undefined
     if (!has(combatTargets, targetTag)) return undefined
-    if (!selection(combatDamageTypes, damageTags)) return undefined
+    if (!selection(DAMAGE_TAG_FLAGS, damageTags)) return undefined
     if (!selection(combatElements, elementTags)) return undefined
 
     // Action-level stats cannot be restricted to individual hits.
@@ -60,7 +63,7 @@ function readActionModifier(input: Record<string, unknown>, id: string, disabled
   switch (kind) {
     case DamageFunctionType.Crit: {
       const { critScalingStat, critScalingValue, critDamageType } = input
-      if (!has(scalingStats, critScalingStat) || !finite(critScalingValue)) return undefined
+      if (!has(scalingStats, critScalingStat) || typeof critScalingValue !== 'number') return undefined
       if (!selection(critDamageTypes, critDamageType)) return undefined
 
       return { ...common, kind, critScalingStat, critScalingValue, critDamageType }
@@ -68,35 +71,35 @@ function readActionModifier(input: Record<string, unknown>, id: string, disabled
 
     case DamageFunctionType.Dot: {
       const { atkScaling, dotBaseChance } = input
-      if (!finite(atkScaling) || !finite(dotBaseChance)) return undefined
+      if (typeof atkScaling !== 'number' || typeof dotBaseChance !== 'number') return undefined
 
       return { ...common, kind, atkScaling, dotBaseChance }
     }
 
     case DamageFunctionType.Break: {
       const { breakScaling } = input
-      if (!finite(breakScaling)) return undefined
+      if (typeof breakScaling !== 'number') return undefined
 
       return { ...common, kind, breakScaling }
     }
 
     case DamageFunctionType.SuperBreak: {
       const { superBreakScaling } = input
-      if (!finite(superBreakScaling)) return undefined
+      if (typeof superBreakScaling !== 'number') return undefined
 
       return { ...common, kind, superBreakScaling }
     }
 
     case DamageFunctionType.Additional: {
       const { atkScaling, critRate, critDamage } = input
-      if (!finite(atkScaling) || !finite(critRate) || !finite(critDamage)) return undefined
+      if (typeof atkScaling !== 'number' || typeof critRate !== 'number' || typeof critDamage !== 'number') return undefined
 
       return { ...common, kind, atkScaling, critRate, critDamage }
     }
 
     case DamageFunctionType.Elation: {
       const { elationScaling, punchlineStacks } = input
-      if (!finite(elationScaling) || !finite(punchlineStacks)) return undefined
+      if (typeof elationScaling !== 'number' || typeof punchlineStacks !== 'number') return undefined
 
       return { ...common, kind, elationScaling, punchlineStacks }
     }
@@ -117,26 +120,20 @@ export function validEffect(buff: CombatBuff): boolean {
 
   switch (buff.kind) {
     case DamageFunctionType.Crit:
-      return positive(buff.critScalingValue) && buff.critDamageType.length > 0
+      return isPositiveNumber(buff.critScalingValue) && buff.critDamageType.length > 0
     case DamageFunctionType.Elation:
-      return positive(buff.elationScaling) && Number.isSafeInteger(buff.punchlineStacks) && buff.punchlineStacks >= 0
+      return isPositiveNumber(buff.elationScaling) && Number.isSafeInteger(buff.punchlineStacks) && buff.punchlineStacks >= 0
     case DamageFunctionType.Dot:
-      return positive(buff.atkScaling) && Number.isFinite(buff.dotBaseChance) && buff.dotBaseChance >= 0
+      return isPositiveNumber(buff.atkScaling) && Number.isFinite(buff.dotBaseChance) && buff.dotBaseChance >= 0
     case DamageFunctionType.Additional:
-      return positive(buff.atkScaling) && Number.isFinite(buff.critDamage) && buff.critDamage >= 0 && buff.critRate >= 0 && buff.critRate <= 100
+      return isPositiveNumber(buff.atkScaling)
+        && Number.isFinite(buff.critDamage) && buff.critDamage >= 0
+        && buff.critRate >= 0 && buff.critRate <= 100
     case DamageFunctionType.Break:
-      return positive(buff.breakScaling)
+      return isPositiveNumber(buff.breakScaling)
     case DamageFunctionType.SuperBreak:
-      return positive(buff.superBreakScaling)
+      return isPositiveNumber(buff.superBreakScaling)
   }
-}
-
-function positive(value: number): boolean {
-  return Number.isFinite(value) && value > 0
-}
-
-export function finite(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value)
 }
 
 function has<T>(values: readonly T[], value: unknown): value is T {

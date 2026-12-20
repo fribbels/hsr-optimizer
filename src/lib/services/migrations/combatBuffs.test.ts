@@ -1,4 +1,4 @@
-import sampleSave from 'data/sample-save.json' with { type: 'json' }
+import { AKeyNames } from 'lib/optimization/engine/config/keys'
 import {
   DamageTag,
   ElementTag,
@@ -7,13 +7,8 @@ import {
 import { DamageFunctionType } from 'lib/optimization/engine/damage/damageCalculator'
 import { parseCombatStatKey } from 'lib/optimization/rotation/combatStatKey'
 import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
-import { migrateCombatBuffs } from 'lib/services/migrations/combatBuffs'
-import type { CharacterId } from 'types/character'
-import {
-  CombatBuffType,
-  type Form,
-} from 'types/form'
-import type { HsrOptimizerSaveFormat } from 'types/store'
+import { normalizeCombatBuffs } from 'lib/services/migrations/combatBuffs'
+import { CombatBuffType } from 'types/form'
 import {
   describe,
   expect,
@@ -56,58 +51,30 @@ const legacyGroup = {
   buffs: [legacyStat, legacyHit],
 }
 
-function saveWithForms(forms: Array<{ combatBuffs?: unknown }>, completedMigrations?: Record<string, number>): HsrOptimizerSaveFormat {
-  return {
-    characters: forms.map((form, index) => {
-      const characterId = sampleSave.characters[index].id as CharacterId
-      return { id: characterId, equipped: {}, form: { characterId, ...form } as Form }
-    }),
-    relics: [],
-    completedMigrations,
-  }
-}
-
-describe('migrateCombatBuffs', () => {
-  it('initializes all eight forms in the bundled sample', () => {
-    const save = JSON.parse(JSON.stringify(sampleSave)) as HsrOptimizerSaveFormat
-    migrateCombatBuffs(save)
-    expect(save.characters.map((character) => character.form.combatBuffs)).toEqual(Array.from({ length: 8 }, () => []))
+describe('normalizeCombatBuffs', () => {
+  it('preserves named stats and converts numeric keys once, including inside groups', () => {
+    const buffs = normalizeCombatBuffs([namedStat, legacyGroup])
+    expect(buffs).toEqual([namedStat, { ...legacyGroup, buffs: [{ ...legacyStat, statKey: 'ATK' }, legacyHit] }])
+    expect(normalizeCombatBuffs(buffs)).toEqual(buffs)
   })
-
-  it.each<HsrOptimizerSaveFormat['completedMigrations']>([undefined, {}, { COMBAT_BUFFS: 1, OTHER: 3 }])(
-    'normalizes arrays without changing migration records (%j)',
-    (migrations) => {
-      const save = saveWithForms([{ combatBuffs: [namedStat, legacyGroup] }], migrations && { ...migrations })
-      migrateCombatBuffs(save)
-      const buffs = save.characters[0].form.combatBuffs
-      expect(buffs).toEqual([namedStat, { ...legacyGroup, buffs: [{ ...legacyStat, statKey: 'ATK' }, legacyHit] }])
-
-      migrateCombatBuffs(save)
-      expect(save.characters[0].form.combatBuffs).toEqual(buffs)
-      expect(save.completedMigrations).toEqual(migrations)
-    },
-  )
 
   it('normalizes mixed forms and salvages valid effects in damaged arrays', () => {
     const damaged = { ...legacyStat, id: 'damaged', statKey: undefined, value: null }
-    const save = saveWithForms([
-      {},
-      { combatBuffs: null },
-      { combatBuffs: { ATK: 300, CR: 0.07 } },
-      {
-        combatBuffs: [
-          damaged,
-          { ...legacyStat, statKey: 44, damageTags: [], elementTags: [] },
-          { ...legacyGroup, buffs: [legacyStat, damaged, legacyGroup, legacyHit] },
-          { ...legacyHit, kind: 999 },
-          { ...legacyStat, damageTags: null },
-          namedStat,
-        ],
-      },
-    ], { COMBAT_BUFFS: 1 })
+    const inputs = [
+      undefined,
+      null,
+      { ATK: 300, CR: 0.07 },
+      [
+        damaged,
+        { ...legacyStat, statKey: 44, damageTags: [], elementTags: [] },
+        { ...legacyGroup, buffs: [legacyStat, damaged, legacyGroup, legacyHit] },
+        { ...legacyHit, kind: 999 },
+        { ...legacyStat, damageTags: null },
+        namedStat,
+      ],
+    ]
 
-    migrateCombatBuffs(save)
-    expect(save.characters.map((character) => character.form.combatBuffs)).toEqual([
+    expect(inputs.map(normalizeCombatBuffs)).toEqual([
       [],
       [],
       [expect.objectContaining({ statKey: 'ATK', value: 300 }), expect.objectContaining({ statKey: 'CR', value: 7 })],
@@ -135,9 +102,8 @@ describe('migrateCombatBuffs', () => {
       { ...legacyHit, breakScaling: -1 },
       elation,
     ]
-    const save = saveWithForms([{ combatBuffs: [{ ...reduction, value: 100 }, { ...legacyGroup, buffs }, reduction] }])
-    migrateCombatBuffs(save)
-    expect(save.characters[0].form.combatBuffs).toEqual([{ ...legacyGroup, buffs: [elation] }, reduction])
+    const result = normalizeCombatBuffs([{ ...reduction, value: 100 }, { ...legacyGroup, buffs }, reduction])
+    expect(result).toEqual([{ ...legacyGroup, buffs: [elation] }, reduction])
   })
 
   it('converts the 18 beta stats and preserves generated IDs on another load', () => {
@@ -161,11 +127,6 @@ describe('migrateCombatBuffs', () => {
       VULNERABILITY: 0.29,
       BREAK_EFFICIENCY: 0.25,
     }
-    const save = saveWithForms([
-      { combatBuffs: dict },
-      { combatBuffs: { HP: 0, HP_P: 1e-8, DEF: '300', CR: Infinity, CD: NaN, SPD: null, BOOST: true, unexpected: 2, constructor: 3 } },
-    ])
-    migrateCombatBuffs(save)
     const expected = [
       ['ATK', 300],
       ['HP', 500],
@@ -195,16 +156,36 @@ describe('migrateCombatBuffs', () => {
       elementTags: [],
       disabled: false,
     }))
-    const buffs = save.characters[0].form.combatBuffs
+    const buffs = normalizeCombatBuffs(dict)
     expect(buffs).toEqual(expected)
     expect(new Set(buffs.map((buff) => buff.id)).size).toBe(18)
-    expect(save.characters[1].form.combatBuffs).toEqual([])
-    migrateCombatBuffs(save)
-    expect(save.characters[0].form.combatBuffs).toEqual(buffs)
+    expect(normalizeCombatBuffs(buffs)).toEqual(buffs)
+  })
+
+  it('skips empty, invalid and unknown beta stats', () => {
+    const input = {
+      HP: 0,
+      HP_P: 1e-8,
+      ATK_P: Number.MAX_VALUE,
+      DEF: '300',
+      CR: Infinity,
+      CD: NaN,
+      SPD: null,
+      BOOST: true,
+      unexpected: 2,
+      constructor: 3,
+    }
+    expect(normalizeCombatBuffs(input)).toEqual([])
   })
 })
 
 describe('persisted identifiers', () => {
+  it('accepts every current buffable stat by name independently of the historical IDs', () => {
+    for (const key of AKeyNames) {
+      if (key !== 'EHP') expect(parseCombatStatKey(key)).toBe(key)
+    }
+  })
+
   // Keep the original names literal so engine renames cannot change the expected save format.
   it.each([
     [0, 'HP_P'],
@@ -257,7 +238,6 @@ describe('persisted identifiers', () => {
     [48, 'SUPER_BREAK_MODIFIER'],
   ])('decodes historical stat %s as %s', (value, expected) => {
     expect(parseCombatStatKey(value)).toBe(expected)
-    expect(parseCombatStatKey(expected)).toBe(expected)
   })
 
   it.each([-1, 1.5, 44, 'EHP', 49, '0', NaN, Infinity, 'toString', '__proto__', null, undefined])('rejects an invalid stat key %s', (value) => {

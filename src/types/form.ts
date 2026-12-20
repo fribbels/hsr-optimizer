@@ -6,8 +6,8 @@ import type {
   CombatDamageType,
   CombatElement,
   CombatTarget,
-  critDamageTypes,
-  scalingStats,
+  CritDamageType,
+  CritScalingStat,
 } from 'lib/optimization/rotation/combatBuffOptions'
 import type { CombatStatKey } from 'lib/optimization/rotation/combatStatKey'
 import type { ComboType } from 'lib/optimization/rotation/comboType'
@@ -181,12 +181,7 @@ export interface CombatActionModifierCommon extends CombatBuffCommon {
 export type CombatActionModifier =
   & CombatActionModifierCommon
   & (
-    | {
-      kind: DamageFunctionType.Crit,
-      critDamageType: Array<typeof critDamageTypes[number]>,
-      critScalingStat: typeof scalingStats[number],
-      critScalingValue: number,
-    }
+    | { kind: DamageFunctionType.Crit, critDamageType: CritDamageType[], critScalingStat: CritScalingStat, critScalingValue: number }
     | { kind: DamageFunctionType.Dot, atkScaling: number, dotBaseChance: number }
     | { kind: DamageFunctionType.Break, breakScaling: number }
     | { kind: DamageFunctionType.SuperBreak, superBreakScaling: number }

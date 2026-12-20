@@ -14,38 +14,58 @@ export async function writeBuffToClipboard(item: CombatBuffItem) {
 
 export async function readBuffFromClipboard(): Promise<CombatBuffItem | undefined> {
   const text = await navigator.clipboard.readText()
+  let input: unknown
   try {
-    return parseClipboardItem(JSON.parse(text))
+    input = JSON.parse(text)
   } catch {
     return undefined
   }
+
+  return parseClipboardItem(input)
 }
 
 export function parseClipboardItem(input: unknown): CombatBuffItem | undefined {
   if (!isRecord(input)) return undefined
   if (input.type !== CombatBuffType.Group) return parseEffect(input)
+
   const { name, disabled, buffs } = input
-  if (typeof name !== 'string' || typeof disabled !== 'boolean' || !Array.isArray(buffs)) return undefined
+  if (typeof name !== 'string' || typeof disabled !== 'boolean') return undefined
+  if (!Array.isArray(buffs)) return undefined
+
+  // Reject the whole group if a member is invalid. A partial paste would silently lose effects.
   const members: CombatBuff[] = []
   for (const value of buffs) {
     if (!isRecord(value)) return undefined
+
     const effect = parseEffect(value)
     if (!effect) return undefined
+
     members.push(effect)
   }
-  return { id: uuid(), type: CombatBuffType.Group, name, disabled, buffs: members }
-}
 
-function unique(values: readonly unknown[]) {
-  return new Set(values).size === values.length
+  return {
+    id: uuid(),
+    type: CombatBuffType.Group,
+    name,
+    disabled,
+    buffs: members,
+  }
 }
 
 function parseEffect(input: Record<string, unknown>): CombatBuff | undefined {
   const effect = readCombatBuffFields(input, uuid())
   if (!effect) return undefined
+
   if (effect.type === CombatBuffType.StatBuff) {
-    return unique(effect.damageTags) && unique(effect.elementTags) ? effect : undefined
+    if (!unique(effect.damageTags) || !unique(effect.elementTags)) return undefined
+  } else {
+    if (!unique(effect.abilities)) return undefined
+    if (effect.kind === DamageFunctionType.Crit && !unique(effect.critDamageType)) return undefined
   }
-  if (!unique(effect.abilities) || (effect.kind === DamageFunctionType.Crit && !unique(effect.critDamageType))) return undefined
+
   return effect
+}
+
+function unique(values: readonly unknown[]) {
+  return new Set(values).size === values.length
 }

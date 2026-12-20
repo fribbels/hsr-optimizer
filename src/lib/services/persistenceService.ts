@@ -23,7 +23,7 @@ import {
 } from 'lib/relics/relicUtils'
 import { migrateBuild } from 'lib/services/buildMigration'
 import * as equipmentService from 'lib/services/equipmentService'
-import { migrateCombatBuffs } from 'lib/services/migrations/combatBuffs'
+import { normalizeCombatBuffs } from 'lib/services/migrations/combatBuffs'
 import { migrateNovaflare } from 'lib/services/migrations/novaflare'
 import { migrateSilverWolfLv999EvanesciaMainStats } from 'lib/services/migrations/silverWolfLv999EvanesciaMainStats'
 import type { Simulation } from 'lib/simulations/statSimulationTypes'
@@ -93,8 +93,6 @@ export function loadSaveData(saveData: HsrOptimizerSaveFormat, autosave = true, 
 
   // Remove invalid characters
   saveData.characters = saveData.characters.filter((x) => dbCharacters[x.id])
-
-  migrateCombatBuffs(saveData)
 
   try {
     migrateNovaflare(saveData, dbCharacters)
@@ -573,6 +571,7 @@ function deduplicateStringArray<T extends string[] | null | undefined>(arr: T) {
 }
 
 function migrateCharacterForm(character: Character, dbCharacters: DBMetadata['characters']) {
+  character.form.combatBuffs = normalizeCombatBuffs(character.form.combatBuffs)
   character.form.characterEx = character.form.characterEx ?? 0
   for (const teammate of [character.form.teammate0, character.form.teammate1, character.form.teammate2]) {
     if (teammate) teammate.characterEx = teammate.characterEx ?? 0

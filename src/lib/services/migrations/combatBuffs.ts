@@ -1,9 +1,6 @@
 import { AKeyName } from 'lib/optimization/engine/config/keys'
 import { TargetTag } from 'lib/optimization/engine/config/tag'
-import {
-  finite,
-  readCombatBuffFields,
-} from 'lib/optimization/rotation/combatBuffFields'
+import { readCombatBuffFields } from 'lib/optimization/rotation/combatBuffFields'
 import type { CombatStatKey } from 'lib/optimization/rotation/combatStatKey'
 import { precisionRound } from 'lib/utils/mathUtils'
 import { uuid } from 'lib/utils/miscUtils'
@@ -14,7 +11,6 @@ import {
   CombatBuffType,
   type CombatStatBuff,
 } from 'types/form'
-import type { HsrOptimizerSaveFormat } from 'types/store'
 
 const BETA_FLAT_STATS: readonly CombatStatKey[] = [
   AKeyName.HP,
@@ -39,14 +35,7 @@ const BETA_PERCENT_STATS: readonly CombatStatKey[] = [
   AKeyName.EFFECT_RES_PEN,
 ]
 
-export function migrateCombatBuffs(saveData: HsrOptimizerSaveFormat) {
-  for (const character of saveData.characters) {
-    const combatBuffs = normalizeCombatBuffs(character.form.combatBuffs)
-    character.form = { ...character.form, combatBuffs }
-  }
-}
-
-function normalizeCombatBuffs(input: unknown): CombatBuffItem[] {
+export function normalizeCombatBuffs(input: unknown): CombatBuffItem[] {
   // Current saves and early editor builds store an array of effects.
   if (Array.isArray(input)) {
     return input.map(readItem).filter((item) => item !== undefined)
@@ -61,7 +50,7 @@ function normalizeCombatBuffs(input: unknown): CombatBuffItem[] {
 }
 
 function readBetaStat(key: string, value: unknown): CombatStatBuff | undefined {
-  if (!finite(value)) return undefined
+  if (typeof value !== 'number') return undefined
 
   const flatKey = BETA_FLAT_STATS.find((stat) => stat === key)
   const statKey = key === 'BREAK_EFFICIENCY'

@@ -6,7 +6,8 @@ import {
 // Effective HP is a calculated result, so it cannot be buffed directly.
 export type CombatStatKey = Exclude<AKeyType, typeof AKeyName.EHP>
 
-// Early editor builds saved numeric stat IDs. Keep these independent of the current engine order.
+// Only early editor builds saved numeric IDs. Never add new stats here or reuse an ID.
+// Current saves use names from AKeyName, independent of engine order.
 const LEGACY_COMBAT_STAT_KEYS: Readonly<Partial<Record<number, CombatStatKey>>> = {
   0: AKeyName.HP_P,
   1: AKeyName.ATK_P,
@@ -64,6 +65,8 @@ export function isCombatStatKey(value: unknown): value is CombatStatKey {
 }
 
 export function parseCombatStatKey(value: unknown): CombatStatKey | undefined {
-  const key = typeof value === 'number' && Number.isInteger(value) ? LEGACY_COMBAT_STAT_KEYS[value] : value
-  return isCombatStatKey(key) ? key : undefined
+  if (isCombatStatKey(value)) return value
+  if (typeof value !== 'number' || !Object.hasOwn(LEGACY_COMBAT_STAT_KEYS, value)) return undefined
+
+  return LEGACY_COMBAT_STAT_KEYS[value]
 }

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {
+  DAMAGE_TAG_FLAGS,
   DamageTag,
   ElementTag,
   TargetTag,
@@ -61,6 +62,20 @@ test.each(
   const effect = parseClipboardItem(input)
   expect(effect).toMatchObject(expected)
   expect(effect?.id).not.toBe(input.id)
+})
+
+test('accepts every damage filter but rejects the empty mask and combined masks as individual choices', () => {
+  const stat = makeStat()
+  expect(DAMAGE_TAG_FLAGS).toContain(DamageTag.ASSIST)
+  expect(parseClipboardItem({ ...stat, damageTags: DAMAGE_TAG_FLAGS })).toMatchObject({ damageTags: DAMAGE_TAG_FLAGS })
+  expect(parseClipboardItem({ ...stat, damageTags: [DamageTag.None] })).toBeUndefined()
+  expect(parseClipboardItem({ ...stat, damageTags: [DamageTag.SKILL | DamageTag.ULT] })).toBeUndefined()
+})
+
+test('accepts a numeric zero CRIT rate but rejects a numeric string', () => {
+  const hit = makeHit(DamageFunctionType.Additional)
+  expect(parseClipboardItem({ ...hit, critRate: 0 })).toMatchObject({ critRate: 0 })
+  expect(parseClipboardItem({ ...hit, critRate: '50' })).toBeUndefined()
 })
 
 test('round-trips all six variants with fresh group and child IDs', () => {

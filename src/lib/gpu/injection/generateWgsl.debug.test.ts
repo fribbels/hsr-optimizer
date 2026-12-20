@@ -88,12 +88,20 @@ describe('WebGPU debug shader output', () => {
     expect(wgsl).toContain(`var debugContainer: array<f32, ${context.maxContainerArrayLength}> = container${lastDefaultIndex};`)
     expect(wgsl).toContain('debugEhp0Value')
 
-    for (let i = 0; i < context.defaultActions.length + context.rotationActions.length; i++) {
+    const statsLength = Math.max(...context.allActions.map((action) => action.config.registersOffset))
+    for (const [i, action] of context.allActions.entries()) {
       const registerCopy = `Copy action ${i} registers to debug container`
       if (i === lastDefaultIndex) {
         expect(wgsl).not.toContain(registerCopy)
-      } else {
-        expect(wgsl).toContain(registerCopy)
+        continue
+      }
+
+      expect(wgsl).toContain(registerCopy)
+      const actionSlot = statsLength + action.registerIndex
+      expect(wgsl).toContain(`debugContainer[${actionSlot}] = container${i}[${actionSlot}];`)
+      for (const hit of action.hits ?? []) {
+        const hitSlot = statsLength + context.allActions.length + hit.registerIndex
+        expect(wgsl).toContain(`debugContainer[${hitSlot}] = container${i}[${hitSlot}];`)
       }
     }
   })

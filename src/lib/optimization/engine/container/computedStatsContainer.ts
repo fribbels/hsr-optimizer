@@ -327,13 +327,10 @@ export class ComputedStatsContainer {
 
   // ============== Array Initialization ==============
 
-  public initializeArrays(maxArrayLength: number, context: OptimizerContext) {
-    this.a = new Float64Array(maxArrayLength)
-
-    // Create empty registers array for efficient clearing
-    const totalRegistersLength = context.allActions.length + GLOBAL_REGISTERS_LENGTH + context.outputRegistersLength
-    this.emptyRegisters = new Float64Array(totalRegistersLength)
-    this.registersOffset = maxArrayLength - totalRegistersLength
+  public initializeArrays(context: OptimizerContext) {
+    this.a = new Float64Array(context.maxContainerArrayLength)
+    this.registersOffset = context.maxStatsArrayLength
+    this.emptyRegisters = new Float64Array(context.maxContainerArrayLength - this.registersOffset)
   }
 
   // ============== Cloning ==============

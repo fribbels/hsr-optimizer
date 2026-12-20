@@ -1,8 +1,8 @@
 import { aKeyToUnconvertibleKey } from 'lib/conditionals/evaluation/statConversionConfig'
 import {
   containerGetValue,
-  containerHitRegister,
   containerHitVal,
+  getHitRegisterIndexWgsl,
   wgslDebugHitRegister,
 } from 'lib/gpu/injection/injectUtils'
 import { wgsl } from 'lib/gpu/injection/wgslUtils'
@@ -766,7 +766,7 @@ export const HealTallyDamageFunction: DamageFunction = {
     // Resolve reference heal hit from offset
     const refLocalHitIndex = hit.localHitIndex + hit.referenceHitOffset
     const refHit = action.hits![refLocalHitIndex]
-    const healRegisterExpr = containerHitRegister(refHit.registerIndex, config)
+    const healIndex = getHitRegisterIndexWgsl(refHit.registerIndex, context)
 
     const healTallyScaling = hit.healTallyScaling
     const hitTrueDmgModifier = hit.trueDmgModifier ?? 0
@@ -786,7 +786,7 @@ export const HealTallyDamageFunction: DamageFunction = {
   let finalDmgMulti = 1.0 + ${getValue(StatKey.FINAL_DMG_BOOST)};
 
   // Read heal value from reference hit register
-  let healValue = ${healRegisterExpr};
+  let healValue = (*p_container)[${String(healIndex)}];
   let baseDmg = healValue * ${healTallyScaling};
 
   // Damage boost multiplier

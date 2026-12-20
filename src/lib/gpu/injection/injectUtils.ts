@@ -29,24 +29,13 @@ export function getHitIndex(entityIndex: number, hitIndex: number, hitKey: HKeyV
 
 // ============== Register Index Helpers ==============
 
-// Layout: [Action Registers][Hit Registers][Global Registers]
-function getActionRegisterIndex(actionRegisterIndex: number, config: ComputedStatsContainerConfig): number {
-  return config.arrayLength - config.totalRegistersLength + actionRegisterIndex
-}
-
-function getHitRegisterIndex(hitRegisterIndex: number, config: ComputedStatsContainerConfig): number {
-  return config.arrayLength - config.totalRegistersLength + config.actionRegistersLength + hitRegisterIndex
-}
-
-// WGSL versions that use maxArrayLength for stability (since WGSL container is always maxArrayLength)
+// WGSL pads every action to the same size, even when another action has more hits.
 export function getActionRegisterIndexWgsl(actionRegisterIndex: number, context: OptimizerContext): number {
-  const totalRegistersLength = context.allActions.length + GLOBAL_REGISTERS_LENGTH + context.outputRegistersLength
-  return context.maxContainerArrayLength - totalRegistersLength + actionRegisterIndex
+  return context.maxStatsArrayLength + actionRegisterIndex
 }
 
 export function getHitRegisterIndexWgsl(hitRegisterIndex: number, context: OptimizerContext): number {
-  const totalRegistersLength = context.allActions.length + GLOBAL_REGISTERS_LENGTH + context.outputRegistersLength
-  return context.maxContainerArrayLength - totalRegistersLength + context.allActions.length + hitRegisterIndex
+  return context.maxStatsArrayLength + context.allActions.length + hitRegisterIndex
 }
 
 export function getGlobalRegisterIndexWgsl(globalRegisterIndex: number, context: OptimizerContext): number {
@@ -97,10 +86,4 @@ export function containerGetValue(entityIndex: number, hitIndex: number, actionK
 // Aliases for p_container
 export function p_containerActionVal(entityIndex: number, actionKey: AKeyValue, config: ComputedStatsContainerConfig) {
   return containerActionVal(entityIndex, actionKey, config)
-}
-
-// ============== Register Accessors ==============
-
-export function containerHitRegister(hitRegisterIndex: number, config: ComputedStatsContainerConfig) {
-  return `(*p_container)[${getHitRegisterIndex(hitRegisterIndex, config)}]`
 }

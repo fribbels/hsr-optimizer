@@ -20,6 +20,7 @@ import {
   ElementTag,
   TargetTag,
 } from 'lib/optimization/engine/config/tag'
+import { ComputedStatsContainer } from 'lib/optimization/engine/container/computedStatsContainer'
 import {
   DamageFunctionType as Kind,
   getDamageFunction,
@@ -189,6 +190,31 @@ describe('extra combat stat buffs', () => {
     const actionIndex = action.precomputedStats.getActionIndex(0, AKey.FINAL_DMG_BOOST)
     const hitIndex = action.precomputedStats.getHitIndex(0, 1, HKey.FINAL_DMG_BOOST)
     expect(extra.shader).toContain(`(1.0 + (*p_container)[${actionIndex}]) * (1.0 + (*p_container)[${hitIndex}])`)
+  })
+
+  test('Hyacine uses the same padded heal slot on CPU and GPU when extra Basic hits widen the container', () => {
+    const form = generateFullDefaultForm(Hyacine.id, Hyacine.defaultLightCone, 0, 1)
+    const context = generateContext({ ...form, combatBuffs: [crit, { ...crit, id: 'second' }] })
+    const action = defaultAction(context, AbilityKind.MEMO_SKILL)
+    expect(action.config.arrayLength).toBeLessThan(context.maxContainerArrayLength)
+
+    const heal = action.hits![0]
+    const statsLength = Math.max(...context.allActions.map((action) => action.config.registersOffset))
+    const index = statsLength + context.allActions.length + heal.registerIndex
+
+    const container = new ComputedStatsContainer()
+    container.initializeArrays(context)
+    container.setConfig(action.config)
+    container.a[statsLength - 1] = 42
+    container.setHitRegisterValue(heal.registerIndex, 123)
+    expect(container.a[index]).toBe(123)
+    container.clearRegisters()
+    expect(container.a[index]).toBe(0)
+    expect(container.a[statsLength - 1]).toBe(42)
+
+    const shaders = action.hits!.map((hit, i) => getDamageFunction(hit.damageFunctionType).wgsl(action, i, context))
+    expect(shaders[0]).toContain(`(*p_container)[${index}] = heal;`)
+    expect(shaders[1]).toContain(`let healValue = (*p_container)[${index}];`)
   })
 
   test('a Skill healing bonus applies to Skill heals alone while an unrestricted bonus applies to both heals', () => {

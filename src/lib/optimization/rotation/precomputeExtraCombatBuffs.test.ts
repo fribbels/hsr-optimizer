@@ -3,6 +3,10 @@ import { FireflyB1 } from 'lib/conditionals/character/1300/FireflyB1'
 import { TheDahlia } from 'lib/conditionals/character/1300/TheDahlia'
 import { Castorice } from 'lib/conditionals/character/1400/Castorice'
 import { Sparxie } from 'lib/conditionals/character/1500/Sparxie'
+import {
+  TrailblazerPreservationCaelus,
+  TrailblazerPreservationStelle,
+} from 'lib/conditionals/character/8000/TrailblazerPreservation'
 import { Stats } from 'lib/constants/constants'
 import { containerGetValue } from 'lib/gpu/injection/injectUtils'
 import { generateContext } from 'lib/optimization/context/calculateContext'
@@ -184,6 +188,24 @@ describe('extra combat stat buffs', () => {
     const actionIndex = action.precomputedStats.getActionIndex(0, AKey.FINAL_DMG_BOOST)
     const hitIndex = action.precomputedStats.getHitIndex(0, 1, HKey.FINAL_DMG_BOOST)
     expect(extra.shader).toContain(`(1.0 + (*p_container)[${actionIndex}]) * (1.0 + (*p_container)[${hitIndex}])`)
+  })
+
+  test.each([TrailblazerPreservationCaelus, TrailblazerPreservationStelle])('matches Fire bonuses on $id Basic, Ultimate and Break', (character) => {
+    const form = generateFullDefaultForm(character.id, character.defaultLightCone, 0, 1)
+    const attack = stat('ATK', 1000)
+    form.combatBuffs = [attack]
+    const baseline = generateContext(form)
+    const bonus = (element: ElementTag.Fire | ElementTag.Physical) => stat('FINAL_DMG_BOOST', 20, { elementTags: [element] })
+    const fire = generateContext({ ...form, combatBuffs: [attack, bonus(ElementTag.Fire)] })
+    const physical = generateContext({ ...form, combatBuffs: [attack, bonus(ElementTag.Physical)] })
+
+    for (const ability of [AbilityKind.BASIC, AbilityKind.ULT, AbilityKind.BREAK]) {
+      const damage = (context: OptimizerContext) => evaluate(context, defaultAction(context, ability), 0).damage
+      const initial = damage(baseline)
+      expect(initial).toBeGreaterThan(0)
+      expect(damage(fire)).toBeCloseTo(initial * 1.2)
+      expect(damage(physical)).toBeCloseTo(initial)
+    }
   })
 
   test('combines entity, damage, and element filters on existing and added hits', () => {

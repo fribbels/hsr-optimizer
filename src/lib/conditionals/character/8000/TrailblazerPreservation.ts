@@ -169,7 +169,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
         [AbilityKind.BASIC]: {
           hits: [
             HitDefinitionBuilder.standardBasic()
-              .damageElement(ElementTag.Physical)
+              .damageElement(ElementTag.Fire)
               .atkScaling(basicAtk)
               .defScaling(basicDef)
               .toughnessDmg(basicToughness)
@@ -179,7 +179,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
         [AbilityKind.ULT]: {
           hits: [
             HitDefinitionBuilder.standardUlt()
-              .damageElement(ElementTag.Physical)
+              .damageElement(ElementTag.Fire)
               .atkScaling(ultAtkScaling)
               .defScaling(ultDefScaling)
               .toughnessDmg(20)
@@ -196,7 +196,7 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
         },
         [AbilityKind.BREAK]: {
           hits: [
-            HitDefinitionBuilder.standardBreak(ElementTag.Physical).build(),
+            HitDefinitionBuilder.standardBreak(ElementTag.Fire).build(),
           ],
         },
       }

@@ -5,6 +5,7 @@ import {
   applySetConditionalPresets,
   applyTeamAwareSetConditionalPresets,
   applyTeammateConditionalPresets,
+  resolveConditionalPresets,
   resolveTeammateInfo,
 } from 'lib/conditionals/evaluation/applyPresets'
 import {
@@ -27,7 +28,10 @@ import {
   clone,
   objectHash,
 } from 'lib/utils/objectUtils'
-import type { CharacterId } from 'types/character'
+import type {
+  CharacterId,
+  ExFlags,
+} from 'types/character'
 import type { LightConeId } from 'types/lightCone'
 
 export type BenchmarkResultWrapper = {
@@ -209,6 +213,13 @@ export function handleCharacterSelectChange(id: CharacterId | null, formInstance
 
   formInstance.setValues(form)
   state.setSetConditionals(form.setConditionals)
+}
+
+export function handleBenchmarkExChange(characterEx: ExFlags, formInstance: Pick<UseFormReturnType<BenchmarkForm>, 'getValues' | 'setFieldValue'>) {
+  formInstance.setFieldValue('characterEx', characterEx)
+  const { teammate0, teammate1, teammate2, setConditionals, setSetConditionals } = useBenchmarksTabStore.getState()
+  const form = { characterId: formInstance.getValues().characterId, characterEx, setConditionals }
+  setSetConditionals(resolveConditionalPresets(form, resolveTeammateInfo(teammate0, teammate1, teammate2), 'exCondition'))
 }
 
 export function applyTeamAwareSetConditionalPresetsToBenchmarkFormInstance(

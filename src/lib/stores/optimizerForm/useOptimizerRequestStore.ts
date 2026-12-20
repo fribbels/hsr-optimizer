@@ -1,3 +1,7 @@
+import {
+  resolveConditionalPresets,
+  resolveTeammateInfo,
+} from 'lib/conditionals/evaluation/applyPresets'
 import { getSupportedFlags } from 'lib/conditionals/exEidolons'
 import { getCharacterConfig } from 'lib/conditionals/resolver/characterConfigRegistry'
 import type { SetConditionals } from 'lib/optimization/combo/comboTypes'
@@ -220,7 +224,9 @@ export const useOptimizerRequestStore = createTabAwareStore<OptimizerRequestStor
       const supportedFlags = state.characterId ? getCharacterConfig(state.characterId)?.supportedExFlags ?? 0 : 0
       const characterEx = getSupportedFlags(mask, supportedFlags)
       if (state.characterEx === characterEx) return state
-      return normalizeExState({ ...state, characterEx })
+      const next = normalizeExState({ ...state, characterEx })
+      next.setConditionals = resolveConditionalPresets(next, resolveTeammateInfo(...next.teammates), 'exCondition')
+      return next
     }),
 
   setLightCone: (lcId) => set({ lightCone: lcId }),
@@ -237,7 +243,8 @@ export const useOptimizerRequestStore = createTabAwareStore<OptimizerRequestStor
     set((state) => {
       const teammates: [TeammateState, TeammateState, TeammateState] = [...state.teammates]
       teammates[index] = createDefaultTeammate()
-      return { teammates }
+      const setConditionals = resolveConditionalPresets(state, resolveTeammateInfo(...teammates), 'teammateCondition')
+      return { teammates, setConditionals }
     }),
 
   clearTeammateLightCone: (index) =>

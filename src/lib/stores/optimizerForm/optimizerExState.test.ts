@@ -2,7 +2,11 @@
 import { ImbibitorLunae } from 'lib/conditionals/character/1200/ImbibitorLunae'
 import { JingYuan } from 'lib/conditionals/character/1200/JingYuan'
 import { Acheron } from 'lib/conditionals/character/1300/Acheron'
-import { ConditionalDataType } from 'lib/constants/constants'
+import { MortenaxBlade } from 'lib/conditionals/character/1500/MortenaxBlade'
+import {
+  ConditionalDataType,
+  Sets,
+} from 'lib/constants/constants'
 import { generateWgsl } from 'lib/gpu/injection/generateWgsl'
 import { generateTestRelics } from 'lib/gpu/tests/webgpuTestUtils'
 import { generateContext } from 'lib/optimization/context/calculateContext'
@@ -63,6 +67,36 @@ function expectValidShader(fuaAvailable = false) {
     })
   ).not.toThrow()
 }
+
+test('EX toggles update Ashblazing without overwriting saved or unrelated set values', () => {
+  const form = generateFullDefaultForm(Acheron.id, Acheron.defaultLightCone, 0, 1)
+  const duke = Sets.TheAshblazingGrandDuke
+  const pioneer = Sets.PioneerDiverOfDeadWaters
+  form.setConditionals[duke][1] = 3
+  form.setConditionals[pioneer][1] = 1
+  const state = useOptimizerRequestStore.getState
+  state().loadForm(form)
+  const saved = state().setConditionals
+  expect(saved[duke][1]).toBe(3)
+
+  state().setEx(ExEidolon.EX1)
+  expect(state().setConditionals[duke][1]).toBe(8)
+  expect(saved[duke][1]).toBe(3)
+  state().setEx(0)
+  expect(state().setConditionals[duke][1]).toBe(0)
+  expect(state().setConditionals[pioneer][1]).toBe(1)
+})
+
+test('Ashblazing stacks persist until both EX1 and Mortenax E2 are removed', () => {
+  const form = generateFullDefaultForm(ImbibitorLunae.id, ImbibitorLunae.defaultLightCone, 0, 1, false, ExEidolon.EX1)
+  expect(form.setConditionals[Sets.TheAshblazingGrandDuke][1]).toBe(8)
+  form.teammate0 = generateFullDefaultForm(MortenaxBlade.id, MortenaxBlade.defaultLightCone, 2, 1, true)
+  useOptimizerRequestStore.getState().loadForm(form)
+  useOptimizerRequestStore.getState().setEx(0)
+  expect(useOptimizerRequestStore.getState().setConditionals[Sets.TheAshblazingGrandDuke][1]).toBe(8)
+  useOptimizerRequestStore.getState().clearTeammate(0)
+  expect(useOptimizerRequestStore.getState().setConditionals[Sets.TheAshblazingGrandDuke][1]).toBe(0)
+})
 
 test.each([Acheron, ImbibitorLunae])('disabling EX removes the unavailable FUA target and generates a valid non-debug shader for $id', (character) => {
   const form = generateFullDefaultForm(character.id, character.defaultLightCone, 0, 1, false, ExEidolon.EX1)

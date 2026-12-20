@@ -15,7 +15,10 @@ import { setConfigRegistry } from 'lib/sets/setConfigRegistry'
 import { getGameMetadata } from 'lib/state/gameMetadata'
 import { getScoringMetadata } from 'lib/stores/scoring/scoringStore'
 import { clone } from 'lib/utils/objectUtils'
-import type { CharacterId } from 'types/character'
+import type {
+  CharacterId,
+  ExFlags,
+} from 'types/character'
 import {
   type Form,
   type Teammate,
@@ -47,7 +50,7 @@ function getDefaultWeights(characterId?: CharacterId): Form['weights'] {
   }
 }
 
-export function getDefaultForm(initialCharacter: { id: CharacterId }) {
+export function getDefaultForm(initialCharacter: { id: CharacterId }, characterEx: ExFlags = 0) {
   // TODO: Clean this up
   const scoringMetadata = getGameMetadata().characters[initialCharacter?.id]?.scoringMetadata
   const parts = scoringMetadata?.parts || {}
@@ -68,7 +71,7 @@ export function getDefaultForm(initialCharacter: { id: CharacterId }) {
     ornamentSets: [],
     characterLevel: 80,
     characterEidolon: 0,
-    characterEx: 0,
+    characterEx,
     lightConeLevel: 80,
     lightConeSuperimposition: 1,
     mainStatUpscaleLevel: 15,

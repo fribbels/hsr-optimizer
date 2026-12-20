@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 import { JingYuan } from 'lib/conditionals/character/1200/JingYuan'
 import { Acheron } from 'lib/conditionals/character/1300/Acheron'
+import { MortenaxBlade } from 'lib/conditionals/character/1500/MortenaxBlade'
+import { Sets } from 'lib/constants/constants'
 import { defaultSetConditionals } from 'lib/optimization/defaultForm'
 import { runCustomBenchmarkOrchestrator } from 'lib/simulations/orchestrator/runCustomBenchmarkOrchestrator'
 import { Metadata } from 'lib/state/metadataInitializer'
 import {
   clearBenchmarkCache,
+  handleBenchmarkExChange,
   handleBenchmarkFormSubmit,
 } from 'lib/tabs/tabBenchmarks/benchmarksTabController'
 import {
@@ -13,6 +16,7 @@ import {
   type SimpleCharacterSets,
   useBenchmarksTabStore,
 } from 'lib/tabs/tabBenchmarks/useBenchmarksTabStore'
+import { ExEidolon } from 'types/character'
 import {
   afterEach,
   beforeEach,
@@ -67,6 +71,26 @@ async function submit(form: BenchmarkForm) {
   handleBenchmarkFormSubmit(form)
   await vi.runAllTimersAsync()
 }
+
+it('updates the benchmark store on EX toggles without resetting other manual settings', () => {
+  const { form, teammate } = makeFixture()
+  const instance = { getValues: () => form, setFieldValue: vi.fn() }
+  const state = useBenchmarksTabStore.getState
+  const duke = Sets.TheAshblazingGrandDuke
+  state().setSetConditional(Sets.PioneerDiverOfDeadWaters, 2)
+
+  handleBenchmarkExChange(ExEidolon.EX1, instance)
+  expect(instance.setFieldValue).toHaveBeenCalledWith('characterEx', ExEidolon.EX1)
+  expect(state().setConditionals[duke][1]).toBe(8)
+  handleBenchmarkExChange(0, instance)
+  expect(state().setConditionals[duke][1]).toBe(0)
+
+  handleBenchmarkExChange(ExEidolon.EX1, instance)
+  state().updateTeammate(0, { ...teammate, characterId: MortenaxBlade.id, characterEidolon: 2 })
+  handleBenchmarkExChange(0, instance)
+  expect(state().setConditionals[duke][1]).toBe(8)
+  expect(state().setConditionals[Sets.PioneerDiverOfDeadWaters][1]).toBe(2)
+})
 
 describe('benchmark submission EX cache semantics', () => {
   it('reuses EX-off results after unchanged teammate modal saves', async () => {

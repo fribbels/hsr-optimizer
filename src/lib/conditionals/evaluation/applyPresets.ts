@@ -14,6 +14,7 @@ import { PermansorTerrae } from 'lib/conditionals/character/1400/PermansorTerrae
 import { Phainon } from 'lib/conditionals/character/1400/Phainon'
 import { Ashveil } from 'lib/conditionals/character/1500/Ashveil'
 import { MortenaxBlade } from 'lib/conditionals/character/1500/MortenaxBlade'
+import { hasExEidolon } from 'lib/conditionals/exEidolons'
 import { ResolutionShinesAsPearlsOfSweat } from 'lib/conditionals/lightcone/4star/ResolutionShinesAsPearlsOfSweat'
 import { LiesAflutterInTheWind } from 'lib/conditionals/lightcone/5star/LiesAflutterInTheWind'
 import { LifeShouldBeCastToFlames } from 'lib/conditionals/lightcone/5star/LifeShouldBeCastToFlames'
@@ -47,7 +48,10 @@ import {
   mergeDefinedValues,
   mergeUndefinedValues,
 } from 'lib/utils/objectUtils'
-import type { CharacterId } from 'types/character'
+import type {
+  CharacterId,
+  ExFlags,
+} from 'types/character'
 import type { Form } from 'types/form'
 import type { LightConeId } from 'types/lightCone'
 import type { ScoringMetadata } from 'types/metadata'
@@ -98,7 +102,7 @@ export function applySpdPreset(spd: number, characterId: CharacterId | null | un
   // Get current form in internal format
   const form = displayToInternal(useOptimizerRequestStore.getState())
   // Get defaults for setConditionals
-  const defaultForm = getDefaultForm(character)
+  const defaultForm = getDefaultForm(character, form.characterEx)
   form.setConditionals = defaultForm.setConditionals
 
   // Reset character and light cone conditionals to defaults for the current eidolon/superimposition
@@ -163,9 +167,10 @@ function applyMetadataPresetToForm(form: Form, scoringMetadata: ScoringMetadata)
   applyScoringMetadataPresets(form, teammates)
 }
 
-function resolveScoringMetadataPresets(form: Form | BenchmarkForm) {
-  const character = getGameMetadata().characters[form.characterId]
-  return character?.scoringMetadata?.presets ?? []
+function matchesPreset(preset: PresetDefinition, characterEx: ExFlags, teammates: TeammateInfo[]) {
+  const { exCondition, teammateCondition } = preset
+  if (exCondition != null && !hasExEidolon(characterEx, exCondition)) return false
+  return !teammateCondition || teammates.some((teammate) => teammate.id === teammateCondition.characterId && teammate.eidolon >= teammateCondition.minEidolon)
 }
 
 export function resolveTeammateInfo(...teammates: TeammateInfoSource[]): TeammateInfo[] {
@@ -179,33 +184,36 @@ export function resolveTeammateInfo(...teammates: TeammateInfoSource[]): Teammat
 }
 
 export function applyScoringMetadataPresets(form: Form | BenchmarkForm, teammates: TeammateInfo[]) {
-  const presets = resolveScoringMetadataPresets(form)
+  const presets = getGameMetadata().characters[form.characterId]?.scoringMetadata?.presets ?? []
 
   for (const preset of presets) {
-    const { teammateCondition } = preset
-    if (teammateCondition) {
-      const match = teammates.some((teammate) => teammate.id === teammateCondition.characterId && teammate.eidolon >= teammateCondition.minEidolon)
-      if (!match) continue
-    }
-
-    applyPreset(form, preset)
+    if (matchesPreset(preset, form.characterEx, teammates)) applyPreset(form, preset)
   }
 }
 
-export function applyTeammateConditionalPresets(form: Form | BenchmarkForm, teammates: TeammateInfo[]) {
-  const presets = resolveScoringMetadataPresets(form)
+// Only refresh affected controls. As on a fresh form, the last matching preset for each control wins.
+export function resolveConditionalPresets(
+  form: Pick<Form, 'characterEx' | 'setConditionals'> & { characterId: CharacterId | undefined },
+  teammates: TeammateInfo[],
+  changed: 'teammateCondition' | 'exCondition',
+) {
+  const { characterId, characterEx, setConditionals } = form
+  const presets = characterId && getGameMetadata().characters?.[characterId]?.scoringMetadata?.presets
+  if (!presets?.some((preset) => preset[changed] != null)) return setConditionals
 
+  const next = { ...setConditionals }
   for (const preset of presets) {
-    const { teammateCondition } = preset
-    if (!teammateCondition) continue
-
-    const index = preset.index ?? 1
-    const match = teammates.some((teammate) => teammate.id === teammateCondition.characterId && teammate.eidolon >= teammateCondition.minEidolon)
-
-    form.setConditionals[preset.set][index] = match
-      ? preset.value
-      : defaultSetConditionals[preset.set][index]
+    if (preset[changed] == null) continue
+    const { set, index = 1 } = preset
+    const match = presets.findLast((candidate) => candidate.set === set && (candidate.index ?? 1) === index && matchesPreset(candidate, characterEx, teammates))
+    next[set] = [...next[set]]
+    next[set][index] = match?.value ?? defaultSetConditionals[set][index]
   }
+  return next
+}
+
+export function applyTeammateConditionalPresets(form: Form | BenchmarkForm, teammates: TeammateInfo[]) {
+  form.setConditionals = resolveConditionalPresets(form, teammates, 'teammateCondition')
 }
 
 export function applyPreset(form: Form | BenchmarkForm, preset: PresetDefinition) {

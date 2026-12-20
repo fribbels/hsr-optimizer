@@ -180,6 +180,23 @@ describe('EX import ownership', () => {
     expect(imported.form.characterEx).toBe(0)
   })
 
+  it.each([
+    { characterEx: undefined, stacks: 0 },
+    { characterEx: 1, stacks: 8 },
+  ])('initializes $stacks Ashblazing stacks on first import of Acheron', ({ characterEx, stacks }) => {
+    const imported = upsertCharacterFromForm({ characterId: Acheron.id, characterEx })
+    expect(imported.form.setConditionals[Sets.TheAshblazingGrandDuke][1]).toBe(stacks)
+  })
+
+  it('preserves manually set Ashblazing stacks when reimporting with EX1', () => {
+    const form = getDefaultForm(Acheron)
+    form.setConditionals[Sets.TheAshblazingGrandDuke][1] = 3
+    upsertCharacterFromForm(form)
+
+    const updated = upsertCharacterFromForm({ characterId: Acheron.id, characterEx: 1 })
+    expect(updated.form.setConditionals[Sets.TheAshblazingGrandDuke][1]).toBe(3)
+  })
+
   it.each([undefined, 1])('scanner import characters without an affinitive_eidolon preserve saved EX or initialize a new character (%s)', (savedEx) => {
     if (savedEx != null) upsertCharacterFromForm({ ...getDefaultForm({ id: Acheron.id }), characterEx: savedEx })
     const parsed = ReliquaryArchiverParser.parseCharacter(

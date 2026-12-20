@@ -389,6 +389,7 @@ function generateComboGrid(characters: DBMetadataCharacter[], t: TFunction<'opti
 
 const presetToSetMapping: Record<string, string> = {
   fnAshblazingSet: Sets.TheAshblazingGrandDuke,
+  fnEx1AshblazingSet: Sets.TheAshblazingGrandDuke,
   fnPioneerSet: Sets.PioneerDiverOfDeadWaters,
   fnSacerdosSet: Sets.SacerdosRelivedOrdeal,
   fnMortenaxAshblazingSet: Sets.TheAshblazingGrandDuke,

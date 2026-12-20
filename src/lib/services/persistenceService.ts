@@ -551,7 +551,7 @@ export function upsertCharacterFromForm(form: ImportedCharacterForm): Character 
     useCharacterStore.getState().setCharacter(updated)
     return updated
   } else {
-    const defaultForm = getDefaultForm({ id: form.characterId })
+    const defaultForm = getDefaultForm({ id: form.characterId }, form.characterEx)
     const newChar = {
       id: form.characterId,
       form: { ...defaultForm, ...form, characterEx: form.characterEx ?? 0 },

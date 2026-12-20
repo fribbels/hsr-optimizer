@@ -41,6 +41,7 @@ import { BenchmarkSetting } from 'lib/tabs/tabBenchmarks/BenchmarkSettings'
 import styles from 'lib/tabs/tabBenchmarks/BenchmarksTab.module.css'
 import {
   applyTeamAwareSetConditionalPresetsToBenchmarkFormInstance,
+  handleBenchmarkExChange,
   handleBenchmarkFormSubmit,
   handleCharacterSelectChange,
   handleResetBenchmarks,
@@ -238,7 +239,7 @@ function MiddlePanel({ form }: { form: UseFormReturnType<BenchmarkForm> }) {
           <ExEidolonPill
             characterId={form.values.characterId}
             mask={form.values.characterEx}
-            onChange={(mask) => form.setFieldValue('characterEx', mask)}
+            onChange={(mask) => handleBenchmarkExChange(mask, form)}
           />
         </Flex>
         <CharacterEidolonFormRadio form={form} />

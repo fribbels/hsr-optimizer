@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { Acheron } from 'lib/conditionals/character/1300/Acheron'
 import { Anaxa } from 'lib/conditionals/character/1400/Anaxa'
 import { Cerydra } from 'lib/conditionals/character/1400/Cerydra'
 import { Cyrene } from 'lib/conditionals/character/1400/Cyrene'
@@ -22,7 +23,10 @@ import {
 import { getDefaultForm } from 'lib/optimization/defaultForm'
 import { Metadata } from 'lib/state/metadataInitializer'
 import { normalizeForm } from 'lib/stores/optimizerForm/optimizerFormConversions'
-import type { CharacterId } from 'types/character'
+import {
+  type CharacterId,
+  ExEidolon,
+} from 'types/character'
 import type {
   Form,
   Teammate,
@@ -121,6 +125,14 @@ function getSelectSetConditional(state: ComboState, key: string): ComboSelectCon
 // ---------------------------------------------------------------------------
 
 describe('Regression — basic initializeComboState behaviour', () => {
+  test('the combo drawer treats eight Ashblazing stacks as the EX1 default only', () => {
+    const form = normalizeForm(getDefaultForm(Acheron, ExEidolon.EX1))
+    const duke = Sets.TheAshblazingGrandDuke
+    expect(initializeComboState(form, false).comboCharacter.displayedRelicSets).not.toContain(duke)
+    form.characterEx = 0
+    expect(initializeComboState(form, false).comboCharacter.displayedRelicSets).toContain(duke)
+  })
+
   test('valid form produces ComboState with non-null comboCharacter', () => {
     const form = buildAnaxaForm()
     const state = initializeComboState(form, false)

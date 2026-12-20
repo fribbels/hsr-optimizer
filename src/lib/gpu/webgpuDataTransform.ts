@@ -15,9 +15,19 @@ import {
   type SetsRelics,
 } from 'lib/sets/setConfigRegistry'
 import { type StringToNumberMap } from 'types/common'
+import type { OptimizerContext } from 'types/optimizer'
 import { type Relic } from 'types/relic'
 
 const EMPTY_QUEUE_RESULT_THRESHOLD = -1
+
+export function packPrecomputedStats(context: OptimizerContext) {
+  // Workers restore the typed arrays on these lists after serialization.
+  const actions = [...context.defaultActions, ...context.rotationActions]
+  const stride = context.maxContainerArrayLength
+  const data = new Float32Array(actions.length * stride)
+  actions.forEach((action, i) => data.set(action.precomputedStats.a, i * stride))
+  return data
+}
 
 export function getGpuResultThreshold(gpuContext: GpuExecutionContext): number {
   return gpuContext.resultsQueue.size() >= gpuContext.RESULTS_LIMIT

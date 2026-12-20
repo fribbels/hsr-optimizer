@@ -72,22 +72,6 @@ function injectConditionalsNew(wgsl: string, request: Form, context: OptimizerCo
 
   const statsLength = STATS_LENGTH
 
-  // Generate precomputed stats buffer data
-  const precomputedStatsData = new Float32Array(actionLength * containerLength)
-
-  for (let i = 0; i < actionLength; i++) {
-    const action = i < context.defaultActions.length
-      ? context.defaultActions[i]
-      : context.rotationActions[i - context.defaultActions.length]
-
-    const offset = i * containerLength
-    // Copy full container (stats + registers)
-    precomputedStatsData.set(action.precomputedStats.a.subarray(0, containerLength), offset)
-  }
-
-  // Store for later use in pipeline creation
-  context.precomputedStatsData = precomputedStatsData
-
   const precomputedStatsAddressSpace = gpuParams.USE_UNIFORM_STATS ? 'uniform' : 'storage, read'
 
   // Buffer declaration

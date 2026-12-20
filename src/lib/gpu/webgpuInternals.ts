@@ -10,6 +10,7 @@ import {
   type FullSizes,
   generateParamsMatrix,
   mergeRelicsIntoArray,
+  packPrecomputedStats,
   serializeAssignments,
   type WorkgroupEntry,
 } from 'lib/gpu/webgpuDataTransform'
@@ -77,7 +78,8 @@ export async function initializeGpuPipeline(
   // Max compact entries per dispatch before overflow triggers revisit
   const COMPACT_LIMIT = RESULTS_LIMIT * COMPACT_OVERFLOW_FACTOR
 
-  const USE_UNIFORM_STATS = canUseUniformStats(context, device.limits.maxUniformBufferBindingSize)
+  const precomputedStatsData = packPrecomputedStats(context)
+  const USE_UNIFORM_STATS = canUseUniformStats(precomputedStatsData, device.limits.maxUniformBufferBindingSize)
   const wgsl = generateWgsl(context, request, relics, {
     USE_UNIFORM_STATS,
     WORKGROUP_SIZE,
@@ -154,7 +156,7 @@ export async function initializeGpuPipeline(
   const ornamentSetSolutionsMatrixBuffer = hasOrnamentFilter
     ? createGpuBuffer(device, new Int32Array(bitpackBooleanArray(ornamentSetSolutions)), GPUBufferUsage.STORAGE, true, true)
     : null
-  const precomputedStatsBuffer = createGpuBuffer(device, context.precomputedStatsData!, USE_UNIFORM_STATS ? GPUBufferUsage.UNIFORM : GPUBufferUsage.STORAGE)
+  const precomputedStatsBuffer = createGpuBuffer(device, precomputedStatsData, USE_UNIFORM_STATS ? GPUBufferUsage.UNIFORM : GPUBufferUsage.STORAGE)
 
   const bindGroup0Entries: GPUBindGroupEntry[] = [
     { binding: 0, resource: { buffer: paramsMatrixBuffer } },

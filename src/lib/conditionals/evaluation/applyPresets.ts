@@ -196,20 +196,36 @@ export function resolveConditionalPresets(
   form: Pick<Form, 'characterEx' | 'setConditionals'> & { characterId: CharacterId | undefined },
   teammates: TeammateInfo[],
   changed: 'teammateCondition' | 'exCondition',
+  previousEx?: ExFlags,
 ) {
   const { characterId, characterEx, setConditionals } = form
   const presets = characterId && getGameMetadata().characters?.[characterId]?.scoringMetadata?.presets
-  if (!presets?.some((preset) => preset[changed] != null)) return setConditionals
+  if (!presets) return setConditionals
 
-  const next = { ...setConditionals }
+  let next = setConditionals
   for (const preset of presets) {
     if (preset[changed] == null) continue
     const { set, index = 1 } = preset
-    const match = presets.findLast((candidate) => candidate.set === set && (candidate.index ?? 1) === index && matchesPreset(candidate, characterEx, teammates))
-    next[set] = [...next[set]]
-    next[set][index] = match?.value ?? defaultSetConditionals[set][index]
+    const valueForEx = (ex: ExFlags) => {
+      const match = presets.findLast((candidate) => candidate.set === set && (candidate.index ?? 1) === index && matchesPreset(candidate, ex, teammates))
+      return match?.value ?? defaultSetConditionals[set][index]
+    }
+    const saved = setConditionals?.[set]?.[index]
+    if (previousEx != null && saved != null && saved !== valueForEx(previousEx)) continue
+    const value = valueForEx(characterEx)
+    if (value === saved) continue
+    if (next === setConditionals) next = { ...setConditionals }
+    next[set] = [...(next[set] ?? defaultSetConditionals[set])]
+    next[set][index] = value
   }
   return next
+}
+
+// Partial character updates carry no set overrides. Keep manual values that differ from the old preset.
+export function resolveSavedExPresets(form: Form, characterEx: ExFlags) {
+  if (form.characterEx === characterEx) return form.setConditionals
+  const teammates = resolveTeammateInfo(form.teammate0, form.teammate1, form.teammate2)
+  return resolveConditionalPresets({ ...form, characterEx }, teammates, 'exCondition', form.characterEx ?? 0)
 }
 
 export function applyTeammateConditionalPresets(form: Form | BenchmarkForm, teammates: TeammateInfo[]) {

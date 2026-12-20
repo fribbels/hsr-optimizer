@@ -1,4 +1,6 @@
+import { resolveSavedExPresets } from 'lib/conditionals/evaluation/applyPresets'
 import type { SetConditionals } from 'lib/optimization/combo/comboTypes'
+import { defaultSetConditionals } from 'lib/optimization/defaultForm'
 import { createDefaultTeammate } from 'lib/stores/optimizerForm/optimizerFormDefaults'
 import type {
   OptimizerRequestState,
@@ -43,6 +45,10 @@ export function resolveEidolon(savedEidolon: number, currentEidolon: number): nu
   return Math.max(savedEidolon, currentEidolon)
 }
 
+function copySetConditionals(values: SetConditionals): SetConditionals {
+  return Object.fromEntries(Object.entries(values).map(([key, value]) => [key, [...value]])) as SetConditionals
+}
+
 // Precondition: state.lightCone must be defined. Service validates before calling.
 export function serializeFromOptimizer(
   name: string,
@@ -83,9 +89,7 @@ export function serializeFromOptimizer(
     team,
     characterConditionals: { ...state.characterConditionals },
     lightConeConditionals: { ...state.lightConeConditionals },
-    setConditionals: Object.fromEntries(
-      Object.entries(state.setConditionals).map(([k, v]) => [k, [...v]]),
-    ) as SetConditionals,
+    setConditionals: copySetConditionals(state.setConditionals),
     comboType: state.comboType,
     comboStateJson: state.comboStateJson,
     comboPreprocessor: state.comboPreprocessor,
@@ -157,7 +161,11 @@ export function deserializeBuild(
   }
 
   if (build.source === BuildSource.Character) {
-    // Character tab builds only override LC + eidolon
+    // Character builds retain the current optimizer team and any manual set values.
+    const setConditionals = resolveSavedExPresets(currentForm, build.characterEx)
+    if (setConditionals !== currentForm.setConditionals) {
+      basePatch.setConditionals = copySetConditionals({ ...defaultSetConditionals, ...setConditionals })
+    }
     return basePatch
   }
 
@@ -188,9 +196,7 @@ export function deserializeBuild(
     teammates,
     characterConditionals: { ...build.characterConditionals },
     lightConeConditionals: { ...build.lightConeConditionals },
-    setConditionals: Object.fromEntries(
-      Object.entries(build.setConditionals).map(([k, v]) => [k, [...v]]),
-    ) as SetConditionals,
+    setConditionals: copySetConditionals(build.setConditionals),
     comboType: build.comboType,
     comboStateJson: build.comboStateJson,
     comboPreprocessor: build.comboPreprocessor,

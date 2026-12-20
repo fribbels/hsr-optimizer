@@ -4,8 +4,10 @@ import { Kafka } from 'lib/conditionals/character/1000/Kafka'
 import { Bronya } from 'lib/conditionals/character/1100/Bronya'
 import { Pela } from 'lib/conditionals/character/1100/Pela'
 import { FuXuan } from 'lib/conditionals/character/1200/FuXuan'
+import { ImbibitorLunae } from 'lib/conditionals/character/1200/ImbibitorLunae'
 import { Jingliu } from 'lib/conditionals/character/1200/Jingliu'
 import { Acheron } from 'lib/conditionals/character/1300/Acheron'
+import { MortenaxBlade } from 'lib/conditionals/character/1500/MortenaxBlade'
 import { TrailblazerHarmonyStelle } from 'lib/conditionals/character/8000/TrailblazerHarmony'
 import {
   Parts,
@@ -188,6 +190,32 @@ describe('EX import ownership', () => {
     expect(imported.form.setConditionals[Sets.TheAshblazingGrandDuke][1]).toBe(stacks)
   })
 
+  it.each([Acheron, ImbibitorLunae])('refreshes automatic stacks on EX edits and reimports for $id', ({ id: characterId }) => {
+    const duke = Sets.TheAshblazingGrandDuke
+    const original = upsertCharacterFromForm({ characterId, characterEx: 0 })
+    const enabled = upsertCharacterFromForm({ characterId, characterEx: 1 })
+    const disabled = upsertCharacterFromForm({ characterId, characterEx: 0 })
+
+    expect(original.form.setConditionals[duke][1]).toBe(0)
+    expect(enabled.form.setConditionals[duke][1]).toBe(8)
+    expect(disabled.form.setConditionals[duke][1]).toBe(0)
+  })
+
+  it('preserves the Mortenax E2 preset when a rescan removes EX1', () => {
+    const form = getDefaultForm(ImbibitorLunae, 1)
+    form.teammate1 = { ...form.teammate1, characterId: MortenaxBlade.id, characterEidolon: 2 }
+    upsertCharacterFromForm(form)
+    const updated = upsertCharacterFromForm({ characterId: ImbibitorLunae.id, characterEx: 0 })
+    expect(updated.form.setConditionals[Sets.TheAshblazingGrandDuke][1]).toBe(8)
+  })
+
+  it('respects explicit incoming set values even when the previous stacks were automatic', () => {
+    upsertCharacterFromForm({ characterId: Acheron.id, characterEx: 0 })
+    const form = getDefaultForm(Acheron, 1)
+    form.setConditionals[Sets.TheAshblazingGrandDuke][1] = 0
+    expect(upsertCharacterFromForm(form).form.setConditionals[Sets.TheAshblazingGrandDuke][1]).toBe(0)
+  })
+
   it('preserves manually set Ashblazing stacks when reimporting with EX1', () => {
     const form = getDefaultForm(Acheron)
     form.setConditionals[Sets.TheAshblazingGrandDuke][1] = 3
@@ -237,6 +265,7 @@ describe('EX import ownership', () => {
     expect(parsed.characterEx).toBe(1)
     mergeRelics([], [parsed])
     expect(getCharacters()[0].form.characterEx).toBe(1)
+    expect(getCharacters()[0].form.setConditionals[Sets.TheAshblazingGrandDuke][1]).toBe(8)
     expect(parsed.characterEx).toBe(1)
 
     parsed = ReliquaryArchiverParser.parseCharacter(
@@ -256,6 +285,7 @@ describe('EX import ownership', () => {
     expect(parsed.characterEx).toBe(0)
     mergeRelics([], [parsed])
     expect(getCharacters()[0].form.characterEx).toBe(0)
+    expect(getCharacters()[0].form.setConditionals[Sets.TheAshblazingGrandDuke][1]).toBe(0)
     expect(parsed.characterEx).toBe(0)
   })
 

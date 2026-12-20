@@ -1,3 +1,4 @@
+import { resolveSavedExPresets } from 'lib/conditionals/evaluation/applyPresets'
 import {
   Constants,
   Parts,
@@ -540,12 +541,14 @@ function sortImportedCharacters(characters: Character[], preExistingCharacterIds
 export function upsertCharacterFromForm(form: ImportedCharacterForm): Character {
   let found = getCharacterById(form.characterId)
   if (found) {
+    const characterEx = form.characterEx ?? found.form.characterEx
     const updated = {
       ...found,
       form: {
         ...found.form,
         ...form,
-        characterEx: form.characterEx ?? found.form.characterEx,
+        characterEx,
+        setConditionals: form.setConditionals ?? resolveSavedExPresets(found.form, characterEx),
       },
     }
     useCharacterStore.getState().setCharacter(updated)

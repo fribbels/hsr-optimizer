@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { Kafka } from 'lib/conditionals/character/1000/Kafka'
+import { ImbibitorLunae } from 'lib/conditionals/character/1200/ImbibitorLunae'
 import { Jingliu } from 'lib/conditionals/character/1200/Jingliu'
+import { Acheron } from 'lib/conditionals/character/1300/Acheron'
+import { MortenaxBlade } from 'lib/conditionals/character/1500/MortenaxBlade'
+import { Sets } from 'lib/constants/constants'
+import { getDefaultForm } from 'lib/optimization/defaultForm'
 import { ComboType } from 'lib/optimization/rotation/comboType'
 import {
   deserializeBuild,
@@ -304,6 +309,13 @@ describe('deserializeBuild', () => {
   })
 
   describe('optimizer builds', () => {
+    it('uses the saved stack count even when EX changes', () => {
+      const build = makeOptimizerSavedBuild({ characterId: Acheron.id, characterEx: 1 })
+      build.setConditionals[Sets.TheAshblazingGrandDuke][1] = 3
+      const patch = deserializeBuild(build, getDefaultForm(Acheron))
+      expect(patch.setConditionals?.[Sets.TheAshblazingGrandDuke][1]).toBe(3)
+    })
+
     it('all damage-affecting fields override the DB form', () => {
       const build = makeOptimizerSavedBuild({
         characterConditionals: { enhanced: true },
@@ -373,6 +385,40 @@ describe('deserializeBuild', () => {
   })
 
   describe('character tab builds', () => {
+    const duke = Sets.TheAshblazingGrandDuke
+
+    it.each([Acheron, ImbibitorLunae])('refreshes automatic stacks in both EX directions for $id', (character) => {
+      const form = getDefaultForm(character)
+      const pioneer = Sets.PioneerDiverOfDeadWaters
+      form.setConditionals[pioneer][1] = 1
+      const build = makeCharacterSavedBuild({ characterId: character.id, characterEx: 1 })
+      const enabled = deserializeBuild(build, form)
+      expect(enabled.setConditionals?.[duke][1]).toBe(8)
+      expect(form.setConditionals[duke][1]).toBe(0)
+      expect(enabled.setConditionals?.[pioneer]).toEqual(form.setConditionals[pioneer])
+      expect(enabled.setConditionals?.[pioneer]).not.toBe(form.setConditionals[pioneer])
+
+      const disabled = deserializeBuild({ ...build, characterEx: 0 }, getDefaultForm(character, 1))
+      expect(disabled.setConditionals?.[duke][1]).toBe(0)
+    })
+
+    it('fills missing Ashblazing stacks on legacy forms when enabling EX', () => {
+      const form = getDefaultForm(Acheron)
+      Reflect.deleteProperty(form.setConditionals, duke)
+      const build = makeCharacterSavedBuild({ characterId: Acheron.id, characterEx: 1 })
+      expect(deserializeBuild(build, form).setConditionals?.[duke][1]).toBe(8)
+    })
+
+    it('keeps manual stacks and accounts for the current optimizer team when disabling EX', () => {
+      const form = getDefaultForm(Acheron, 1)
+      const build = makeCharacterSavedBuild({ characterId: Acheron.id, characterEx: 0 })
+      const loadedStacks = () => (deserializeBuild(build, form).setConditionals ?? form.setConditionals)[duke][1]
+      form.teammate2 = makeSimTeammate({ characterId: MortenaxBlade.id, characterEidolon: 2 })
+      expect(loadedStacks()).toBe(8)
+      form.setConditionals[duke][1] = 3
+      expect(loadedStacks()).toBe(3)
+    })
+
     it('only LC and eidolon are applied', () => {
       const build = makeCharacterSavedBuild({
         characterEidolon: 3,

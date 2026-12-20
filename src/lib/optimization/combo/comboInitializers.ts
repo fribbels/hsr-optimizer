@@ -12,6 +12,7 @@ import { getDefaultForm } from 'lib/optimization/defaultForm'
 import { getComboTypeAbilities } from 'lib/optimization/rotation/comboStateTransform'
 import { precomputeConditionalActivations } from 'lib/optimization/rotation/preprocessor/rotationPreprocessor'
 import { ConditionalSetMetadata } from 'lib/optimization/rotation/setConditionalContent'
+import { resolvePioneerPreset } from 'lib/scoring/pioneerPreset'
 import {
   SetsOrnamentsNames,
   SetsRelicsNames,
@@ -154,10 +155,11 @@ function displayModifiedSets(request: Form, comboState: ComboState) {
   const defaultForm = getDefaultForm({ id: request.characterId })
   const teammates = resolveTeammateInfo(request.teammate0, request.teammate1, request.teammate2)
   applyScoringMetadataPresets(defaultForm, teammates)
+  const defaultSets = resolvePioneerPreset(defaultForm.setConditionals, request)
 
   const modified: string[] = []
 
-  for (const [key, value] of Object.entries(defaultForm.setConditionals)) {
+  for (const [key, value] of Object.entries(defaultSets)) {
     const defaultValue = value[1]
     const comboSet = comboState.comboCharacter.setConditionals[key]
     if (!comboSet) {

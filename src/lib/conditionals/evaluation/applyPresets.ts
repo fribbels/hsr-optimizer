@@ -34,6 +34,7 @@ import {
   WHOLE_BASIC,
 } from 'lib/optimization/rotation/turnAbilityConfig'
 import { SortOption } from 'lib/optimization/sortOptions'
+import { resolvePioneerPreset } from 'lib/scoring/pioneerPreset'
 import type { PresetDefinition } from 'lib/scoring/presetEffects'
 import { getGameMetadata } from 'lib/state/gameMetadata'
 import { setSortColumn } from 'lib/stores/gridStore'
@@ -229,6 +230,7 @@ export function applySetConditionalPresets(form: Form | BenchmarkForm, teammates
   form.setConditionals[Sets.WarriorGoddessOfSunAndThunder][1] = path == PathNames.Remembrance
   form.setConditionals[Sets.WorldRemakingDeliverer][1] = path == PathNames.Remembrance
   form.setConditionals[Sets.AmphoreusTheEternalLand][1] = path == PathNames.Remembrance
+  form.setConditionals = resolvePioneerPreset(form.setConditionals, form)
 
   applyTeamAwareSetConditionalPresets(form, teammates)
 }

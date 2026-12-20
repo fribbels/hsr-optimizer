@@ -6,6 +6,7 @@ import {
 } from 'lib/constants/constants'
 import { generateConditionalResolverMetadata } from 'lib/optimization/combo/comboInitializers'
 import type { SetConditionals } from 'lib/optimization/combo/comboTypes'
+import { resolvePioneerPreset } from 'lib/scoring/pioneerPreset'
 import { getGameMetadata } from 'lib/state/gameMetadata'
 import { normalizeExState } from 'lib/stores/optimizerForm/optimizerExState'
 import { internalFormToState } from 'lib/stores/optimizerForm/optimizerFormConversions'
@@ -95,6 +96,11 @@ export function computeLoadForm(form: Form, overrides?: Partial<OptimizerRequest
   }
 
   mergeConditionalDefaults(merged, form)
+
+  // Character builds can change the light cone and eidolons without saving set overrides.
+  if (overrides && !overrides.setConditionals) {
+    merged.setConditionals = resolvePioneerPreset(merged.setConditionals, { ...merged, ...overrides }, merged)
+  }
 
   return normalizeExState({ ...merged, ...overrides })
 }

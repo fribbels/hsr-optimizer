@@ -4,6 +4,7 @@ import type { SetConditionals } from 'lib/optimization/combo/comboTypes'
 import type { ComboType } from 'lib/optimization/rotation/comboType'
 import { type TurnAbilityName } from 'lib/optimization/rotation/turnAbilityConfig'
 import { type SortOption } from 'lib/optimization/sortOptions'
+import { resolvePioneerPreset } from 'lib/scoring/pioneerPreset'
 import type {
   SetsOrnaments,
   SetsRelics,
@@ -214,7 +215,11 @@ export const useOptimizerRequestStore = createTabAwareStore<OptimizerRequestStor
       weights: { ...state.weights, [stat]: value },
     })),
 
-  setEidolon: (eidolon) => set({ characterEidolon: eidolon }),
+  setEidolon: (characterEidolon) =>
+    set((state) => ({
+      characterEidolon,
+      setConditionals: resolvePioneerPreset(state.setConditionals, { ...state, characterEidolon }, state),
+    })),
   setEx: (mask) =>
     set((state) => {
       const supportedFlags = state.characterId ? getCharacterConfig(state.characterId)?.supportedExFlags ?? 0 : 0
@@ -223,7 +228,11 @@ export const useOptimizerRequestStore = createTabAwareStore<OptimizerRequestStor
       return normalizeExState({ ...state, characterEx })
     }),
 
-  setLightCone: (lcId) => set({ lightCone: lcId }),
+  setLightCone: (lightCone) =>
+    set((state) => ({
+      lightCone,
+      setConditionals: resolvePioneerPreset(state.setConditionals, { ...state, lightCone }, state),
+    })),
 
   setLightConeSuperimposition: (si) => set({ lightConeSuperimposition: si }),
 

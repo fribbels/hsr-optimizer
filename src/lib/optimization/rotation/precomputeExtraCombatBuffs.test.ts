@@ -2,6 +2,7 @@
 import { FireflyB1 } from 'lib/conditionals/character/1300/FireflyB1'
 import { TheDahlia } from 'lib/conditionals/character/1300/TheDahlia'
 import { Castorice } from 'lib/conditionals/character/1400/Castorice'
+import { Hyacine } from 'lib/conditionals/character/1400/Hyacine'
 import { Sparxie } from 'lib/conditionals/character/1500/Sparxie'
 import {
   TrailblazerPreservationCaelus,
@@ -188,6 +189,24 @@ describe('extra combat stat buffs', () => {
     const actionIndex = action.precomputedStats.getActionIndex(0, AKey.FINAL_DMG_BOOST)
     const hitIndex = action.precomputedStats.getHitIndex(0, 1, HKey.FINAL_DMG_BOOST)
     expect(extra.shader).toContain(`(1.0 + (*p_container)[${actionIndex}]) * (1.0 + (*p_container)[${hitIndex}])`)
+  })
+
+  test('a Skill healing bonus applies to Skill heals alone while an unrestricted bonus applies to both heals', () => {
+    const form = generateFullDefaultForm(Hyacine.id, Hyacine.defaultLightCone, 0, 1)
+    const baseline = generateContext(form)
+    const filtered = generateContext({ ...form, combatBuffs: [stat('OHB', 20, { damageTags: [DamageTag.SKILL] })] })
+    const unrestricted = generateContext({ ...form, combatBuffs: [stat('OHB', 20)] })
+
+    for (const ability of [AbilityKind.SKILL_HEAL, AbilityKind.ULT_HEAL]) {
+      const action = defaultAction(baseline, ability)
+      const initial = evaluate(baseline, action, 0).damage
+      const ohb = action.precomputedStats.getValue(AKey.OHB, 0)
+      const boosted = initial * (1 + ohb + 0.2) / (1 + ohb)
+
+      expect(initial).toBeGreaterThan(0)
+      expect(evaluate(unrestricted, defaultAction(unrestricted, ability), 0).damage).toBeCloseTo(boosted)
+      expect(evaluate(filtered, defaultAction(filtered, ability), 0).damage).toBeCloseTo(ability === AbilityKind.SKILL_HEAL ? boosted : initial)
+    }
   })
 
   test.each([TrailblazerPreservationCaelus, TrailblazerPreservationStelle])('matches Fire bonuses on $id Basic, Ultimate and Break', (character) => {

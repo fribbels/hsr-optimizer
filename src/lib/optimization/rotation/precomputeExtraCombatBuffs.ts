@@ -10,6 +10,7 @@ import {
   DamageTag,
   elementalBreakScaling,
   ElementTag,
+  OutputTag,
 } from 'lib/optimization/engine/config/tag'
 import type { ComputedStatsContainer } from 'lib/optimization/engine/container/computedStatsContainer'
 import { DamageFunctionType } from 'lib/optimization/engine/damage/damageCalculator'
@@ -64,7 +65,10 @@ function applyStatBuff(x: ComputedStatsContainer, buff: CombatStatBuff) {
   const value = keyConfig.flat ? displayValue : displayValue / 100
   const config = x.targets(targetTag)
 
-  if (keyConfig.hit) {
+  if (keyConfig.hit && (damageTags.length || elementTags.length)) {
+    // Filtered buffs target damage hits by default. Healing uses a separate output tag.
+    if (statKey === AKey.OHB) config.outputType(OutputTag.HEAL)
+
     if (damageTags.length) {
       config.damageType(damageTags.reduce((mask, tag) => mask | tag, DamageTag.None))
     }

@@ -140,8 +140,11 @@ function defaultEnemyOptions() {
   }
 }
 
-function buildDefaultSetConditionals(): Record<Sets, [undefined, boolean | number]> {
-  const result = {} as Record<Sets, [undefined, boolean | number]>
+// Older saves store only the first two entries. A manual choice can match a later preset.
+type SetConditionalValue = [unused: undefined, value: boolean | number, source?: 'manual']
+
+function buildDefaultSetConditionals(): Record<Sets, SetConditionalValue> {
+  const result = {} as Record<Sets, SetConditionalValue>
   for (const [id, config] of setConfigRegistry) {
     result[Sets[id]] = [undefined, config.display.defaultValue]
   }

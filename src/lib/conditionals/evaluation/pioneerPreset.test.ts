@@ -14,6 +14,7 @@ import { upsertCharacterFromForm } from 'lib/services/persistenceService'
 import { generateFullDefaultForm } from 'lib/simulations/utils/benchmarkForm'
 import { Metadata } from 'lib/state/metadataInitializer'
 import { useCharacterStore } from 'lib/stores/character/characterStore'
+import { displayToInternal } from 'lib/stores/optimizerForm/optimizerFormConversions'
 import { computeLoadForm } from 'lib/stores/optimizerForm/optimizerFormStoreActions'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
 import {
@@ -79,11 +80,14 @@ describe('Pioneer optimizer updates', () => {
     expect(imported.form.setConditionals[pioneer][1]).toBe(4)
     expect(rescanned.form.setConditionals[pioneer][1]).toBe(2)
 
+    // Older saves can contain a manual value without recording how it was selected.
     const manual = getDefaultForm(Yanqing)
-    manual.setConditionals[pioneer][1] = 3
+    manual.setConditionals[pioneer][1] = 4
     upsertCharacterFromForm(manual)
     const updated = upsertCharacterFromForm({ characterId, lightCone: WorrisomeBlissful.id })
-    expect(updated.form.setConditionals[pioneer][1]).toBe(3)
+    expect(updated.form.setConditionals[pioneer][1]).toBe(4)
+    const restored = upsertCharacterFromForm({ characterId, lightCone: Yanqing.defaultLightCone })
+    expect(restored.form.setConditionals[pioneer][1]).toBe(4)
   })
 
   it('refreshes Character builds and keeps explicit Optimizer build settings', () => {
@@ -109,6 +113,35 @@ describe('Pioneer optimizer updates', () => {
     expect(state().setConditionals[pioneer][1]).toBe(4)
     state().setEidolon(1)
     expect(state().setConditionals[pioneer][1]).toBe(2)
+  })
+
+  it.each([
+    { original: Yanqing.defaultLightCone, other: WorrisomeBlissful.id, manual: 4, automatic: 2 },
+    { original: WorrisomeBlissful.id, other: Yanqing.defaultLightCone, manual: 2, automatic: 4 },
+  ])('keeps Yanqing’s manual Pioneer value of $manual across a round trip until presets are reapplied', ({ original, other, manual, automatic }) => {
+    state().loadForm(generateFullDefaultForm(Yanqing.id, original, 0, 1))
+    state().setSetConditional(pioneer, manual)
+    state().setLightCone(other)
+    expect(state().setConditionals[pioneer][1]).toBe(manual)
+    state().setLightCone(original)
+    expect(state().setConditionals[pioneer][1]).toBe(manual)
+
+    applySpdPreset(0, Yanqing.id)
+    expect(state().setConditionals[pioneer][1]).toBe(automatic)
+    state().setLightCone(other)
+    expect(state().setConditionals[pioneer][1]).toBe(manual)
+    state().setLightCone(original)
+    expect(state().setConditionals[pioneer][1]).toBe(automatic)
+  })
+
+  it('remembers a manual choice after saving and reloading at a matching default', () => {
+    state().loadForm(generateFullDefaultForm(March7thImaginary.id, WorrisomeBlissful.id, 2, 1))
+    state().setSetConditional(pioneer, 3)
+    state().setSetConditional(pioneer, 4)
+    const saved = JSON.stringify(displayToInternal(state()))
+    state().loadForm(JSON.parse(saved))
+    state().setEidolon(1)
+    expect(state().setConditionals[pioneer][1]).toBe(4)
   })
 
   it('preserves a manual Pioneer selection until recommended presets are reapplied', () => {

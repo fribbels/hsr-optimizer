@@ -30,9 +30,13 @@ export function resolvePioneerPreset(sets: SetConditionals, wearer: Wearer, prev
   if (previous) {
     const wasActive = appliesTame(previous)
     if (previous.characterId !== wearer.characterId || active === wasActive) return sets
-    // Only replace the previous default on equipment or eidolon changes.
-    const saved = sets?.[id]?.[1]
-    if (saved != null && saved !== (wasActive ? enhanced : display.defaultValue)) return sets
+    const saved = sets?.[id]
+    if (saved?.[2] === 'manual') return sets
+
+    // In older saves, a value different from the previous default was set by hand.
+    if (saved?.[1] != null && saved[1] !== (wasActive ? enhanced : display.defaultValue)) {
+      return { ...sets, [id]: [undefined, saved[1], 'manual'] }
+    }
   } else if (!active) {
     return sets
   }

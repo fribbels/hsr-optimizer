@@ -66,6 +66,8 @@ export function FilterPillBar() {
     initialRolls: setFilter('initialRolls'),
     equipped: setFilter('equipped'),
     verified: setFilter('verified'),
+    locked: setFilter('locked'),
+    discarded: setFilter('discarded'),
     set: setFilter('set'),
   }), [setFilter])
 
@@ -100,6 +102,16 @@ export function FilterPillBar() {
   const verifiedOptions: FilterOption<boolean>[] = useMemo(() => [
     { value: true, label: t($ => $.RelicFilterBar.Verified) },
     { value: false, label: t($ => $.RelicFilterBar.Unverified) },
+  ], [t])
+
+  const lockedOptions: FilterOption<boolean>[] = useMemo(() => [
+    { value: true, label: t($ => $.RelicFilterBar.Locked) },
+    { value: false, label: t($ => $.RelicFilterBar.Unlocked) },
+  ], [t])
+
+  const discardedOptions: FilterOption<boolean>[] = useMemo(() => [
+    { value: true, label: t($ => $.RelicFilterBar.Discarded) },
+    { value: false, label: t($ => $.RelicFilterBar.NotDiscarded) },
   ], [t])
 
   const relicSetOptions: FilterOption<Sets>[] = useMemo(() =>
@@ -142,9 +154,8 @@ export function FilterPillBar() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1, justifyContent: 'center' }}>
-      {/* 8-column grid for both rows so widths align perfectly */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr) auto', gap: 5, alignItems: 'center' }}>
-        {/* Row 1: 8 × 1-unit pills */}
+      {/* Keep both rows aligned with the state filters in the last column. */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 1fr) minmax(130px, 1fr) auto', gap: 5, alignItems: 'center' }}>
         <FilterPill label={t($ => $.RelicFilterBar.Part)} options={partOptions} selected={filters.part} onChange={filterHandlers.part} />
         <FilterPill label={t($ => $.RelicFilterBar.Mainstat)} options={mainStatOptions} selected={filters.mainStat} onChange={filterHandlers.mainStat} searchable />
         <FilterPill label={t($ => $.RelicFilterBar.Substat)} options={subStatOptions} selected={filters.subStat} onChange={filterHandlers.subStat} searchable />
@@ -158,11 +169,11 @@ export function FilterPillBar() {
         />
         <FilterPill label={t($ => $.RelicFilterBar.Equipped)} options={equippedOptions} selected={filters.equipped} onChange={filterHandlers.equipped} />
         <FilterPill label={t($ => $.RelicFilterBar.Verified)} options={verifiedOptions} selected={filters.verified} onChange={filterHandlers.verified} />
+        <FilterPill label={t($ => $.RelicFilterBar.Locked)} options={lockedOptions} selected={filters.locked} onChange={filterHandlers.locked} />
         <div style={{ marginLeft: 4 }}>
           <TooltipImage type={Hint.relics()} />
         </div>
 
-        {/* Row 2: 4 × 2-unit items (each spans 2 grid columns) */}
         <div style={{ gridColumn: 'span 2' }}>
           <FilterPill
             label={t($ => $.RelicFilterBar.RelicSets)}
@@ -205,6 +216,7 @@ export function FilterPillBar() {
             dropdownWidth='fit-content'
           />
         </div>
+        <FilterPill label={t($ => $.RelicFilterBar.Discarded)} options={discardedOptions} selected={filters.discarded} onChange={filterHandlers.discarded} />
         <div style={{ marginLeft: 4 }}>
           <TooltipImage type={Hint.valueColumns()} />
         </div>

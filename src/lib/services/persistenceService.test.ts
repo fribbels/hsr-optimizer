@@ -627,6 +627,24 @@ describe('mergeRelics — hash collision drops relics', () => {
   })
 })
 
+describe('mergeRelics — in-game relic state', () => {
+  it.each([true, false])('refreshes lock and discard flags on matching relics (verified=%s)', (verified) => {
+    const old = makeRelic({ locked: true, discarded: false })
+    useRelicStore.getState().setRelics([old])
+
+    mergeRelics([makeRelic({ verified, locked: false, discarded: true })], [])
+    expect(getRelics()).toMatchObject([{ locked: false, discarded: true }])
+    mergeRelics([makeRelic({ verified, locked: false, discarded: false })], [])
+    expect(getRelics()).toMatchObject([{ locked: false, discarded: false }])
+  })
+
+  it('preserves known flags if an import has no state information', () => {
+    useRelicStore.getState().setRelics([makeRelic({ locked: true, discarded: false })])
+    mergeRelics([makeRelic()], [])
+    expect(getRelics()).toMatchObject([{ locked: true, discarded: false }])
+  })
+})
+
 describe('mergeRelics — ageIndex dropped during merge', () => {
   it('preserves new relic ageIndex when equippedBy is set', () => {
     const oldRelic = makeRelic({ id: RELIC_HEAD_OLD, ageIndex: 0, equippedBy: Kafka.id })

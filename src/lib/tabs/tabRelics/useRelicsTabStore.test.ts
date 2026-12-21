@@ -34,6 +34,8 @@ const emptyFilters: RelicTabFilters = {
   grade: [],
   initialRolls: [],
   verified: [],
+  locked: [],
+  discarded: [],
   equipped: [],
   set: [],
   mainStat: [],
@@ -117,6 +119,8 @@ describe('useRelicsTabStore', () => {
     it('resetFilters restores all filter keys to empty arrays', () => {
       state().setFilter('grade')([4, 5])
       state().setFilter('set')([Sets.BrokenKeel])
+      state().setFilter('locked')([true])
+      state().setFilter('discarded')([false])
       state().resetFilters()
       expect(state().filters).toEqual(emptyFilters)
     })

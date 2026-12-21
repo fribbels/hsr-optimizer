@@ -14,7 +14,7 @@ export type RelicEnhance = number
 
 export type UnaugmentedRelic =
   & Pick<Relic, 'main' | 'substats' | 'grade' | 'enhance' | 'part' | 'verified' | 'set'>
-  & Partial<Pick<Relic, 'id' | 'augmentedStats' | 'initialRolls' | 'ageIndex' | 'previewSubstats' | 'equippedBy'>>
+  & Partial<Pick<Relic, 'id' | 'augmentedStats' | 'initialRolls' | 'ageIndex' | 'locked' | 'discarded' | 'previewSubstats' | 'equippedBy'>>
 
 export type Relic = {
   weightScore: number, // optimiser
@@ -25,6 +25,8 @@ export type Relic = {
   id: RelicId,
   verified?: boolean,
   ageIndex?: number,
+  locked?: boolean,
+  discarded?: boolean,
 
   main: {
     stat: MainStats,

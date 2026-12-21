@@ -150,6 +150,8 @@ export function RelicsGrid() {
     if (filters.enhance.length && !filters.enhance.some((x) => relic.enhance >= x && relic.enhance <= x + 2)) return false
     if (filters.grade.length && !filters.grade.includes(relic.grade)) return false
     if (filters.initialRolls.length && !filters.initialRolls.includes(relic.initialRolls ?? 3)) return false
+    if (filters.locked.length && !filters.locked.includes(relic.locked ?? false)) return false
+    if (filters.discarded.length && !filters.discarded.includes(relic.discarded ?? false)) return false
     if (filters.verified.length && !filters.verified.includes(relic.verified ?? false)) return false
     if (filters.equipped.length && !filters.equipped.includes(relic.equippedBy != null)) return false
     if (filters.set.length && !filters.set.includes(relic.set)) return false

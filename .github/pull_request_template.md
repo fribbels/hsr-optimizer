@@ -1,3 +1,10 @@
+<!--
+Has a maintainer confirmed the issue? If not, please open a GitHub issue instead of submitting this PR.
+https://github.com/fribbels/hsr-optimizer/issues/new/choose
+
+If there's already an issue, add your findings there. Please wait for a maintainer to verify the problem before writing code.
+-->
+
 # Pull Request
 
 <!-- When the PR is ready for review, send a note in the dev channel -->
@@ -11,7 +18,7 @@ List out: Added, Changed, Fixed, etc as appropriate -->
 
 ## Related Issue
 
-<!-- If this pull request is related to any issue, please mention it here. For example, Closes #1 will tag the issue with this PR-->
+<!-- Link the issue that a maintainer confirmed. For example, Closes #123. -->
 
 -
 

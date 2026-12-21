@@ -14,17 +14,14 @@ Tools for optimizing your Honkai Star Rail builds, including the Character Optim
 
 <img width="1367" alt="image" src="https://github.com/fribbels/hsr-optimizer/assets/7908525/1274f519-7df7-413d-b97a-4f0e202d67fb">
 
-# Contact
+# Contact and development
 
-Drop by the discord server for ideas/bugs/questions or just to hang out! https://discord.gg/fribbels
+Please [open a GitHub issue](https://github.com/fribbels/hsr-optimizer/issues/new/choose) to report a bug or suggest a feature.
+If there's already an issue, please add your findings there.
+Wait for a maintainer to verify the bug or confirm the proposed change **before writing code**.
+We only accept pull requests from vouched contributors.
 
-We're happy to have new contributors! Please reach out on the discord server #dev channel - we would love a hand on new
-features.
-
-- Contributing information: https://github.com/fribbels/hsr-optimizer/blob/main/CONTRIBUTING.md
-
-# Development
-
+For questions or general discussion, join us on [Discord](https://discord.gg/fribbels).
 See [CONTRIBUTING.md](https://github.com/fribbels/hsr-optimizer/blob/main/CONTRIBUTING.md) for full setup instructions.
 
 ```

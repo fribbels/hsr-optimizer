@@ -1,0 +1,39 @@
+name: Manage vouched contributors
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: read
+
+jobs:
+  manage:
+    # Accept explicit commands from the owner on issues and PRs.
+    if: >-
+      github.event.comment.user.login == github.repository_owner &&
+      (startsWith(github.event.comment.body, 'vouch @') ||
+       startsWith(github.event.comment.body, 'unvouch @'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: vouch-manage
+      queue: max
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/${{ github.event.repository.default_branch }}
+          sparse-checkout: /.github/VOUCHED.td
+          sparse-checkout-cone-mode: false
+
+      - uses: mitchellh/vouch/action/manage-by-issue@d66fa29a64600490892131ad87597c30c91fcac4 # v1.5.0
+        with:
+          issue-id: ${{ github.event.issue.number }}
+          comment-id: ${{ github.event.comment.id }}
+          roles: admin
+          allow-denounce: false
+          vouched-file: .github/VOUCHED.td
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

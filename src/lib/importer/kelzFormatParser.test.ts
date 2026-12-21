@@ -66,11 +66,6 @@ function makeParser() {
 // ---- Tests ----
 
 describe('kelzFormatParser', () => {
-  it.each([[true, false], [false, true], [false, false]])('keeps lock=%s and discard=%s on imported relics', (lock, discard) => {
-    const relic = makeParser().parseRelic(makeParserRelic({ lock, discard }), {})
-    expect(relic).toMatchObject({ locked: lock, discarded: discard })
-  })
-
   describe('ageIndex from UUID', () => {
     it('parseRelic derives ageIndex from parseInt(_uid)', () => {
       const parser = makeParser()
@@ -80,6 +75,11 @@ describe('kelzFormatParser', () => {
       // UUID strings produce NaN from parseInt — that's expected
       expect(relic!.ageIndex).toBeNaN()
     })
+  })
+
+  it.each([[true, false], [false, true], [false, false]])('keeps lock=%s and discard=%s on imported relics', (lock, discard) => {
+    const relic = makeParser().parseRelic(makeParserRelic({ lock, discard }), {})
+    expect(relic).toMatchObject({ locked: lock, discarded: discard })
   })
 
   describe('parser robustness', () => {

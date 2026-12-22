@@ -59,8 +59,9 @@ export const WarpIncomeOptions: WarpIncomeDefinition[] = [
   // ...generateOptions('4.3', 91, 66, 116, 78, 124, 86),
   // ...generateOptions('4.4', 94, 69, 117, 81, 126, 87),
   // ...generateOptions('4.5', 77, 57, 96, 67, 104, 73),
-  ...generateOptions('4.6', 100, 72, 125, 86, 133, 94),
+  // ...generateOptions('4.6', 100, 72, 125, 86, 133, 94),
   ...generateOptions('4.7', 119, 96, 143, 108, 151, 115),
+  ...generateOptions('4.8', 78, 58, 101, 70, 109, 76),
 ]
 
 interface SavedWarpRequest extends Partial<WarpRequest> {

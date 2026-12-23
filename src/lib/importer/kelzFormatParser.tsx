@@ -344,6 +344,8 @@ function readRelic(parserRelic: V4ParserRelic, substatList: V4ParserSubstat[], s
     verified: scanner.config.speedVerified,
     id: parserRelic._uid,
     ageIndex: parseInt(parserRelic._uid),
+    locked: parserRelic.lock,
+    discarded: parserRelic.discard,
   }
 
   return relic

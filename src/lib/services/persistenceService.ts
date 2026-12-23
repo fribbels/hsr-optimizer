@@ -298,7 +298,9 @@ export function mergeRelics(newRelics: Relic[], newCharacters: ImportedCharacter
         }
       }
 
-      // Save ageIndex before equippedBy branch aliases newRelic to found
+      // A rescan can change flags without changing the stats used to match the relic.
+      const locked = newRelic.locked ?? found.locked
+      const discarded = newRelic.discarded ?? found.discarded
       const newAgeIndex = newRelic.ageIndex
 
       if (newRelic.equippedBy && newCharacters.length) {
@@ -306,8 +308,8 @@ export function mergeRelics(newRelics: Relic[], newCharacters: ImportedCharacter
         newRelic = found
       }
 
-      if (newAgeIndex !== undefined && found.ageIndex !== newAgeIndex) {
-        found = { ...found, ageIndex: newAgeIndex }
+      if (locked !== found.locked || discarded !== found.discarded || (newAgeIndex !== undefined && found.ageIndex !== newAgeIndex)) {
+        found = { ...found, locked, discarded, ageIndex: newAgeIndex ?? found.ageIndex }
       }
 
       replacementRelics.push(found)

@@ -5,6 +5,10 @@ RelicFilterBar:
   InitialRolls: Initial Rolls
   Verified: Verified
   Unverified: Unverified
+  Locked: Locked
+  Unlocked: Unlocked
+  Discarded: Discarded
+  NotDiscarded: Not discarded
   Equipped: Equipped
   Unequipped: Unequipped
   Clear: Clear

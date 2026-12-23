@@ -77,6 +77,11 @@ describe('kelzFormatParser', () => {
     })
   })
 
+  it.each([[true, false], [false, true], [false, false]])('keeps lock=%s and discard=%s on imported relics', (lock, discard) => {
+    const relic = makeParser().parseRelic(makeParserRelic({ lock, discard }), {})
+    expect(relic).toMatchObject({ locked: lock, discarded: discard })
+  })
+
   describe('parser robustness', () => {
     it('parseRelic returns null for unknown set_id instead of crashing', () => {
       const parser = makeParser()

@@ -1,9 +1,8 @@
-import i18next from 'i18next'
+import { getBetaMessage } from 'lib/conditionals/conditionalUtils'
 import {
   ConditionalActivation,
   ConditionalDataType,
   ConditionalType,
-  CURRENT_DATA_VERSION,
   Sets,
   Stats,
 } from 'lib/constants/constants'
@@ -102,7 +101,7 @@ const conditionals: SetConditionals = {
   teammate: [{
     value: Sets.SubspaceASCCenter,
     label: () => 'Subspace ASC Center (145 SPD)',
-    desc: () => i18next.t('BetaMessage', { ns: 'conditionals', Version: CURRENT_DATA_VERSION }),
+    desc: getBetaMessage,
     nonstackable: true,
     effect: ({ x }) => {
       x.buff(StatKey.BE, 0.18, x.targets(TargetTag.FullTeam).source(Source.SubspaceASCCenter))

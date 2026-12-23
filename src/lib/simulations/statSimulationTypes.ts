@@ -77,7 +77,7 @@ export type ActionBuffSnapshot = {
 }
 
 export type RotationBuffStep = {
-  actionType: string,
+  actionType: AbilityKind,
   snapshot: ActionBuffSnapshot,
 }
 

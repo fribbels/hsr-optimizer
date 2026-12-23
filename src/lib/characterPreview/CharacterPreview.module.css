@@ -1,0 +1,45 @@
+/* A host can space the card and the panels below it with --preview-panel-gap. */
+.preview,
+.responsivePreview {
+  --showcase-panel-gap: 10px;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.preview {
+  width: var(--preview-width);
+  gap: var(--preview-panel-gap, normal);
+}
+
+.cardViewport,
+.cardFrame,
+.cardSurface {
+  display: contents;
+}
+
+.responsivePreview {
+  width: 100%;
+  gap: var(--preview-panel-gap, var(--showcase-panel-gap));
+}
+
+.responsivePreview .cardViewport {
+  display: block;
+  order: -1;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.responsivePreview .cardFrame {
+  display: block;
+  width: var(--card-display-width);
+  height: var(--card-display-height);
+  overflow: clip;
+}
+
+.responsivePreview .cardSurface {
+  display: block;
+  width: var(--preview-width);
+  transform: scale(var(--card-display-scale));
+  transform-origin: top left;
+}

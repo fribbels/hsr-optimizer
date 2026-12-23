@@ -19,9 +19,8 @@ import { SelectCardGrid } from 'lib/ui/selectors/SelectCardGrid'
 import classes from 'lib/ui/selectors/SelectCardGrid.module.css'
 import {
   applyCharacterFilters,
-  CHARACTER_CARD_IMAGE_HEIGHT,
+  CARD_PICKER_CLASS_NAMES,
   CHARACTER_CARD_IMAGE_WIDTH,
-  CHARACTER_CARD_IMAGE_X_OFFSET,
   CHARACTER_CARD_IMAGE_Y_OFFSET,
   CHARACTER_MODAL_STYLES,
   type CharacterFilters,
@@ -45,6 +44,7 @@ const pathTags = generatePathTags()
 export function CharacterSelect({
   value,
   onChange,
+  label,
   selectStyle,
   opened,
   onOpenChange,
@@ -55,6 +55,7 @@ export function CharacterSelect({
 }: {
   value: CharacterId | null,
   onChange: (id: CharacterId | null) => void,
+  label?: string,
   selectStyle?: CSSProperties,
   opened?: boolean,
   onOpenChange?: (open: boolean) => void,
@@ -108,9 +109,10 @@ export function CharacterSelect({
     <>
       <TextInput
         readOnly
+        label={label}
         style={selectStyle}
         value={selectedLabel}
-        placeholder={t('SingleSelect.Placeholder')}
+        placeholder={t(($) => $.SingleSelect.Placeholder)}
         onClick={open}
         leftSection={showIcon && value ? <img src={Assets.getCharacterAvatarById(value)} className={iconClasses.icon20} /> : null}
         rightSectionPointerEvents={clearable && value ? 'all' : 'none'}
@@ -133,8 +135,9 @@ export function CharacterSelect({
         onClose={close}
         centered
         size='90%'
+        classNames={CARD_PICKER_CLASS_NAMES}
         styles={CHARACTER_MODAL_STYLES}
-        title={t('SingleSelect.ModalTitle')}
+        title={t(($) => $.SingleSelect.ModalTitle)}
       >
         {isOpen && (
           <div className={classes.modalContent}>
@@ -142,7 +145,7 @@ export function CharacterSelect({
               <TextInput
                 className={classes.searchInput}
                 styles={SEARCH_INPUT_STYLES}
-                placeholder={t('SearchPlaceholder')}
+                placeholder={t(($) => $.SearchPlaceholder)}
                 ref={inputRef}
                 autoFocus
                 onChange={setNameFilter}
@@ -178,9 +181,7 @@ export function CharacterSelect({
                 options={filteredOptions}
                 onSelect={handleSelect}
                 getImageSrc={Assets.getCharacterPreviewById}
-                cardImageHeight={CHARACTER_CARD_IMAGE_HEIGHT}
                 imageWidth={CHARACTER_CARD_IMAGE_WIDTH}
-                imageXOffset={CHARACTER_CARD_IMAGE_X_OFFSET}
                 imageYOffset={CHARACTER_CARD_IMAGE_Y_OFFSET}
                 textRows={1}
               />

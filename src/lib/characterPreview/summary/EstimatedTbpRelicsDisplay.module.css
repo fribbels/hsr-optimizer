@@ -10,6 +10,18 @@
   width: 100%;
 }
 
+.grid.compact {
+  grid-template-columns: repeat(2, minmax(var(--column-width, 500px), 1fr));
+  grid-template-rows: none;
+  width: auto;
+  margin-inline: calc(-1 * var(--section-padding, 0px));
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  gap: 8px;
+}
+
 .spinnerContainer {
   height: 100px;
 }
@@ -22,6 +34,53 @@
   padding: 10px;
   background: var(--layer-1);
   box-shadow: var(--shadow-card-flat), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+}
+
+.relicPair {
+  display: flex;
+  min-height: 302px;
+  gap: 10px;
+}
+
+.compact .card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 6px 10px;
+  min-height: 0;
+  overflow: clip;
+  zoom: var(--pair-scale, 1);
+  scroll-snap-align: start;
+}
+
+.compact .card:nth-child(even) {
+  scroll-snap-align: end;
+}
+
+/* Long TBP estimates and translated labels share the original fixed-height metric row. */
+.compact .metricCard {
+  padding: 4px 8px;
+  line-height: 1.15;
+}
+
+.compact .metricCard > div {
+  flex: 1;
+  justify-content: center;
+}
+
+.compact .metricCard:first-child {
+  min-width: min-content;
+}
+
+.compact .perfectionSection {
+  padding-bottom: 5px;
+}
+
+.emptySlot {
+  grid-column: 1 / -1;
+  position: sticky;
+  left: 10px;
+  justify-self: start;
 }
 
 .fullSize {

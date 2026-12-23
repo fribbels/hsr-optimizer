@@ -23,14 +23,24 @@ describe('leaderboard CLI options', () => {
       publicOutputPath: './public/leaderboard/leaderboard.json',
       topN: 100,
       topNPublic: PUBLIC_TOP_N,
-      workerThreads: 12,
+      workerThreads: 8,
       buildScoreCacheDbPath: resolvePath(homeDir(), 'leaderboard-cache/leaderboard-build-score-cache.sqlite'),
+      convergencePatience: 1,
       pruneBuildScoreCache: false,
       freshRun: false,
       refreshOldestCharacter: false,
       printConfig: false,
       help: false,
     })
+  })
+
+  test('parses convergence options', () => {
+    expect(parseLeaderboardCliOptions([]).convergeScoreThreshold).toBeUndefined()
+    expect(parseLeaderboardCliOptions(['--converge-score-threshold', '1.5', '--convergence-patience', '3']))
+      .toMatchObject({ convergeScoreThreshold: 1.5, convergencePatience: 3 })
+    expect(() => parseLeaderboardCliOptions(['--converge-score-threshold', '0'])).toThrow(LeaderboardCliOptionsError)
+    expect(() => parseLeaderboardCliOptions(['--converge-score-threshold', '1.5x'])).toThrow(LeaderboardCliOptionsError)
+    expect(() => parseLeaderboardCliOptions(['--convergence-patience', '0'])).toThrow(LeaderboardCliOptionsError)
   })
 
   test('parses valid path, count, and boolean flags', () => {
@@ -46,7 +56,7 @@ describe('leaderboard CLI options', () => {
       '--top-n-public',
       '10',
       '--worker-threads',
-      '8',
+      '12',
       '--build-score-cache-db-path',
       './scratch/cache.sqlite',
       '--prune-build-score-cache',
@@ -60,7 +70,7 @@ describe('leaderboard CLI options', () => {
       publicOutputPath: './scratch/public.json',
       topN: 25,
       topNPublic: 10,
-      workerThreads: 8,
+      workerThreads: 12,
       buildScoreCacheDbPath: './scratch/cache.sqlite',
       pruneBuildScoreCache: true,
       freshRun: false,
@@ -90,6 +100,14 @@ describe('leaderboard CLI options', () => {
   test('rejects unknown options', () => {
     expect(() => parseLeaderboardCliOptions(['--unknown'])).toThrow(LeaderboardCliOptionsError)
     expect(() => parseLeaderboardCliOptions(['input.json.gz'])).toThrow('Unknown leaderboard option')
+  })
+
+  test('reference caching is opt-in with an explicit directory', () => {
+    expect(parseLeaderboardCliOptions([]).referenceCacheDir).toBeUndefined()
+    expect(parseLeaderboardCliOptions(['--reference-cache-dir', './scratch/references']).referenceCacheDir)
+      .toBe('./scratch/references')
+    expect(() => parseLeaderboardCliOptions(['--reference-cache-dir'])).toThrow('Missing value')
+    expect(leaderboardCliUsage()).toContain('--reference-cache-dir')
   })
 
   test('rejects missing option values', () => {
@@ -127,7 +145,7 @@ describe('leaderboard CLI options', () => {
   })
 
   test('exports usage text for help output', () => {
-    expect(leaderboardCliUsage()).toContain('--worker-threads <n>')
+    expect(leaderboardCliUsage()).toContain('--worker-threads <n>  Profile workers (default 8)')
     expect(leaderboardCliUsage()).toContain('--fresh-run')
   })
 

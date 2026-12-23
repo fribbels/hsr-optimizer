@@ -1,5 +1,5 @@
 AHA:
-  Label: Aha Speed
+  Label: Aha Instant Speed
   Solver:
     Title: Target Speed Solver
     Output:
@@ -10,17 +10,17 @@ AHA:
       AllFilled: No slots open
       AlreadyMet: SPD target already reached
     Input:
-      DesiredAha: Target Aha SPD
+      DesiredAha: Target Aha Instant SPD
   Calculator:
-    Title: Aha Speed Calculator
+    Title: Aha Instant Speed Calculator
     TeammateN: Teammate {{position}}
     Constant: Aha Global
     Header:
       ElationTeammate: "Elation\nTeammate"
       CombatSpeed: "Combat\nSpeed"
-      AhaSpeed: "Aha\nSpeed"
+      AhaSpeed: "Aha Instant\nSpeed"
     Formula:
-      Aha: Aha Speed
+      Aha: Aha Instant Speed
       TeammateSymbol: T
 EHR:
   Label: Effect Hit Rate

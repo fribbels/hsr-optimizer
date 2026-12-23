@@ -10,6 +10,9 @@ import {
 
 export const CACHE_TABLE = 'leaderboard_build_score_cache'
 
+// This is the mmap limit in Node's SQLite build on Windows.
+const CACHE_MMAP_SIZE_BYTES = 2_147_418_112
+
 export function openLeaderboardBuildScoreCacheDatabase(dbPath: string): SqliteDatabase {
   const absPath = dbPath === ':memory:' ? ':memory:' : resolvePath(cwd(), dbPath)
   if (absPath !== ':memory:') ensureDirectory(dirnamePath(absPath))
@@ -19,6 +22,7 @@ export function openLeaderboardBuildScoreCacheDatabase(dbPath: string): SqliteDa
   db.exec('PRAGMA busy_timeout = 30000')
   db.exec('PRAGMA journal_mode = WAL')
   db.exec('PRAGMA synchronous = NORMAL')
+  db.exec(`PRAGMA mmap_size = ${CACHE_MMAP_SIZE_BYTES}`)
 
   migrateLegacyTable(db)
 

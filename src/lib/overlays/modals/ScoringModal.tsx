@@ -12,6 +12,7 @@ import {
   useForm,
   type UseFormReturnType,
 } from '@mantine/form'
+import { useMediaQuery } from '@mantine/hooks'
 import { modals } from '@mantine/modals'
 import {
   Parts,
@@ -42,11 +43,7 @@ import type { ScoringMetadata } from 'types/metadata'
 
 const TitleDivider = (props: React.ComponentPropsWithoutRef<typeof Divider>) => <Divider my={10} {...props} />
 
-const InputNumberStyled = (props: React.ComponentPropsWithoutRef<typeof NumberInput>) => <NumberInput w={62} {...props} />
-
 type ScoringAlgorithmForm = Pick<ScoringMetadata, 'stats' | 'parts' | 'characterId'>
-
-const panelWidth = 220
 
 const statRenderOption: React.ComponentProps<typeof MultiSelect>['renderOption'] = ({ option, checked }) => (
   <Flex align='center' gap={10} justify='space-between' w='100%'>
@@ -74,19 +71,20 @@ function getScoringValuesForDisplay(scoringMetadata: ScoringMetadata): ScoringAl
 
 function StatValueRow({ stat, form }: { stat: SubStats, form: UseFormReturnType<ScoringAlgorithmForm> }) {
   const { t } = useTranslation('common')
+  const label = t(($) => $.ReadableStats[stat])
   return (
-    <Flex style={{ width: panelWidth }} align='center' gap={5}>
-      <InputNumberStyled
+    <Flex className={classes.statRow} align='center' gap={5}>
+      <NumberInput
+        className={classes.weightInput}
+        aria-label={label}
         hideControls
         min={0}
         max={1}
         {...form.getInputProps(`stats.${stat}`)}
       />
       <Flex>
-        <img src={Assets.getStatIcon(stat)} className={classes.statIcon}></img>
-        <div className={classes.statText}>
-          {t(`ReadableStats.${stat}`)}
-        </div>
+        <img src={Assets.getStatIcon(stat)} className={classes.statIcon} alt='' />
+        <div className={classes.statText}>{label}</div>
       </Flex>
     </Flex>
   )
@@ -96,7 +94,8 @@ function ResetAllCharactersButton({ focusCharacter, form }: {
   focusCharacter: CharacterId | null | undefined,
   form: UseFormReturnType<ScoringAlgorithmForm>,
 }) {
-  const { t } = useTranslation(['modals', 'common'])
+  const { t } = useTranslation('modals')
+  const { t: tCommon } = useTranslation('common')
 
   const resetAllCharacters = () => {
     useScoringStore.getState().setScoringMetadataOverrides({})
@@ -114,35 +113,40 @@ function ResetAllCharactersButton({ focusCharacter, form }: {
       color='red'
       onClick={() =>
         modals.openConfirmModal({
-          title: t('Scoring.ResetAllConfirm.Title'),
-          children: t('Scoring.ResetAllConfirm.Description'),
-          labels: { confirm: t('common:Yes'), cancel: t('common:No') },
+          title: t(($) => $.Scoring.ResetAllConfirm.Title),
+          children: t(($) => $.Scoring.ResetAllConfirm.Description),
+          labels: { confirm: tCommon(($) => $.Yes), cancel: tCommon(($) => $.No) },
           centered: true,
           onConfirm: resetAllCharacters,
         })}
     >
-      {t('Scoring.Footer.ResetAll') /* Reset all characters */}
+      {t(($) => $.Scoring.Footer.ResetAll)}
     </Button>
   )
 }
 
 export function ScoringModal() {
   const { close: closeScoringModal, isOpen: isOpenScoringModal } = useOpenClose(OpenCloseIDs.SCORING_MODAL)
+  const { t } = useTranslation('modals')
+  const compact = useMediaQuery('(max-width: 65em)', undefined, { getInitialValueInEffect: false })
 
   return (
     <Modal
       opened={isOpenScoringModal}
       size={1000}
       centered
+      fullScreen={compact}
+      title={compact ? t(($) => $.Scoring.StatWeightsHeader) : undefined}
       onClose={closeScoringModal}
     >
-      {isOpenScoringModal && <ScoringModalContent close={closeScoringModal} />}
+      {isOpenScoringModal && <ScoringModalContent close={closeScoringModal} compact={compact} />}
     </Modal>
   )
 }
 
-function ScoringModalContent({ close }: { close: () => void }) {
-  const { t } = useTranslation(['modals', 'common'])
+function ScoringModalContent({ close, compact }: { close: () => void, compact: boolean }) {
+  const { t } = useTranslation('modals')
+  const { t: tCommon } = useTranslation('common')
 
   const scoringAlgorithmForm = useForm<ScoringAlgorithmForm>({
     initialValues: {
@@ -205,48 +209,57 @@ function ScoringModalContent({ close }: { close: () => void }) {
 
   const defaultGap = 5
   const selectWidth = '100%'
+  // The compact footer is a two-column grid. Cancel moves after the reset buttons so it shares the second row with Save.
+  const cancelButton = (
+    <Button variant='default' onClick={close}>
+      {tCommon(($) => $.Cancel)}
+    </Button>
+  )
 
   return (
-    <>
+    <div className={compact ? classes.compact : undefined}>
       <div>
-        <TitleDivider label={t('Scoring.StatWeightsHeader') /* Stat weights */} labelPosition='center' />
+        {!compact && <TitleDivider label={t(($) => $.Scoring.StatWeightsHeader)} labelPosition='center' />}
 
-        <Flex gap={20}>
+        <Flex gap={20} className={classes.formColumns}>
           <Flex direction='column' gap={5}>
             <CharacterSelect
+              label={t(($) => $.EditCharacter.Character)}
               value={scoringAlgorithmForm.getValues().characterId || null}
               onChange={characterSelectorChange}
               showIcon={false}
               clearable={false}
             />
-            <div className={classes.previewContainer} style={{ height: 230, width: panelWidth }}>
-              <img src={previewSrc} style={{ width: panelWidth }} />
-            </div>
+            {!compact && (
+              <div className={classes.previewContainer}>
+                <img src={previewSrc} className={classes.previewImage} alt='' />
+              </div>
+            )}
           </Flex>
 
-          <VerticalDivider />
+          {!compact && <VerticalDivider />}
 
           <Flex direction='column' style={{ flex: 1 }}>
             <Flex justify='space-between'>
-              <Flex direction='column' gap={defaultGap * 2} style={{ width: '100%' }}>
+              <Flex direction='column' gap={defaultGap * 2} w='100%'>
                 <Flex direction='column' gap={1}>
                   <div className={classes.partLabel}>
-                    {t('common:Parts.Body')}
+                    {tCommon(($) => $.Parts.Body)}
                   </div>
                   <MultiSelect
                     className={classes.partMultiSelect}
                     clearable
                     style={{ width: selectWidth }}
-                    placeholder={t('common:Parts.Body')}
+                    placeholder={tCommon(($) => $.Parts.Body)}
                     renderOption={statRenderOption}
                     data={[
-                      { value: Stats.HP_P, label: t(`common:Stats.${Stats.HP_P}`) },
-                      { value: Stats.ATK_P, label: t(`common:Stats.${Stats.ATK_P}`) },
-                      { value: Stats.DEF_P, label: t(`common:Stats.${Stats.DEF_P}`) },
-                      { value: Stats.CR, label: t(`common:Stats.${Stats.CR}`) },
-                      { value: Stats.CD, label: t(`common:Stats.${Stats.CD}`) },
-                      { value: Stats.OHB, label: t(`common:Stats.${Stats.OHB}`) },
-                      { value: Stats.EHR, label: t(`common:Stats.${Stats.EHR}`) },
+                      { value: Stats.HP_P, label: tCommon(($) => $.Stats[Stats.HP_P]) },
+                      { value: Stats.ATK_P, label: tCommon(($) => $.Stats[Stats.ATK_P]) },
+                      { value: Stats.DEF_P, label: tCommon(($) => $.Stats[Stats.DEF_P]) },
+                      { value: Stats.CR, label: tCommon(($) => $.Stats[Stats.CR]) },
+                      { value: Stats.CD, label: tCommon(($) => $.Stats[Stats.CD]) },
+                      { value: Stats.OHB, label: tCommon(($) => $.Stats[Stats.OHB]) },
+                      { value: Stats.EHR, label: tCommon(($) => $.Stats[Stats.EHR]) },
                     ]}
                     {...scoringAlgorithmForm.getInputProps(`parts.${Parts.Body}`)}
                   />
@@ -254,19 +267,19 @@ function ScoringModalContent({ close }: { close: () => void }) {
 
                 <Flex direction='column' gap={1}>
                   <div className={classes.partLabel}>
-                    {t('common:Parts.Feet')}
+                    {tCommon(($) => $.Parts.Feet)}
                   </div>
                   <MultiSelect
                     className={classes.partMultiSelect}
                     clearable
                     style={{ width: selectWidth }}
-                    placeholder={t('common:Parts.Feet')}
+                    placeholder={tCommon(($) => $.Parts.Feet)}
                     renderOption={statRenderOption}
                     data={[
-                      { value: Stats.HP_P, label: t(`common:Stats.${Stats.HP_P}`) },
-                      { value: Stats.ATK_P, label: t(`common:Stats.${Stats.ATK_P}`) },
-                      { value: Stats.DEF_P, label: t(`common:Stats.${Stats.DEF_P}`) },
-                      { value: Stats.SPD, label: t(`common:Stats.${Stats.SPD}`) },
+                      { value: Stats.HP_P, label: tCommon(($) => $.Stats[Stats.HP_P]) },
+                      { value: Stats.ATK_P, label: tCommon(($) => $.Stats[Stats.ATK_P]) },
+                      { value: Stats.DEF_P, label: tCommon(($) => $.Stats[Stats.DEF_P]) },
+                      { value: Stats.SPD, label: tCommon(($) => $.Stats[Stats.SPD]) },
                     ]}
                     {...scoringAlgorithmForm.getInputProps(`parts.${Parts.Feet}`)}
                   />
@@ -274,26 +287,26 @@ function ScoringModalContent({ close }: { close: () => void }) {
 
                 <Flex direction='column' gap={1}>
                   <div className={classes.partLabel}>
-                    {t('common:Parts.PlanarSphere')}
+                    {tCommon(($) => $.Parts.PlanarSphere)}
                   </div>
                   <MultiSelect
                     className={classes.partMultiSelect}
                     clearable
                     style={{ width: selectWidth }}
-                    placeholder={t('common:Parts.PlanarSphere')}
+                    placeholder={tCommon(($) => $.Parts.PlanarSphere)}
                     maxDropdownHeight={400}
                     renderOption={statRenderOption}
                     data={[
-                      { value: Stats.HP_P, label: t(`common:Stats.${Stats.HP_P}`) },
-                      { value: Stats.ATK_P, label: t(`common:Stats.${Stats.ATK_P}`) },
-                      { value: Stats.DEF_P, label: t(`common:Stats.${Stats.DEF_P}`) },
-                      { value: Stats.Physical_DMG, label: t(`common:Stats.${Stats.Physical_DMG}`) },
-                      { value: Stats.Fire_DMG, label: t(`common:Stats.${Stats.Fire_DMG}`) },
-                      { value: Stats.Ice_DMG, label: t(`common:Stats.${Stats.Ice_DMG}`) },
-                      { value: Stats.Lightning_DMG, label: t(`common:Stats.${Stats.Lightning_DMG}`) },
-                      { value: Stats.Wind_DMG, label: t(`common:Stats.${Stats.Wind_DMG}`) },
-                      { value: Stats.Quantum_DMG, label: t(`common:Stats.${Stats.Quantum_DMG}`) },
-                      { value: Stats.Imaginary_DMG, label: t(`common:Stats.${Stats.Imaginary_DMG}`) },
+                      { value: Stats.HP_P, label: tCommon(($) => $.Stats[Stats.HP_P]) },
+                      { value: Stats.ATK_P, label: tCommon(($) => $.Stats[Stats.ATK_P]) },
+                      { value: Stats.DEF_P, label: tCommon(($) => $.Stats[Stats.DEF_P]) },
+                      { value: Stats.Physical_DMG, label: tCommon(($) => $.Stats[Stats.Physical_DMG]) },
+                      { value: Stats.Fire_DMG, label: tCommon(($) => $.Stats[Stats.Fire_DMG]) },
+                      { value: Stats.Ice_DMG, label: tCommon(($) => $.Stats[Stats.Ice_DMG]) },
+                      { value: Stats.Lightning_DMG, label: tCommon(($) => $.Stats[Stats.Lightning_DMG]) },
+                      { value: Stats.Wind_DMG, label: tCommon(($) => $.Stats[Stats.Wind_DMG]) },
+                      { value: Stats.Quantum_DMG, label: tCommon(($) => $.Stats[Stats.Quantum_DMG]) },
+                      { value: Stats.Imaginary_DMG, label: tCommon(($) => $.Stats[Stats.Imaginary_DMG]) },
                     ]}
                     {...scoringAlgorithmForm.getInputProps(`parts.${Parts.PlanarSphere}`)}
                   />
@@ -301,20 +314,20 @@ function ScoringModalContent({ close }: { close: () => void }) {
 
                 <Flex direction='column' gap={1}>
                   <div className={classes.partLabel}>
-                    {t('common:Parts.LinkRope')}
+                    {tCommon(($) => $.Parts.LinkRope)}
                   </div>
                   <MultiSelect
                     className={classes.partMultiSelect}
                     clearable
                     style={{ width: selectWidth }}
-                    placeholder={t('common:Parts.LinkRope')}
+                    placeholder={tCommon(($) => $.Parts.LinkRope)}
                     renderOption={statRenderOption}
                     data={[
-                      { value: Stats.HP_P, label: t(`common:Stats.${Stats.HP_P}`) },
-                      { value: Stats.ATK_P, label: t(`common:Stats.${Stats.ATK_P}`) },
-                      { value: Stats.DEF_P, label: t(`common:Stats.${Stats.DEF_P}`) },
-                      { value: Stats.BE, label: t(`common:Stats.${Stats.BE}`) },
-                      { value: Stats.ERR, label: t(`common:Stats.${Stats.ERR}`) },
+                      { value: Stats.HP_P, label: tCommon(($) => $.Stats[Stats.HP_P]) },
+                      { value: Stats.ATK_P, label: tCommon(($) => $.Stats[Stats.ATK_P]) },
+                      { value: Stats.DEF_P, label: tCommon(($) => $.Stats[Stats.DEF_P]) },
+                      { value: Stats.BE, label: tCommon(($) => $.Stats[Stats.BE]) },
+                      { value: Stats.ERR, label: tCommon(($) => $.Stats[Stats.ERR]) },
                     ]}
                     {...scoringAlgorithmForm.getInputProps(`parts.${Parts.LinkRope}`)}
                   />
@@ -323,7 +336,7 @@ function ScoringModalContent({ close }: { close: () => void }) {
             </Flex>
           </Flex>
 
-          <VerticalDivider />
+          {!compact && <VerticalDivider />}
 
           <Flex direction='column' gap={3}>
             <StatValueRow stat={Stats.ATK} form={scoringAlgorithmForm} />
@@ -353,17 +366,16 @@ function ScoringModalContent({ close }: { close: () => void }) {
         />
       </div>
       <Flex justify='flex-end' gap={8} className={classes.footerActions}>
-        <Button key='back' variant='default' onClick={close}>
-          {t('common:Cancel') /* Cancel */}
-        </Button>
+        {!compact && cancelButton}
         <Button key='default' variant='default' onClick={handleResetDefault}>
-          {t('Scoring.Footer.Reset') /* Reset to default */}
+          {t(($) => $.Scoring.Footer.Reset)}
         </Button>
         <ResetAllCharactersButton key='resetAll' focusCharacter={scoringAlgorithmFocusCharacter} form={scoringAlgorithmForm} />
+        {compact && cancelButton}
         <Button key='submit' onClick={onModalOk}>
-          {t('Scoring.Footer.Save') /* Save changes */}
+          {t(($) => $.Scoring.Footer.Save)}
         </Button>
       </Flex>
-    </>
+    </div>
   )
 }

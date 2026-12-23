@@ -307,8 +307,15 @@ test('addCharAndSignatureGoal starts the signature from NONE when a different co
   })
 })
 
+function mockEnabledSkinBanner() {
+  const banner = { ...SKIN_BANNERS[0], enabled: true }
+  const getSkinBanner = skinBanners.getSkinBanner
+  vi.spyOn(skinBanners, 'getSkinBanner').mockImplementation((id) => id === banner.id ? banner : getSkinBanner(id))
+  return banner.id
+}
+
 test('addSkinGoal appends one compact skin target and rejects a duplicate', () => {
-  const bannerId = SKIN_BANNERS[0].id
+  const bannerId = mockEnabledSkinBanner()
   const { form, current } = fakeForm([makeWarpTarget({ characterId: CHAR_A, targetEidolonLevel: EidolonLevel.E0 })])
 
   addSkinGoal(form, bannerId)
@@ -365,7 +372,7 @@ test.each([true, false])('an existing skin blocks a different banner even when e
 test('raising draws done past the draw target pushes the target up', () => {
   const { form, current } = fakeForm([])
 
-  addSkinGoal(form, SKIN_BANNERS[0].id)
+  addSkinGoal(form, mockEnabledSkinBanner())
   updateSkinGoal(form, 0, { drawTarget: 5 })
 
   expect(current()[0]).toMatchObject({ skin: { drawsDone: 0, drawTarget: 5 } })
@@ -378,7 +385,7 @@ test('raising draws done past the draw target pushes the target up', () => {
 test('skin targets do not affect character chains around them', () => {
   const { form, current } = fakeForm([makeWarpTarget({ id: 'a', characterId: CHAR_A, targetEidolonLevel: EidolonLevel.E0 })])
 
-  addSkinGoal(form, SKIN_BANNERS[0].id)
+  addSkinGoal(form, mockEnabledSkinBanner())
   addCharGoal(form, CHAR_A)
 
   expect(current()[2]).toMatchObject({ characterId: CHAR_A, currentEidolonLevel: EidolonLevel.E0, targetEidolonLevel: EidolonLevel.E1 })

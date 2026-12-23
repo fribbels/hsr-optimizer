@@ -20,9 +20,8 @@ import {
 import { SelectCardGrid } from 'lib/ui/selectors/SelectCardGrid'
 import classes from 'lib/ui/selectors/SelectCardGrid.module.css'
 import {
-  LC_CARD_IMAGE_HEIGHT,
+  CARD_PICKER_CLASS_NAMES,
   LC_CARD_IMAGE_WIDTH,
-  LC_CARD_IMAGE_X_OFFSET,
   LC_CARD_IMAGE_Y_OFFSET,
   LC_MODAL_STYLES,
   OVERLAY_SCROLLBAR_OPTIONS,
@@ -124,7 +123,7 @@ export function LightConeSelect({
         readOnly
         style={selectStyle}
         value={selectedLabel}
-        placeholder={t('Placeholder')}
+        placeholder={t(($) => $.Placeholder)}
         onClick={open}
         rightSectionPointerEvents={clearable && value ? 'all' : 'none'}
         rightSection={clearable && value
@@ -146,8 +145,9 @@ export function LightConeSelect({
         onClose={close}
         centered
         size='90%'
+        classNames={CARD_PICKER_CLASS_NAMES}
         styles={LC_MODAL_STYLES}
-        title={t('Title')}
+        title={t(($) => $.Title)}
       >
         {isOpen && (
           <div className={classes.modalContent}>
@@ -155,7 +155,7 @@ export function LightConeSelect({
               <TextInput
                 className={classes.searchInput}
                 styles={SEARCH_INPUT_STYLES}
-                placeholder={t('Placeholder')}
+                placeholder={t(($) => $.Placeholder)}
                 ref={inputRef}
                 autoFocus
                 onChange={setNameFilter}
@@ -191,9 +191,7 @@ export function LightConeSelect({
                 options={filteredOptions}
                 onSelect={handleSelect}
                 getImageSrc={Assets.getLightConeIconById}
-                cardImageHeight={LC_CARD_IMAGE_HEIGHT}
                 imageWidth={LC_CARD_IMAGE_WIDTH}
-                imageXOffset={LC_CARD_IMAGE_X_OFFSET}
                 imageYOffset={LC_CARD_IMAGE_Y_OFFSET}
                 textRows={2}
                 signatureId={signatureId ?? undefined}

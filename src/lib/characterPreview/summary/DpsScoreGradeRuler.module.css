@@ -26,20 +26,7 @@
 }
 
 .gradientBg {
-  position: absolute;
-  left: 0;
-  right: 0;
   opacity: 0.15;
-}
-
-.scoreClip {
-  position: absolute;
-  left: 0;
-  overflow: hidden;
-}
-
-.scoreFill {
-  height: 100%;
 }
 
 .scoreMarker {
@@ -78,6 +65,7 @@
   white-space: nowrap;
   transform: translate(-50%, -100%);
   line-height: 1;
+  font-size: var(--mantine-font-size-xs);
 }
 
 /* Bottom labels: top edge at the `top` coordinate (text extends downward) */
@@ -88,9 +76,13 @@
   white-space: nowrap;
   transform: translateX(-50%);
   line-height: 1;
+  font-size: var(--mantine-font-size-xs);
 }
 
 .gradientBg, .scoreFill {
+  position: absolute;
+  left: 0;
+  right: 0;
   background: linear-gradient(
     to right,
     var(--color-1) var(--grad-point-1),

@@ -1,4 +1,5 @@
 .plannerShell {
+  container: warp-planner / inline-size;
   max-width: 950px;
   width: 100%;
   padding-bottom: 96px;
@@ -72,8 +73,101 @@
 }
 
 /* Settings grid */
+.settingsSections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  gap: 30px;
+  margin-bottom: 30px;
+}
+
+.settingsDivider {
+  background: var(--border-default);
+  margin-block: 10px;
+}
+
 .settingsGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px 20px;
+}
+
+/* Padding gives the card shadow room inside the scroll box, and the matching negative margin keeps the layout in place. */
+.tableViewport {
+  overflow-x: auto;
+  padding: 6px 8px 10px;
+  margin: -6px -8px -10px;
+}
+
+.targetTables {
+  display: grid;
+  gap: 12px;
+  min-width: 52rem;
+}
+
+/* Skin draw selectors need more room than the three numeric columns. */
+.simpleResults:has(:global(.mantine-SegmentedControl-root)) {
+  min-width: 30rem;
+}
+
+.warpTable th img {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.passCount {
+  white-space: nowrap;
+}
+
+.resourceSum {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  font-size: 1rem;
+}
+
+.resourceSum span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.resourceSum img {
+  height: 1rem;
+}
+
+@container warp-planner (max-width: 48rem) {
+  .simpleResults th {
+    font-size: 13px;
+    line-height: 1.3;
+    padding: 8px 3px;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .simpleResults .goalBadge {
+    height: 22px;
+    padding: 1px min(14% - 1px, 11px);
+  }
+
+  .addActions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .settingsSections {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .settingsDivider {
+    display: none;
+  }
+}
+
+@container warp-planner (max-width: 28rem) {
+  .wideResource {
+    grid-column: 1 / -1;
+  }
 }

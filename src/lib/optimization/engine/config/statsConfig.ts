@@ -1,38 +1,45 @@
-import { type Namespaces } from 'lib/i18n/i18n'
+import type { TFunction } from 'i18next'
 import { OutputTag } from 'lib/optimization/engine/config/tag'
 import type Resources from 'types/resources'
 
-interface tInput {
-  ns: Namespaces
-  key: string
-  args?: Record<string, string>
+type StatLabelTranslators = {
+  common: TFunction<'common'>,
+  stats: TFunction<'optimizerTab', 'ExpandedDataPanel.BuffsAnalysisDisplay.Stats'>,
 }
 
-export interface SimpleLabel extends tInput {}
+export type StatLabel = (t: StatLabelTranslators) => string
 
 export interface StatConfigEntry {
   hit?: boolean
   flat?: boolean
   bool?: boolean
   default?: number
-  label: SimpleLabel
+  label: StatLabel
 }
 
-const createI18nKey = <K extends string>(ns: SimpleLabel['ns'], path: string, argName?: string) => (value: K): SimpleLabel =>
-  argName
-    ? { ns, key: path, args: { [argName]: value } }
-    : { ns, key: `${path}.${value}` }
+type StatTranslations = Resources['optimizerTab']['ExpandedDataPanel']['BuffsAnalysisDisplay']['Stats']
 
-const keyPrefix = 'ExpandedDataPanel.BuffsAnalysisDisplay.Stats'
-type Prefixed = Resources['optimizerTab']['ExpandedDataPanel']['BuffsAnalysisDisplay']['Stats']
+function commonReadableStat(stat: keyof Resources['common']['ReadableStats']): StatLabel {
+  return ({ common }) => common(($) => $.ReadableStats[stat])
+}
 
-const commonReadableStat = createI18nKey<keyof Resources['common']['ReadableStats']>('common', 'ReadableStats')
-const optimizerTabMisc = createI18nKey<keyof Prefixed['Misc']>('optimizerTab', `${keyPrefix}.Misc`)
-const optimizerTabCompositeSuffix = createI18nKey<keyof Prefixed['CompositeLabels']['Suffix']>('optimizerTab', `${keyPrefix}.CompositeLabels.Suffix`)
-const optimizerTabUnconvertible = createI18nKey<keyof Resources['common']['Stats']>('optimizerTab', `${keyPrefix}.Unconvertible`, 'stat')
-const optimizerTabDmgBoost = createI18nKey<keyof Resources['gameData']['Elements']>('optimizerTab', `${keyPrefix}.ElementalDmgBoost`, 'element')
+function optimizerTabMisc(stat: keyof StatTranslations['Misc']): StatLabel {
+  return ({ stats }) => stats(($) => $.Misc[stat])
+}
 
-export function getBoostLabel(outputTags?: OutputTag): SimpleLabel {
+function optimizerTabCompositeSuffix(stat: keyof StatTranslations['CompositeLabels']['Suffix']): StatLabel {
+  return ({ stats }) => stats(($) => $.CompositeLabels.Suffix[stat])
+}
+
+function optimizerTabUnconvertible(stat: keyof Resources['common']['Stats']): StatLabel {
+  return ({ stats }) => stats(($) => $.Unconvertible, { stat })
+}
+
+function optimizerTabDmgBoost(element: keyof Resources['gameData']['Elements']): StatLabel {
+  return ({ stats }) => stats(($) => $.ElementalDmgBoost, { element })
+}
+
+export function getBoostLabel(outputTags?: OutputTag): StatLabel {
   if (outputTags === OutputTag.SHIELD) return optimizerTabMisc('Shield boost')
   if (outputTags === OutputTag.HEAL) return commonReadableStat('Outgoing Healing Boost')
   return optimizerTabCompositeSuffix('DMG Boost')

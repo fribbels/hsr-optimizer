@@ -285,6 +285,20 @@ Lightcones:
       enemyWeaknessBreakDmgBuff:
         text: Enemy broken DMG buff
         content: When an enemy is inflicted with Weakness Break, the DMG dealt by the wearer increases by {{DmgBuff}}% for 1 turn.
+  NoShiftsOnRainyDays:
+    Content:
+      atkBuff:
+        text: ATK buff
+        content: >-
+          When the wearer uses a Basic ATK, they gain "Snack," lasting for 2 turns. While "Snack" is active, the wearer's ATK increases by {{AtkBuff}}%.
+          ::BR::
+          When the wearer has both "Snack" and "Iced Drink" simultaneously, they additionally gain "Good Mood," and Basic ATK and Ultimate DMG dealt additionally ignores {{DefPen}}% of the target's DEF.
+      basicUltDefPen:
+        text: Basic / Ult DEF PEN
+        content: >-
+          At the start of battle or when the wearer uses their Ultimate, they gain "Iced Drink," lasting for 3 turns. While "Iced Drink" is active, Basic ATK and Ultimate DMG dealt by the wearer ignores {{DefPen}}% of the target's DEF.
+          ::BR::
+          When the wearer has both "Snack" and "Iced Drink" simultaneously, they additionally gain "Good Mood," and Basic ATK and Ultimate DMG dealt additionally ignores {{DefPen}}% of the target's DEF.
   OnTheFallOfAnAeon:
     Content:
       atkBoostStacks:
@@ -342,6 +356,11 @@ Lightcones:
       hpLostDmgBuff:
         text: HP lost DMG buff
         content: When the wearer's HP is reduced, all allies' DMG dealt increases by {{DmgBuff}}%, lasting for 2 turns.
+  ShineBrightLikeHer:
+    Content:
+      ourMelody:
+        text: Team CD buff
+        content: After the wearer uses their Ultimate, they gain "Our Melody," which increases all allies' CRIT DMG by {{CDBuff}}%, lasting for 4 turns.
   SleepLikeTheDead:
     Content:
       missedCritCrBuff:
@@ -437,6 +456,11 @@ Lightcones:
       vulnerability:
         text: Elation Skill vulnerability
         content: When the wearer uses an Elation Skill, increases the DMG received by enemy targets by {{vuln}}% for 2 turns.
+  UponTheFirstEchoOfAha:
+    Content:
+      teamDefPen:
+        text: Team DEF PEN
+        content: Enables all allies to ignore {{DefPen}}% of the enemy target's DEF when they deal DMG
   WelcomeToTheCosmicCity:
     Content:
       elationDefPen:
@@ -951,6 +975,42 @@ Characters:
         text: E6 Ult buffs
         content: >-
           Increases the All-Type RES PEN for the Ultimate DMG dealt by Acheron by 20%. The DMG dealt by Basic ATK and Skill will also be considered as Ultimate DMG and can reduce enemy toughness regardless of Weakness Types. When breaking Weaknesses, triggers the Lightning Weakness Break effect.
+  AeonAha:
+    Content:
+      punchlineStacks:
+        text: Punchline stacks
+        content: Select the number of punchline the team possesses. This is used to calculate the damage of Elation skills.
+      certifiedBangerStacks:
+        text: Certified Banger stacks
+        content: Set the number of Certified Banger points used to calculate the DMG of Aeon Aha's Basic ATK, Skill, and Ultimate.
+      talentCdBuff:
+        text: Talent CD buff
+        content: After allies' Punchline reaches 40 for the first time, Aeon ★ Aha will immediately gain 1 "Wishpower" and then increase all allies' CRIT DMG by {{TalentCdBuff}}%, lasting for 3 turns.
+      facesOfElation:
+        text: Faces of Elation
+        content: While holding the "Faces of Elation" state, Aeon ★ Aha enables allies' Path of Elation to ascend, and enhances Punchline and "Certified Banger" into Bliss and "Party Trick," respectively. Bliss recovers 10% of its consumed amount when Aha Instant ends. During "Faces of Elation," Aeon ★ Aha's CRIT Rate increases by {{FacesCritRate}}%, and the DMG dealt ignores {{FacesDefPen}}% of the enemy target's DEF.
+      traceFuaElationDmg:
+        text: Trace FUA Elation DMG
+        content: Skill's Follow-Up ATK additionally deals 20% Elation DMG of the same Type as the target who holds the "Emanator of Elation" state.
+      traceSpdElation:
+        text: SPD to Elation
+        content: When Aeon ★ Aha's SPD reaches 125/150 or higher, the Elation stat increases by 120%/150%, respectively.
+      e1Merrymake:
+        text: E1 Merrymake
+        content: When Aeon ★ Aha is present, Elation DMG dealt by all ally targets merrymakes by 15%.
+      e4TeammateCertifiedBangerStacks:
+        text: E4 teammate CB stacks
+        content: When Aeon ★ Aha deals Elation DMG, an additional 100% of the total "Certified Banger" held by teammates will be taken into account.
+    TeammateContent:
+      emanatorElationBuff:
+        text: Emanator of Elation
+        content: The target with the "Emanator of Elation" state has their Elation stat increased by {{EmanatorElationBuff}}%.
+      elationSkillTrueDmg:
+        text: Aha Instant True DMG
+        content: >-
+          At the end of an Aha Instant, Aeon Aha deals True DMG based on 20% of total non-True DMG dealt by ally targets during this Aha Instant, distributed evenly among all enemies.
+          ::BR::
+          E4: The multiplier of the True DMG dealt by Elation Skill increases by 25% of its original value.
   Aglaea:
     Content:
       supremeStanceState:
@@ -1090,6 +1150,48 @@ Characters:
       fireDmgBoost:
         text: Fire DMG buff
         content: When Asta is on the field, all allies' Fire DMG increases by 18%.
+  AstraYao:
+    Content:
+      enhancedBasic:
+        text: Enhanced Basic
+        content: When Astra Yao uses her skill, enhances her basic attack, dealing increased damage to all enemy targets, lasting 3 turns.
+      skillAtkBuff:
+        text: Skill ATK buff
+        content: Increases the ATK of all ally targets by an amount equal to {{SkillBuffScaling}}% of Astra Yao's ATK plus {{SkillBuffFlat}}
+      ultZone:
+        text: Ult Zone
+        content: When Astra Yao uses her ultimate, deploys a zone that lasts for 4 turns. At the start of this unit's every turn, the Zone's duration decreases by 1. While the Zone is active, DMG taken by all enemies increases by {{ZoneVulnerability}}%. After an ally character uses a Basic ATK to attack enemies, Astra Yao deals 1 instance of Quantum Additional DMG equal to {{ZoneAdditionalScaling}}% of her ATK to the target hit by this Basic ATK.
+      syncopationStacks:
+        text: Team DMG buff stacks
+        content: When an ally target attacks an enemy, Astra Yao gains 1 "Syncopation." Each "Syncopation" increases DMG dealt by all ally targets' Basic ATK by {{SyncopationDmgBuff}}%.
+      crBuff:
+        text: CR buff
+        content: Increases CRIT Rate by 50%.
+      atkToCdConversion:
+        text: ATK to CD conversion
+        content: When Astra Yao's ATK exceeds 2000, for every 200 ATK above that, increases this unit's CRIT DMG by 20%, up to a max increase of 200%.
+      teamDmgBuff:
+        text: Team DMG buff
+        content: While possessing "Syncopation," DMG dealt by all ally targets increases by 40%.
+      e1TrueDmg:
+        text: E1 Basic True DMG
+        content: While the Zone is active, after an ally character uses an attack that deals Basic ATK DMG, they additionally deal 1 instance of True DMG equal to 24% of the total DMG of this attack to the hit target with the highest current HP.
+      e2Buffs:
+        text: E2 Buffs
+        content: The Skill increases the ATK of all allies by an amount equal to 12% of Astra Yao's ATK. Each "Syncopation" additionally increases all allies' CRIT DMG by 4%, up to a max increase of 40%.
+      e4Buffs:
+        text: E4 buffs
+        content: The DMG multiplier of "Cadenza Cascade" increases by 60% of the original multiplier, and the DMG multiplier of the Ultimate increases by 100% of the original multiplier.
+      e6ResPen:
+        text: E6 RES PEN
+        content: While the Zone is active, all ally targets' All-Type RES PEN increases by 20%. After Astra Yao uses her Ultimate, regenerates a fixed 240 Energy. This effect can be triggered again after every 4 Ultimate(s) used. At the start of combat, Astra Yao gains 10 "Syncopation."
+    TeammateContent:
+      teammateATKValue:
+        text: Astra's combat ATK
+        content: >-
+          Increases the ATK of all ally targets by an amount equal to {{SkillBuffScaling}}% of Astra Yao's ATK plus {{SkillBuffFlat}}
+          ::BR::
+          Set this to the Astra Yao's self ATK stat that she uses to buff teammates.
   Aventurine:
     Content:
       defToCrBoost:
@@ -1408,6 +1510,29 @@ Characters:
         text: Enemy debuff stacks
         content: >-
           When using his Skill, Dr. Ratio has a 40% fixed chance of launching a follow-up attack against his target for 1 time, dealing Imaginary DMG equal to {{FuaScaling}}% of Dr. Ratio's ATK. For each debuff the target enemy has, the fixed chance of launching follow-up attack increases by 20%. If the target enemy is defeated before the follow-up attack triggers, the follow-up attack will be directed at a single random enemy instead.::BR::When dealing DMG to a target that has 3 or more debuffs, for each debuff the target has, the DMG dealt by Dr. Ratio to this target increases by 10%, up to a maximum increase of 50%.::BR::E2: When his Talent's follow-up attack hits a target, for every debuff the target has, additionally deals Imaginary Additional DMG equal to 20% of Dr. Ratio's ATK. This effect can be triggered for a maximum of 4 times during each follow-up attack.
+  Ellen:
+    Content:
+      sharkBiteCharges:
+        text: Basic charges
+        content: When Ellen possesses 3 or more "Shark's Gotta Bite", her basic attack is enhanced and her next basic attack will consume all "Shark's Gotta Bite". If the "Shark's Gotta Bite" consumed exceeds 3, each additional "Shark's Gotta Bite" consumed deals 1 instance of Ice DMG equal to {{EBARandomScaling}}% of Ellen's ATK to one random enemy, prioritizing the primary target of this "Ice Sea Diving" and its adjacent targets.
+      biteMark:
+        text: Bite Mark
+        content: When using her skill, Ellen inflicts the "Bite Mark" state upon the enemy target, increasing the Basic ATK DMG taken by {{BiteMarkVulnerability}}%. When Ellen uses her Ultimate, targets in the "Bite Mark" state additionally take Ice DMG equal to {{BiteMarkScaling}}% of Ellen's ATK.
+      roamingModeBuffProviders:
+        text: Teammate buff providers
+        content: For every ally target other than Ellen that provides Ellen with at least 1 active buff, Ellen's CRIT DMG increases by 64%, up to a max of 2 ally targets taken into account. When 2 ally targets are taken into account, DMG dealt by Ellen additionally increases by 48%.
+      e1ResPen:
+        text: E1 Basic RES PEN
+        content: When Ellen uses "Ice Sea Diving," the Ice RES PEN of all DMG dealt by this use of "Ice Sea Diving" increases by 20%.
+      e2CritDmg:
+        text: E2 Basic CD
+        content: When using each attack, "Sharkboo" causes Ellen to additionally gain 1 "Shark's Gotta Bite," and increases all CRIT DMG dealt by her next "Ice Sea Diving" by 40%. This effect does not stack.
+      e4DefPen:
+        text: E4 Basic DEF PEN
+        content: When Ellen uses "Ice Sea Diving," all DMG dealt by this use of "Ice Sea Diving" ignores 24% of the targets' DEF.
+      e6Buffs:
+        text: E6 buffs
+        content: When Ellen uses "Ice Sea Diving," the Ice RES PEN of all DMG dealt by this use of "Ice Sea Diving" increases by 20%.
   Evanescia:
     Content:
       punchlineStacks:
@@ -1421,6 +1546,9 @@ Characters:
         text: Certified Banger stacks
         content: >-
           When Evanescia possesses "Certified Banger": ::BR:: Using her Skill deals Physical Elation DMG equal to {{skillElationScaling}}% to the attacked enemy target. ::BR:: Using her Ultimate deals Physical Elation DMG equal to {{ultElationScaling}}% to all enemies and deals Physical Elation DMG equal to {{ultBounceElationScaling}}% to the enemy target randomly attacked by Ultimate. When Ultimate deals Elation DMG, it takes into account "Certified Banger" at least equal to Max Energy. ::BR:: "Master Fox's" attack deals Physical Elation DMG equal to {{foxElationScaling}}% of ATK to all enemies.
+      ascensionUltActive:
+        text: Faces of Elation Ultimate bonus
+        content: For every 480 "Party Trick" accumulated, the DMG multiplier of the next Ultimate and the multiplier of the Elation DMG dealt by that Ultimate via the Talent increases by 75%/150% of their respective original values. This effect cannot stack.
       cdToElation:
         text: CD to Elation conversion
         content: Evanescia gains Elation equal to 20% of her CRIT DMG.
@@ -1825,6 +1953,9 @@ Characters:
           While the Zone is active, the DMG Boost effect from Trace "The Fiddle of Pearls" applies to all allies. ::BR:: The Fiddle of Pearls: For every 10% of Hysilens's Effect Hit Rate that exceeds 60%, increases her DMG dealt by 15%, up to a max increase of 90%.
   ImbibitorLunae:
     Content:
+      ex1DmgBuff:
+        text: EX1 DMG buff
+        content: For every 5 Skill Points consumed by allies, Dan Heng • Imbibitor Lunae launches Follow-Up ATK and increases own DMG dealt by 240%, lasting for 3 turns.
       basicEnhanced:
         text: Basic enhancements
         content: >-
@@ -1912,6 +2043,9 @@ Characters:
         content: While Jingliu is in the "Spectral Transmigration" state, her Ice RES PEN increases by 30%.
   JingYuan:
     Content:
+      ex1EnhancedState:
+        text: EX1 enhanced state
+        content: At the start of combat and after every time "Lightning-Lord" takes action, "Lightning-Lord" gets enhanced, and Jing Yuan's DMG dealt increases by 240%.
       skillCritBuff:
         text: Skill CR buff
         content: After using Skill, CRIT Rate increases by 10% for 2 turns.
@@ -2484,6 +2618,7 @@ Characters:
         content: Wind RES PEN of Ultimate DMG dealt by Saber increases by 20%, and the Overflow Energy that can be accumulated by the Trace "Blessing of the Lake" increases to 200. When using Ultimate for the first time after entering battle, regenerates a fixed 300 Energy for Saber. This effect can be triggered 1 time after every 3 Ultimate uses.
       gilgameshFuaSaberUltBoost:
         text: Gilgamesh FUA Ult buff
+        content: "Gilgamesh Joint FUA: Saber's next Ultimate DMG becomes 200% of original."
   Sampo:
     Content:
       targetDotTakenDebuff:
@@ -2815,6 +2950,9 @@ Characters:
       certifiedBangerStacks:
         text: Certified Banger stacks
         content: When the Trailblazer holds "Certified Banger," their Skill additionally deals {{skillAdditionalElationScaling}}% Lightning Elation DMG to all enemies.
+      highestAllyPartyTrick:
+        text: Highest ally Party Trick
+        content: Before the Ultimate triggers Aeon ★ Aha's Elation Skill, additionally triggers one instance of the Trailblazer's Elation Skill. And the DMG multiplier of this Elation Skill increases by 200%/300% of its original value, and is calculated based on the highest value of "Party Trick" held by ally characters.
       ultCdBuff:
         text: Ult CD buff
         content: Increases the CRIT DMG of a designated ally by 50% for 3 turns.

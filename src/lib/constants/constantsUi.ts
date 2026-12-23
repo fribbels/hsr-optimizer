@@ -13,10 +13,16 @@ export const cardBorderRadius = 6
 export const parentH = relicCardH * 3 + defaultGap * 2
 export const parentW = relicCardW * 2 + defaultGap // portrait width (symmetric with relics)
 export const cardTotalW = parentW + defaultGap + middleColumnWidth + defaultGap + parentW
+// The smallest scale at which the card's text stays readable. Detail zoom draws at least this large (useCardZoom).
+export const cardDetailScale = 0.8
+export const cardStatsCenter = parentW + defaultGap + middleColumnWidth / 2
 
 export const newLcMargin = 8
 export const newLcHeight = 150
 export const portraitInnerW = 950
+
+// ShowcaseBuildAnalysis.module.css sets this variable in its compact layout.
+export const SHOWCASE_ANALYSIS_HEADING_SIZE = 'var(--showcase-analysis-heading-size, var(--mantine-font-size-lg))'
 
 // Separator styling
 export const separatorColor = 'rgba(255, 255, 255, 0.125)'

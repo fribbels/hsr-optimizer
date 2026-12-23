@@ -2,6 +2,7 @@ import {
   buildLeaderboardBuildScoreCacheKey,
   buildStrippedRelicHash,
 } from 'leaderboard/cache/leaderboardBuildScoreCache'
+import type { LeaderboardReferenceCache } from 'leaderboard/cache/leaderboardReferenceCache'
 import type { EligibleConverted } from 'leaderboard/ingest/eligibility'
 import { expandScoringVariants } from 'leaderboard/scoring/scoringVariants'
 import {
@@ -43,6 +44,7 @@ import type {
 } from 'types/metadata'
 
 export async function scoreLeaderboardCandidateConfig(input: {
+  referenceCache?: LeaderboardReferenceCache,
   refreshVersion?: string,
   candidateConfig: LeaderboardScoreCandidateConfigInput,
   converted: EligibleConverted,
@@ -104,17 +106,17 @@ export async function scoreLeaderboardCandidateConfig(input: {
     result = cached
   } else {
     const t0Compute = performance.now()
-    const computeScore = () =>
-      scoreLeaderboardBuild({
-        character: converted,
-        configType,
-        simulationMetadata,
-        singleRelicByPart: converted.equipped,
-        showcaseTemporaryOptions: { spdBenchmark: undefined },
-        searchRunner,
-        scoreOnly: true,
-      })
-    result = await computeScore()
+    result = await scoreLeaderboardBuild({
+      character: converted,
+      configType,
+      simulationMetadata,
+      singleRelicByPart: converted.equipped,
+      showcaseTemporaryOptions: { spdBenchmark: undefined },
+      searchRunner,
+      scoreOnly: true,
+      referenceCache: input.referenceCache,
+      metrics,
+    })
     if (result != null) {
       buildScoreCache.set(cacheKey, result)
     }
@@ -153,6 +155,7 @@ export async function scoreLeaderboardCandidateConfig(input: {
 }
 
 export async function scoreProfile(input: {
+  referenceCache?: LeaderboardReferenceCache,
   characterRefreshVersions?: Partial<Record<CharacterId, string>>,
   profile: LeaderboardScoringProfile,
   versions: LeaderboardVersionFile,
@@ -250,6 +253,7 @@ export async function scoreProfile(input: {
 
           scoringRuns++
           const result = await scoreLeaderboardCandidateConfig({
+            referenceCache: input.referenceCache,
             refreshVersion: input.characterRefreshVersions?.[converted.id],
             candidateConfig: variant,
             converted,

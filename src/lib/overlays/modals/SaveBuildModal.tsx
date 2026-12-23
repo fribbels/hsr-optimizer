@@ -6,7 +6,6 @@ import {
   TextInput,
   Tooltip,
 } from '@mantine/core'
-import i18next from 'i18next'
 import { useConfirmAction } from 'lib/hooks/useConfirmAction'
 import { Message } from 'lib/interactions/message'
 import { useScrollLock } from 'lib/layout/scrollController'
@@ -21,6 +20,7 @@ import * as buildService from 'lib/services/buildService'
 import { useCharacterStore } from 'lib/stores/character/characterStore'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
 import { useOptimizerDisplayStore } from 'lib/stores/optimizerUI/useOptimizerDisplayStore'
+import { tNs } from 'lib/utils/i18nUtils'
 import {
   useCallback,
   useMemo,
@@ -84,11 +84,11 @@ function SaveBuildModalContent() {
       Message.error(result.error)
       return
     }
-    Message.success(
-      mode === 'overwrite'
-        ? i18next.t('modals:SaveBuild.ConfirmOverwrite.SuccessMessage', { name: inputName })
-        : i18next.t('charactersTab:Messages.SaveSuccess', { name: inputName }),
-    )
+    const tMessages = tNs('charactersTab', 'Messages')
+    const message = mode === 'overwrite'
+      ? t(($) => $.ConfirmOverwrite.SuccessMessage, { name: inputName })
+      : tMessages(($) => $.SaveSuccess, { name: inputName })
+    Message.success(message)
     closeOverlay()
   }
 
@@ -97,7 +97,7 @@ function SaveBuildModalContent() {
   }
 
   const handleOverwrite = async () => {
-    const res = await confirm(t('ConfirmOverwrite.Content'))
+    const res = await confirm(t($ => $.ConfirmOverwrite.Content))
     if (res) {
       handleSave('overwrite')
     }
@@ -125,7 +125,7 @@ function SaveBuildModalContent() {
     <Flex gap={10} className={styles.outerFlex}>
       <Flex direction='column' className={styles.leftColumn}>
         <TextInput
-          label={t('Label')}
+          label={t($ => $.Label)}
           value={inputName}
           onChange={(e) => {
             const value = e.currentTarget.value
@@ -136,21 +136,21 @@ function SaveBuildModalContent() {
         />
         <Divider className={styles.divider} />
         <Button variant='default' onClick={closeOverlay} className={styles.actionButton}>
-          {tCommon('Cancel')}
+          {tCommon($ => $.Cancel)}
         </Button>
         <Tooltip
           label={saveDisabled
-            ? nameTaken ? t('Tooltip.SaveDisabled.NameTaken') : t('Tooltip.SaveDisabled.NoName')
+            ? nameTaken ? t($ => $.Tooltip.SaveDisabled.NameTaken) : t($ => $.Tooltip.SaveDisabled.NoName)
             : ''}
           position='right'
         >
           <Button onClick={onModalOk} className={styles.actionButton} disabled={saveDisabled}>
-            {tCommon('Save')}
+            {tCommon($ => $.Save)}
           </Button>
         </Tooltip>
-        <Tooltip label={overwriteDisabled ? t('Tooltip.OverwriteDisabled') : ''} position='right'>
+        <Tooltip label={overwriteDisabled ? t($ => $.Tooltip.OverwriteDisabled) : ''} position='right'>
           <Button onClick={handleOverwrite} className={styles.actionButton} disabled={overwriteDisabled}>
-            {t('Overwrite')}
+            {t($ => $.Overwrite)}
           </Button>
         </Tooltip>
         <Divider className={styles.divider} />
@@ -164,5 +164,5 @@ function SaveBuildModalContent() {
       </Flex>
       <BuildPreview character={character} build={previewBuild} />
     </Flex>
-  )
+  );
 }

@@ -1,39 +1,49 @@
 .sidebarContainer {
-  position: absolute;
-  width: 130px;
+  gap: var(--showcase-panel-gap);
 }
 
-
-.centeredHeader {
-  text-align: center;
+.sidebarContainer:not(.compact) {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  width: 152px;
+  margin-left: var(--sidebar-offset);
+}
+
+.sidebarContainer summary {
+  padding-inline-start: 12px;
+}
+
+.compactActions button {
+  aspect-ratio: auto;
+  min-height: 44px;
+}
+
+.cardActions {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .helpLink {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
 }
 
 .helpIcon {
   height: 16px;
   width: 16px;
   opacity: 0.6;
-  margin-left: auto;
-}
-
-.headerCentered {
-  text-align: center;
 }
 
 .headerCenteredMb {
   text-align: center;
   margin-bottom: 2px;
+  white-space: normal;
 }
 
 .actionButton {
-  flex: 1;
   aspect-ratio: 1;
   border-radius: var(--radius-md);
 }

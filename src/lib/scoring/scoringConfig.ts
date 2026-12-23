@@ -1,4 +1,3 @@
-import i18next from 'i18next'
 import {
   type AKeyValue,
   getAKeyName,
@@ -10,7 +9,10 @@ import {
 } from 'lib/optimization/sortOptions'
 import { getSimScoreGrade } from 'lib/scoring/dpsScore'
 import { ScoringType } from 'lib/scoring/scoringTypes'
-import { currentLocale } from 'lib/utils/i18nUtils'
+import {
+  currentLocale,
+  tNs,
+} from 'lib/utils/i18nUtils'
 import {
   type ScoringConfig,
   ScoringConfigType,
@@ -130,19 +132,21 @@ export function getBuffStatShortLabel(buffStat: AKeyValue): string {
 }
 
 export function resolveRulerLabel(entry: ScoringConfigEntry, buffStat?: AKeyValue): string {
+  const t = tNs('charactersTab', 'CharacterPreview.RulerLabel')
   if (buffStat != null) {
     const stat = getBuffStatShortLabel(buffStat).toLocaleUpperCase(currentLocale())
-    return i18next.t('charactersTab:CharacterPreview.RulerLabel.buffer', { stat })
+    return t(($) => $.buffer, { stat })
   }
-  return i18next.t(`charactersTab:CharacterPreview.RulerLabel.${entry.configType}`)
+  return t(($) => $[entry.configType], { stat: '' })
 }
 
 export function resolveComboLabel(entry: ScoringConfigEntry, buffStat?: AKeyValue): string {
+  const t = tNs('charactersTab', 'CharacterPreview.ComboLabel')
   if (buffStat != null) {
     const stat = getBuffStatShortLabel(buffStat).toLocaleUpperCase(currentLocale())
-    return i18next.t('charactersTab:CharacterPreview.ComboLabel.buffer', { stat })
+    return t(($) => $.buffer, { stat })
   }
-  return i18next.t(`charactersTab:CharacterPreview.ComboLabel.${entry.configType}`)
+  return t(($) => $[entry.configType], { stat: '' })
 }
 
 export const CONFIG_FIELD_MAP: Record<ScoringConfigType, MetadataFieldKey> = Object.fromEntries(

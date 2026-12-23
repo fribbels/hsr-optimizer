@@ -7,7 +7,10 @@ import {
   countRelicRolls,
   flatReduction,
 } from 'lib/characterPreview/summary/statScoringSummaryController'
-import { type SubStats } from 'lib/constants/constants'
+import {
+  Parts,
+  type SubStats,
+} from 'lib/constants/constants'
 import { relicCardH } from 'lib/constants/constantsUi'
 import type { SingleRelicByPart } from 'lib/gpu/webgpuTypes'
 import {
@@ -34,6 +37,8 @@ import { handleWork } from 'lib/worker/estTbpWorkerRunner'
 import {
   memo,
   useCallback,
+  useLayoutEffect,
+  useRef,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import iconClasses from 'style/icons.module.css'
@@ -46,96 +51,118 @@ import type {
   RelicSubstatMetadata,
 } from 'types/relic'
 
+const relicPairWidth = 500
+const nextColumnInset = 34
+
 export const EstimatedTbpRelicsDisplay = memo(function EstimatedTbpRelicsDisplay({
   displayRelics,
   showcaseMetadata,
+  compact,
 }: {
   displayRelics: PreviewRelics,
   showcaseMetadata: ShowcaseMetadata,
+  compact: boolean,
 }) {
   const scoringMetadata = useScoringMetadata(showcaseMetadata.characterId)
   const useDefaultScoring = useDefaultScoringEnabled()
+  const { t } = useTranslation('common')
+  const { t: tShowcase } = useTranslation('relicScorerTab')
+  const gridRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current
+    if (!compact || !grid) return
+
+    // Fit the whole pair together so each substat stays aligned with its roll breakdown.
+    const fit = (width: number) => {
+      if (width <= nextColumnInset) return
+      const columnWidth = Math.min(relicPairWidth, width - nextColumnInset)
+      grid.style.setProperty('--column-width', `${columnWidth}px`)
+      grid.style.setProperty('--pair-scale', String(columnWidth / relicPairWidth))
+    }
+    const observer = new ResizeObserver(([entry]) => fit(entry.contentRect.width))
+    fit(grid.getBoundingClientRect().width)
+    observer.observe(grid)
+    return () => observer.disconnect()
+  }, [compact])
 
   const scorer = useDefaultScoring
     ? new ScoringCache({ metadataResolver: getDefaultScoringMetadata })
     : new ScoringCache()
 
+  function renderRelic(part: Parts) {
+    const slotLabels = compact
+      ? { name: t(($) => $.ReadableParts[part]), empty: tShowcase(($) => $.MobileCard.EmptyRelicSlot) }
+      : undefined
+    return (
+      <RelicContainer
+        scorer={scorer}
+        weights={scoringMetadata.stats}
+        characterId={showcaseMetadata.characterId}
+        relic={displayRelics[part]}
+        slotLabels={slotLabels}
+      />
+    )
+  }
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }} className={styles.fullWidth}>
-      <div className={styles.grid}>
+    <div className={styles.fullWidth}>
+      <div
+        ref={gridRef}
+        className={compact ? `${styles.grid} ${styles.compact}` : styles.grid}
+        role={compact ? 'region' : undefined}
+        aria-label={compact ? tShowcase(($) => $.MobileCard.RelicAnalysis) : undefined}
+        tabIndex={compact ? 0 : undefined}
+      >
         <DeferCreate>
-          <RelicContainer
-            scorer={scorer}
-            weights={scoringMetadata.stats}
-            characterId={showcaseMetadata.characterId}
-            relic={displayRelics.Head}
-          />
-          <RelicContainer
-            scorer={scorer}
-            weights={scoringMetadata.stats}
-            characterId={showcaseMetadata.characterId}
-            relic={displayRelics.Hands}
-          />
+          {renderRelic(Parts.Head)}
+          {renderRelic(Parts.Hands)}
         </DeferCreate>
         <DeferCreate>
-          <RelicContainer
-            scorer={scorer}
-            weights={scoringMetadata.stats}
-            characterId={showcaseMetadata.characterId}
-            relic={displayRelics.Body}
-          />
-          <RelicContainer
-            scorer={scorer}
-            weights={scoringMetadata.stats}
-            characterId={showcaseMetadata.characterId}
-            relic={displayRelics.Feet}
-          />
+          {renderRelic(Parts.Body)}
+          {renderRelic(Parts.Feet)}
         </DeferCreate>
         <DeferCreate>
-          <RelicContainer
-            scorer={scorer}
-            weights={scoringMetadata.stats}
-            characterId={showcaseMetadata.characterId}
-            relic={displayRelics.PlanarSphere}
-          />
-          <RelicContainer
-            scorer={scorer}
-            weights={scoringMetadata.stats}
-            characterId={showcaseMetadata.characterId}
-            relic={displayRelics.LinkRope}
-          />
+          {renderRelic(Parts.PlanarSphere)}
+          {renderRelic(Parts.LinkRope)}
         </DeferCreate>
       </div>
     </div>
   )
 })
 
-export const RelicContainer = memo(function RelicContainer({ relic, weights, characterId, scorer, withoutPreview }: {
+export const RelicContainer = memo(function RelicContainer({ relic, weights, characterId, scorer, withoutPreview, slotLabels }: {
   relic: Relic | null,
   weights: Record<SubStats, number> | null,
   characterId: CharacterId | null,
   scorer?: ScoringCache,
   withoutPreview?: boolean,
+  slotLabels?: { name: string, empty: string },
 }) {
   // Showcase tab may pass undefined (not null) for missing relic slots
-  if (relic == null) return <div style={{ minHeight: relicCardH }} className={styles.card} />
+  if (relic == null) {
+    return slotLabels
+      ? (
+        <div className={styles.card} role='group' aria-label={slotLabels.name}>
+          <span className={`${styles.label} ${styles.emptySlot}`}>{slotLabels.empty}</span>
+        </div>
+      )
+      : <div style={{ minHeight: relicCardH }} className={styles.card} />
+  }
   scorer ??= new ScoringCache()
   const score = characterId ? scorer.getCurrentRelicScore(relic, characterId) : undefined
   const potential = characterId ? scorer.scoreRelicPotential(relic, characterId) : null
 
   if (withoutPreview) {
     return (
-      <div style={{ width: 320, minHeight: relicCardH }}>
+      <div style={{ width: 320, maxWidth: '100%', minHeight: relicCardH }}>
         <RelicAnalysisCard relic={relic} weights={weights} potential={potential} />
       </div>
     )
   }
 
   return (
-    <div
-      className={styles.card}
-      style={{ minHeight: 302, display: 'flex', gap: 10 }}
-    >
+    <div className={`${styles.card} ${styles.relicPair}`} role={slotLabels ? 'group' : undefined} aria-label={slotLabels?.name}>
       <RelicPreview relic={relic} unhoverable={true} score={score} />
       <RelicAnalysisCard relic={relic} weights={weights} potential={potential} />
     </div>
@@ -182,7 +209,7 @@ function RollsCard({ relic, potential, weights }: {
       <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 4 }} className={styles.perfectionSection}>
         <HorizontalDivider style={{ margin: 0, marginBlock: 0, marginTop: 13, marginBottom: 0, paddingBottom: 2 }} />
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span className={styles.label}>{t('Perfection') /* Perfection */}</span>
+          <span className={styles.label}>{t(($) => $.Perfection) /* Perfection */}</span>
           <span>{percentDisplay}%</span>
         </div>
         <div className={styles.progressBarOuter}>
@@ -220,7 +247,7 @@ const ScoringMetricCard = memo(function ScoringMetric({ potential, relic, weight
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <span className={styles.metricLabel}>
-          {t('Rolls')}
+          {t(($) => $.Rolls)}
         </span>
         <span className={styles.metricValue}>
           {rolls === null ? '-' : localeNumber_0(rolls)}
@@ -228,7 +255,7 @@ const ScoringMetricCard = memo(function ScoringMetric({ potential, relic, weight
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <span className={styles.metricLabel}>
-          {t('Potential')}
+          {t(($) => $.Potential)}
         </span>
         <span className={styles.metricValue}>
           {potential !== null ? localeNumber_0(potential.rerollAvgPct === 0 ? 0 : potential.rerollAvgPct - potential.currentPct) + '%' : '-'}
@@ -261,7 +288,7 @@ const EstbpMetricCard = memo(function EstbpMetricCard({ relic, weights }: {
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <span className={styles.metricLabel}>
-          {t('Days')}
+          {t(($) => $.Days)}
         </span>
         {estbpPromise !== null
           ? (
@@ -278,7 +305,7 @@ const EstbpMetricCard = memo(function EstbpMetricCard({ relic, weights }: {
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <span className={styles.metricLabel}>
-          {t('TBP')}
+          {t(($) => $.TBP)}
         </span>
         {estbpPromise !== null
           ? (

@@ -4,7 +4,7 @@ import {
   OutputTag,
 } from 'lib/optimization/engine/config/tag'
 import type { ComputedStatsContainer } from 'lib/optimization/engine/container/computedStatsContainer'
-import { AbilityMeta } from 'lib/optimization/rotation/turnAbilityConfig'
+import { getAbilityLabel } from 'lib/utils/displayUtils'
 import type { OptimizerAction } from 'types/optimizer'
 
 // --- Types ---
@@ -47,12 +47,12 @@ const DAMAGE_TAG_FLAGS = Object.values(DamageTag)
   .sort((a, b) => a - b)
 
 export function decodeDamageTypeLabel(damageType: number, t: TFunction<'optimizerTab'>): string {
-  if (damageType === TRUE_DMG_SEGMENT_TYPE) return t(`ExpandedDataPanel.DamageSplits.Legend.${DAMAGE_TAG_NAMES[TRUE_DMG_SEGMENT_TYPE]}`)
+  if (damageType === TRUE_DMG_SEGMENT_TYPE) return t(($) => $.ExpandedDataPanel.DamageSplits.Legend[DAMAGE_TAG_NAMES[TRUE_DMG_SEGMENT_TYPE]])
   const parts: string[] = []
   for (const flag of DAMAGE_TAG_FLAGS) {
     if (damageType & flag) {
       if (flag in DAMAGE_TAG_NAMES) {
-        parts.push(t(`ExpandedDataPanel.DamageSplits.Legend.${DAMAGE_TAG_NAMES[flag as keyof typeof DAMAGE_TAG_NAMES]}`))
+        parts.push(t(($) => $.ExpandedDataPanel.DamageSplits.Legend[DAMAGE_TAG_NAMES[flag as keyof typeof DAMAGE_TAG_NAMES]]))
       } else {
         parts.push(`Unknown(${flag})`)
       }
@@ -180,10 +180,10 @@ function formatActionName(
   action: OptimizerAction,
   mode: 'default' | 'rotation',
   t: TFunction<'optimizerTab'>,
+  uniqueAbilityName?: string,
   comboIndex?: number,
 ): string {
-  const labelKey = AbilityMeta[action.actionType].label
-  const label = t(`ComboFilter.ComboOptions.${labelKey}`)
+  const label = getAbilityLabel(action.actionType, t, uniqueAbilityName)
 
   if (mode === 'default') {
     return label
@@ -199,6 +199,7 @@ export function extractDamageSplits(
   actions: OptimizerAction[],
   mode: 'default' | 'rotation',
   t: TFunction<'optimizerTab'>,
+  uniqueAbilityName?: string,
 ): DamageSplitEntry[] {
   const entries: DamageSplitEntry[] = []
 
@@ -252,7 +253,7 @@ export function extractDamageSplits(
     if (segments.length === 0) continue
 
     entries.push({
-      name: formatActionName(action, mode, t, actionIdx),
+      name: formatActionName(action, mode, t, uniqueAbilityName, actionIdx),
       segments,
       total,
     })

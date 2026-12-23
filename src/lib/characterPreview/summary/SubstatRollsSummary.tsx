@@ -1,6 +1,7 @@
 import { Skeleton } from '@mantine/core'
 import { ScoringColumnKind } from 'lib/characterPreview/buildAnalysis/ScoringColumns'
 import styles from 'lib/characterPreview/summary/SubstatRollsSummary.module.css'
+import summaryStyles from 'lib/characterPreview/summary/summaryStyles.module.css'
 import { SubStats } from 'lib/constants/constants'
 import { Stats } from 'lib/constants/constants'
 import {
@@ -81,8 +82,8 @@ function ScoringNumberParens({ label, number, parens: parensValue, precision = 1
 
   return (
     <div style={{ display: 'flex', gap: 5, justifyContent: 'space-between' }}>
-      <span className={styles.label}>{label}</span>
-      <span className={styles.value}>
+      <span className={summaryStyles.label}>{label}</span>
+      <span className={summaryStyles.value}>
         {suspended
           ? <Skeleton width={70}>foo</Skeleton>
           : (
@@ -147,11 +148,11 @@ const RenderStats = memo(function({ stats, diminishingReturns, precision, column
   const { t } = useTranslation('common', { keyPrefix: 'ShortStats' })
   if (columns === 1) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column' }} className={styles.zebraContainer}>
+      <div className={`${summaryStyles.zebraContainer} ${styles.zebraContainer}`}>
         {orderedSubstats.map(([stat, prec]) => (
           <ScoringNumberParens
             key={stat}
-            label={t(stat)}
+            label={t(($) => $[stat])}
             number={stats[stat]}
             parens={diminishingReturns[stat]}
             precision={prec ?? precision}
@@ -168,7 +169,7 @@ const RenderStats = memo(function({ stats, diminishingReturns, precision, column
         <div key={i} className={styles.zebraRow}>
           <div className={styles.zebraCell}>
             <ScoringNumberParens
-              label={t(leftStat)}
+              label={t(($) => $[leftStat])}
               number={stats[leftStat]}
               parens={diminishingReturns[leftStat]}
               precision={leftPrec ?? precision}
@@ -177,7 +178,7 @@ const RenderStats = memo(function({ stats, diminishingReturns, precision, column
           </div>
           <div className={styles.zebraCell}>
             <ScoringNumberParens
-              label={t(rightStat)}
+              label={t(($) => $[rightStat])}
               number={stats[rightStat]}
               parens={diminishingReturns[rightStat]}
               precision={rightPrec ?? precision}

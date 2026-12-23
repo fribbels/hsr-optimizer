@@ -1,5 +1,6 @@
 import { Flex } from '@mantine/core'
 import { PAGE_FEATURE_KEYS } from 'lib/constants/newFeatures'
+import { usePageViewport } from 'lib/layout/usePageViewport'
 import { useGlobalStore } from 'lib/stores/app/appStore'
 import { markFeatureSeen } from 'lib/stores/newFeatureStore'
 import { BenchmarksTab } from 'lib/tabs/tabBenchmarks/BenchmarksTab'
@@ -87,6 +88,7 @@ const Tabs = () => {
     setActiveKey: s.setActiveKey,
   })))
   const prevKeyRef = useRef(activeKey)
+  usePageViewport(activeKey)
 
   const setActivePage = useCallback((hash: string) => {
     const page: AppPages | undefined = HashToPage[hash as PageHash]
@@ -168,7 +170,7 @@ const Tabs = () => {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Flex justify='space-around' w='100%'>
+    <Flex justify='space-around' w='100%' data-active-tab={activeKey}>
       {TAB_COMPONENTS.map(([tabKey]) => (
         <TabRenderer key={tabKey} activeKey={activeKey} fallbackKey={fallbackKey} tabKey={tabKey}>
           {mountedTabs.has(tabKey) ? tabElements.get(tabKey)! : null}

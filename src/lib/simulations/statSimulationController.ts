@@ -1,4 +1,3 @@
-import i18next from 'i18next'
 import { Message } from 'lib/interactions/message'
 import type { OptimizerDisplayData } from 'lib/optimization/bufferPacker'
 import { generateContext } from 'lib/optimization/context/calculateContext'
@@ -29,8 +28,11 @@ import {
   validateForm,
 } from 'lib/tabs/tabOptimizer/optimizerForm/optimizerFormActions'
 import { OptimizerTabController } from 'lib/tabs/tabOptimizer/optimizerTabController'
+import { tNs } from 'lib/utils/i18nUtils'
 import { uuid } from 'lib/utils/miscUtils'
 import { objectHash } from 'lib/utils/objectUtils'
+
+const tStatSimulation = tNs('optimizerTab', 'StatSimulation')
 
 export function saveStatSimulationBuildFromForm(startSim = true) {
   const statSim = useOptimizerRequestStore.getState().statSim
@@ -68,7 +70,7 @@ function saveStatSimulationRequest(simRequest: SimulationRequest, simType: StatS
   const hash = hashSim(simulation)
   for (const sim of existingSimulations) {
     if (hash === hashSim(sim)) {
-      Message.error(i18next.t('optimizerTab:StatSimulation.DuplicateSimMessage'))
+      Message.error(tStatSimulation(($) => $.DuplicateSimMessage))
       return null
     }
   }
@@ -98,7 +100,7 @@ function hashSim(sim: Simulation) {
 
 function validateRequest(request: SimulationRequest) {
   if (!request.simBody || !request.simFeet || !request.simLinkRope || !request.simPlanarSphere) {
-    Message.error(i18next.t('optimizerTab:StatSimulation.MissingMainstatsMessage')) // 'Missing simulation main stats'
+    Message.error(tStatSimulation(($) => $.MissingMainstatsMessage)) // 'Missing simulation main stats'
     return false
   }
 
@@ -137,7 +139,7 @@ export function overwriteStatSimulationBuild() {
   for (const sim of existingSimulations) {
     if (sim.key === selectedKey) continue
     if (hash === hashSim(sim)) {
-      Message.error(i18next.t('optimizerTab:StatSimulation.DuplicateSimMessage'))
+      Message.error(tStatSimulation(($) => $.DuplicateSimMessage))
       return
     }
   }
@@ -200,15 +202,14 @@ function autosave() {
 
 export function importOptimizerBuild() {
   const selectedRow = gridStore.optimizerGridApi()?.getSelectedRows()?.[0]
-  const t = i18next.getFixedT(null, 'optimizerTab', 'StatSimulation')
 
   if (!selectedRow) {
-    Message.warning(t('NothingToImport')) // 'Run the optimizer first, then select a row from the optimizer results to import'
+    Message.warning(tStatSimulation(($) => $.NothingToImport)) // 'Run the optimizer first, then select a row from the optimizer results to import'
     return
   }
 
   if (selectedRow.statSim) {
-    Message.warning(t('BuildAlreadyImported')) // 'The selected optimizer build is already a simulation'
+    Message.warning(tStatSimulation(($) => $.BuildAlreadyImported)) // 'The selected optimizer build is already a simulation'
     return
   }
 

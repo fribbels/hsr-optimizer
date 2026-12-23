@@ -11,7 +11,7 @@ import { ExEidolon } from 'types/character'
 export const ShowcaseCharacterHeader = memo(function ShowcaseCharacterHeader({ showcaseMetadata }: {
   showcaseMetadata: ShowcaseMetadata,
 }) {
-  const { t } = useTranslation(['charactersTab', 'modals', 'common'])
+  const { t } = useTranslation('common')
 
   const {
     characterLevel,
@@ -22,6 +22,9 @@ export const ShowcaseCharacterHeader = memo(function ShowcaseCharacterHeader({ s
     characterElement,
     characterMetadata,
   } = showcaseMetadata
+  const levelLabel = t(($) => $.LevelShort, { level: characterLevel })
+  const eidolonLabel = t(($) => $.EidolonNShort, { eidolon: characterEidolon })
+  const exSuffix = hasExEidolon(characterEx, ExEidolon.EX1) ? ' · EX1' : ''
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -44,11 +47,9 @@ export const ShowcaseCharacterHeader = memo(function ShowcaseCharacterHeader({ s
           {characterName}
         </StatText>
         <StatText className={classes.characterLevel}>
-          {`${t('common:LevelShort', { level: characterLevel })} · ${t('common:EidolonNShort', { eidolon: characterEidolon })}${
-            hasExEidolon(characterEx, ExEidolon.EX1) ? ' · EX1' : ''
-          }`}
+          {`${levelLabel} · ${eidolonLabel}${exSuffix}`}
         </StatText>
       </div>
     </div>
-  )
+  );
 })

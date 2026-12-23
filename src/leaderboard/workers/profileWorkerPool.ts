@@ -1,5 +1,4 @@
 import {
-  BatchCacheTracker,
   emptyBuildScoreCacheStats,
   emptyMetricsSnapshot,
   sumBuildScoreCacheStats,
@@ -42,13 +41,12 @@ type ScoreProfileResult = {
 type QueuedProfileTask = {
   id: number,
   profile: LeaderboardScoringProfile,
-  profileIndex: number,
   versions: LeaderboardVersionFile,
   globalVersion: number,
   attempts: number,
   enqueuedAt: number,
   dispatchedAt: number,
-  resolve: (value: ScoreProfileResult & { profileIndex: number }) => void,
+  resolve: (value: ScoreProfileResult) => void,
   reject: (error: Error) => void,
 }
 
@@ -98,28 +96,29 @@ export class LeaderboardScoreWorkerPool {
     metrics: LeaderboardMetricsSnapshot,
   }> {
     const { profiles, versions, globalVersion, label } = input
-    const tracker = new BatchCacheTracker(label ?? '', profiles.length)
 
-    const results = await Promise.all(profiles.map((profile, profileIndex) => {
-      return this.runProfile({
+    const results = await Promise.all(profiles.map((profile) =>
+      this.runProfile({
         profile,
-        profileIndex,
         versions,
         globalVersion,
-      }).then((result) => {
-        tracker.onProfileComplete(profileIndex, result.scoringRuns, result.buildScoreCacheStats)
-        return result
       })
-    }))
-
-    results.sort((a, b) => a.profileIndex - b.profileIndex)
+    ))
 
     const entries = results.flatMap((result) => result.entries)
     const failures = results.flatMap((result) => result.failures)
     const buildScoreCacheStats = sumBuildScoreCacheStats(results.map((result) => result.buildScoreCacheStats))
     const metrics = sumMetricSnapshots(results.map((result) => result.metrics))
 
-    console.log(`Total: ${entries.length} entries, ${failures.length} failures`)
+    const scoringRuns = results.reduce((total, result) => total + result.scoringRuns, 0)
+    const cacheHits = buildScoreCacheStats.l1Hits + buildScoreCacheStats.sqliteHits
+    const cacheLookups = cacheHits + buildScoreCacheStats.misses
+    const hitRate = cacheLookups > 0 ? ` (${(100 * cacheHits / cacheLookups).toFixed(1)}%)` : ''
+    const prefix = label ? `[${label}] ` : ''
+    console.log(
+      `${prefix}${profiles.length} profiles, ${scoringRuns} runs, ${entries.length} entries, ${failures.length} failures `
+        + `[cache: ${cacheHits}/${cacheLookups} hits${hitRate}]`,
+    )
     return { entries, failures, buildScoreCacheStats, metrics }
   }
 
@@ -147,10 +146,9 @@ export class LeaderboardScoreWorkerPool {
 
   private runProfile(input: {
     profile: LeaderboardScoringProfile,
-    profileIndex: number,
     versions: LeaderboardVersionFile,
     globalVersion: number,
-  }): Promise<ScoreProfileResult & { profileIndex: number }> {
+  }): Promise<ScoreProfileResult> {
     if (this.terminated) {
       return Promise.reject(new Error('Leaderboard score worker pool already terminated'))
     }
@@ -161,7 +159,6 @@ export class LeaderboardScoreWorkerPool {
       this.queue.push({
         id: this.taskId++,
         profile: input.profile,
-        profileIndex: input.profileIndex,
         versions: input.versions,
         globalVersion: input.globalVersion,
         attempts: 0,
@@ -226,7 +223,6 @@ export class LeaderboardScoreWorkerPool {
     } else {
       this.completedProfiles++
       task.resolve({
-        profileIndex: task.profileIndex,
         entries: response.entries,
         failures: response.failures,
         scored: response.scored,

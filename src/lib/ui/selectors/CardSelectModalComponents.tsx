@@ -68,6 +68,8 @@ export function SegmentedFilterRow<T extends string | number | boolean>({
 
   return (
     <Flex
+      className={classes.filterRow}
+      data-fixed-height={noHeight ? undefined : true}
       style={{
         flexWrap: 'wrap',
         flexGrow: 1,
@@ -75,7 +77,6 @@ export function SegmentedFilterRow<T extends string | number | boolean>({
         boxShadow: '0px 0px 0px 1px var(--border-default) inset',
         borderRadius: 6,
         overflow: 'hidden',
-        height: noHeight ? undefined : 40,
       }}
     >
       {tags.map((tag) => (

@@ -18,30 +18,23 @@ export function LeaderboardHeader() {
   return (
     <div className={classes.header}>
       <div className={classes.background}>
-        <img
-          src={Assets.getLeaderboardHeaderBg()}
-          className={classes.backgroundImage}
-        />
+        <img src={Assets.getLeaderboardHeaderBg()} className={classes.backgroundImage} alt='' />
       </div>
 
       <div className={classes.overlay} />
 
       <div className={classes.content}>
         <div className={classes.titleColumn}>
-          <span className={classes.title}>{t('Title')}</span>
-          <span className={classes.subtitle}>{t('Subtitle')}</span>
+          <h2 className={classes.title}>{t(($) => $.Title)}</h2>
+          <span className={classes.subtitle}>{t(($) => $.Subtitle)}</span>
           <button type='button' className={classes.showcaseButton} onClick={goToShowcase}>
-            {t('ShowcaseButton')}
+            {t(($) => $.ShowcaseButton)}
           </button>
         </div>
 
         <LeaderboardUserRanksCard />
 
-        {timelineEvents.length > 0 && (
-          <div className={classes.glassPanel}>
-            <TimelineFeed events={timelineEvents} />
-          </div>
-        )}
+        <TimelineFeed events={timelineEvents} />
       </div>
     </div>
   )

@@ -17,3 +17,22 @@
 .segmentedFilterInner {
   height: 100%;
 }
+
+.filterRow[data-fixed-height] {
+  height: 40px;
+}
+
+@container card-picker (width < 540px) {
+  .filterRow[data-fixed-height] {
+    height: auto;
+  }
+
+  .filterRow > button {
+    min-width: 0;
+    min-height: 40px;
+  }
+
+  .pathImage {
+    max-width: 85%;
+  }
+}

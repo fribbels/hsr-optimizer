@@ -1,4 +1,3 @@
-import i18next from 'i18next'
 import { HuohuoB1 } from 'lib/conditionals/character/1200/HuohuoB1'
 import { AstraYao } from 'lib/conditionals/character/1500/AstraYao'
 import { RobinSummeretto } from 'lib/conditionals/character/1500/RobinSummeretto'
@@ -19,7 +18,6 @@ import { NoShiftsOnRainyDays } from 'lib/conditionals/lightcone/5star/NoShiftsOn
 import { RiseAndSing } from 'lib/conditionals/lightcone/5star/RiseAndSing'
 import { ShineBrightLikeHer } from 'lib/conditionals/lightcone/5star/ShineBrightLikeHer'
 import {
-  CURRENT_DATA_VERSION,
   Parts,
   Sets,
   Stats,
@@ -49,6 +47,8 @@ import {
   SPREAD_ORNAMENTS_2P_GENERAL_CONDITIONALS,
   SPREAD_RELICS_4P_GENERAL_CONDITIONALS,
 } from 'lib/scoring/scoringConstants'
+import { wrappedFixedT } from 'lib/utils/i18nUtils'
+import { precisionRound } from 'lib/utils/mathUtils'
 import { type Eidolon } from 'types/character'
 import { type CharacterConfig } from 'types/characterConfig'
 import { type CharacterConditionalsController } from 'types/conditionals'
@@ -75,7 +75,6 @@ export const EllenAbilities: AbilityKind[] = [
 ]
 
 const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsController => {
-  const betaContent = i18next.t('BetaMessage', { ns: 'conditionals', Version: CURRENT_DATA_VERSION })
   const { basic, skill, ult, talent } = AbilityEidolon.SKILL_TALENT_3_ULT_BASIC_5
   const {
     SOURCE_SKILL,
@@ -86,6 +85,8 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
     SOURCE_E4,
     SOURCE_E6,
   } = Source.character('1514')
+
+  const t = wrappedFixedT(withContent).get(null, 'conditionals', 'Characters.Ellen.Content')
 
   const basicScaling = basic(e, 1.00, 1.10)
   const enhancedBasicScaling = basic(e, 4.00, 4.40)
@@ -114,51 +115,56 @@ const conditionals = (e: Eidolon, withContent: boolean): CharacterConditionalsCo
     sharkBiteCharges: {
       id: 'sharkBiteCharges',
       formItem: 'slider',
-      text: 'Basic charges',
-      content: betaContent,
+      text: t(($) =>$.sharkBiteCharges.text),
+      content: t(($) => $.sharkBiteCharges.content, {
+        EBARandomScaling: precisionRound(100 * enhancedBasicRandomScaling)
+      }),
       min: 0,
       max: 6,
     },
     biteMark: {
       id: 'biteMark',
       formItem: 'switch',
-      text: 'Bite Mark',
-      content: betaContent,
+      text: t(($) =>$.biteMark.text),
+      content: t(($) => $.biteMark.content, {
+        BiteMarkVulnerability: precisionRound(100 * skillVulnerability),
+        BiteMarkScaling: precisionRound(100 * ultMarkedScaling)
+      }),
     },
     roamingModeBuffProviders: {
       id: 'roamingModeBuffProviders',
       formItem: 'slider',
-      text: 'Teammate buff providers',
-      content: betaContent,
+      text: t(($) =>$.roamingModeBuffProviders.text),
+      content: t(($) => $.roamingModeBuffProviders.content),
       min: 0,
       max: 2,
     },
     e1ResPen: {
       id: 'e1ResPen',
       formItem: 'switch',
-      text: 'E1 Basic RES PEN',
-      content: betaContent,
+      text: t(($) =>$.e1ResPen.text),
+      content: t(($) => $.e1ResPen.content),
       disabled: e < 1,
     },
     e2CritDmg: {
       id: 'e2CritDmg',
       formItem: 'switch',
-      text: 'E2 Basic CD',
-      content: betaContent,
+      text: t(($) =>$.e2CritDmg.text),
+      content: t(($) => $.e2CritDmg.content),
       disabled: e < 2,
     },
     e4DefPen: {
       id: 'e4DefPen',
       formItem: 'switch',
-      text: 'E4 Basic DEF PEN',
-      content: betaContent,
+      text: t(($) =>$.e4DefPen.text),
+      content: t(($) => $.e4DefPen.content),
       disabled: e < 4,
     },
     e6Buffs: {
       id: 'e6Buffs',
       formItem: 'switch',
-      text: 'E6 buffs',
-      content: betaContent,
+      text: t(($) =>$.e6Buffs.text),
+      content: t(($) => $.e6Buffs.content),
       disabled: e < 6,
     },
   }

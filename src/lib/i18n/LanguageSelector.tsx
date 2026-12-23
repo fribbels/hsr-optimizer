@@ -6,6 +6,7 @@ import {
   completedLocales,
   isBeta,
 } from 'lib/i18n/i18n'
+import classes from 'lib/i18n/LanguageSelector.module.css'
 import { Assets } from 'lib/rendering/assets'
 import {
   BASE_PATH,
@@ -19,7 +20,7 @@ import { useTranslation } from 'react-i18next'
 const optionStyle: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }
 
 export function LanguageSelector() {
-  const { i18n } = useTranslation()
+  const { i18n, t } = useTranslation('sidebar')
 
   const filteredLanguages = Object.values(languages as Record<Languages, { locale: Languages, nativeName: string, shortName: string }>)
     .filter((x) => {
@@ -35,6 +36,7 @@ export function LanguageSelector() {
 
   return (
     <Select
+      aria-label={t(($) => $.Language)}
       data={selectData}
       renderOption={({ option, checked }) => (
         <span title={option.value} style={optionStyle}>
@@ -56,13 +58,13 @@ export function LanguageSelector() {
           })
       }}
       size='xs'
-      style={{ width: isBeta ? 200 : 150, marginRight: 10 }}
-      styles={{ input: { height: 32, minHeight: 32, paddingLeft: 32, backgroundColor: 'var(--layer-1)', borderColor: 'rgba(255, 255, 255, 0.06)' } }}
+      classNames={{ root: classes.selector, input: classes.input, section: classes.section }}
+      style={{ '--language-width': isBeta ? '200px' : '150px' } as CSSProperties}
       maxDropdownHeight={400}
-      comboboxProps={{ keepMounted: false, width: 210 }}
+      comboboxProps={{ keepMounted: false, width: 210, position: 'bottom-end' }}
       allowDeselect={false}
       defaultValue={i18n.resolvedLanguage}
-      leftSection={<img style={{ width: 18 }} src={Assets.getGlobe()} />}
+      leftSection={<img width={18} alt='' src={Assets.getGlobe()} />}
     />
   )
 }

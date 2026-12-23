@@ -1,4 +1,3 @@
-import i18next from 'i18next'
 import {
   aoe,
   ashblazingMulti,
@@ -18,7 +17,6 @@ import {
 import { hasExEidolon } from 'lib/conditionals/exEidolons'
 import { HitDefinitionBuilder } from 'lib/conditionals/hitDefinitionBuilder'
 import {
-  CURRENT_DATA_VERSION,
   Parts,
   Sets,
   Stats,
@@ -87,9 +85,8 @@ export function getLightningLordMaxHits(ex: ExFlags): number {
 
 const conditionals = (e: Eidolon, withContent: boolean, ex: ExFlags): CharacterConditionalsController => {
   const ex1 = hasExEidolon(ex, ExEidolon.EX1)
-  const betaContent = i18next.t('BetaMessage', { ns: 'conditionals', Version: CURRENT_DATA_VERSION })
   const maxLightningLordHits = getLightningLordMaxHits(ex)
-  const t = wrappedFixedT(withContent).get(null, 'conditionals', 'Characters.JingYuan')
+  const t = wrappedFixedT(withContent).get(null, 'conditionals', 'Characters.JingYuan.Content')
   const { basic, skill, ult, talent } = AbilityEidolon.ULT_BASIC_3_SKILL_TALENT_5
   const {
     SOURCE_BASIC,
@@ -161,44 +158,44 @@ const conditionals = (e: Eidolon, withContent: boolean, ex: ExFlags): CharacterC
     ex1EnhancedState: {
       id: 'ex1EnhancedState',
       formItem: 'switch',
-      text: 'EX1 enhanced state',
-      content: betaContent,
+      text: t(($) => $.ex1EnhancedState.text),
+      content: t(($) => $.ex1EnhancedState.content),
       disabled: !ex1,
     },
     skillCritBuff: {
       id: 'skillCritBuff',
       formItem: 'switch',
-      text: t('Content.skillCritBuff.text'),
-      content: t('Content.skillCritBuff.content'),
+      text: t(($) => $.skillCritBuff.text),
+      content: t(($) => $.skillCritBuff.content),
     },
     talentHitsPerAction: {
       id: 'talentHitsPerAction',
       formItem: 'slider',
-      text: t('Content.talentHitsPerAction.text'),
-      content: t('Content.talentHitsPerAction.content'),
+      text: t(($) => $.talentHitsPerAction.text),
+      content: t(($) => $.talentHitsPerAction.content),
       min: LIGHTNING_LORD_MIN_STACKS,
       max: maxLightningLordHits,
     },
     talentAttacks: {
       id: 'talentAttacks',
       formItem: 'slider',
-      text: t('Content.talentAttacks.text'),
-      content: t('Content.talentAttacks.content'),
+      text: t(($) => $.talentAttacks.text),
+      content: t(($) => $.talentAttacks.content),
       min: LIGHTNING_LORD_MIN_HITS,
       max: maxLightningLordHits,
     },
     e2DmgBuff: {
       id: 'e2DmgBuff',
       formItem: 'switch',
-      text: t('Content.e2DmgBuff.text'),
-      content: t('Content.e2DmgBuff.content'),
+      text: t(($) => $.e2DmgBuff.text),
+      content: t(($) => $.e2DmgBuff.content),
       disabled: e < 2,
     },
     e6FuaVulnerabilityStacks: {
       id: 'e6FuaVulnerabilityStacks',
       formItem: 'slider',
-      text: t('Content.e6FuaVulnerabilityStacks.text'),
-      content: t('Content.e6FuaVulnerabilityStacks.content'),
+      text: t(($) => $.e6FuaVulnerabilityStacks.text),
+      content: t(($) => $.e6FuaVulnerabilityStacks.content),
       min: 0,
       max: 3,
       disabled: e < 6,

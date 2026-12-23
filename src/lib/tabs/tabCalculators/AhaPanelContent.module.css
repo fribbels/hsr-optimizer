@@ -1,3 +1,10 @@
+.equation {
+  align-self: center;
+  width: max-content;
+  white-space: nowrap;
+  padding-block: 8px;
+}
+
 .integratedRows {
   display: flex;
   flex-direction: column;

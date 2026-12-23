@@ -1,0 +1,21 @@
+.settingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settingSelect {
+  width: 500px;
+}
+
+@media (max-width: $mantine-breakpoint-sm) {
+  .settingRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .settingSelect {
+    width: 100%;
+  }
+}

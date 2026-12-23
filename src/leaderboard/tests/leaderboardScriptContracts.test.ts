@@ -6,6 +6,7 @@ import { parseLeaderboardBuildScoreCacheValue } from 'leaderboard/cache/leaderbo
 import { isEligibleRaw } from 'leaderboard/ingest/eligibility'
 import type { EligibleConverted } from 'leaderboard/ingest/eligibility'
 import { ingestExport } from 'leaderboard/ingest/exportIngest'
+import { PreFilterCollector } from 'leaderboard/ingest/preFilter'
 import { extractPreFilterSubstats } from 'leaderboard/ingest/preFilterExtractor'
 import { diffProfilePayloads } from 'leaderboard/ingest/profileDiff'
 import {
@@ -72,6 +73,7 @@ import {
 import type { PreviewRelics } from 'lib/characterPreview/characterPreviewController'
 import { Acheron } from 'lib/conditionals/character/1300/Acheron'
 import { Sunday } from 'lib/conditionals/character/1300/Sunday'
+import { Hyacine } from 'lib/conditionals/character/1400/Hyacine'
 import { TrailblazerHarmonyCaelus } from 'lib/conditionals/character/8000/TrailblazerHarmony'
 import { MemoriesOfThePast } from 'lib/conditionals/lightcone/4star/MemoriesOfThePast'
 import {
@@ -800,6 +802,11 @@ describe('leaderboard script contracts', () => {
     expect(changedSpdBenchmarkKey).not.toBe(baseKey)
     expect(changedEidolonKey).not.toBe(baseKey)
     expect(changedSuperimpositionKey).not.toBe(baseKey)
+    // Prefilter weights only order candidates, so they must not invalidate cached scores.
+    expect(buildLeaderboardBuildScoreCacheKey({
+      ...baseInput,
+      simulationMetadata: { ...SIMULATION_METADATA, prefilterWeights: { [Stats.HP]: 1 } },
+    })).toBe(baseKey)
   })
 
   test('dependency version bumps change the dependency digest used by the build score cache key', () => {
@@ -866,7 +873,7 @@ describe('leaderboard script contracts', () => {
     expect(bumpedKey).not.toBe(baseKey)
   })
 
-  test('leaderboard build score cache persists SQLite values across instances', () => {
+  test('leaderboard build score cache keeps local writes and reads persisted values from SQLite', () => {
     const dbPath = tempSqlitePath('leaderboard-build-score-cache')
     const score = makeLeaderboardBuildScore()
 
@@ -875,6 +882,8 @@ describe('leaderboard script contracts', () => {
       leaderboardVersionsHash: 'versions-hash',
     })
     cache.set('build-score-key', score)
+    expect(cache.get('build-score-key')).toEqual(score)
+    expect(cache.stats().l1Hits).toBe(1)
     cache.flush()
 
     const secondCache = new LeaderboardBuildScoreCache({
@@ -882,9 +891,10 @@ describe('leaderboard script contracts', () => {
       leaderboardVersionsHash: 'versions-hash',
     })
     expect(secondCache.get('build-score-key')).toEqual(score)
+    expect(secondCache.get('build-score-key')).toEqual(score)
     expect(secondCache.stats()).toMatchObject({
       l1Hits: 0,
-      sqliteHits: 1,
+      sqliteHits: 2,
       misses: 0,
       writes: 0,
       corruptRowsDeleted: 0,
@@ -1241,6 +1251,37 @@ describe('leaderboard script contracts', () => {
 
   describe('preFilter mini-convert contract', () => {
     Metadata.initialize()
+
+    test('keeps the top speed, DPS, and healing builds across weight sets', () => {
+      const hpPercentAffixId = 4
+      const speedAffixId = 7
+      const critDamageAffixId = 9
+      const builds = [
+        { uid: 'heal', affixId: hpPercentAffixId, rolls: 2 },
+        { uid: 'dps', affixId: critDamageAffixId, rolls: 3 },
+        { uid: 'speed', affixId: speedAffixId, rolls: 4 },
+      ]
+      const collector = new PreFilterCollector()
+      for (const [rowIndex, { uid, affixId, rolls }] of builds.entries()) {
+        collector.add(uid, rowIndex, 0, {
+          avatarId: Hyacine.id,
+          equipment: { tid: Hyacine.defaultLightCone, level: 80, rank: 1 },
+          relicList: Array.from({ length: 6 }, (_, index) => ({
+            tid: '61151',
+            level: 15,
+            mainAffixId: 1,
+            subAffixList: index === 0 ? [{ affixId, cnt: rolls, step: 2 * rolls }] : [],
+          })),
+        })
+      }
+
+      const { survivorsByUid } = collector.select(1)
+      expect([...survivorsByUid.entries()]).toEqual([
+        ['speed', [{ rowIndex: 2, characterIndex: 0, preFilterRank: 1, qualityOrder: 0 }]],
+        ['dps', [{ rowIndex: 1, characterIndex: 0, preFilterRank: 1, qualityOrder: 1 }]],
+        ['heal', [{ rowIndex: 0, characterIndex: 0, preFilterRank: 1, qualityOrder: 2 }]],
+      ])
+    })
 
     function decompressSampleProfile() {
       const minified: MinifiedProfile = JSON.parse(gunzipBase64Text(compressedProfileSampleBase64))

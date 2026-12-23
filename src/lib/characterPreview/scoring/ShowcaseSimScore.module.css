@@ -37,6 +37,15 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
+.scaledTeamSelectPanel :global(.mantine-SegmentedControl-indicator) {
+  display: none;
+}
+
+.scaledTeamSelectPanel :global(.mantine-SegmentedControl-label[data-active]) {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+}
+
 .teamSelectPanel :global(.mantine-SegmentedControl-label[data-active]) {
   color: rgba(255, 255, 255, 0.75);
 }

@@ -53,16 +53,6 @@ function calculateConditionals(request: Form, context: OptimizerContext) {
   transformComboState(request, context)
 }
 
-const ElementToBreakScaling = {
-  Physical: 2.0,
-  Fire: 2.0,
-  Ice: 1.0,
-  Lightning: 1.0,
-  Wind: 1.5,
-  Quantum: 0.5,
-  Imaginary: 0.5,
-}
-
 function generateCharacterMetadataContext(request: Form, context: Partial<OptimizerContext>) {
   const dbMetadata = getGameMetadata()
   const characterMetadata = dbMetadata.characters[request.characterId]
@@ -80,7 +70,6 @@ function generateCharacterMetadataContext(request: Form, context: Partial<Optimi
   context.element = element
   context.elementalDamageType = ElementToDamage[element]
   context.elementalResPenType = ElementToResPenType[element]
-  context.elementalBreakScaling = ElementToBreakScaling[element]
 
   context.teammate0Metadata = generateTeammateMetadata(dbMetadata, request.teammate0)!
   context.teammate1Metadata = generateTeammateMetadata(dbMetadata, request.teammate1)!

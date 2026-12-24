@@ -24,6 +24,17 @@ export enum ElementTag {
   Imaginary = 64,
 }
 
+export const elementalBreakScaling = {
+  [ElementTag.None]: 1.0,
+  [ElementTag.Physical]: 2.0,
+  [ElementTag.Fire]: 2.0,
+  [ElementTag.Ice]: 1.0,
+  [ElementTag.Lightning]: 1.0,
+  [ElementTag.Wind]: 1.5,
+  [ElementTag.Quantum]: 0.5,
+  [ElementTag.Imaginary]: 0.5,
+}
+
 export enum TargetTag {
   None = 0,
 
@@ -50,9 +61,11 @@ export function computeTargetMask(entity: { primary: boolean, pet?: boolean, mem
 
 export const SELF_ENTITY_INDEX = 0
 
-export const ALL_DAMAGE_TAGS = Object.values(DamageTag)
-  .filter((v): v is number => typeof v === 'number')
-  .reduce((acc, val) => acc | val, 0)
+export const DAMAGE_TAG_FLAGS = Object.values(DamageTag)
+  .filter((tag): tag is Exclude<DamageTag, DamageTag.None> => typeof tag === 'number' && tag > 0)
+  .sort((a, b) => a - b)
+
+export const ALL_DAMAGE_TAGS = DAMAGE_TAG_FLAGS.reduce<number>((mask, tag) => mask | tag, 0)
 
 export const ALL_ELEMENT_TAGS = Object.values(ElementTag)
   .filter((v): v is number => typeof v === 'number')

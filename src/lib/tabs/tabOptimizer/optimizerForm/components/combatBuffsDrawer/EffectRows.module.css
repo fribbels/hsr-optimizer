@@ -1,0 +1,263 @@
+.list {
+  min-width: 0;
+}
+.header,
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 5px;
+  border-radius: var(--radius-sm);
+  cursor: grab;
+  user-select: none;
+}
+.list [data-drag-surface] {
+  cursor: grab;
+}
+.list [data-drag-surface] img {
+  pointer-events: none;
+}
+.header {
+  background: #335c9a;
+}
+.row {
+  min-height: 42px;
+  padding-block: 0;
+}
+.row:hover::before {
+  background: var(--layer-3);
+}
+.row[data-editing='true']::before {
+  background: var(--primary-light-alpha);
+}
+.row[data-muted='true'] .description,
+.row[data-muted='true'] .value,
+.header[data-muted='true'] {
+  opacity: 0.52;
+}
+.header[data-muted='true'] + .members .row :global(.mantine-Checkbox-root) {
+  opacity: 0.52;
+}
+.grip {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  min-height: 27px;
+  flex: none;
+  color: var(--text-tertiary);
+  touch-action: none;
+  cursor: grab;
+}
+.grip:hover {
+  color: var(--text-primary);
+}
+.name {
+  flex: 1;
+  min-width: 0;
+  padding: 3px;
+  margin-inline: -3px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  text-align: start;
+  color: var(--text-primary);
+}
+.header input,
+.row input {
+  cursor: text;
+  user-select: text;
+}
+.name:hover {
+  border-color: var(--border-default);
+}
+.name:focus {
+  background: var(--layer-0);
+  outline: 1px solid var(--primary-hover);
+}
+.members {
+  margin-inline-start: 12px;
+  border-inline-start: 1px solid var(--border-default);
+  padding-inline-start: 6px;
+}
+.description {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 500;
+}
+.effect {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.effect > :last-child {
+  grid-column: 2;
+}
+.effectName {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-weight: 500;
+}
+.effectName > span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.detail {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+}
+.stacks,
+.amount {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 3px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.preview {
+  border-radius: var(--radius-md);
+  background: var(--layer-3);
+  font-size: 12px;
+  padding: 8px;
+  box-shadow: var(--shadow-card);
+  overflow-wrap: anywhere;
+}
+.end {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 35px;
+  color: var(--text-secondary);
+}
+.end,
+.header,
+.row {
+  isolation: isolate;
+}
+.end::before,
+.row::before,
+.list [data-inside='true'] > .header::after {
+  content: '';
+  position: absolute;
+  inset: 4px 0;
+  z-index: -1;
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+}
+.row::before {
+  inset-block: 3px;
+}
+/* Adjacent highlights share the 3px gap across their common drop line. */
+.row + .row::before {
+  top: 1.5px;
+}
+.row:has(+ .row)::before {
+  bottom: 1.5px;
+}
+.end::before {
+  background: var(--layer-3);
+  border: 1px dashed var(--border-default);
+}
+
+/* Effects split evenly. Folder headers reserve more room for dropping into the folder. */
+.row {
+  --drop-split: 50%;
+}
+.header {
+  --drop-split: 27%;
+}
+.dropTop,
+.dropBottom {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.dropTop {
+  height: var(--drop-split);
+}
+.dropBottom {
+  top: var(--drop-split);
+}
+/* Folders can only be placed before other folders, never inside them. */
+.dropTop[data-full='true'] {
+  height: 100%;
+}
+
+.list [data-inside='true'] > .header::after,
+.end[data-over='true']::before {
+  background: var(--primary-light-alpha);
+  border: 2px solid var(--primary-hover);
+}
+.list [data-inserting] {
+  position: relative;
+}
+.list [data-inserting]::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--primary-light);
+  pointer-events: none;
+}
+.list [data-inserting='after']::after {
+  inset: auto 0 0;
+}
+/* Center the same 2px line on the shared edge from either row. */
+.row + .row[data-inserting='before']::after {
+  top: -1px;
+}
+.row[data-inserting='after']:has(+ .row)::after {
+  bottom: -1px;
+}
+.destinations {
+  margin-inline-start: 12px;
+  padding-inline-start: 4px;
+  border-inline-start: 1px solid var(--border-default);
+  overflow-wrap: anywhere;
+}
+.value {
+  display: flex;
+  align-items: center;
+  flex: none;
+  width: 78px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 4px 6px;
+  background: var(--layer-1);
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+.value:focus-within {
+  border-color: var(--primary-hover);
+}
+.value input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  text-align: right;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+}

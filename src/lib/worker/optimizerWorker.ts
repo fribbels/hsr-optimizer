@@ -116,7 +116,7 @@ export function optimizerWorker(e: MessageEvent<OptimizerWorkerInput>) {
   const x = new ComputedStatsContainer()
 
   // Initialize arrays once with maximum size (performance optimization)
-  x.initializeArrays(context.maxContainerArrayLength, context)
+  x.initializeArrays(context)
 
   const displayConfig = context.defaultActions[context.defaultActions.length - 1]?.config
   let memospriteEntityIndex = -1

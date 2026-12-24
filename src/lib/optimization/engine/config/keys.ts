@@ -1,4 +1,7 @@
-import { newStatsConfig } from 'lib/optimization/engine/config/statsConfig'
+import {
+  newStatsConfig,
+  type StatConfigEntry,
+} from 'lib/optimization/engine/config/statsConfig'
 
 // ============== Types ==============
 
@@ -32,14 +35,23 @@ export const AKey = Object.keys(newStatsConfig).reduce(
 
 export const AKeyNames = Object.keys(newStatsConfig) as AKeyType[]
 
+// Saved forms use stat names because numeric indices depend on config order.
+export const AKeyName = Object.fromEntries(
+  AKeyNames.map((key) => [key, key]),
+) as { readonly [K in AKeyType]: K }
+
 export function getAKeyName(key: AKeyValue): AKeyType {
   return AKeyNames[key]
 }
 
+export function getAKeyConfig(key: AKeyType): StatConfigEntry {
+  return newStatsConfig[key]
+}
+
 // ============== HKey ==============
 
-const hitStatEntries = Object.entries(newStatsConfig)
-  .filter(([_, value]) => (value as { hit?: boolean }).hit)
+const hitStatEntries = Object.entries<StatConfigEntry>(newStatsConfig)
+  .filter(([_, value]) => value.hit)
 
 export type HKeyType = (typeof hitStatEntries)[number][0]
 

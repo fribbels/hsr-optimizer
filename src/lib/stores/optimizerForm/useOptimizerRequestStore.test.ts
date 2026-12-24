@@ -112,11 +112,12 @@ describe('useOptimizerRequestStore', () => {
       expect(state().enhance).toBe(9)
       expect(state().grade).toBe(5)
       expect(state().includeEquippedRelics).toBe(true)
+      expect(state().combatBuffs).toEqual([])
     })
   })
 
   describe('simple setters update their respective fields', () => {
-    it('filter setters update stat, rating, and combat buff fields', () => {
+    it('filter setters update stat and rating fields', () => {
       state().setStatFilter('minAtk', 500)
       expect(state().statFilters.minAtk).toBe(500)
 
@@ -125,9 +126,6 @@ describe('useOptimizerRequestStore', () => {
 
       state().setRatingFilter('minBasic', 10000)
       expect(state().ratingFilters.minBasic).toBe(10000)
-
-      state().setCombatBuff('ATK', 100)
-      expect(state().combatBuffs['ATK']).toBe(100)
     })
 
     it('display and config setters update their fields', () => {

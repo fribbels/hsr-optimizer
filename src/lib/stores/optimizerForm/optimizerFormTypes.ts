@@ -10,7 +10,10 @@ import {
   type ExFlags,
 } from 'types/character'
 import { type ConditionalValueMap } from 'types/conditionals'
-import { type Form } from 'types/form'
+import {
+  type CombatBuffItem,
+  type Form,
+} from 'types/form'
 import {
   type LightConeId,
   type SuperImpositionLevel,
@@ -193,7 +196,7 @@ export type OptimizerRequestState = {
   weights: ScoringMetadata['stats'],
 
   // ── Combat Buffs ──
-  combatBuffs: Record<string, number>,
+  combatBuffs: CombatBuffItem[],
 
   // ── Display Preferences (saved per build but only affect UI rendering) ──
   statDisplay: StatDisplay,

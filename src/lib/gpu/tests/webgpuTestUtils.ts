@@ -25,8 +25,8 @@ import {
 } from 'lib/sets/setConfigRegistry'
 import { simulateBuild } from 'lib/simulations/simulateBuild'
 import type { SimulationRelicByPart } from 'lib/simulations/statSimulationTypes'
-import type { Form } from 'types/form'
 import type { CharacterId } from 'types/character'
+import type { Form } from 'types/form'
 import type { OptimizerContext } from 'types/optimizer'
 
 export async function runTestRequest(request: Form, relics: RelicsByPart, device: GPUDevice) {
@@ -68,7 +68,7 @@ export async function runTestRequest(request: Form, relics: RelicsByPart, device
 
   // Create GPU container and copy array data into it
   const gpuContainer = new ComputedStatsContainer()
-  gpuContainer.initializeArrays(context.maxContainerArrayLength, context)
+  gpuContainer.initializeArrays(context)
   gpuContainer.setConfig(context.rotationActions[0].config)
   gpuContainer.a.set(array.slice(0, context.maxContainerArrayLength))
 

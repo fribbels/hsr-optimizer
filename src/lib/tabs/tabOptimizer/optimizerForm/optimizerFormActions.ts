@@ -24,6 +24,7 @@ import { SaveState } from 'lib/state/saveState'
 import { useGlobalStore } from 'lib/stores/app/appStore'
 import {
   getCharacterById,
+  getCharacters,
   useCharacterStore,
 } from 'lib/stores/character/characterStore'
 import { gridStore } from 'lib/stores/gridStore'
@@ -45,7 +46,10 @@ import type {
   Build,
   CharacterId,
 } from 'types/character'
-import type { Form } from 'types/form'
+import type {
+  CombatBuffItem,
+  Form,
+} from 'types/form'
 
 // Sync optimizer form to character store before page unload so SaveState.save() has latest data
 window.addEventListener('beforeunload', () => syncFormToCharacterStore())
@@ -331,6 +335,32 @@ export function resetFilters(): void {
   useOptimizerRequestStore.getState().resetFilters()
 }
 
+export function commitCombatBuffs(combatBuffs: CombatBuffItem[]) {
+  const { characterId } = useOptimizerRequestStore.getState()
+  useOptimizerRequestStore.setState({ combatBuffs })
+
+  // Save only the committed effects, even before the first optimizer run.
+  const character = getCharacterById(characterId)
+  if (character) {
+    useCharacterStore.getState().setCharacter({
+      ...character,
+      form: { ...character.form, combatBuffs },
+    })
+  }
+
+  SaveState.delayedSave()
+}
+
+// A saved rank can be stale after characters have been reordered.
+export function getOptimizerRank(characterId: CharacterId) {
+  const characters = getCharacters()
+  const rank = characters.findIndex((character) => character.id === characterId)
+  if (rank >= 0) return rank
+
+  const defaultRank = useGlobalStore.getState().settings.NewCharacterDefaultRank
+  return defaultRank === SettingOptions.NewCharacterDefaultRank.Last ? characters.length : 0
+}
+
 /**
  * Manually set the selected character.
  */
@@ -361,18 +391,7 @@ export function updateCharacter(characterId: CharacterId): void {
   const form = character ? character.form : getDefaultForm({ id: characterId })
 
   // computeLoadForm merges conditional defaults (character, LC, teammates) underneath saved values
-  useOptimizerRequestStore.getState().loadForm(form)
-
-  // Sync rank to character's current position in the list (saved rank may be stale if characters were reordered).
-  // Characters not yet in the store use the NewCharacterDefaultRank setting.
-  const characters = useCharacterStore.getState().characters
-  const currentRank = characters.findIndex((c) => c.id === characterId)
-  if (currentRank >= 0) {
-    useOptimizerRequestStore.getState().setRelicFilterField('rank', currentRank)
-  } else {
-    const defaultRank = useGlobalStore.getState().settings.NewCharacterDefaultRank
-    useOptimizerRequestStore.getState().setRelicFilterField('rank', defaultRank === SettingOptions.NewCharacterDefaultRank.Last ? characters.length : 0)
-  }
+  useOptimizerRequestStore.getState().loadForm({ ...form, rank: getOptimizerRank(characterId) })
 
   useOptimizerDisplayStore.getState().setFocusCharacterId(characterId)
   useOptimizerRequestStore.getState().setStatDisplay(form.statDisplay ?? DEFAULT_STAT_DISPLAY)

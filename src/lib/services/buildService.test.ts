@@ -275,6 +275,18 @@ describe('buildService', () => {
   })
 
   describe('loadBuildInOptimizer', () => {
+    it('uses current priority without rewriting the character list when loading a saved build', () => {
+      const kafka = makeCharacter()
+      kafka.form.rank = 0
+      const characters = [makeCharacter({ id: Jingliu.id }), makeCharacter({ id: RobinSummeretto.id }), kafka]
+      useCharacterStore.getState().setCharacters(characters)
+
+      loadBuildInOptimizer(makeOptimizerBuild())
+
+      expect(useOptimizerRequestStore.getState().rank).toBe(2)
+      expect(useCharacterStore.getState().characters).toBe(characters)
+    })
+
     it('resets form fields before applying build patch', () => {
       seedCharacter()
 

@@ -22,7 +22,10 @@ import {
   type HKeyValue,
   StatKey,
 } from 'lib/optimization/engine/config/keys'
-import { newStatsConfig } from 'lib/optimization/engine/config/statsConfig'
+import {
+  newStatsConfig,
+  Operator,
+} from 'lib/optimization/engine/config/statsConfig'
 import {
   ALL_DAMAGE_TAGS,
   ALL_DIRECTNESS_TAGS,
@@ -54,12 +57,8 @@ import {
   type OptimizerContext,
 } from 'types/optimizer'
 
-export enum Operator {
-  ADD,
-  SET,
-  MULTIPLY,
-  MULTIPLICATIVE_COMPLEMENT,
-  MULTIPLICATIVE_BOOST,
+function combineMultiplicativeBoosts(a: number, b: number): number {
+  return (1 + a) * (1 + b) - 1
 }
 
 function applyOperator(a: Float64Array, index: number, operator: Operator, value: number): void {
@@ -77,7 +76,7 @@ function applyOperator(a: Float64Array, index: number, operator: Operator, value
       a[index] = 1 - (1 - a[index]) * (1 - value)
       return
     case Operator.MULTIPLICATIVE_BOOST:
-      a[index] = (1 + a[index]) * (1 + value) - 1
+      a[index] = combineMultiplicativeBoosts(a[index], value)
       return
   }
 }
@@ -328,13 +327,10 @@ export class ComputedStatsContainer {
 
   // ============== Array Initialization ==============
 
-  public initializeArrays(maxArrayLength: number, context: OptimizerContext) {
-    this.a = new Float64Array(maxArrayLength)
-
-    // Create empty registers array for efficient clearing
-    const totalRegistersLength = context.allActions.length + GLOBAL_REGISTERS_LENGTH + context.outputRegistersLength
-    this.emptyRegisters = new Float64Array(totalRegistersLength)
-    this.registersOffset = maxArrayLength - totalRegistersLength
+  public initializeArrays(context: OptimizerContext) {
+    this.a = new Float64Array(context.maxContainerArrayLength)
+    this.registersOffset = context.maxStatsArrayLength
+    this.emptyRegisters = new Float64Array(context.maxContainerArrayLength - this.registersOffset)
   }
 
   // ============== Cloning ==============
@@ -670,6 +666,7 @@ export class ComputedStatsContainer {
     const actionValue = this.a[this.getActionIndex(resolvedEntityIndex, key)]
     const hitValue = hitKey !== undefined ? this.a[this.getHitIndex(resolvedEntityIndex, hitIndex, hitKey)] : 0
 
+    if (key === StatKey.FINAL_DMG_BOOST) return combineMultiplicativeBoosts(actionValue, hitValue)
     return actionValue + hitValue
   }
 
@@ -782,7 +779,7 @@ export class ComputedStatsContainer {
 export type ComputedStatsObjectExternal = Record<StatsValues | AKeyType, number>
 
 // Mapping from new AKey names to ComputedStatsObjectExternal keys
-const ContainerKeyToExternal: Partial<Record<AKeyType, StatsValues>> = {
+export const ContainerKeyToExternal: Partial<Record<AKeyType, StatsValues>> = {
   ATK_P: Stats.ATK_P,
   ATK: Stats.ATK,
   BE: Stats.BE,

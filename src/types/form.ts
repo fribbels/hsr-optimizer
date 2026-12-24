@@ -1,22 +1,32 @@
 import type { SetConditionals } from 'lib/optimization/combo/comboTypes'
+import type { ElementTag } from 'lib/optimization/engine/config/tag'
+import type { DamageFunctionType } from 'lib/optimization/engine/damage/damageCalculator'
+import type {
+  CombatAbility,
+  CombatDamageType,
+  CombatElement,
+  CombatTarget,
+  CritDamageType,
+  CritScalingStat,
+} from 'lib/optimization/rotation/combatBuffOptions'
+import type { CombatStatKey } from 'lib/optimization/rotation/combatStatKey'
 import type { ComboType } from 'lib/optimization/rotation/comboType'
 import type { TurnAbilityName } from 'lib/optimization/rotation/turnAbilityConfig'
 import type { SortOption } from 'lib/optimization/sortOptions'
 import type {
+  SetsOrnaments,
+  SetsRelics,
+} from 'lib/sets/setConfigRegistry'
+import type {
   Simulation,
   SimulationRequest,
 } from 'lib/simulations/statSimulationTypes'
+import type { SetFilters } from 'lib/stores/optimizerForm/setFilterTypes'
 import type {
   CharacterId,
   Eidolon,
   ExFlags,
 } from 'types/character'
-
-import type {
-  SetsOrnaments,
-  SetsRelics,
-} from 'lib/sets/setConfigRegistry'
-import type { SetFilters } from 'lib/stores/optimizerForm/setFilterTypes'
 import type { ConditionalValueMap } from 'types/conditionals'
 import type {
   LightConeId,
@@ -98,9 +108,7 @@ export type Form =
 
     weights: ScoringMetadata['stats'],
 
-    combatBuffs: {
-      [key: string]: number,
-    },
+    combatBuffs: CombatBuffItem[],
 
     // Optimizer additional data
     statSim?: {
@@ -133,6 +141,53 @@ export type Form =
   // Min / Max
   & StatFilters
   & RatingFilters
+
+interface CombatBuffCommon {
+  disabled: boolean
+  id: string
+}
+
+// Stored in saves and clipboard payloads. Preserve existing values.
+export enum CombatBuffType {
+  StatBuff = 0,
+  ActionModifier = 1,
+  Group = 2,
+}
+
+export interface CombatBuffGroup extends CombatBuffCommon {
+  type: CombatBuffType.Group
+  name: string
+  buffs: CombatBuff[]
+}
+
+export type CombatBuff = CombatStatBuff | CombatActionModifier
+export type CombatBuffItem = CombatBuff | CombatBuffGroup
+
+export interface CombatStatBuff extends CombatBuffCommon {
+  targetTag: CombatTarget
+  damageTags: CombatDamageType[]
+  elementTags: CombatElement[]
+  statKey: CombatStatKey
+  value: number
+  type: CombatBuffType.StatBuff
+}
+
+export interface CombatActionModifierCommon extends CombatBuffCommon {
+  type: CombatBuffType.ActionModifier
+  element: ElementTag
+  abilities: CombatAbility[]
+}
+
+export type CombatActionModifier =
+  & CombatActionModifierCommon
+  & (
+    | { kind: DamageFunctionType.Crit, critDamageType: CritDamageType[], critScalingStat: CritScalingStat, critScalingValue: number }
+    | { kind: DamageFunctionType.Dot, atkScaling: number, dotBaseChance: number }
+    | { kind: DamageFunctionType.Break, breakScaling: number }
+    | { kind: DamageFunctionType.SuperBreak, superBreakScaling: number }
+    | { kind: DamageFunctionType.Additional, atkScaling: number, critRate: number, critDamage: number }
+    | { kind: DamageFunctionType.Elation, elationScaling: number, punchlineStacks: number }
+  )
 
 export type RelicSetFilters = Array<[pieces: string] | [pieces: string, set: SetsRelics] | [pieces: string, set1: SetsRelics, set2: SetsRelics]>
 export type OrnamentSetFilters = Array<SetsOrnaments>

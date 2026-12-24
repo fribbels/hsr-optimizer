@@ -86,7 +86,7 @@ function computeOptimalSimulationSearch(input: ComputeOptimalSimulationWorkerInp
 
   // Cached container reused across all damageFunction calls to avoid repeated allocations
   const cachedComputedStatsContainer = new ComputedStatsContainer()
-  cachedComputedStatsContainer.initializeArrays(context.maxContainerArrayLength, context)
+  cachedComputedStatsContainer.initializeArrays(context)
 
   const benchmarkSimState = buildBenchmarkSimulationState(
     currentSimulation,

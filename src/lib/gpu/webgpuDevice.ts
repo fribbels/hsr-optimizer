@@ -6,8 +6,10 @@ import { useGlobalStore } from 'lib/stores/app/appStore'
 
 // Firefox and some GPUs require storage address space — uniform array<f32> violates the 16-byte stride
 // requirement unless the 'uniform_buffer_standard_layout' feature is supported.
-export function uniformCompatible(): boolean {
-  return navigator.gpu?.wgslLanguageFeatures?.has('uniform_buffer_standard_layout') ?? false
+export function canUseUniformStats(data: Float32Array, maxBindingSize: number): boolean {
+  if (!navigator.gpu?.wgslLanguageFeatures?.has('uniform_buffer_standard_layout')) return false
+  // Extra hits grow every action's stats buffer, which can exceed the device's uniform binding limit.
+  return data.byteLength <= maxBindingSize
 }
 
 // Reuse one device, Firefox leaks memory for each new device

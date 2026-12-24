@@ -1,0 +1,183 @@
+import {
+  ActionIcon,
+  Button,
+  Checkbox,
+  Drawer,
+  Group,
+  Popover,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core'
+import {
+  useDisclosure,
+  useFocusReturn,
+} from '@mantine/hooks'
+import {
+  IconArrowBackUp,
+  IconArrowForwardUp,
+  IconCirclePlus,
+  IconClipboard,
+  IconFolderPlus,
+  IconPlus,
+  IconTrash,
+} from '@tabler/icons-react'
+import {
+  OpenCloseIDs,
+  useOpenClose,
+} from 'lib/hooks/useOpenClose'
+import { useScrollLock } from 'lib/layout/scrollController'
+import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
+import css from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/CombatBuffsDrawer.module.css'
+import { EditPanel } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/EditPanel'
+import { EffectLabel } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/EffectLabel'
+import { EffectRows } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/EffectRows'
+import {
+  makeHit,
+  makeStat,
+  t,
+  tCommon,
+} from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/effects'
+import {
+  type Editor,
+  useCombatBuffEditor,
+} from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/useCombatBuffEditor'
+import { toggleElement } from 'lib/utils/arrayUtils'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { CombatBuffType } from 'types/form'
+
+export function CombatBuffsDrawer() {
+  const { close, isOpen } = useOpenClose(OpenCloseIDs.COMBAT_BUFFS_DRAWER)
+  useFocusReturn({ opened: isOpen })
+  return isOpen ? <ActiveDrawer close={close} /> : null
+}
+
+function ActiveDrawer({ close }: { close: () => void }) {
+  useScrollLock(true)
+  const character = useOptimizerRequestStore((s) => s.characterId)
+  return <DrawerContent key={character} close={close} />
+}
+
+function DrawerContent({ close }: { close: () => void }) {
+  const { t: translate } = useTranslation('optimizerTab')
+  const editor = useCombatBuffEditor()
+  const [confirmingClear, clearPrompt] = useDisclosure()
+
+  const toolbar = (
+    <Group gap={4} wrap='nowrap' mr={6}>
+      <Text fw={600} flex={1}>{translate(($) => $.AdvancedOptions.CombatBuffsButtonTextNone)}</Text>
+      <ActionIcon aria-label={t(($) => $.Undo)} title={t(($) => $.Undo)} disabled={!editor.undo} variant='subtle' onClick={editor.undo}>
+        <IconArrowBackUp size={17} />
+      </ActionIcon>
+      <ActionIcon aria-label={t(($) => $.Redo)} title={t(($) => $.Redo)} disabled={!editor.redo} variant='subtle' onClick={editor.redo}>
+        <IconArrowForwardUp size={17} />
+      </ActionIcon>
+      <ActionIcon aria-label={t(($) => $.Paste)} title={t(($) => $.Paste)} variant='subtle' onClick={() => void editor.paste()}>
+        <IconClipboard size={17} />
+      </ActionIcon>
+      <Popover opened={confirmingClear} onDismiss={clearPrompt.close} position='bottom-end' withArrow trapFocus returnFocus>
+        <Popover.Target>
+          <ActionIcon aria-label={t(($) => $.Clear)} title={t(($) => $.Clear)} disabled={!editor.items.length} variant='subtle' onClick={clearPrompt.toggle}>
+            <IconTrash size={17} />
+          </ActionIcon>
+        </Popover.Target>
+        <Popover.Dropdown p='xs'>
+          <Group gap='xs'>
+            <Button size='xs' variant='default' onClick={clearPrompt.close}>{tCommon(($) => $.Cancel)}</Button>
+            <Button
+              size='xs'
+              color='red'
+              onClick={() => {
+                clearPrompt.close()
+                editor.clear()
+              }}
+            >
+              {translate(($) => $.SetFilters.Clear)}
+            </Button>
+          </Group>
+        </Popover.Dropdown>
+      </Popover>
+    </Group>
+  )
+  return (
+    <Drawer
+      title={toolbar}
+      position='right'
+      onClose={close}
+      opened
+      size={1010}
+      classNames={{ title: css.headerTitle, header: css.header, body: css.body, content: css.workspace, overlay: css.overlay }}
+    >
+      <Workspace editor={editor} />
+    </Drawer>
+  )
+}
+
+function Workspace({ editor }: { editor: Editor }) {
+  const [grouping, setGrouping] = useState(false)
+  const { draft } = editor
+  if (grouping && draft) setGrouping(false)
+
+  return (
+    <div className={css.stage}>
+      <div className={css.listPane}>
+        <div className={css.actions}>
+          <Button size='xs' leftSection={<IconPlus size={16} />} onClick={() => editor.start(makeStat())}>{t(($) => $.StatBonus)}</Button>
+          <Button size='xs' variant='light' leftSection={<IconCirclePlus size={16} />} onClick={() => editor.start(makeHit())}>{t(($) => $.ExtraHit)}</Button>
+          <Button
+            size='xs'
+            variant='default'
+            leftSection={<IconFolderPlus size={15} />}
+            onClick={() => {
+              editor.cancel()
+              setGrouping(!grouping)
+            }}
+          >
+            {t(($) => $.Group)}
+          </Button>
+        </div>
+        <div className={css.listBody}>
+          <EffectRows editor={editor} />
+        </div>
+      </div>
+      {/* Remount the inspector to reset its scroll position when switching effects. */}
+      <div key={draft?.buff.id ?? 'group'} className={css.inspector}>
+        {grouping ? <GroupForm editor={editor} close={() => setGrouping(false)} /> : <EditPanel editor={editor} />}
+      </div>
+    </div>
+  )
+}
+
+function GroupForm({ editor, close }: { editor: Editor, close: () => void }) {
+  const [name, setName] = useState('')
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const available = editor.items.filter((item) => item.type !== CombatBuffType.Group)
+  return (
+    <form
+      className={css.editor}
+      onSubmit={(e) => {
+        e.preventDefault()
+        editor.group(name.trim(), selectedIds)
+        close()
+      }}
+    >
+      <Stack gap='sm'>
+        <TextInput size='sm' label={t(($) => $.Group)} autoFocus value={name} onChange={(e) => setName(e.currentTarget.value)} />
+        {available.map((buff) => (
+          <Checkbox
+            key={buff.id}
+            size='xs'
+            label={<EffectLabel buff={buff} showAmount />}
+            checked={selectedIds.includes(buff.id)}
+            onChange={() => setSelectedIds(toggleElement(selectedIds, buff.id))}
+          />
+        ))}
+        <Group justify='end' gap={8}>
+          <Button size='xs' variant='default' onClick={close}>{tCommon(($) => $.Cancel)}</Button>
+          <Button size='xs' type='submit' leftSection={<IconFolderPlus size={15} />}>{tCommon(($) => $.Save)}</Button>
+        </Group>
+      </Stack>
+    </form>
+  )
+}

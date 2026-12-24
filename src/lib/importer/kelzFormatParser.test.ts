@@ -1,10 +1,27 @@
 // @vitest-environment jsdom
-import { ReliquaryArchiverConfig } from 'lib/importer/importConfig'
+import { March7th } from 'lib/conditionals/character/1000/March7th'
+import { March7thImaginary } from 'lib/conditionals/character/1200/March7thImaginary'
+import { TrailblazerHarmonyStelle } from 'lib/conditionals/character/8000/TrailblazerHarmony'
+import {
+  KelzScannerConfig,
+  KelzScannerParser,
+  ReliquaryArchiverConfig,
+} from 'lib/importer/importConfig'
 import {
   KelzFormatParser,
+  type ScannerParserJson,
   type V4ParserRelic,
 } from 'lib/importer/kelzFormatParser'
+import {
+  mergeRelics,
+  upsertCharacterFromForm,
+} from 'lib/services/persistenceService'
 import { Metadata } from 'lib/state/metadataInitializer'
+import {
+  getCharacterById,
+  useCharacterStore,
+} from 'lib/stores/character/characterStore'
+import { useRelicStore } from 'lib/stores/relic/relicStore'
 import {
   beforeEach,
   describe,
@@ -66,6 +83,78 @@ function makeParser() {
 // ---- Tests ----
 
 describe('kelzFormatParser', () => {
+  describe('unscanned paths', () => {
+    const hunt = March7thImaginary.id
+    const march = { id: March7th.id, name: 'March 7th', path: 'Preservation', level: 80, ascension: 6, eidolon: 6 }
+    const cone = {
+      id: March7thImaginary.defaultLightCone,
+      name: 'Cruising in the Stellar Sea',
+      location: hunt,
+      level: 80,
+      ascension: 6,
+      superimposition: 5,
+      lock: false,
+      _uid: '1234',
+    }
+
+    function scan(overrides: Partial<ScannerParserJson> = {}) {
+      return KelzScannerParser.parse({
+        source: KelzScannerConfig.sourceString,
+        build: KelzScannerConfig.latestBuildVersion,
+        version: KelzScannerConfig.latestOutputVersion,
+        metadata: { uid: 12345, trailblazer: 'Stelle' },
+        gacha: { stellar_jade: 0, oneric_shards: 0 },
+        materials: [],
+        characters: [march],
+        light_cones: [cone],
+        relics: [makeParserRelic({ location: hunt })],
+        ...overrides,
+      })
+    }
+
+    beforeEach(() => {
+      useCharacterStore.setState(useCharacterStore.getInitialState())
+      useRelicStore.setState(useRelicStore.getInitialState())
+    })
+
+    it('equips the relic and light cone on a single missing March path', () => {
+      const parsed = scan()
+      expect(parsed.characters.map((c) => c.characterId)).toEqual([March7th.id, hunt])
+      mergeRelics(parsed.relics, parsed.characters)
+      const imported = getCharacterById(hunt)!
+      expect(imported.equipped.Head).toBe(UUID_UID)
+      expect(imported.form).toMatchObject({ characterEidolon: 0, lightCone: cone.id, lightConeSuperimposition: 5 })
+    })
+
+    it('keeps saved eidolons and light cones when only a relic identifies the owner', () => {
+      upsertCharacterFromForm({ characterId: hunt, characterEidolon: 4, lightCone: cone.id })
+      const parsed = scan({ light_cones: [] })
+      expect(parsed.characters[1]).toEqual({ characterId: hunt })
+      mergeRelics(parsed.relics, parsed.characters)
+      expect(getCharacterById(hunt)?.form).toMatchObject({ characterEidolon: 4, lightCone: cone.id })
+    })
+
+    it('recovers a Trailblazer path from a light cone alone', () => {
+      const id = TrailblazerHarmonyStelle.id
+      const parsed = scan({
+        characters: [{ ...march, id: '8002', name: 'Trailblazer', path: 'Destruction' }],
+        relics: [],
+        light_cones: [{ ...cone, location: id, id: TrailblazerHarmonyStelle.defaultLightCone }],
+      })
+      expect(parsed.characters[1]).toMatchObject({ characterId: id, lightCone: TrailblazerHarmonyStelle.defaultLightCone })
+    })
+
+    it('keeps scanned rows and ignores unknown or unrelated locations and relic-only scans', () => {
+      const parsed = scan({
+        characters: [march, { ...march, id: hunt, path: 'The Hunt', eidolon: 2 }],
+        light_cones: [cone, { ...cone, location: '8099' }, { ...cone, location: '1003' }, { ...cone, location: '' }],
+      })
+      expect(parsed.characters).toHaveLength(2)
+      expect(parsed.characters[1].characterEidolon).toBe(2)
+      expect(scan({ characters: [] }).characters).toEqual([])
+    })
+  })
+
   describe('ageIndex from UUID', () => {
     it('parseRelic derives ageIndex from parseInt(_uid)', () => {
       const parser = makeParser()

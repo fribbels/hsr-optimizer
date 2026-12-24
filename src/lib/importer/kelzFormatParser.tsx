@@ -1,5 +1,7 @@
 import gameData from 'data/game_data.json' with { type: 'json' }
 import i18next from 'i18next'
+import { March7th } from 'lib/conditionals/character/1000/March7th'
+import { March7thImaginary } from 'lib/conditionals/character/1200/March7thImaginary'
 import { exFlagsFromEidolonIds } from 'lib/conditionals/exEidolons'
 import {
   Constants,
@@ -16,16 +18,20 @@ import { rollCounter } from 'lib/importer/characterConverter'
 import type { ScannerConfig } from 'lib/importer/importConfig'
 import { Message } from 'lib/interactions/message'
 import { RelicAugmenter } from 'lib/relics/relicAugmenter'
-import { getGameMetadata } from 'lib/state/gameMetadata'
+import {
+  getGameMetadata,
+  isTrailblazerId,
+} from 'lib/state/gameMetadata'
 import { tNs } from 'lib/utils/i18nUtils'
 import { truncate10000ths } from 'lib/utils/mathUtils'
 import { isVersionOutdated } from 'lib/utils/miscUtils'
 import { isFlat } from 'lib/utils/statUtils'
+import type { CharacterId } from 'types/character'
 import type {
-  Character,
-  CharacterId,
-} from 'types/character'
-import type { Form } from 'types/form'
+  Form,
+  ImportedCharacterForm,
+} from 'types/form'
+import type { LightConeId } from 'types/lightCone'
 import type {
   Relic,
   RelicSubstatMetadata,
@@ -140,7 +146,7 @@ export class KelzFormatParser { // TODO abstract class
         trailblazer: 'Stelle' as ('Stelle' | 'Caelus'),
         current_trailblazer_path: 'Destruction' as PathName,
       },
-      characters: [] as Character['form'][],
+      characters: [] as ImportedCharacterForm[],
       relics: [] as Relic[],
       recon_relics: [] as Relic['id'][],
     }
@@ -182,7 +188,7 @@ export class KelzFormatParser { // TODO abstract class
     // Reset bad roll info
     this.badRollInfo = false
 
-    const activatedBuffs = getActivatedBuffs(json.characters)
+    const activatedBuffs = getActivatedBuffs(json.characters ?? [])
 
     if (json.relics) {
       parsed.relics = json.relics
@@ -205,6 +211,7 @@ export class KelzFormatParser { // TODO abstract class
       parsed.characters = json.characters
         .map((c) => this.parseCharacter(c, activatedBuffs, json.light_cones))
         .filter(filterNullWithWarn('character'))
+      addMissingPaths(parsed.characters, parsed.relics, json.light_cones ?? [])
     }
 
     json.recon_relics?.forEach((id) => parsed.recon_relics.push(id))
@@ -280,6 +287,36 @@ export function getActivatedBuffs(rawCharacters: V4ParserCharacter[]): Record<st
 }
 
 // ================================================== V4 ==================================================
+
+// Scanners can report equipment on an inactive path without a character row for it.
+function addMissingPaths(characters: ImportedCharacterForm[], relics: Relic[], lightCones: V4ParserLightCone[]) {
+  if (!characters.length) return
+
+  const scanned = new Set(characters.map((c) => c.characterId))
+  const owners = new Set(relics.map((r) => r.equippedBy))
+  const conesByOwner = new Map<CharacterId, V4ParserLightCone>()
+  for (const cone of lightCones) {
+    if (typeof cone.location !== 'string' || !Object.hasOwn(gameData.characters, cone.location) || !Object.hasOwn(gameData.lightCones, cone.id)) continue
+    const owner = cone.location as CharacterId
+    owners.add(owner)
+    conesByOwner.set(owner, cone)
+  }
+
+  for (const characterId of owners) {
+    if (!characterId || scanned.has(characterId)) continue
+    if (characterId !== March7th.id && characterId !== March7thImaginary.id && !isTrailblazerId(characterId)) continue
+
+    // Only supply fields from the scan so a rescan preserves the inactive path's saved settings.
+    const form: ImportedCharacterForm = { characterId }
+    const cone = conesByOwner.get(characterId)
+    if (cone) {
+      form.lightCone = cone.id as LightConeId
+      form.lightConeLevel = cone.level
+      form.lightConeSuperimposition = cone.superimposition
+    }
+    characters.push(form)
+  }
+}
 
 function readCharacter(character: V4ParserCharacter, lightCones: V4ParserLightCone[]) {
   if (!character.id) return null

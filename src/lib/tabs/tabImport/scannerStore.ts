@@ -27,7 +27,7 @@ import {
 import { EventEmitter } from 'lib/utils/frontendUtils'
 import { objectHash } from 'lib/utils/objectUtils'
 import type { CharacterId } from 'types/character'
-import type { Form } from 'types/form'
+import type { ImportedCharacterForm } from 'types/form'
 import { type Relic } from 'types/relic'
 
 type ScannerState = {
@@ -466,7 +466,7 @@ type IngestFullScanOptions = {
   onlyExistingCharacters: boolean,
 }
 
-function existingCharactersOnly(characters: Form[]) {
+function existingCharactersOnly(characters: ImportedCharacterForm[]) {
   return characters.filter((character) => getCharacterById(character.characterId))
 }
 
@@ -479,8 +479,8 @@ function ingestFullScan(data: ScannerParserJson, options: IngestFullScanOptions)
     if (options.updateCharacters) {
       // TODO: Merge with input form
       newScan.characters.forEach((c) => {
-        c.characterLevel = 80
-        c.lightConeLevel = 80
+        if (c.characterLevel != null) c.characterLevel = 80
+        if (c.lightConeLevel != null) c.lightConeLevel = 80
       })
 
       if (options.onlyExistingCharacters) {

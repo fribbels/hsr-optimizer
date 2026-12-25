@@ -1,5 +1,4 @@
 AHA:
-  Label: アッハの速度
   Solver:
     Title: 目標速度ソルバー
     Output:
@@ -9,17 +8,12 @@ AHA:
       Teammate3: 四人目の味方の速度
       AllFilled: 空きスロットがありません
       AlreadyMet: 目標速度には既に到達しています
-    Input:
-      DesiredAha: 目標アッハ速度
   Calculator:
-    Title: アッハ速度計算
     TeammateN: チーム編成 {{position}}
     Header:
       ElationTeammate: "愉悦\n味方"
       CombatSpeed: "戦闘速度"
-      AhaSpeed: "アッハ\n速度"
     Formula:
-      Aha: アッハの速度
       TeammateSymbol: 味方
 EHR:
   Label: 効果命中

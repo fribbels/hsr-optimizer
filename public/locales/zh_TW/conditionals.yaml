@@ -638,6 +638,14 @@ Characters:
       fireDmgBoost:
         text: 火屬性傷害增益
         content: 艾絲妲在場時，我方全體的火屬性傷害提高18%。
+  AstraYao:
+    Content:
+      skillAtkBuff:
+        text: 戰技攻擊力增益
+      teamDmgBuff:
+        text: 隊伍傷害增益
+      e4Buffs:
+        text: 4魂增益
   Aventurine:
     Content:
       defToCrBoost:
@@ -779,6 +787,10 @@ Characters:
         text: 歸納層數
       enemyDebuffStacks:
         text: 敵人負面效果層數
+  Ellen:
+    Content:
+      e6Buffs:
+        text: 6魂增益
   Evanescia:
     Content:
       masterFoxVuln:

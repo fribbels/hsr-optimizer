@@ -251,9 +251,6 @@ Grid:
         傷害
       ELATION_SKILL: |-
         歡愉技
-      UNIQUE: |-
-        特殊
-        傷害
       DOT: |-
         持續
         傷害
@@ -769,7 +766,6 @@ ExpandedDataPanel:
     ADDITIONAL: 附加
     ELATION: 歡愉傷害
     ASSIST: 助戰技
-    UNIQUE: 特殊
   DamageSplits:
     Title: 連招明細
     PieTitle: 連招分佈

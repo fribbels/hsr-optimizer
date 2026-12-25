@@ -42,6 +42,7 @@ CharacterPreview:
   ScoringSidebar:
     Stats:
       Header: Atributos
+      Options: Opções
       ButtonText: Traços
     SpdPrecision:
       Header: Precisão VEL

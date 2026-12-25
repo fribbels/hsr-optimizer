@@ -298,6 +298,10 @@ Lightcones:
       hpLostDmgBuff:
         text: Mejora de daño por PV perdidos
         content: Cuando se reducen los PV del portador, el daño que infligen todos los aliados aumenta en un {{DmgBuff}}% durante 2 turnos.
+  ShineBrightLikeHer:
+    Content:
+      ourMelody:
+        text: Mejora de DC al equipo
   SleepLikeTheDead:
     Content:
       missedCritCrBuff:
@@ -834,6 +838,10 @@ Characters:
         text: E6 Mejoras de Definitiva
         content: >-
           La PEN de la RES a todos los tipos del daño de habilidad definitiva infligido por Acheron aumenta en un 20%. El daño infligido por su ATQ básico o habilidad básica se considera daño de habilidad definitiva, y consume la Firmeza del enemigo ignorando sus tipos de Debilidad. Al romper la Debilidad de un enemigo, activa el efecto de Ruptura de Rayo.
+  AeonAha:
+    Content:
+      talentCdBuff:
+        text: Mejora DC Talento
   Aglaea:
     Content:
       supremeStanceState:
@@ -945,6 +953,20 @@ Characters:
       fireDmgBoost:
         text: Mejora Daño de Fuego
         content: Cuando Asta está en la batalla, el Daño de Fuego que infligen todos los aliados aumenta en un 18%.
+  AstraYao:
+    Content:
+      enhancedBasic:
+        text: Básico potenciado
+      skillAtkBuff:
+        text: Mejora de ATQ de Habilidad
+      crBuff:
+        text: Mejora PC
+      teamDmgBuff:
+        text: Mejora de daño al equipo
+      e4Buffs:
+        text: E4 Mejoras
+      e6ResPen:
+        text: E6 PEN RES
   Aventurine:
     Content:
       defToCrBoost:
@@ -1248,6 +1270,10 @@ Characters:
         text: Acumulaciones de afecciones en enemigo
         content: >-
           Al usar su habilidad básica, el Dr. Ratio tiene una probabilidad fija del 40% de lanzar un ataque adicional contra el objetivo e infligir un Daño Imaginario equivalente al {{FuaScaling}}% de su ATQ. Por cada estado negativo que tenga el objetivo, la probabilidad fija de lanzar el ataque adicional aumenta en un 20%. Si el objetivo es derrotado antes de que se lance el ataque adicional, el ataque adicional se dirige contra otro enemigo al azar.::BR::Al infligir daño, si el objetivo tiene 3 o más estados negativos, el Dr. Ratio le inflige un 10% más de daño por cada estado negativo, hasta un aumento máximo del 50%.::BR::E2: Cuando el ataque adicional de su talento golpea a un enemigo, el Dr. Ratio inflige un 20% de su ATQ como Daño Imaginario adicional por cada estado negativo que tenga el objetivo. Este efecto se puede activar un máximo de 4 veces cada vez que use su ataque adicional.
+  Ellen:
+    Content:
+      e6Buffs:
+        text: E6 Mejoras
   Evanescia:
     Content:
       masterFoxVuln:

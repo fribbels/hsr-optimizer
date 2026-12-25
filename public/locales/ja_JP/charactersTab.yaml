@@ -49,6 +49,7 @@ CharacterPreview:
   ScoringSidebar:
     Stats:
       Header: ステータス
+      Options: オプション
       ButtonText: 軌跡
       WeightsButton: 重み
     SpdPrecision:
@@ -174,7 +175,6 @@ CharacterPreview:
         MEMO_SKILL: 精霊スキル
         MEMO_TALENT: 精霊天賦
         ELATION_SKILL: 愉悦スキル
-        UNIQUE: 特殊ダメージ
         COMBO: コンボ
         BUFF: バフ
         COMBO_HEAL: コンボ回復

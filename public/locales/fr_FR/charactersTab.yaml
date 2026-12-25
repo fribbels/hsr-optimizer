@@ -42,6 +42,7 @@ CharacterPreview:
   ScoringSidebar:
     Stats:
       Header: Stats
+      Options: Options
       ButtonText: Traces
     SpdPrecision:
       Header: Précision VIT

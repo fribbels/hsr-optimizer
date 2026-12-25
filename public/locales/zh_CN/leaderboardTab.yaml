@@ -18,7 +18,6 @@ UserRanks:
     Loading: 正在查询你的排行榜排名...
     Unavailable: 排名暂时不可用。
 Timeline:
-  Header: 全局动态
   New: 新
   HoursAgo: '{{count}}时前'
   DaysAgo: '{{count}}天前'

@@ -16,6 +16,7 @@ SubmissionBar:
   Placeholder: 帳號 UID
   AlgorithmButton: 評分算法
 CopyScreenshot: 複製截圖
+DownloadScreenshot: 下載截圖
 ImportLabels:
   Relics: 將遺器匯入優化器
   SingleCharacter: 將選中的角色及全部遺器匯入優化器

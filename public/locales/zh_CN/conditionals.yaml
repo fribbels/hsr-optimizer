@@ -285,6 +285,10 @@ Lightcones:
       enemyWeaknessBreakDmgBuff:
         text: 敌人弱点击破时伤害增益
         content: 当有敌方目标的弱点被击破时，装备者造成的伤害提高{{DmgBuff}}%，持续1回合。
+  NoShiftsOnRainyDays:
+    Content:
+      atkBuff:
+        text: 攻击力增益
   OnTheFallOfAnAeon:
     Content:
       atkBoostStacks:
@@ -342,6 +346,10 @@ Lightcones:
       hpLostDmgBuff:
         text: 生命值降低伤害增益
         content: 当装备者的生命值降低时，使我方全体造成的伤害提高{{DmgBuff}}%，持续2回合。
+  ShineBrightLikeHer:
+    Content:
+      ourMelody:
+        text: 团队爆伤增益
   SleepLikeTheDead:
     Content:
       missedCritCrBuff:
@@ -951,6 +959,15 @@ Characters:
         text: 6魂终结技增益
         content: >-
           黄泉造成的终结技伤害全属性抗性穿透提高20%，施放普攻、战技造成的伤害同时视为终结技伤害，并无视弱点属性削减敌方韧性。击破弱点时，触发雷属性的弱点击破效果。
+  AeonAha:
+    Content:
+      punchlineStacks:
+        text: 笑点层数
+        content: 选择队伍拥有的笑点数量。该数值用于计算欢愉技的伤害。
+      certifiedBangerStacks:
+        text: 好活当赏层数
+      talentCdBuff:
+        text: 天赋暴击伤害增益
   Aglaea:
     Content:
       supremeStanceState:
@@ -1090,6 +1107,20 @@ Characters:
       fireDmgBoost:
         text: 火属性伤害增益
         content: 艾丝妲在场时，我方全体的火属性伤害提高18%。
+  AstraYao:
+    Content:
+      enhancedBasic:
+        text: 强化普攻
+      skillAtkBuff:
+        text: 战技攻击力增益
+      crBuff:
+        text: 暴击率增益
+      teamDmgBuff:
+        text: 队伍伤害增益
+      e4Buffs:
+        text: 4魂增益
+      e6ResPen:
+        text: 6魂属性抗性穿透
   Aventurine:
     Content:
       defToCrBoost:
@@ -1408,6 +1439,10 @@ Characters:
         text: 敌人负面效果层数
         content: >-
           施放战技时，有40%的固定概率对该目标发动1次追加攻击，造成等同于真理医生{{FuaScaling}}%攻击力的虚数属性伤害。目标每有1个负面效果，追加攻击发动的固定概率提高20%。若追加攻击施放前目标被消灭则对敌方随机单体发动追加攻击。::BR::造成伤害时，若目标负面状态大于等于3个，目标每有1个负面效果，真理医生对其造成的伤害提高10%，最多提高50%。::BR::2魂：天赋的追加攻击击中目标时，目标每有1个负面效果，则额外造成等同于真理医生20%攻击力的虚数属性附加伤害。该效果在每次追加攻击中最多触发4次。
+  Ellen:
+    Content:
+      e6Buffs:
+        text: 6魂增益
   Evanescia:
     Content:
       punchlineStacks:

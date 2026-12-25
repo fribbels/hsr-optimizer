@@ -28,11 +28,10 @@ export function generateFullDefaultForm(
 
   const dbMetadata = getGameMetadata()
 
-  const simulationForm: Form = getDefaultForm({ id: characterId })
+  const simulationForm: Form = getDefaultForm({ id: characterId }, characterEx)
 
   simulationForm.characterId = characterId
   simulationForm.characterEidolon = characterEidolon
-  simulationForm.characterEx = characterEx
   simulationForm.lightCone = lightCone
   simulationForm.lightConeSuperimposition = lightConeSuperimposition
 

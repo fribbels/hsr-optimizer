@@ -4,13 +4,17 @@ import type {
   SetsOrnaments,
   SetsRelics,
 } from 'lib/sets/setConfigRegistry'
-import type { CharacterId } from 'types/character'
+import {
+  type CharacterId,
+  ExEidolon,
+} from 'types/character'
 
 export type PresetDefinition = {
   name: string,
   set: SetsRelics | SetsOrnaments,
   value: number | boolean,
   index?: number,
+  exCondition?: ExEidolon,
   teammateCondition?: {
     characterId: CharacterId,
     minEidolon: number,
@@ -41,6 +45,12 @@ export const PresetEffects = {
       set: Sets.SacerdosRelivedOrdeal,
     }
   },
+  fnEx1AshblazingSet: (stacks: number): PresetDefinition => ({
+    name: 'fnEx1AshblazingSet',
+    value: stacks,
+    set: Sets.TheAshblazingGrandDuke,
+    exCondition: ExEidolon.EX1,
+  }),
   fnMortenaxAshblazingSet: (stacks: number): PresetDefinition => ({
     name: 'fnMortenaxAshblazingSet',
     value: stacks,

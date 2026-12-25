@@ -151,7 +151,7 @@ function shiftDefaultConditionalToFirst(comboConditionals?: ComboConditionals) {
 }
 
 function displayModifiedSets(request: Form, comboState: ComboState) {
-  const defaultForm = getDefaultForm({ id: request.characterId })
+  const defaultForm = getDefaultForm({ id: request.characterId }, request.characterEx)
   const teammates = resolveTeammateInfo(request.teammate0, request.teammate1, request.teammate2)
   applyScoringMetadataPresets(defaultForm, teammates)
 

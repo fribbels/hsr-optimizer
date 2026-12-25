@@ -6,6 +6,7 @@ import {
   DEFAULT_BASIC,
   NULL_TURN_ABILITY_NAME,
 } from 'lib/optimization/rotation/turnAbilityConfig'
+import { resolvePioneerPreset } from 'lib/scoring/pioneerPreset'
 import { getGameMetadata } from 'lib/state/gameMetadata'
 import type { CharacterId } from 'types/character'
 import type {
@@ -50,6 +51,7 @@ export function generateFullDefaultForm(
     simulationForm.characterConditionals = characterConditionals.teammateDefaults ? { ...characterConditionals.teammateDefaults() } : {}
     simulationForm.lightConeConditionals = lightConeConditionals.teammateDefaults ? { ...lightConeConditionals.teammateDefaults() } : {}
   } else {
+    simulationForm.setConditionals = resolvePioneerPreset(simulationForm.setConditionals, simulationForm)
     simulationForm.characterConditionals = characterConditionals.defaults ? { ...characterConditionals.defaults() } : {}
     simulationForm.lightConeConditionals = lightConeConditionals.defaults ? { ...lightConeConditionals.defaults() } : {}
   }

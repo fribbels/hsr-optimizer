@@ -21,6 +21,7 @@ import {
   hashRelic,
   partialHashRelic,
 } from 'lib/relics/relicUtils'
+import { resolvePioneerPreset } from 'lib/scoring/pioneerPreset'
 import { migrateBuild } from 'lib/services/buildMigration'
 import * as equipmentService from 'lib/services/equipmentService'
 import { migrateNovaflare } from 'lib/services/migrations/novaflare'
@@ -548,6 +549,9 @@ export function upsertCharacterFromForm(form: ImportedCharacterForm): Character 
         characterEx: form.characterEx ?? found.form.characterEx,
       },
     }
+    if (!form.setConditionals) {
+      updated.form.setConditionals = resolvePioneerPreset(updated.form.setConditionals, updated.form, found.form)
+    }
     useCharacterStore.getState().setCharacter(updated)
     return updated
   } else {
@@ -557,6 +561,9 @@ export function upsertCharacterFromForm(form: ImportedCharacterForm): Character 
       form: { ...defaultForm, ...form, characterEx: form.characterEx ?? 0 },
       equipped: {},
     } as Character
+    if (!form.setConditionals) {
+      newChar.form.setConditionals = resolvePioneerPreset(newChar.form.setConditionals, newChar.form)
+    }
     const prepend = useGlobalStore.getState().settings.NewCharacterDefaultRank === SettingOptions.NewCharacterDefaultRank.First
     useCharacterStore.getState().addCharacter(newChar, prepend)
     return newChar

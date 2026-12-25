@@ -34,6 +34,7 @@ import {
 import { useCharacterModalStore } from 'lib/overlays/modals/characterModalStore'
 import { Assets } from 'lib/rendering/assets'
 import { DEFAULT_LC_IMAGE_OFFSET } from 'lib/rendering/lcImageTransform'
+import { resolvePioneerPreset } from 'lib/scoring/pioneerPreset'
 import { StatSimTypes } from 'lib/simulations/statSimulationTypes'
 import { getGameMetadata } from 'lib/state/gameMetadata'
 import { BenchmarkResults } from 'lib/tabs/tabBenchmarks/BenchmarkResults'
@@ -133,6 +134,11 @@ export function BenchmarksTab(): ReactElement {
   const { t } = useTranslation('benchmarksTab')
   const benchmarkForm = useForm<BenchmarkForm>({
     initialValues: defaultForm as BenchmarkForm,
+    onValuesChange: (values, previous) => {
+      const { setConditionals, setSetConditionals } = useBenchmarksTabStore.getState()
+      const next = resolvePioneerPreset(setConditionals, values, previous)
+      if (next !== setConditionals) setSetConditionals(next)
+    },
   })
   const {
     updateTeammate,

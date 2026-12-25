@@ -3,9 +3,11 @@ import { LightConeConditionalsResolver } from 'lib/conditionals/resolver/lightCo
 import {
   DEFAULT_MEMO_DISPLAY,
   PathNames,
+  Sets,
 } from 'lib/constants/constants'
 import { generateConditionalResolverMetadata } from 'lib/optimization/combo/comboInitializers'
 import type { SetConditionals } from 'lib/optimization/combo/comboTypes'
+import { resolvePioneerPreset } from 'lib/scoring/pioneerPreset'
 import { getGameMetadata } from 'lib/state/gameMetadata'
 import { normalizeExState } from 'lib/stores/optimizerForm/optimizerExState'
 import { internalFormToState } from 'lib/stores/optimizerForm/optimizerFormConversions'
@@ -95,6 +97,11 @@ export function computeLoadForm(form: Form, overrides?: Partial<OptimizerRequest
   }
 
   mergeConditionalDefaults(merged, form)
+
+  // Character builds can change the light cone and eidolons without saving set overrides.
+  if (overrides && !overrides.setConditionals) {
+    merged.setConditionals = resolvePioneerPreset(merged.setConditionals, { ...merged, ...overrides }, merged)
+  }
 
   return normalizeExState({ ...merged, ...overrides })
 }
@@ -204,17 +211,14 @@ export function computeSetTeammateConditional(
 
 /**
  * Pure function: compute state update for setting a set conditional.
- * Set conditionals use the legacy [undefined, value] tuple format.
  */
 export function computeSetSetConditional(
   state: { setConditionals: SetConditionals },
   key: string,
   value: boolean | number,
 ): { setConditionals: SetConditionals } {
-  const setConditionals = { ...state.setConditionals } as Record<string, [undefined, boolean | number]>
-  const existing = setConditionals[key]
-  const tuple: [undefined, boolean | number] = existing ? [...existing] : [undefined, value]
-  tuple[1] = value
-  setConditionals[key] = tuple
-  return { setConditionals }
+  const tuple: SetConditionals[Sets] = key === Sets.PioneerDiverOfDeadWaters
+    ? [undefined, value, 'manual']
+    : [undefined, value]
+  return { setConditionals: { ...state.setConditionals, [key]: tuple } }
 }

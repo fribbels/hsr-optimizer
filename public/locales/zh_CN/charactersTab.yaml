@@ -51,6 +51,7 @@ CharacterPreview:
   ScoringSidebar:
     Stats:
       Header: 属性
+      GuideLink: 评分自定义指南
       Options: 选项
       ButtonText: 行迹
       WeightsButton: 权重
@@ -74,6 +75,10 @@ CharacterPreview:
       Low: 副C
   CustomizationSidebar:
     Label: 自定义
+    CardColor: 卡片颜色
+    CardStyle: 卡片样式
+    CardBrightness: 卡片亮度
+    ColorMode: 配色模式
     Modes:
       Auto: 自动
       Custom: 自定义

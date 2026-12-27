@@ -17,12 +17,15 @@ UserRanks:
     InvalidUid: 已保存的 UID 无效。
     Loading: 正在查询你的排行榜排名...
     Unavailable: 排名暂时不可用。
+    NoRanks: 你的配装尚未登上任何排行榜。
 Timeline:
+  Header: 全球前100名动态
   New: 新
   HoursAgo: '{{count}}时前'
   DaysAgo: '{{count}}天前'
 CharacterList:
   SearchPlaceholder: 搜索角色
+  Back: 返回全部角色
   TabLabel: '{{label}}（{{count}}）'
   Columns:
     Rank: '#'
@@ -46,3 +49,9 @@ Banner:
   TeamModule: 队伍
   SetsModule: 套装
   SetPieces: '{{count}}件套'
+Build:
+  Region: '{{name}}的配装'
+RankList:
+  Label: '{{character}} {{role}}排行榜'
+  Option: '排名 {{rank}}，{{score}}，{{build}}，{{lightCone}}，队伍：{{team}}'
+  OptionWithoutLightCone: '排名 {{rank}}，{{score}}，{{build}}，队伍：{{team}}'

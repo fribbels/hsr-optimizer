@@ -62,6 +62,7 @@ Hero:
 SearchBar:
   Placeholder: UID
   Label: '输入你的UID以查看展示角色'
+  CompactLabel: '请输入UID'
   Api: '使用Enka.Network'
   Message: 输入无效 - 这应该是你游戏中的9位数UUID
   Search: 搜索

@@ -149,16 +149,15 @@ export const BucketsPanel = memo(({ scores, width: propWidth, height: propHeight
 })
 
 function ShapeFunction(untypedProps: unknown) {
-  const props = untypedProps as DataPoint & { cx: number, cy: number }
-  const w = props.imgWidth
-  const h = props.imgHeight
+  const { cx, cy, payload } = untypedProps as { cx: number, cy: number, payload: DataPoint }
+  const { id, imgWidth, imgHeight } = payload
   return (
     <image
-      href={Assets.getCharacterAvatarById(props.id)}
-      x={props.cx - w / 2}
-      y={props.cy - h / 2}
-      width={w}
-      height={h}
+      href={Assets.getCharacterAvatarById(id)}
+      x={cx - imgWidth / 2}
+      y={cy - imgHeight / 2}
+      width={imgWidth}
+      height={imgHeight}
       style={{ cursor: 'pointer' }}
     />
   )
@@ -188,7 +187,7 @@ function TooltipContent(props: TooltipContentProps) {
         <u>{data.name}</u>
       </div>
       <div>
-        {data.potentialMode === BucketPotentialMode.Average ? t($ => $.AvgPotential) : t($ => $.MaxPotential)}
+        {data.potentialMode === BucketPotentialMode.Average ? t(($) => $.AvgPotential) : t(($) => $.MaxPotential)}
         {truncate10ths(data.potential)}%
       </div>
       {data.potentialMode === BucketPotentialMode.Maximum && (
@@ -196,7 +195,7 @@ function TooltipContent(props: TooltipContentProps) {
           <div>
             {data.bestUpgraded?.length > 0 && (
               <>
-                <>{t($ => $.UpgradedStats)}</>
+                <>{t(($) => $.UpgradedStats)}</>
                 <>{data.bestUpgraded.join(' / ')}</>
               </>
             )}
@@ -204,7 +203,7 @@ function TooltipContent(props: TooltipContentProps) {
           <div>
             {data.bestAdded?.length > 0 && (
               <>
-                <>{t($ => $.NewStats)}</>
+                <>{t(($) => $.NewStats)}</>
                 <>{data.bestAdded.join(' / ')}</>
               </>
             )}
@@ -212,7 +211,7 @@ function TooltipContent(props: TooltipContentProps) {
         </>
       )}
     </div>
-  );
+  )
 }
 
 type BucketPotential = Pick<PotentialResult, 'averagePct' | 'bestPct'>

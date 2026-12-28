@@ -2,6 +2,7 @@
 import { March7th } from 'lib/conditionals/character/1000/March7th'
 import { March7thImaginary } from 'lib/conditionals/character/1200/March7thImaginary'
 import { TrailblazerHarmonyStelle } from 'lib/conditionals/character/8000/TrailblazerHarmony'
+import { TrailblazerPreservationStelle } from 'lib/conditionals/character/8000/TrailblazerPreservation'
 import {
   KelzScannerConfig,
   KelzScannerParser,
@@ -149,6 +150,22 @@ describe('kelzFormatParser', () => {
         light_cones: [{ ...cone, location: id, id: TrailblazerHarmonyStelle.defaultLightCone }],
       })
       expect(parsed.characters[1]).toMatchObject({ characterId: id, lightCone: TrailblazerHarmonyStelle.defaultLightCone })
+    })
+
+    it('equips relics on multiple missing Trailblazer paths in the same scan', () => {
+      const preservation = TrailblazerPreservationStelle.id
+      const harmony = TrailblazerHarmonyStelle.id
+      const parsed = scan({
+        characters: [{ ...march, id: '8002', name: 'Trailblazer', path: 'Destruction' }],
+        light_cones: [],
+        relics: [
+          makeParserRelic({ location: preservation, _uid: '101' }),
+          makeParserRelic({ location: harmony, _uid: '102' }),
+        ],
+      })
+      mergeRelics(parsed.relics, parsed.characters)
+      expect(getCharacterById(preservation)?.equipped.Head).toBe('101')
+      expect(getCharacterById(harmony)?.equipped.Head).toBe('102')
     })
 
     it('keeps scanned rows and ignores unknown or unrelated locations and relic-only scans', () => {

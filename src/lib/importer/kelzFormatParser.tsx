@@ -36,6 +36,7 @@ import type {
 } from 'types/relic'
 
 const characterList = Object.values(gameData.characters)
+const multiPathCharacterIds = (Object.keys(gameData.characters) as CharacterId[]).filter(isMultiPathCharacter)
 
 export type V4ParserLightCone = {
   id: string,
@@ -285,33 +286,30 @@ export function getActivatedBuffs(rawCharacters: V4ParserCharacter[]): Record<st
 
 // ================================================== V4 ==================================================
 
+function isMultiPathCharacter(id: CharacterId) {
+  return id === March7th.id || id === March7thImaginary.id || isTrailblazerId(id)
+}
+
 // Scanners can report equipment on an inactive path without a character row for it.
 function addMissingPaths(characters: ImportedCharacterForm[], relics: Relic[], lightCones: V4ParserLightCone[]) {
   if (!characters.length) return
 
-  const scanned = new Set(characters.map((c) => c.characterId))
-  const owners = new Set(relics.map((r) => r.equippedBy))
-  const conesByOwner = new Map<CharacterId, V4ParserLightCone>()
-  for (const cone of lightCones) {
-    if (typeof cone.location !== 'string' || !Object.hasOwn(gameData.characters, cone.location) || !Object.hasOwn(gameData.lightCones, cone.id)) continue
-    const owner = cone.location as CharacterId
-    owners.add(owner)
-    conesByOwner.set(owner, cone)
-  }
+  const relicOwners = new Set(relics.map((r) => r.equippedBy))
 
-  for (const characterId of owners) {
-    if (!characterId || scanned.has(characterId)) continue
-    if (characterId !== March7th.id && characterId !== March7thImaginary.id && !isTrailblazerId(characterId)) continue
+  for (const characterId of multiPathCharacterIds) {
+    if (characters.some((c) => c.characterId === characterId)) continue
 
-    // Only supply fields from the scan so a rescan preserves the inactive path's saved settings.
-    const form: ImportedCharacterForm = { characterId }
-    const cone = conesByOwner.get(characterId)
+    const cone = lightCones.find((c) => c.location === characterId && Object.hasOwn(gameData.lightCones, c.id))
     if (cone) {
-      form.lightCone = cone.id as LightConeId
-      form.lightConeLevel = cone.level
-      form.lightConeSuperimposition = cone.superimposition
+      characters.push({
+        characterId,
+        lightCone: cone.id as LightConeId,
+        lightConeSuperimposition: cone.superimposition ?? 1,
+      })
+    } else if (relicOwners.has(characterId)) {
+      // Omit the cone fields so a rescan preserves the saved equipment.
+      characters.push({ characterId })
     }
-    characters.push(form)
   }
 }
 

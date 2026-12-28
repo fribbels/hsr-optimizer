@@ -1,5 +1,7 @@
 import gameData from 'data/game_data.json' with { type: 'json' }
 import i18next from 'i18next'
+import { March7th } from 'lib/conditionals/character/1000/March7th'
+import { March7thImaginary } from 'lib/conditionals/character/1200/March7thImaginary'
 import { exFlagsFromEidolonIds } from 'lib/conditionals/exEidolons'
 import {
   Constants,
@@ -16,16 +18,17 @@ import { rollCounter } from 'lib/importer/characterConverter'
 import type { ScannerConfig } from 'lib/importer/importConfig'
 import { Message } from 'lib/interactions/message'
 import { RelicAugmenter } from 'lib/relics/relicAugmenter'
-import { getGameMetadata } from 'lib/state/gameMetadata'
+import {
+  getGameMetadata,
+  isTrailblazerId,
+} from 'lib/state/gameMetadata'
 import { tNs } from 'lib/utils/i18nUtils'
 import { truncate10000ths } from 'lib/utils/mathUtils'
 import { isVersionOutdated } from 'lib/utils/miscUtils'
 import { isFlat } from 'lib/utils/statUtils'
-import type {
-  Character,
-  CharacterId,
-} from 'types/character'
-import type { Form } from 'types/form'
+import type { CharacterId } from 'types/character'
+import type { ImportedCharacterForm } from 'types/form'
+import type { LightConeId } from 'types/lightCone'
 import type {
   Relic,
   RelicSubstatMetadata,
@@ -33,6 +36,7 @@ import type {
 } from 'types/relic'
 
 const characterList = Object.values(gameData.characters)
+const multiPathCharacterIds = (Object.keys(gameData.characters) as CharacterId[]).filter(isMultiPathCharacter)
 
 export type V4ParserLightCone = {
   id: string,
@@ -140,7 +144,7 @@ export class KelzFormatParser { // TODO abstract class
         trailblazer: 'Stelle' as ('Stelle' | 'Caelus'),
         current_trailblazer_path: 'Destruction' as PathName,
       },
-      characters: [] as Character['form'][],
+      characters: [] as ImportedCharacterForm[],
       relics: [] as Relic[],
       recon_relics: [] as Relic['id'][],
     }
@@ -182,7 +186,7 @@ export class KelzFormatParser { // TODO abstract class
     // Reset bad roll info
     this.badRollInfo = false
 
-    const activatedBuffs = getActivatedBuffs(json.characters)
+    const activatedBuffs = getActivatedBuffs(json.characters ?? [])
 
     if (json.relics) {
       parsed.relics = json.relics
@@ -205,6 +209,7 @@ export class KelzFormatParser { // TODO abstract class
       parsed.characters = json.characters
         .map((c) => this.parseCharacter(c, activatedBuffs, json.light_cones))
         .filter(filterNullWithWarn('character'))
+      addMissingPaths(parsed.characters, parsed.relics, json.light_cones ?? [])
     }
 
     json.recon_relics?.forEach((id) => parsed.recon_relics.push(id))
@@ -228,7 +233,7 @@ export class KelzFormatParser { // TODO abstract class
   }
 
   parseCharacter(character: V4ParserCharacter, activatedBuffs: Record<string, CharacterId>, lightCones: V4ParserLightCone[]) {
-    const parsed = readCharacter(character, lightCones) as Form | null
+    const parsed = readCharacter(character, lightCones)
 
     const id = parsed?.characterId
     if (id && activatedBuffs[id]) {
@@ -281,16 +286,43 @@ export function getActivatedBuffs(rawCharacters: V4ParserCharacter[]): Record<st
 
 // ================================================== V4 ==================================================
 
-function readCharacter(character: V4ParserCharacter, lightCones: V4ParserLightCone[]) {
+export function isMultiPathCharacter(id: CharacterId) {
+  return id === March7th.id || id === March7thImaginary.id || isTrailblazerId(id)
+}
+
+// Scanners can report equipment on an inactive path without a character row for it.
+function addMissingPaths(characters: ImportedCharacterForm[], relics: Relic[], lightCones: V4ParserLightCone[]) {
+  if (!characters.length) return
+
+  const relicOwners = new Set(relics.map((r) => r.equippedBy))
+
+  for (const characterId of multiPathCharacterIds) {
+    if (characters.some((c) => c.characterId === characterId)) continue
+
+    const cone = lightCones.find((c) => c.location === characterId && Object.hasOwn(gameData.lightCones, c.id))
+    if (cone) {
+      characters.push({
+        characterId,
+        lightCone: cone.id as LightConeId,
+        lightConeSuperimposition: cone.superimposition ?? 1,
+      })
+    } else if (relicOwners.has(characterId)) {
+      // Omit the cone fields so a rescan preserves the saved equipment.
+      characters.push({ characterId })
+    }
+  }
+}
+
+function readCharacter(character: V4ParserCharacter, lightCones: V4ParserLightCone[]): ImportedCharacterForm | null {
   if (!character.id) return null
 
   const lightCone = lightCones?.find((x) => x.location === character.id)
 
   return {
-    characterId: character.id,
+    characterId: character.id as CharacterId,
     characterLevel: character.level || 80,
     characterEidolon: character.eidolon || 0,
-    lightCone: lightCone?.id ?? null,
+    lightCone: lightCone?.id as LightConeId | undefined,
     lightConeLevel: lightCone?.level ?? 80,
     lightConeSuperimposition: lightCone?.superimposition ?? 1,
     ...(character.affinitive_eidolons ? { characterEx: exFlagsFromEidolonIds(character.id, character.affinitive_eidolons) } : {}),

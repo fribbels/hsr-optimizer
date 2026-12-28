@@ -51,16 +51,11 @@ import {
   useState,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { CharacterId } from 'types/character'
-import type { Form } from 'types/form'
+import type { ImportedCharacterForm } from 'types/form'
 import type { Relic } from 'types/relic'
 import { useShallow } from 'zustand/react/shallow'
 
-type ParsedCharacter = {
-  characterId: CharacterId,
-  characterLevel: number,
-  lightConeLevel: number,
-}
+type ParsedCharacter = Pick<ImportedCharacterForm, 'characterId' | 'characterLevel' | 'lightConeLevel'>
 
 enum Stages {
   LOAD_FILE = 0,
@@ -205,7 +200,7 @@ export function ScannerImportSubmenu() {
         ? currentCharacters?.filter((char) => getCharacterById(char.characterId))
         : currentCharacters
 
-      persistenceService.mergeRelics(currentRelics ?? [], (charactersToImport ?? []) as Form[], currentReconRelics)
+      persistenceService.mergeRelics(currentRelics ?? [], charactersToImport ?? [], currentReconRelics)
       SaveState.delayedSave()
 
       setTimeout(() => {

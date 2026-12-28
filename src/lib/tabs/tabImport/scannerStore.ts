@@ -27,7 +27,7 @@ import {
 import { EventEmitter } from 'lib/utils/frontendUtils'
 import { objectHash } from 'lib/utils/objectUtils'
 import type { CharacterId } from 'types/character'
-import type { Form } from 'types/form'
+import type { ImportedCharacterForm } from 'types/form'
 import { type Relic } from 'types/relic'
 
 type ScannerState = {
@@ -466,7 +466,7 @@ type IngestFullScanOptions = {
   onlyExistingCharacters: boolean,
 }
 
-function existingCharactersOnly(characters: Form[]) {
+function existingCharactersOnly(characters: ImportedCharacterForm[]) {
   return characters.filter((character) => getCharacterById(character.characterId))
 }
 

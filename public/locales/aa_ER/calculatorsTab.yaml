@@ -1,5 +1,5 @@
 AHA:
-  Label: crwdns47291:0crwdne47291:0
+  Label: crwdns48123:0crwdne48123:0
   Solver:
     Title: crwdns47293:0crwdne47293:0
     Output:
@@ -10,17 +10,17 @@ AHA:
       AllFilled: crwdns47303:0crwdne47303:0
       AlreadyMet: crwdns47305:0crwdne47305:0
     Input:
-      DesiredAha: crwdns47307:0crwdne47307:0
+      DesiredAha: crwdns48125:0crwdne48125:0
   Calculator:
-    Title: crwdns47309:0crwdne47309:0
+    Title: crwdns48127:0crwdne48127:0
     TeammateN: crwdns47311:0{{position}}crwdne47311:0
     Constant: crwdns47857:0crwdne47857:0
     Header:
       ElationTeammate: "crwdns47315:0crwdne47315:0"
       CombatSpeed: "crwdns47317:0crwdne47317:0"
-      AhaSpeed: "crwdns47319:0crwdne47319:0"
+      AhaSpeed: "crwdns48129:0crwdne48129:0"
     Formula:
-      Aha: crwdns47321:0crwdne47321:0
+      Aha: crwdns48131:0crwdne48131:0
       TeammateSymbol: crwdns47323:0crwdne47323:0
 EHR:
   Label: crwdns47325:0crwdne47325:0

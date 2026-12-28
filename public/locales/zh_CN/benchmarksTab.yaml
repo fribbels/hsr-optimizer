@@ -37,3 +37,4 @@ Messages:
     MissingField: 缺失角色/光锥/队友
     UnsupportedCharacter: 此角色不支持DPS基准
     SPDUnselected: 选择目标基准基础速度
+    GenerationFailed: 基准生成失败

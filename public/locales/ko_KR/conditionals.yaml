@@ -298,6 +298,10 @@ Lightcones:
       hpLostDmgBuff:
         text: HP를 잃을 때 버프
         content: '장착한 캐릭터의 HP가 감소하면, 모든 아군이 가하는 피해가 {{DmgBuff}}% 증가한다. 지속 시간: 2턴'
+  ShineBrightLikeHer:
+    Content:
+      ourMelody:
+        text: 팀 치피 버프
   SleepLikeTheDead:
     Content:
       missedCritCrBuff:
@@ -835,6 +839,10 @@ Characters:
         text: 6돌 필살기 버프
         content: >-
           아케론이 가하는 필살기 피해의 모든 속성 저항 관통이 20% 증가한다. 일반 공격과 전투 스킬을 발동하여 가하는 피해는 동시에 필살기 피해로 간주되며, 약점 속성을 무시하고 적의 강인성을 소모한다. 약점 격파 시 번개 속성의 약점 격파 효과를 발동한다.
+  AeonAha:
+    Content:
+      talentCdBuff:
+        text: 특성 치피 버프
   Aglaea:
     Content:
       supremeStanceState:
@@ -946,6 +954,20 @@ Characters:
       fireDmgBoost:
         text: 화염 속성 피해 증가 버프
         content: 아스타가 필드에 있으면 모든 아군이 가하는 화염 속성 피해가 18% 증가한다
+  AstraYao:
+    Content:
+      enhancedBasic:
+        text: 강화 공격
+      skillAtkBuff:
+        text: 전투 스킬 버프
+      crBuff:
+        text: 치확 버프
+      teamDmgBuff:
+        text: 팀 데미지 버프
+      e4Buffs:
+        text: 4돌 버프
+      e6ResPen:
+        text: 6돌 속성 저항 관통
   Aventurine:
     Content:
       defToCrBoost:
@@ -1250,6 +1272,10 @@ Characters:
         text: 적 디버프 수
         content: >-
           전투 스킬 발동 시 40%의 고정 확률로 해당 목표에게 추가 공격을 1회 발동하며, Dr. 레이시오 공격력의 {{FuaScaling}}%만큼 허수 속성 피해를 가한다. 목표가 디버프 효과를 1개 보유할 때마다 추가 공격을 발동할 고정 확률이 20% 증가한다. 만약 추가 공격 발동 전에 목표가 처치되면 랜덤의 단일 적에게 추가 공격을 발동한다.::BR::피해를 가할 시 목표의 디버프 상태가 3개 이상일 경우, 목표가 보유한 디버프 효과 1개당 Dr. 레이시오가 해당 목표에게 가하는 피해가 10% 증가하며, 최대 50% 증가한다.::BR::E2: 특성의 추가 공격이 목표를 명중할 시, 목표가 디버프 효과를 1개 보유할 때마다 추가로 Dr. 레이시오 공격력의 20%만큼 허수 속성 추가 피해를 가한다. 해당 효과는 추가 공격을 할 때마다 최대 4회 발동된다.
+  Ellen:
+    Content:
+      e6Buffs:
+        text: 6돌 버프
   Evanescia:
     Content:
       masterFoxVuln:

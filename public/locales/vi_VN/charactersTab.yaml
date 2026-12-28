@@ -39,6 +39,7 @@ CharacterPreview:
   ScoringSidebar:
     Stats:
       Header: Chỉ số
+      Options: Tùy chọn
       ButtonText: Vết Tích
     SpdPrecision:
       Header: Tốc độ chính xác

@@ -42,6 +42,7 @@ CharacterPreview:
   ScoringSidebar:
     Stats:
       Header: 스탯
+      Options: 옵션
       ButtonText: 행적
     SpdPrecision:
       Header: 속도 상세값

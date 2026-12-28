@@ -59,6 +59,7 @@ SortOptions:
   MEMO_TALENT: 按忆灵技伤害排序
   ELATION_SKILL: 按欢愉技伤害排序
   UNIQUE: 按特殊伤害排序
+  UniqueNamed: '按{{ability}}伤害排序'
   DOT: 按持续伤害排序
   BREAK: 按击破伤害排序
   HEAL: 按治疗量排序
@@ -129,6 +130,9 @@ AdvancedOptions:
   CombatBuffsButtonText: '额外战斗增益 ({{activeCount}})'
   CustomTracesButtonText: 自定义属性行迹
 Grid:
+  UniqueDamageHeader: |-
+    {{ability}}
+    伤害
   To: '-'
   Of: /
   Page: 页
@@ -251,9 +255,6 @@ Grid:
         伤害
       ELATION_SKILL: |-
         欢愉技
-      UNIQUE: |-
-        特殊
-        伤害
       DOT: |-
         持续
         伤害
@@ -770,7 +771,6 @@ ExpandedDataPanel:
     ADDITIONAL: 附加
     ELATION: 欢愉伤害
     ASSIST: 助战技
-    UNIQUE: 特殊
   DamageSplits:
     Title: 连招明细
     PieTitle: 连招分布

@@ -59,6 +59,7 @@ SortOptions:
   MEMO_TALENT: crwdns44758:0crwdne44758:0
   ELATION_SKILL: crwdns46490:0crwdne46490:0
   UNIQUE: crwdns46708:0crwdne46708:0
+  UniqueNamed: 'crwdns48119:0{{ability}}crwdne48119:0'
   DOT: crwdns42700:0crwdne42700:0
   BREAK: crwdns42702:0crwdne42702:0
   HEAL: crwdns42704:0crwdne42704:0
@@ -129,6 +130,8 @@ AdvancedOptions:
   CombatBuffsButtonText: 'crwdns42792:0{{activeCount}}crwdne42792:0'
   CustomTracesButtonText: crwdns44446:0crwdne44446:0
 Grid:
+  UniqueDamageHeader: |-
+    crwdns48121:0{{ability}}crwdne48121:0
   To: crwdns42794:0crwdne42794:0
   Of: crwdns42796:0crwdne42796:0
   Page: crwdns42798:0crwdne42798:0
@@ -225,8 +228,6 @@ Grid:
         crwdns44762:0crwdne44762:0
       ELATION_SKILL: |-
         crwdns46494:0crwdne46494:0
-      UNIQUE: |-
-        crwdns46712:0crwdne46712:0
       DOT: |-
         crwdns42896:0crwdne42896:0
       BREAK: |-
@@ -729,7 +730,6 @@ ExpandedDataPanel:
     ADDITIONAL: crwdns47036:0crwdne47036:0
     ELATION: crwdns47038:0crwdne47038:0
     ASSIST: crwdns47253:0crwdne47253:0
-    UNIQUE: crwdns47040:0crwdne47040:0
   DamageSplits:
     Title: crwdns46522:0crwdne46522:0
     PieTitle: crwdns47042:0crwdne47042:0

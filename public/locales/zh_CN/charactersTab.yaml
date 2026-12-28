@@ -51,6 +51,8 @@ CharacterPreview:
   ScoringSidebar:
     Stats:
       Header: 属性
+      GuideLink: 评分自定义指南
+      Options: 选项
       ButtonText: 行迹
       WeightsButton: 权重
     SpdPrecision:
@@ -73,6 +75,10 @@ CharacterPreview:
       Low: 副C
   CustomizationSidebar:
     Label: 自定义
+    CardColor: 卡片颜色
+    CardStyle: 卡片样式
+    CardBrightness: 卡片亮度
+    ColorMode: 配色模式
     Modes:
       Auto: 自动
       Custom: 自定义
@@ -176,7 +182,6 @@ CharacterPreview:
         MEMO_SKILL: 忆灵技伤害
         MEMO_TALENT: 忆灵天赋伤害
         ELATION_SKILL: 欢愉技伤害
-        UNIQUE: 特殊伤害
         COMBO: 连招伤害
         BUFF: 增益
         COMBO_HEAL: 连招治疗量

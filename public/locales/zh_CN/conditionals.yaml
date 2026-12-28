@@ -285,6 +285,16 @@ Lightcones:
       enemyWeaknessBreakDmgBuff:
         text: 敌人弱点击破时伤害增益
         content: 当有敌方目标的弱点被击破时，装备者造成的伤害提高{{DmgBuff}}%，持续1回合。
+  NoShiftsOnRainyDays:
+    Content:
+      atkBuff:
+        text: 攻击力增益
+        content: >-
+          装备者施放普攻时，获得【零食】，持续2回合。持有【零食】时，装备者的攻击力提高{{AtkBuff}}%。::BR:: 装同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标{{DefPen}}%的防御力。
+      basicUltDefPen:
+        text: 普攻/终结技防御穿透
+        content: >-
+          备者战斗开始时或施放终结技时，获得【冰饮】，持续3回合。持有【冰饮】时，装备者造成的普攻和终结技伤害无视目标{{DefPen}}%的防御力。::BR:: 装同时持有【零食】和【冰饮】时，额外获得【好心情】，造成的普攻和终结技伤害额外无视目标{{DefPen}}%的防御力。
   OnTheFallOfAnAeon:
     Content:
       atkBoostStacks:
@@ -342,6 +352,11 @@ Lightcones:
       hpLostDmgBuff:
         text: 生命值降低伤害增益
         content: 当装备者的生命值降低时，使我方全体造成的伤害提高{{DmgBuff}}%，持续2回合。
+  ShineBrightLikeHer:
+    Content:
+      ourMelody:
+        text: 团队爆伤增益
+        content: 装备者施放终结技后，自身获得【你我的旋律】，使我方全体的暴击伤害提高{{CDBuff}}%，持续4回合。
   SleepLikeTheDead:
     Content:
       missedCritCrBuff:
@@ -437,6 +452,11 @@ Lightcones:
       vulnerability:
         text: 欢愉技易伤
         content: 装备者施放欢愉技时，使敌方目标受到的伤害提高{{vuln}}%，持续2回合。
+  UponTheFirstEchoOfAha:
+    Content:
+      teamDefPen:
+        text: 团队防御穿透
+        content: 使我方全体在本场战斗中造成伤害时无视敌方目标{{DefPen}}%的防御力。
   WelcomeToTheCosmicCity:
     Content:
       elationDefPen:
@@ -951,6 +971,40 @@ Characters:
         text: 6魂终结技增益
         content: >-
           黄泉造成的终结技伤害全属性抗性穿透提高20%，施放普攻、战技造成的伤害同时视为终结技伤害，并无视弱点属性削减敌方韧性。击破弱点时，触发雷属性的弱点击破效果。
+  AeonAha:
+    Content:
+      punchlineStacks:
+        text: 笑点层数
+        content: 选择队伍拥有的笑点数量。该数值用于计算欢愉技的伤害。
+      certifiedBangerStacks:
+        text: 好活当赏层数
+        content: 设置用于计算星神★阿哈普攻、战技和终结技伤害的【好活当赏】点数。
+      talentCdBuff:
+        text: 天赋暴击伤害增益
+        content: 我方笑点首次达到40点后，星神★阿哈将立即获得1点【愿力】，随后使我方全体暴击伤害提高{{TalentCdBuff}}%，持续3回合。
+      facesOfElation:
+        text: 欢愉万相
+        content: 持有【欢愉万相】状态时，星神★阿哈使我方「欢愉」命途升格，笑点与【好活当赏】状态强化为爽点和【绝活共赏】状态。爽点会在阿哈时刻结束时，重新获得消耗爽点的10%。【欢愉万相】期间，星神★阿哈暴击率提高{{FacesCritRate}}%，造成的伤害无视敌方目标{{FacesDefPen}}%的防御力。
+      traceFuaElationDmg:
+        text: 附加能力追击欢愉伤害
+        content: 战技的追加攻击额外造成持有【「欢愉」令使】状态的目标20%的对应属性欢愉伤害。
+      traceSpdElation:
+        text: 速度转欢愉度
+        content: 当星神★阿哈的速度大于等于125/150点时，欢愉度提高120%/150%。
+      e1Merrymake:
+        text: 1魂增笑
+        content: 星神★阿哈在场时，我方全体目标造成的欢愉伤害增笑15%。
+      e4TeammateCertifiedBangerStacks:
+        text: 4魂队友【好活当赏】点数
+        content: 星神★阿哈造成的欢愉伤害，会额外计入队友持有的【好活当赏】总和的100%。
+    TeammateContent:
+      emanatorElationBuff:
+        text: '「欢愉」令使'
+        content: 持有【「欢愉」令使】状态的目标欢愉度提高{{EmanatorElationBuff}}%。
+      elationSkillTrueDmg:
+        text: 阿哈时刻真实伤害
+        content: >-
+          阿哈时刻结束时。星神★阿哈造成等同于本次阿哈时刻我方目标造成的非真实伤害总和的20%造成真实伤害，由敌方全体均分。::BR:: 4魂：欢愉技造成的真实伤害倍率提高原倍率的25%。
   Aglaea:
     Content:
       supremeStanceState:
@@ -1090,6 +1144,46 @@ Characters:
       fireDmgBoost:
         text: 火属性伤害增益
         content: 艾丝妲在场时，我方全体的火属性伤害提高18%。
+  AstraYao:
+    Content:
+      enhancedBasic:
+        text: 强化普攻
+        content: 耀嘉音施放战技后，普攻获得强化，对敌方全体造成的伤害提高，持续3回合。
+      skillAtkBuff:
+        text: 战技攻击力增益
+        content: 使我方全体目标攻击力提高，提高数值相当于耀嘉音攻击力的{{SkillBuffScaling}}%+{{SkillBuffFlat}}点。
+      ultZone:
+        text: 终结技结界
+        content: 耀嘉音施放终结技后，展开一个持续4回合的结界，自身每回合开始时结界持续回合数减1。结界持续期间，使敌方全体受到的伤害提高{{ZoneVulnerability}}%，我方角色施放普攻攻击敌方后，耀嘉音对本次普攻击中的目标造成1次等同于耀嘉音{{ZoneAdditionalScaling}}%攻击力的量子属性附加伤害。
+      syncopationStacks:
+        text: 团队伤害增益层数
+        content: 我方目标攻击敌方时，耀嘉音获得1个【切分音】，每个【切分音】使我方全体目标普攻造成的伤害提高{{SyncopationDmgBuff}}%。
+      crBuff:
+        text: 暴击率增益
+        content: 暴击率提高50%。
+      atkToCdConversion:
+        text: 攻击力转爆伤
+        content: 耀嘉音的攻击力大于2000时，每超过200点攻击力可使自身暴击伤害提高20%，最多提高200%。
+      teamDmgBuff:
+        text: 队伍伤害增益
+        content: 拥有【切分音】时，我方全体目标造成的伤害提高40%。
+      e1TrueDmg:
+        text: 1魂普攻真实伤害
+        content: "结界持续期间，我方角色施放造成普攻伤害的攻击后，对命中目标中当前生命值最高的目标额外造成1次等同于本次攻击总伤害值24%的真实伤害。\n"
+      e2Buffs:
+        text: 2魂增益
+        content: 战技使我方全体目标的攻击力额外提高，提高数值等同于耀嘉音攻击力的12%。每个【切分音】额外使我方全体目标暴击伤害提高4%，最多提高40%。
+      e4Buffs:
+        text: 4魂增益
+        content: '【高歌，倾落华彩】的伤害倍率提高原倍率的60%，终结技的伤害倍率提高原倍率的100%。'
+      e6ResPen:
+        text: 6魂属性抗性穿透
+        content: 结界持续期间，我方全体目标全属性抗性穿透提高20%。耀嘉音施放终结技后固定恢复240点能量，每施放4次终结技后可再次触发该效果。战斗开始时，耀嘉音获得10个【切分音】。
+    TeammateContent:
+      teammateATKValue:
+        text: 耀嘉音战斗时攻击力
+        content: >-
+          使我方全体目标攻击力提高，提高数值相当于耀嘉音攻击力的{{SkillBuffScaling}}%+{{SkillBuffFlat}}点。::BR:: 设置耀嘉音用于为队友提供增益的自身攻击力数值。
   Aventurine:
     Content:
       defToCrBoost:
@@ -1408,6 +1502,29 @@ Characters:
         text: 敌人负面效果层数
         content: >-
           施放战技时，有40%的固定概率对该目标发动1次追加攻击，造成等同于真理医生{{FuaScaling}}%攻击力的虚数属性伤害。目标每有1个负面效果，追加攻击发动的固定概率提高20%。若追加攻击施放前目标被消灭则对敌方随机单体发动追加攻击。::BR::造成伤害时，若目标负面状态大于等于3个，目标每有1个负面效果，真理医生对其造成的伤害提高10%，最多提高50%。::BR::2魂：天赋的追加攻击击中目标时，目标每有1个负面效果，则额外造成等同于真理医生20%攻击力的虚数属性附加伤害。该效果在每次追加攻击中最多触发4次。
+  Ellen:
+    Content:
+      sharkBiteCharges:
+        text: 咬合力点数
+        content: 当艾莲持有3点或以上【咬合力】时，普攻获得强化，下一次普攻将消耗全部【咬合力】。若消耗的【咬合力】大于3时，每额外消耗1点【咬合力】，则对敌方随机单体造成1次等同于艾莲{{EBARandomScaling}}%攻击力的冰属性伤害，优先选择本次【冰海潜游式】的主目标及其相邻目标。
+      biteMark:
+        text: 咬痕
+        content: 艾莲释放战技时，使指定敌方单体陷入【咬痕】状态，受到的普攻伤害提高{{BiteMarkVulnerability}}%。艾莲释放终结技时，对处于【咬痕】状态的敌方目标额外造成等同于艾莲{{BiteMarkScaling}}%攻击力的冰属性伤害。
+      roamingModeBuffProviders:
+        text: 提供增益的队友数量
+        content: 每有1名除艾莲以外的我方目标为艾莲提供至少1个仍在生效的增益效果，艾莲的暴击伤害提高64%，最多计入2名我方目标。计入2名我方目标时，艾莲造成的伤害额外提高48%。
+      e1ResPen:
+        text: 1魂普攻抗性穿透
+        content: 艾莲施放【冰海潜游式】时，本次【冰海潜游式】造成的所有伤害的冰属性抗性穿透提高 20%。
+      e2CritDmg:
+        text: 2魂普攻爆伤
+        content: '【鲨牙布】每次施放攻击时使艾莲额外获得1点【咬合力】，并使艾莲下一次【冰海潜游式】造成的所有伤害的暴击伤害提高40%，该效果不可叠加。'
+      e4DefPen:
+        text: 4魂普攻防御穿透
+        content: 艾莲施放【冰海潜游式】时，本次【冰海潜游式】造成的所有伤害无视目标 24%的防御力。
+      e6Buffs:
+        text: 6魂增益
+        content: 艾莲施放【冰海潜游式】时，本次【冰海潜游式】造成的所有伤害冰属性抗性穿透提高20%。
   Evanescia:
     Content:
       punchlineStacks:
@@ -1421,6 +1538,9 @@ Characters:
         text: 好活当赏层数
         content: >-
           当绯英持有【好活当赏】时：::BR::施放战技可对受到攻击的敌方目标造成{{skillElationScaling}}%的物理属性欢愉伤害。::BR::施放终结技可对敌方全体造成{{ultElationScaling}}%的物理属性欢愉伤害，并对终结技随机造成伤害的敌方目标造成{{ultBounceElationScaling}}%的物理属性欢愉伤害，终结技造成欢愉伤害时至少计入等同于能量上限的【好活当赏】。::BR::【狐狸老师】的追加攻击可对敌方全体造成{{foxElationScaling}}%的物理属性欢愉伤害。
+      ascensionUltActive:
+        text: 欢愉万相终结技加成
+        content: 每累计获得480点【绝活共赏】，使下一次终结技的伤害倍率及本次终结技通过天赋造成的欢愉伤害倍率提高原倍率的75%/150%，该效果无法叠加。
       cdToElation:
         text: 暴击伤害转欢愉度
         content: 绯英获得等同于暴击伤害20%的欢愉度
@@ -1824,6 +1944,9 @@ Characters:
           结界持续期间，行迹【珍珠的琴弦】的造成伤害提高效果对我方全体生效。::BR::【珍珠的琴弦】：若海瑟音的效果命中高于60%，每超过10%可使自身造成的伤害提高15%，最多提高90%。
   ImbibitorLunae:
     Content:
+      ex1DmgBuff:
+        text: EX1魂伤害增益
+        content: 我方每消耗5个战技点，丹恒•饮月发动追加攻击，使自身造成的伤害提高240%，持续3回合。
       basicEnhanced:
         text: 普攻强化层数
         content: >-
@@ -1911,6 +2034,9 @@ Characters:
         content: '【转魄】状态下，冰属性抗性穿透提高30%。'
   JingYuan:
     Content:
+      ex1EnhancedState:
+        text: EX1魂强化状态
+        content: 战斗开始及【神君】每行动1次后，【神君】获得强化，景元造成的伤害提高240%。
       skillCritBuff:
         text: 战技暴击率增益
         content: 施放战技后，暴击率提升10%，持续2回合。
@@ -2479,6 +2605,7 @@ Characters:
         content: Saber造成的终结技伤害的风属性抗性穿透提高20%，行迹【湖之祝福】可积攒的溢出能量提高到200点。进入战斗首次施放终结技后，为Saber固定恢复300点能量，该效果每再施放3次终结技可触发1次。
       gilgameshFuaSaberUltBoost:
         text: 吉尔伽美什连携追加攻击终结技增益
+        content: "吉尔伽美什连携追加攻击：Saber自身下一次施放终结技时，造成的伤害为原伤害的200%。"
   Sampo:
     Content:
       targetDotTakenDebuff:
@@ -2812,6 +2939,9 @@ Characters:
       certifiedBangerStacks:
         text: 好活当赏层数
         content: 开拓者持有【好活当赏】时，战技对敌方全体额外造成{{skillAdditionalElationScaling}}%的雷属性欢愉伤害。
+      highestAllyPartyTrick:
+        text: 队友最高【绝活共赏】点数
+        content: 终结技触发星神★阿哈的欢愉技前，额外触发一次开拓者的欢愉技，本次欢愉技的伤害倍率提高原倍率的200%/300%，并基于我方角色持有的【绝活共赏】最高值进行计算。
       ultCdBuff:
         text: 终结技暴击伤害增益
         content: 使指定我方单体暴击伤害提高50%，持续3回合。

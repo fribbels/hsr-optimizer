@@ -18,7 +18,6 @@ UserRanks:
     Loading: リーダーボードでの順位を取得しています...
     Unavailable: ランキングは一時的に取得できません。
 Timeline:
-  Header: 最近の変動
   New: NEW
   HoursAgo: '{{count}}h'
   DaysAgo: '{{count}}d'

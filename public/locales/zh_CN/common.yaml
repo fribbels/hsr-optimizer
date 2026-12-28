@@ -196,8 +196,22 @@ ShortDMGTypes:
   Memo_Skill: 忆灵技伤害
   Memo_Talent: 忆灵天赋伤害
   Elation_Skill: 欢愉技伤害
-  Unique: 特殊伤害
   Dot: 持续攻击伤害
   Break: 击破伤害
   CV: 暴击值
 CurrentVersion: '当前版本: ({{Version}})'
+UniqueAbilityNames:
+  1014: 助战技
+  1015: 助战技
+  1309: 协奏
+  1403: 神启
+  1505: 狐狸老师
+  1506: 头号补给盲盒
+  1508: 助战技
+  1509: 助战技
+  1510: 助战技
+  1513: 举杯！
+  1514: 零号连线
+  1515: 共舞，跃动轻音
+  8009: 主角光环
+  8010: 主角光环

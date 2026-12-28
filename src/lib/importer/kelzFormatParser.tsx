@@ -286,7 +286,7 @@ export function getActivatedBuffs(rawCharacters: V4ParserCharacter[]): Record<st
 
 // ================================================== V4 ==================================================
 
-function isMultiPathCharacter(id: CharacterId) {
+export function isMultiPathCharacter(id: CharacterId) {
   return id === March7th.id || id === March7thImaginary.id || isTrailblazerId(id)
 }
 

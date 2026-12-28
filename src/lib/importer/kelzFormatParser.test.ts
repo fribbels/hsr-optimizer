@@ -124,15 +124,26 @@ describe('kelzFormatParser', () => {
       mergeRelics(parsed.relics, parsed.characters)
       const imported = getCharacterById(hunt)!
       expect(imported.equipped.Head).toBe(UUID_UID)
-      expect(imported.form).toMatchObject({ characterEidolon: 0, lightCone: cone.id, lightConeSuperimposition: 5 })
+      expect(imported.form).toMatchObject({ characterEidolon: 6, lightCone: cone.id, lightConeSuperimposition: 5 })
     })
 
-    it('keeps saved eidolons and light cones when only a relic identifies the owner', () => {
-      upsertCharacterFromForm({ characterId: hunt, characterEidolon: 4, lightCone: cone.id })
+    it.each([0, 4])('keeps saved E%i and light cone when only a relic identifies the owner', (characterEidolon) => {
+      upsertCharacterFromForm({ characterId: hunt, characterEidolon, lightCone: cone.id })
       const parsed = scan({ light_cones: [] })
       expect(parsed.characters[1]).toEqual({ characterId: hunt })
       mergeRelics(parsed.relics, parsed.characters)
-      expect(getCharacterById(hunt)?.form).toMatchObject({ characterEidolon: 4, lightCone: cone.id })
+      expect(getCharacterById(hunt)?.form).toMatchObject({ characterEidolon, lightCone: cone.id })
+    })
+
+    it('uses scanned eidolons on first import and when rescanning an inferred path', () => {
+      const first = scan({ characters: [{ ...march, eidolon: 0 }] })
+      mergeRelics(first.relics, first.characters)
+      expect(getCharacterById(March7th.id)?.form.characterEidolon).toBe(0)
+      expect(getCharacterById(hunt)?.form.characterEidolon).toBe(6)
+
+      const rescan = scan({ characters: [{ ...march, id: hunt, path: 'The Hunt', eidolon: 2 }] })
+      mergeRelics(rescan.relics, rescan.characters)
+      expect(getCharacterById(hunt)?.form.characterEidolon).toBe(2)
     })
 
     it('clears the saved light cone when a scanned character has none equipped', () => {
@@ -166,6 +177,8 @@ describe('kelzFormatParser', () => {
       mergeRelics(parsed.relics, parsed.characters)
       expect(getCharacterById(preservation)?.equipped.Head).toBe('101')
       expect(getCharacterById(harmony)?.equipped.Head).toBe('102')
+      expect(getCharacterById(preservation)?.form.characterEidolon).toBe(6)
+      expect(getCharacterById(harmony)?.form.characterEidolon).toBe(6)
     })
 
     it('keeps scanned rows and ignores unknown or unrelated locations and relic-only scans', () => {

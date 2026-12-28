@@ -11,7 +11,10 @@ import {
   setClose,
   setOpen,
 } from 'lib/hooks/useOpenClose'
-import { buffedCharacters } from 'lib/importer/kelzFormatParser'
+import {
+  buffedCharacters,
+  isMultiPathCharacter,
+} from 'lib/importer/kelzFormatParser'
 import { Message } from 'lib/interactions/message'
 import { getDefaultForm } from 'lib/optimization/defaultForm'
 import { SortOption } from 'lib/optimization/sortOptions'
@@ -251,7 +254,11 @@ export function mergeRelics(newRelics: Relic[], newCharacters: ImportedCharacter
   // Add new characters
   if (newCharacters) {
     for (const character of newCharacters) {
-      upsertCharacterFromForm(character)
+      const { characterId, characterEidolon } = character
+      const assumeE6 = characterEidolon == null
+        && !preExistingCharacterIds.has(characterId)
+        && isMultiPathCharacter(characterId)
+      upsertCharacterFromForm(assumeE6 ? { ...character, characterEidolon: 6 } : character)
     }
   }
 

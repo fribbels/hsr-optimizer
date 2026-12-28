@@ -479,8 +479,8 @@ function ingestFullScan(data: ScannerParserJson, options: IngestFullScanOptions)
     if (options.updateCharacters) {
       // TODO: Merge with input form
       newScan.characters.forEach((c) => {
-        if (c.characterLevel != null) c.characterLevel = 80
-        if (c.lightConeLevel != null) c.lightConeLevel = 80
+        c.characterLevel = 80
+        c.lightConeLevel = 80
       })
 
       if (options.onlyExistingCharacters) {

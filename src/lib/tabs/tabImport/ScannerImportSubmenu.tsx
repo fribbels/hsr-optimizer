@@ -151,8 +151,8 @@ export function ScannerImportSubmenu() {
       const reconRelics = output.recon_relics
 
       characters.forEach((c) => {
-        if (c.characterLevel != null) c.characterLevel = 80
-        if (c.lightConeLevel != null) c.lightConeLevel = 80
+        c.characterLevel = 80
+        c.lightConeLevel = 80
       })
 
       setTimeout(() => {

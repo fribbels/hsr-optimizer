@@ -134,6 +134,13 @@ describe('kelzFormatParser', () => {
       expect(getCharacterById(hunt)?.form).toMatchObject({ characterEidolon: 4, lightCone: cone.id })
     })
 
+    it('clears the saved light cone when a scanned character has none equipped', () => {
+      upsertCharacterFromForm({ characterId: hunt, lightCone: cone.id })
+      const parsed = scan({ characters: [{ ...march, id: hunt, path: 'The Hunt' }], light_cones: [] })
+      mergeRelics(parsed.relics, parsed.characters)
+      expect(getCharacterById(hunt)!.form.lightCone).toBeUndefined()
+    })
+
     it('recovers a Trailblazer path from a light cone alone', () => {
       const id = TrailblazerHarmonyStelle.id
       const parsed = scan({

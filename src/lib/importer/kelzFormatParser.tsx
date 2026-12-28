@@ -27,10 +27,7 @@ import { truncate10000ths } from 'lib/utils/mathUtils'
 import { isVersionOutdated } from 'lib/utils/miscUtils'
 import { isFlat } from 'lib/utils/statUtils'
 import type { CharacterId } from 'types/character'
-import type {
-  Form,
-  ImportedCharacterForm,
-} from 'types/form'
+import type { ImportedCharacterForm } from 'types/form'
 import type { LightConeId } from 'types/lightCone'
 import type {
   Relic,
@@ -235,7 +232,7 @@ export class KelzFormatParser { // TODO abstract class
   }
 
   parseCharacter(character: V4ParserCharacter, activatedBuffs: Record<string, CharacterId>, lightCones: V4ParserLightCone[]) {
-    const parsed = readCharacter(character, lightCones) as Form | null
+    const parsed = readCharacter(character, lightCones)
 
     const id = parsed?.characterId
     if (id && activatedBuffs[id]) {
@@ -318,16 +315,16 @@ function addMissingPaths(characters: ImportedCharacterForm[], relics: Relic[], l
   }
 }
 
-function readCharacter(character: V4ParserCharacter, lightCones: V4ParserLightCone[]) {
+function readCharacter(character: V4ParserCharacter, lightCones: V4ParserLightCone[]): ImportedCharacterForm | null {
   if (!character.id) return null
 
   const lightCone = lightCones?.find((x) => x.location === character.id)
 
   return {
-    characterId: character.id,
+    characterId: character.id as CharacterId,
     characterLevel: character.level || 80,
     characterEidolon: character.eidolon || 0,
-    lightCone: lightCone?.id ?? null,
+    lightCone: lightCone?.id as LightConeId | undefined,
     lightConeLevel: lightCone?.level ?? 80,
     lightConeSuperimposition: lightCone?.superimposition ?? 1,
     ...(character.affinitive_eidolons ? { characterEx: exFlagsFromEidolonIds(character.id, character.affinitive_eidolons) } : {}),

@@ -16,8 +16,6 @@ import {
 } from 'lib/optimization/engine/config/tag'
 import type { ComputedStatsContainer } from 'lib/optimization/engine/container/computedStatsContainer'
 import { DamageFunctionType } from 'lib/optimization/engine/damage/damageCalculator'
-import type { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
-import { arrayIncludes } from 'lib/utils/arrayUtils'
 import {
   type CombatActionModifier,
   type CombatBuff,
@@ -94,7 +92,7 @@ function applyExtraHit(action: OptimizerAction, buff: CombatActionModifier) {
   if (!action.hits) return
 
   // An empty selection applies to every ability, including heals and shields.
-  if (buff.abilities.length && !arrayIncludes<AbilityKind>(buff.abilities, action.actionType)) return
+  if (buff.abilities.length && !buff.abilities.includes(action.actionType)) return
 
   const kind = buff.kind
   switch (kind) {

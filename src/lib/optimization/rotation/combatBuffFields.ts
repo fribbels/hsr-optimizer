@@ -8,13 +8,13 @@ import {
 } from 'lib/optimization/engine/config/tag'
 import { DamageFunctionType } from 'lib/optimization/engine/damage/damageCalculator'
 import {
-  combatAbilities,
   combatElements,
   combatTargets,
   critDamageTypes,
   scalingStats,
 } from 'lib/optimization/rotation/combatBuffOptions'
 import { parseCombatStatKey } from 'lib/optimization/rotation/combatStatKey'
+import { ALL_ABILITIES } from 'lib/optimization/rotation/turnAbilityConfig'
 import { isPositiveNumber } from 'lib/utils/mathUtils'
 import {
   type CombatActionModifier,
@@ -56,7 +56,7 @@ function readFields(input: Record<string, unknown>, id: string): CombatBuff | un
 function readActionModifier(input: Record<string, unknown>, id: string, disabled: boolean): CombatActionModifier | undefined {
   const { kind, element, abilities } = input
   if (element !== ElementTag.None && !has(combatElements, element)) return undefined
-  if (!selection(combatAbilities, abilities)) return undefined
+  if (!selection(ALL_ABILITIES, abilities)) return undefined
 
   const common: CombatActionModifierCommon = { type: CombatBuffType.ActionModifier, id, disabled, element, abilities }
 

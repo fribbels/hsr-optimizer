@@ -13,7 +13,6 @@ import {
   type CombatStatKey,
   isCombatStatKey,
 } from 'lib/optimization/rotation/combatStatKey'
-import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
 
 export const combatStatGroups: readonly (readonly CombatStatKey[])[] = [
   [
@@ -88,19 +87,6 @@ export const combatElements = [
   ElementTag.Imaginary,
 ] as const
 
-export const combatAbilities = [
-  AbilityKind.BASIC,
-  AbilityKind.SKILL,
-  AbilityKind.ULT,
-  AbilityKind.FUA,
-  AbilityKind.DOT,
-  AbilityKind.BREAK,
-  AbilityKind.MEMO_SKILL,
-  AbilityKind.MEMO_TALENT,
-  AbilityKind.ELATION_SKILL,
-  AbilityKind.UNIQUE,
-] as const
-
 export const critDamageTypes = [
   DamageTag.BASIC,
   DamageTag.SKILL,
@@ -115,6 +101,5 @@ export const scalingStats = [Stats.ATK, Stats.HP, Stats.DEF] as const
 export type CombatTarget = typeof combatTargets[number]
 export type CombatElement = typeof combatElements[number]
 export type CombatDamageType = typeof DAMAGE_TAG_FLAGS[number]
-export type CombatAbility = typeof combatAbilities[number]
 export type CritDamageType = typeof critDamageTypes[number]
 export type CritScalingStat = typeof scalingStats[number]

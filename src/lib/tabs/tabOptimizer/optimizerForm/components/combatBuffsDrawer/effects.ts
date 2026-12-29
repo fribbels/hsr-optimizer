@@ -12,12 +12,13 @@ import {
 } from 'lib/optimization/engine/config/tag'
 import { DamageFunctionType as Kind } from 'lib/optimization/engine/damage/damageCalculator'
 import {
-  combatAbilities,
-  type CombatAbility,
   type CombatDamageType,
   type CombatTarget,
 } from 'lib/optimization/rotation/combatBuffOptions'
-import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
+import {
+  AbilityKind,
+  ALL_ABILITIES,
+} from 'lib/optimization/rotation/turnAbilityConfig'
 import type { OptimizerRequestState } from 'lib/stores/optimizerForm/optimizerFormTypes'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
 import { decodeDamageTypeLabel } from 'lib/tabs/tabOptimizer/analysis/damageSplitsExtractor'
@@ -60,9 +61,8 @@ export function makeStat(): CombatStatBuff {
 export function characterAbilities(
   { characterId, characterEidolon, characterEx }: Pick<OptimizerRequestState, 'characterId' | 'characterEidolon' | 'characterEx'>,
 ) {
-  if (!characterId || characterEidolon == null) return [...combatAbilities]
-  const actions = CharacterConditionalsResolver.get({ characterId, characterEidolon, characterEx: characterEx ?? 0 }).actionDeclaration()
-  return combatAbilities.filter((ability) => actions.includes(ability))
+  if (!characterId || characterEidolon == null) return ALL_ABILITIES
+  return CharacterConditionalsResolver.get({ characterId, characterEidolon, characterEx: characterEx ?? 0 }).actionDeclaration()
 }
 
 export function makeHit(kind: HitKind = Kind.Crit): CombatActionModifier {
@@ -172,7 +172,7 @@ export function buffTitle(buff: CombatBuff) {
   return [elementName(buff.element), formulaName(buff.kind)].filter(Boolean).join(' · ')
 }
 
-export function abilityLabel(ability: CombatAbility) {
+export function abilityLabel(ability: AbilityKind) {
   const uniqueName = ability === AbilityKind.UNIQUE ? getUniqueAbilityName(tCommon, useOptimizerRequestStore.getState().characterId) : undefined
   return getAbilityLabel(ability, tOptimizer, uniqueName)
 }

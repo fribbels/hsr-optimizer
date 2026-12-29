@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { March7th } from 'lib/conditionals/character/1000/March7th'
+import { Lingsha } from 'lib/conditionals/character/1200/Lingsha'
 import { generateContext } from 'lib/optimization/context/calculateContext'
 import { AKeyNames } from 'lib/optimization/engine/config/keys'
 import { ElementTag } from 'lib/optimization/engine/config/tag'
@@ -12,8 +14,10 @@ import { combatStatGroups } from 'lib/optimization/rotation/combatBuffOptions'
 import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
 import { generateFullDefaultForm } from 'lib/simulations/utils/benchmarkForm'
 import { Metadata } from 'lib/state/metadataInitializer'
+import { parseClipboardItem } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/clipboard'
 import {
   amountField,
+  characterAbilities,
   hitAmountField,
   hitFormulas,
   makeHit,
@@ -50,6 +54,20 @@ function makeGroup(): CombatBuffGroup {
 }
 
 describe('extra combat buffs', () => {
+  test('offers March’s Skill shield and distinguishes Lingsha’s Skill damage and healing', () => {
+    const march = characterAbilities({ characterId: March7th.id, characterEidolon: 0, characterEx: 0 })
+    expect(march).toContain(AbilityKind.SKILL_SHIELD)
+    expect(march).not.toContain(AbilityKind.SKILL)
+
+    const lingsha = characterAbilities({ characterId: Lingsha.id, characterEidolon: 0, characterEx: 0 })
+    expect(lingsha).toContain(AbilityKind.SKILL)
+    expect(lingsha).toContain(AbilityKind.SKILL_HEAL)
+    for (const ability of [AbilityKind.SKILL_SHIELD, AbilityKind.SKILL_HEAL]) {
+      const hit = { ...makeHit(), abilities: [ability] }
+      expect(parseClipboardItem(hit)).toMatchObject({ abilities: [ability] })
+    }
+  })
+
   test('offers the six formulas in the approved order', () => {
     expect(hitFormulas).toEqual(kinds)
   })

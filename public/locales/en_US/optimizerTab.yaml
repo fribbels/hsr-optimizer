@@ -555,6 +555,7 @@ CombatBuffs:
   Pet: Pet
   Summon: Summon
   AllAbilities: All abilities
+  UnavailableAbility: '{{ability}} (unavailable)'
   Formula: Damage formula
   Crit: CRIT-based
   Override: CRIT Override

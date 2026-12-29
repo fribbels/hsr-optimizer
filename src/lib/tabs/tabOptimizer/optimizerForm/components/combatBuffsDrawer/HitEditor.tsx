@@ -12,7 +12,6 @@ import { Stats } from 'lib/constants/constants'
 import { ElementTag } from 'lib/optimization/engine/config/tag'
 import { DamageFunctionType as Kind } from 'lib/optimization/engine/damage/damageCalculator'
 import {
-  combatAbilities,
   critDamageTypes,
   scalingStats,
 } from 'lib/optimization/rotation/combatBuffOptions'
@@ -164,10 +163,13 @@ export function HitEditor({ buff, onChange }: Props) {
   const characterId = useOptimizerRequestStore((s) => s.characterId)
   const characterEidolon = useOptimizerRequestStore((s) => s.characterEidolon)
   const characterEx = useOptimizerRequestStore((s) => s.characterEx)
-  const ordered = useMemo(() => {
-    const actions = characterAbilities({ characterId, characterEidolon, characterEx })
-    return combatAbilities.toSorted((a, b) => Number(actions.includes(b)) - Number(actions.includes(a)))
-  }, [characterId, characterEidolon, characterEx])
+  const available = useMemo(
+    () => characterAbilities({ characterId, characterEidolon, characterEx }),
+    [characterId, characterEidolon, characterEx],
+  )
+  // Keep saved targets removable even when the current character can't use them.
+  const targets = [...new Set([...available, ...buff.abilities])]
+
   function select(kind: HitKind) {
     if (kind === buff.kind) return
     setSavedByFormula({ ...savedByFormula, [buff.kind]: buff })
@@ -179,10 +181,10 @@ export function HitEditor({ buff, onChange }: Props) {
         <Text size='sm' fw={650}>{t(($) => $.Target)}</Text>
         <div role='group' aria-label={t(($) => $.Target)} className={css.checks}>
           <Choice active={!buff.abilities.length} label={t(($) => $.AllAbilities)} onChange={() => onChange({ ...buff, abilities: [] })} />
-          {ordered.map((a) => (
+          {targets.map((a) => (
             <Choice
               key={a}
-              label={abilityLabel(a)}
+              label={available.includes(a) ? abilityLabel(a) : t(($) => $.UnavailableAbility, { ability: abilityLabel(a) })}
               active={buff.abilities.includes(a)}
               onChange={() => onChange({ ...buff, abilities: toggleElement(buff.abilities, a) })}
             />

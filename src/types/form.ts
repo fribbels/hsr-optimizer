@@ -2,7 +2,6 @@ import type { SetConditionals } from 'lib/optimization/combo/comboTypes'
 import type { ElementTag } from 'lib/optimization/engine/config/tag'
 import type { DamageFunctionType } from 'lib/optimization/engine/damage/damageCalculator'
 import type {
-  CombatAbility,
   CombatDamageType,
   CombatElement,
   CombatTarget,
@@ -11,7 +10,10 @@ import type {
 } from 'lib/optimization/rotation/combatBuffOptions'
 import type { CombatStatKey } from 'lib/optimization/rotation/combatStatKey'
 import type { ComboType } from 'lib/optimization/rotation/comboType'
-import type { TurnAbilityName } from 'lib/optimization/rotation/turnAbilityConfig'
+import type {
+  AbilityKind,
+  TurnAbilityName,
+} from 'lib/optimization/rotation/turnAbilityConfig'
 import type { SortOption } from 'lib/optimization/sortOptions'
 import type {
   SetsOrnaments,
@@ -175,7 +177,7 @@ export interface CombatStatBuff extends CombatBuffCommon {
 export interface CombatActionModifierCommon extends CombatBuffCommon {
   type: CombatBuffType.ActionModifier
   element: ElementTag
-  abilities: CombatAbility[]
+  abilities: AbilityKind[]
 }
 
 export type CombatActionModifier =

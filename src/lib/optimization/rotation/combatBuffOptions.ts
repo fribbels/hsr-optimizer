@@ -70,9 +70,10 @@ export const combatStatGroups: readonly (readonly CombatStatKey[])[] = [
 
 export function combatStatFilters(key: CombatStatKey) {
   const config = getAKeyConfig(key)
-  // Speed, Effect RES and ERR are read at the action level.
-  const damageTypes = !!config.hit && key !== AKeyName.SPD && key !== AKeyName.RES && key !== AKeyName.ERR
-  return { damageTypes, elements: damageTypes && supportsElementFilter(config) }
+  return {
+    damageTypes: !!config.hit,
+    elements: supportsElementFilter(config),
+  }
 }
 
 export const combatTargets = [

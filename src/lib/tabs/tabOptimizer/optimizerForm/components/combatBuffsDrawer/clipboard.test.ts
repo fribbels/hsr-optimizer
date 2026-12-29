@@ -72,6 +72,11 @@ test('accepts every damage filter but rejects the empty mask and combined masks 
   expect(parseClipboardItem({ ...stat, damageTags: [DamageTag.SKILL | DamageTag.ULT] })).toBeUndefined()
 })
 
+test('preserves hit filters on pasted Speed buffs', () => {
+  const filters = { statKey: 'SPD', damageTags: [DamageTag.SKILL], elementTags: [ElementTag.Fire] }
+  expect(parseClipboardItem({ ...makeStat(), ...filters })).toMatchObject(filters)
+})
+
 test('accepts a numeric zero CRIT rate but rejects a numeric string', () => {
   const hit = makeHit(DamageFunctionType.Additional)
   expect(parseClipboardItem({ ...hit, critRate: 0 })).toMatchObject({ critRate: 0 })
@@ -101,7 +106,6 @@ test.each([
   { ...makeStat(), damageTags: [DamageTag.None] },
   { ...makeStat(), elementTags: [ElementTag.Fire, ElementTag.Fire] },
   { ...makeStat(), statKey: 'PHYSICAL_DMG_BOOST', damageTags: [DamageTag.BASIC] },
-  { ...makeStat(), statKey: 'SPD', damageTags: [DamageTag.SKILL] },
   { ...makeStat(), statKey: 'OHB', elementTags: [ElementTag.Fire] },
   { ...makeStat(), statKey: 'EHP', value: 100 },
   { ...makeStat(), statKey: 'DMG_RED', value: 100 },

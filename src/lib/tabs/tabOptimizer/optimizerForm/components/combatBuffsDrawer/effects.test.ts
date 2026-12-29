@@ -13,10 +13,7 @@ import {
   SuperBreakDamageFunction,
 } from 'lib/optimization/engine/damage/damageCalculator'
 import { validEffect } from 'lib/optimization/rotation/combatBuffFields'
-import {
-  combatStatFilters,
-  combatStatGroups,
-} from 'lib/optimization/rotation/combatBuffOptions'
+import { combatStatGroups } from 'lib/optimization/rotation/combatBuffOptions'
 import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
 import { generateFullDefaultForm } from 'lib/simulations/utils/benchmarkForm'
 import { Metadata } from 'lib/state/metadataInitializer'
@@ -64,12 +61,11 @@ function makeGroup(): CombatBuffGroup {
 describe('extra combat buffs', () => {
   test('switching stats keeps only the filters offered by the new stat', () => {
     const buff: CombatStatBuff = { ...makeStat(), damageTags: [DamageTag.SKILL], elementTags: [ElementTag.Fire] }
-    expect(switchStat(buff, 'ATK')).toEqual({ ...buff, statKey: 'ATK' })
-    expect(switchStat(buff, 'OHB')).toEqual({ ...buff, statKey: 'OHB', elementTags: [] })
-    for (const key of ['SPD', 'RES', 'ERR', 'ATK_P'] as const) {
-      expect(combatStatFilters(key)).toEqual({ damageTypes: false, elements: false })
-      expect(switchStat(buff, key)).toEqual({ ...buff, statKey: key, damageTags: [], elementTags: [] })
+    for (const statKey of ['ATK', 'SPD', 'RES', 'ERR'] as const) {
+      expect(switchStat(buff, statKey)).toEqual({ ...buff, statKey })
     }
+    expect(switchStat(buff, 'OHB')).toEqual({ ...buff, statKey: 'OHB', elementTags: [] })
+    expect(switchStat(buff, 'ATK_P')).toEqual({ ...buff, statKey: 'ATK_P', damageTags: [], elementTags: [] })
   })
 
   test('offers March’s Skill shield and distinguishes Lingsha’s Skill damage and healing', () => {

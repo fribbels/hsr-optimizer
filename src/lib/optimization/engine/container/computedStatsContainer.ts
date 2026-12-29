@@ -624,7 +624,7 @@ export class ComputedStatsContainer {
 
   // ============== Registers ==============
   // Layout: [Stats...][Action Registers][Hit Registers][Global Registers]
-  // Indexed from end of array (using maxArrayLength for stability across actions)
+  // Registers start after the largest action's stats so their indices match across actions.
 
   setActionRegisterValue(index: number, value: number) {
     this.a[this.registersOffset + index] = value

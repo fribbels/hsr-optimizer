@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { FireflyB1 } from 'lib/conditionals/character/1300/FireflyB1'
+import { Robin } from 'lib/conditionals/character/1300/Robin'
 import { TheDahlia } from 'lib/conditionals/character/1300/TheDahlia'
 import { Castorice } from 'lib/conditionals/character/1400/Castorice'
 import { Hyacine } from 'lib/conditionals/character/1400/Hyacine'
@@ -174,6 +175,25 @@ describe('extra combat stat buffs', () => {
       expect(x.getValue(AKey.DMG_RED, 0)).toBeCloseTo(1 - (1 - baseline.getValue(AKey.DMG_RED, 0)) * 0.8 * 0.7)
       expect(1 + x.getValue(AKey.FINAL_DMG_BOOST, 0)).toBeCloseTo((1 + baseline.getValue(AKey.FINAL_DMG_BOOST, 0)) * 1.1 * 1.2)
     }
+  })
+
+  test('unconvertible ATK increases Robin’s own damage without changing her team ATK buff', () => {
+    const form = generateFullDefaultForm(Robin.id, Robin.defaultLightCone, 0, 1)
+    function results(...bonuses: CombatStatBuff[]) {
+      const context = generateContext({ ...form, combatBuffs: [stat('ATK', 2000), ...bonuses] })
+      return {
+        basic: evaluate(context, defaultAction(context, AbilityKind.BASIC), 0).damage,
+        teamBuff: evaluate(context, defaultAction(context, AbilityKind.BUFF), 0).damage,
+      }
+    }
+
+    const baseline = results()
+    const regular = results(stat('ATK', 1000, { id: 'bonus' }))
+    const unconvertible = results(stat('UNCONVERTIBLE_ATK_BUFF', 1000))
+    expect(regular.basic).toBeGreaterThan(baseline.basic)
+    expect(regular.teamBuff).toBeGreaterThan(baseline.teamBuff)
+    expect(unconvertible.basic).toBeCloseTo(regular.basic)
+    expect(unconvertible.teamBuff).toBeCloseTo(baseline.teamBuff)
   })
 
   test('multiplies unrestricted and filtered final damage only for matching hits', () => {

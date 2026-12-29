@@ -179,5 +179,9 @@ export const aKeyToConvertibleStat = Object.fromEntries(
 
 // AKeyValue -> unconvertible AKeyValue
 export const aKeyToUnconvertibleKey: Partial<Record<AKeyValue, AKeyValue>> = Object.fromEntries(
-  Object.entries(statConversionConfig).map(([, config]) => [config.key, config.unconvertibleKey]),
+  statConversionEntries.map(({ key, unconvertibleKey }) => [key, unconvertibleKey]),
+)
+
+export const unconvertibleKeyToAKey: Partial<Record<AKeyValue, AKeyValue>> = Object.fromEntries(
+  statConversionEntries.map(({ key, unconvertibleKey }) => [unconvertibleKey, key]),
 )

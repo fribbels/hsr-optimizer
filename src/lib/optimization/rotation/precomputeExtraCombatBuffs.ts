@@ -1,3 +1,4 @@
+import { unconvertibleKeyToAKey } from 'lib/conditionals/evaluation/statConversionConfig'
 import { HitDefinitionBuilder } from 'lib/conditionals/hitDefinitionBuilder'
 import { Stats } from 'lib/constants/constants'
 import { Source } from 'lib/optimization/buffSource'
@@ -77,7 +78,12 @@ function applyStatBuff(x: ComputedStatsContainer, buff: CombatStatBuff) {
     }
   }
 
-  x.internalBuff(statKey, value, keyConfig.buffOperator ?? Operator.ADD, config.source(Source.EXTRA_COMBAT_BUFFS))
+  const target = config.source(Source.EXTRA_COMBAT_BUFFS)
+  x.internalBuff(statKey, value, keyConfig.buffOperator ?? Operator.ADD, target)
+
+  // An unconvertible bonus grants the stat and excludes the same amount from conversions.
+  const baseKey = unconvertibleKeyToAKey[statKey]
+  if (baseKey != null) x.buff(baseKey, value, target)
 }
 
 export function applyExtraHits(action: OptimizerAction, items: CombatBuffItem[]) {

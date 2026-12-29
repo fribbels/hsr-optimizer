@@ -101,6 +101,8 @@ test.each([
   { ...makeStat(), damageTags: [DamageTag.None] },
   { ...makeStat(), elementTags: [ElementTag.Fire, ElementTag.Fire] },
   { ...makeStat(), statKey: 'PHYSICAL_DMG_BOOST', damageTags: [DamageTag.BASIC] },
+  { ...makeStat(), statKey: 'SPD', damageTags: [DamageTag.SKILL] },
+  { ...makeStat(), statKey: 'OHB', elementTags: [ElementTag.Fire] },
   { ...makeStat(), statKey: 'EHP', value: 100 },
   { ...makeStat(), statKey: 'DMG_RED', value: 100 },
   { ...makeStat(), targetTag: TargetTag.None },

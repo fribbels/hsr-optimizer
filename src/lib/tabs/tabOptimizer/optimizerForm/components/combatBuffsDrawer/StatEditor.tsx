@@ -10,6 +10,7 @@ import { translatedLabel } from 'lib/characterPreview/buffsAnalysis/buffUtils'
 import { getAKeyConfig } from 'lib/optimization/engine/config/keys'
 import { DAMAGE_TAG_FLAGS } from 'lib/optimization/engine/config/tag'
 import {
+  combatStatFilters,
   combatStatGroups,
   combatTargets,
 } from 'lib/optimization/rotation/combatBuffOptions'
@@ -17,6 +18,7 @@ import css from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawe
 import { statIcon } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/EffectLabel'
 import {
   damageName,
+  switchStat,
   t,
   targetName,
   tCommon,
@@ -42,6 +44,7 @@ export function StatEditor({ buff, onChange }: { buff: CombatStatBuff, onChange:
   const [entry, setEntry] = useState<number | string | null>(null)
   const { damageTags, elementTags } = buff
   const config = getAKeyConfig(buff.statKey)
+  const filters = combatStatFilters(buff.statKey)
   return (
     <Stack gap={19} className={css.editor}>
       <div className={css.form}>
@@ -66,7 +69,7 @@ export function StatEditor({ buff, onChange }: { buff: CombatStatBuff, onChange:
             items: keys.map((value) => ({ value, label: translatedLabel(value) })),
           }))}
           onChange={(statKey) => {
-            if (statKey != null) onChange({ ...buff, statKey, ...(getAKeyConfig(statKey).hit ? {} : { damageTags: [], elementTags: [] }) })
+            if (statKey != null) onChange(switchStat(buff, statKey))
           }}
         />
         <NumberInput
@@ -96,28 +99,28 @@ export function StatEditor({ buff, onChange }: { buff: CombatStatBuff, onChange:
           if (targetTag != null) onChange({ ...buff, targetTag })
         }}
       />
-      {config.hit && (
-        <>
-          <div>
-            <FilterTitle label={t(($) => $.Types)} count={damageTags.length} onSelectAll={() => onChange({ ...buff, damageTags: [] })} />
-            <div className={css.grid}>
-              {DAMAGE_TAG_FLAGS.map((tag) => (
-                <UnstyledButton
-                  key={tag}
-                  className={css.choice}
-                  aria-pressed={damageTags.includes(tag)}
-                  onClick={() => onChange({ ...buff, damageTags: toggleElement(damageTags, tag) })}
-                >
-                  {damageName(tag)}
-                </UnstyledButton>
-              ))}
-            </div>
+      {filters.damageTypes && (
+        <div>
+          <FilterTitle label={t(($) => $.Types)} count={damageTags.length} onSelectAll={() => onChange({ ...buff, damageTags: [] })} />
+          <div className={css.grid}>
+            {DAMAGE_TAG_FLAGS.map((tag) => (
+              <UnstyledButton
+                key={tag}
+                className={css.choice}
+                aria-pressed={damageTags.includes(tag)}
+                onClick={() => onChange({ ...buff, damageTags: toggleElement(damageTags, tag) })}
+              >
+                {damageName(tag)}
+              </UnstyledButton>
+            ))}
           </div>
-          <div>
-            <FilterTitle label={tCommon(($) => $.Element)} count={elementTags.length} onSelectAll={() => onChange({ ...buff, elementTags: [] })} />
-            <ElementPicker value={elementTags} onChange={(tags) => onChange({ ...buff, elementTags: tags })} />
-          </div>
-        </>
+        </div>
+      )}
+      {filters.elements && (
+        <div>
+          <FilterTitle label={tCommon(($) => $.Element)} count={elementTags.length} onSelectAll={() => onChange({ ...buff, elementTags: [] })} />
+          <ElementPicker value={elementTags} onChange={(tags) => onChange({ ...buff, elementTags: tags })} />
+        </div>
       )}
     </Stack>
   )

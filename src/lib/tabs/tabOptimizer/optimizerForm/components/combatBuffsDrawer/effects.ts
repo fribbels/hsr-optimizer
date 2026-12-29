@@ -13,8 +13,10 @@ import {
 import { DamageFunctionType as Kind } from 'lib/optimization/engine/damage/damageCalculator'
 import {
   type CombatDamageType,
+  combatStatFilters,
   type CombatTarget,
 } from 'lib/optimization/rotation/combatBuffOptions'
+import type { CombatStatKey } from 'lib/optimization/rotation/combatStatKey'
 import {
   AbilityKind,
   ALL_ABILITIES,
@@ -55,6 +57,16 @@ export function makeStat(): CombatStatBuff {
     targetTag: TargetTag.FullTeam,
     damageTags: [],
     elementTags: [],
+  }
+}
+
+export function switchStat(buff: CombatStatBuff, statKey: CombatStatKey): CombatStatBuff {
+  const filters = combatStatFilters(statKey)
+  return {
+    ...buff,
+    statKey,
+    damageTags: filters.damageTypes ? buff.damageTags : [],
+    elementTags: filters.elements ? buff.elementTags : [],
   }
 }
 

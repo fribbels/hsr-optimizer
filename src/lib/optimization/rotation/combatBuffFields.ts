@@ -1,7 +1,4 @@
-import {
-  AKeyName,
-  getAKeyConfig,
-} from 'lib/optimization/engine/config/keys'
+import { AKeyName } from 'lib/optimization/engine/config/keys'
 import {
   DAMAGE_TAG_FLAGS,
   ElementTag,
@@ -9,6 +6,7 @@ import {
 import { DamageFunctionType } from 'lib/optimization/engine/damage/damageCalculator'
 import {
   combatElements,
+  combatStatFilters,
   combatTargets,
   critDamageTypes,
   scalingStats,
@@ -43,8 +41,9 @@ function readFields(input: Record<string, unknown>, id: string): CombatBuff | un
     if (!selection(DAMAGE_TAG_FLAGS, damageTags)) return undefined
     if (!selection(combatElements, elementTags)) return undefined
 
-    // Action-level stats cannot be restricted to individual hits.
-    if ((damageTags.length || elementTags.length) && !getAKeyConfig(statKey).hit) return undefined
+    const filters = combatStatFilters(statKey)
+    if (damageTags.length && !filters.damageTypes) return undefined
+    if (elementTags.length && !filters.elements) return undefined
 
     return { type, id, disabled, statKey, value, targetTag, damageTags, elementTags }
   }

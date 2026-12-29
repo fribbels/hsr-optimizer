@@ -3,14 +3,20 @@ import { March7th } from 'lib/conditionals/character/1000/March7th'
 import { Lingsha } from 'lib/conditionals/character/1200/Lingsha'
 import { generateContext } from 'lib/optimization/context/calculateContext'
 import { AKeyNames } from 'lib/optimization/engine/config/keys'
-import { ElementTag } from 'lib/optimization/engine/config/tag'
+import {
+  DamageTag,
+  ElementTag,
+} from 'lib/optimization/engine/config/tag'
 import {
   DamageFunctionType as Kind,
   getDamageFunction,
   SuperBreakDamageFunction,
 } from 'lib/optimization/engine/damage/damageCalculator'
 import { validEffect } from 'lib/optimization/rotation/combatBuffFields'
-import { combatStatGroups } from 'lib/optimization/rotation/combatBuffOptions'
+import {
+  combatStatFilters,
+  combatStatGroups,
+} from 'lib/optimization/rotation/combatBuffOptions'
 import { AbilityKind } from 'lib/optimization/rotation/turnAbilityConfig'
 import { generateFullDefaultForm } from 'lib/simulations/utils/benchmarkForm'
 import { Metadata } from 'lib/state/metadataInitializer'
@@ -23,10 +29,12 @@ import {
   makeHit,
   makeStat,
   switchHitFormula,
+  switchStat,
 } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/effects'
 import {
   type CombatBuffGroup,
   CombatBuffType,
+  type CombatStatBuff,
 } from 'types/form'
 import {
   describe,
@@ -54,6 +62,16 @@ function makeGroup(): CombatBuffGroup {
 }
 
 describe('extra combat buffs', () => {
+  test('switching stats keeps only the filters offered by the new stat', () => {
+    const buff: CombatStatBuff = { ...makeStat(), damageTags: [DamageTag.SKILL], elementTags: [ElementTag.Fire] }
+    expect(switchStat(buff, 'ATK')).toEqual({ ...buff, statKey: 'ATK' })
+    expect(switchStat(buff, 'OHB')).toEqual({ ...buff, statKey: 'OHB', elementTags: [] })
+    for (const key of ['SPD', 'RES', 'ERR', 'ATK_P'] as const) {
+      expect(combatStatFilters(key)).toEqual({ damageTypes: false, elements: false })
+      expect(switchStat(buff, key)).toEqual({ ...buff, statKey: key, damageTags: [], elementTags: [] })
+    }
+  })
+
   test('offers March’s Skill shield and distinguishes Lingsha’s Skill damage and healing', () => {
     const march = characterAbilities({ characterId: March7th.id, characterEidolon: 0, characterEx: 0 })
     expect(march).toContain(AbilityKind.SKILL_SHIELD)

@@ -19,6 +19,7 @@ import {
   HKey,
 } from 'lib/optimization/engine/config/keys'
 import {
+  DAMAGE_TAG_FLAGS,
   DamageTag,
   ElementTag,
   TargetTag,
@@ -28,6 +29,10 @@ import {
   DamageFunctionType as Kind,
   getDamageFunction,
 } from 'lib/optimization/engine/damage/damageCalculator'
+import {
+  type CombatDamageType,
+  combatElements,
+} from 'lib/optimization/rotation/combatBuffOptions'
 import type { CombatStatKey } from 'lib/optimization/rotation/combatStatKey'
 import { ComboType } from 'lib/optimization/rotation/comboType'
 import {
@@ -212,6 +217,30 @@ describe('extra combat stat buffs', () => {
     const actionIndex = action.precomputedStats.getActionIndex(0, AKey.FINAL_DMG_BOOST)
     const hitIndex = action.precomputedStats.getHitIndex(0, 1, HKey.FINAL_DMG_BOOST)
     expect(extra.shader).toContain(`(1.0 + (*p_container)[${actionIndex}]) * (1.0 + (*p_container)[${hitIndex}])`)
+  })
+
+  test('selecting every damage type keeps DMG Boost on the Break hit', () => {
+    function breakDamage(damageTags: CombatDamageType[]) {
+      const context = seeleContext(stat('BOOST', 50, { damageTags }))
+      return evaluate(context, defaultAction(context, AbilityKind.BREAK), 0).damage
+    }
+
+    const boosted = breakDamage([]) * 1.5
+    expect(breakDamage([DamageTag.BREAK])).toBeCloseTo(boosted)
+    expect(breakDamage(DAMAGE_TAG_FLAGS)).toBeCloseTo(boosted)
+  })
+
+  test('selecting every named element excludes elementless heals', () => {
+    const form = generateFullDefaultForm(Hyacine.id, Hyacine.defaultLightCone, 0, 1)
+
+    function skillHeal(...combatBuffs: CombatBuffItem[]) {
+      const context = generateContext({ ...form, combatBuffs })
+      return evaluate(context, defaultAction(context, AbilityKind.SKILL_HEAL), 0).damage
+    }
+
+    const baseline = skillHeal()
+    expect(skillHeal(stat('HP', 1000, { elementTags: [...combatElements] }))).toBeCloseTo(baseline)
+    expect(skillHeal(stat('HP', 1000))).toBeGreaterThan(baseline)
   })
 
   test('Hyacine uses the same padded heal slot on CPU and GPU when extra Basic hits widen the container', () => {

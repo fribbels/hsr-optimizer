@@ -65,11 +65,9 @@ export const DAMAGE_TAG_FLAGS = Object.values(DamageTag)
   .filter((tag): tag is Exclude<DamageTag, DamageTag.None> => typeof tag === 'number' && tag > 0)
   .sort((a, b) => a - b)
 
-export const ALL_DAMAGE_TAGS = DAMAGE_TAG_FLAGS.reduce<number>((mask, tag) => mask | tag, 0)
-
-export const ALL_ELEMENT_TAGS = Object.values(ElementTag)
-  .filter((v): v is number => typeof v === 'number')
-  .reduce((acc, val) => acc | val, 0)
+// Unrestricted filters include untagged hits, unlike an explicit selection of every tag.
+export const ALL_DAMAGE_TAGS: number = -1
+export const ALL_ELEMENT_TAGS: number = -1
 
 // OutputTag classifies what a hit produces (damage, heal, or shield)
 // When no outputType is specified on a buff, it defaults to DAMAGE

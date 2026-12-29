@@ -24,6 +24,7 @@ export interface StatConfigEntry {
   default?: number
   label: StatLabel
   buffOperator?: Operator
+  buffOutputs?: OutputTag
 }
 
 type StatTranslations = Resources['optimizerTab']['ExpandedDataPanel']['BuffsAnalysisDisplay']['Stats']
@@ -54,6 +55,12 @@ export function getBoostLabel(outputTags?: OutputTag): StatLabel {
   return optimizerTabCompositeSuffix('DMG Boost')
 }
 
+export function supportsElementFilter({ hit, buffOutputs = OutputTag.DAMAGE }: StatConfigEntry) {
+  return !!hit && (buffOutputs & OutputTag.DAMAGE) !== 0
+}
+
+const SCALING_OUTPUTS = OutputTag.DAMAGE | OutputTag.HEAL | OutputTag.SHIELD
+
 export const newStatsConfig = {
   // ================ Hit Stats ================
 
@@ -61,9 +68,9 @@ export const newStatsConfig = {
   ATK_P: { label: commonReadableStat('ATK%') },
   DEF_P: { label: commonReadableStat('DEF%') },
   SPD_P: { label: commonReadableStat('SPD%') },
-  HP: { hit: true, flat: true, label: commonReadableStat('HP') },
-  ATK: { hit: true, flat: true, label: commonReadableStat('ATK') },
-  DEF: { hit: true, flat: true, label: commonReadableStat('DEF') },
+  HP: { hit: true, flat: true, label: commonReadableStat('HP'), buffOutputs: SCALING_OUTPUTS },
+  ATK: { hit: true, flat: true, label: commonReadableStat('ATK'), buffOutputs: SCALING_OUTPUTS },
+  DEF: { hit: true, flat: true, label: commonReadableStat('DEF'), buffOutputs: SCALING_OUTPUTS },
   SPD: { hit: true, flat: true, default: 0.0001, label: commonReadableStat('SPD') },
   CR: { hit: true, label: commonReadableStat('CRIT Rate') },
   CD: { hit: true, label: commonReadableStat('CRIT DMG') },
@@ -71,7 +78,7 @@ export const newStatsConfig = {
   RES: { hit: true, label: commonReadableStat('Effect RES') },
   BE: { hit: true, label: commonReadableStat('Break Effect') },
   ERR: { hit: true, label: commonReadableStat('Energy Regeneration Rate') },
-  OHB: { hit: true, label: commonReadableStat('Outgoing Healing Boost') },
+  OHB: { hit: true, label: commonReadableStat('Outgoing Healing Boost'), buffOutputs: OutputTag.HEAL },
 
   BOOST: { hit: true, label: optimizerTabCompositeSuffix('DMG Boost') },
 

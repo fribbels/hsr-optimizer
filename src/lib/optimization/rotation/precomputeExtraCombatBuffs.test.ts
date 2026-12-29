@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { March7th } from 'lib/conditionals/character/1000/March7th'
+import { Lingsha } from 'lib/conditionals/character/1200/Lingsha'
 import { FireflyB1 } from 'lib/conditionals/character/1300/FireflyB1'
 import { Robin } from 'lib/conditionals/character/1300/Robin'
 import { TheDahlia } from 'lib/conditionals/character/1300/TheDahlia'
@@ -237,23 +239,47 @@ describe('extra combat stat buffs', () => {
     expect(shaders[1]).toContain(`let healValue = (*p_container)[${index}];`)
   })
 
-  test('a Skill healing bonus applies to Skill heals alone while an unrestricted bonus applies to both heals', () => {
-    const form = generateFullDefaultForm(Hyacine.id, Hyacine.defaultLightCone, 0, 1)
-    const baseline = generateContext(form)
-    const filtered = generateContext({ ...form, combatBuffs: [stat('OHB', 20, { damageTags: [DamageTag.SKILL] })] })
-    const unrestricted = generateContext({ ...form, combatBuffs: [stat('OHB', 20)] })
-
-    for (const ability of [AbilityKind.SKILL_HEAL, AbilityKind.ULT_HEAL]) {
-      const action = defaultAction(baseline, ability)
-      const initial = evaluate(baseline, action, 0).damage
-      const ohb = action.precomputedStats.getValue(AKey.OHB, 0)
-      const boosted = initial * (1 + ohb + 0.2) / (1 + ohb)
-
-      expect(initial).toBeGreaterThan(0)
-      expect(evaluate(unrestricted, defaultAction(unrestricted, ability), 0).damage).toBeCloseTo(boosted)
-      expect(evaluate(filtered, defaultAction(filtered, ability), 0).damage).toBeCloseTo(ability === AbilityKind.SKILL_HEAL ? boosted : initial)
+  test.each(
+    [
+      ['ATK', Lingsha, AbilityKind.SKILL_HEAL],
+      ['HP', Hyacine, AbilityKind.SKILL_HEAL],
+      ['DEF', March7th, AbilityKind.SKILL_SHIELD],
+    ] as const,
+  )('applies Skill-only %s scaling to matching heals and shields', (key, character, ability) => {
+    const form = generateFullDefaultForm(character.id, character.defaultLightCone, 0, 1)
+    function result(...combatBuffs: CombatBuffItem[]) {
+      const context = generateContext({ ...form, combatBuffs })
+      return evaluate(context, defaultAction(context, ability), 0).damage
     }
+
+    const baseline = result()
+    const boosted = result(stat(key, 1000))
+    expect(boosted).toBeGreaterThan(baseline)
+    expect(result(stat(key, 1000, { damageTags: [DamageTag.SKILL] }))).toBeCloseTo(boosted)
+    expect(result(stat(key, 1000, { damageTags: [DamageTag.ULT] }))).toBeCloseTo(baseline)
+    expect(result(stat(key, 1000, { damageTags: [DamageTag.SKILL], elementTags: [ElementTag.Fire] }))).toBeCloseTo(baseline)
   })
+
+  test.each([{ elementTags: [] }, { elementTags: [ElementTag.Wind as const] }])(
+    'healing bonuses respect Skill filters and ignore elements $elementTags',
+    ({ elementTags }) => {
+      const form = generateFullDefaultForm(Hyacine.id, Hyacine.defaultLightCone, 0, 1)
+      const baseline = generateContext(form)
+      const filtered = generateContext({ ...form, combatBuffs: [stat('OHB', 20, { damageTags: [DamageTag.SKILL], elementTags })] })
+      const unrestricted = generateContext({ ...form, combatBuffs: [stat('OHB', 20, { elementTags })] })
+
+      for (const ability of [AbilityKind.SKILL_HEAL, AbilityKind.ULT_HEAL]) {
+        const action = defaultAction(baseline, ability)
+        const initial = evaluate(baseline, action, 0).damage
+        const ohb = action.precomputedStats.getValue(AKey.OHB, 0)
+        const boosted = initial * (1 + ohb + 0.2) / (1 + ohb)
+
+        expect(initial).toBeGreaterThan(0)
+        expect(evaluate(unrestricted, defaultAction(unrestricted, ability), 0).damage).toBeCloseTo(boosted)
+        expect(evaluate(filtered, defaultAction(filtered, ability), 0).damage).toBeCloseTo(ability === AbilityKind.SKILL_HEAL ? boosted : initial)
+      }
+    },
+  )
 
   test.each([TrailblazerPreservationCaelus, TrailblazerPreservationStelle])('matches Fire bonuses on $id Basic, Ultimate and Break', (character) => {
     const form = generateFullDefaultForm(character.id, character.defaultLightCone, 0, 1)

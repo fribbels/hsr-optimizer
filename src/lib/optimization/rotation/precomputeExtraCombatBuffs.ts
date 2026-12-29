@@ -6,11 +6,13 @@ import {
   AKey,
   getAKeyConfig,
 } from 'lib/optimization/engine/config/keys'
-import { Operator } from 'lib/optimization/engine/config/statsConfig'
+import {
+  Operator,
+  supportsElementFilter,
+} from 'lib/optimization/engine/config/statsConfig'
 import {
   DamageTag,
   ElementTag,
-  OutputTag,
 } from 'lib/optimization/engine/config/tag'
 import type { ComputedStatsContainer } from 'lib/optimization/engine/container/computedStatsContainer'
 import { DamageFunctionType } from 'lib/optimization/engine/damage/damageCalculator'
@@ -65,17 +67,13 @@ function applyStatBuff(x: ComputedStatsContainer, buff: CombatStatBuff) {
   const value = keyConfig.flat ? displayValue : displayValue / 100
   const config = x.targets(targetTag)
 
-  if (keyConfig.hit && (damageTags.length || elementTags.length)) {
-    // Filtered buffs target damage hits by default. Healing uses a separate output tag.
-    if (statKey === AKey.OHB) config.outputType(OutputTag.HEAL)
+  if (keyConfig.hit && damageTags.length) {
+    config.damageType(damageTags.reduce((mask, tag) => mask | tag, DamageTag.None))
+    if (keyConfig.buffOutputs) config.outputType(keyConfig.buffOutputs)
+  }
 
-    if (damageTags.length) {
-      config.damageType(damageTags.reduce((mask, tag) => mask | tag, DamageTag.None))
-    }
-
-    if (elementTags.length) {
-      config.elements(elementTags.reduce((mask, tag) => mask | tag, ElementTag.None))
-    }
+  if (elementTags.length && supportsElementFilter(keyConfig)) {
+    config.elements(elementTags.reduce((mask, tag) => mask | tag, ElementTag.None))
   }
 
   const target = config.source(Source.EXTRA_COMBAT_BUFFS)

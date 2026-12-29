@@ -191,7 +191,9 @@ export function abilityLabel(ability: AbilityKind) {
 
 export function buffDetail(buff: CombatBuff) {
   if (buff.type === CombatBuffType.StatBuff) {
-    return [targetName(buff.targetTag), buff.damageTags.map(damageName).join(' / '), buff.elementTags.map(elementName).join(' / ')].filter(Boolean).join(' · ')
+    const damageTypes = buff.damageTags.map(damageName).join(' / ')
+    const elements = buff.elementTags.map(elementName).join(' / ')
+    return [targetName(buff.targetTag), damageTypes, elements].filter(Boolean).join(' · ')
   }
   return [
     buff.abilities.map(abilityLabel).join(' / ') || t(($) => $.AllAbilities),

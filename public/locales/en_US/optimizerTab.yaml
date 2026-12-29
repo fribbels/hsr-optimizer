@@ -526,7 +526,7 @@ Presets:
   RecommendedPresets: Recommended presets
   PresetNotAvailable: Preset not available, please select another option
 CombatBuffs:
-  Clear: Clear
+  Clear: Clear all
   StatBonus: Stat bonus
   ExtraHit: Extra hit
   Group: Group

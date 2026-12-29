@@ -62,7 +62,6 @@ function ActiveDrawer({ close }: { close: () => void }) {
 function DrawerContent({ close }: { close: () => void }) {
   const { t: translate } = useTranslation('optimizerTab')
   const editor = useCombatBuffEditor()
-  const [confirmingClear, clearPrompt] = useDisclosure()
 
   const toolbar = (
     <Group gap={4} wrap='nowrap' mr={6}>
@@ -76,28 +75,7 @@ function DrawerContent({ close }: { close: () => void }) {
       <ActionIcon aria-label={t(($) => $.Paste)} title={t(($) => $.Paste)} variant='subtle' onClick={() => void editor.paste()}>
         <IconClipboard size={17} />
       </ActionIcon>
-      <Popover opened={confirmingClear} onDismiss={clearPrompt.close} position='bottom-end' withArrow trapFocus returnFocus>
-        <Popover.Target>
-          <ActionIcon aria-label={t(($) => $.Clear)} title={t(($) => $.Clear)} disabled={!editor.items.length} variant='subtle' onClick={clearPrompt.toggle}>
-            <IconTrash size={17} />
-          </ActionIcon>
-        </Popover.Target>
-        <Popover.Dropdown p='xs'>
-          <Group gap='xs'>
-            <Button size='xs' variant='default' onClick={clearPrompt.close}>{tCommon(($) => $.Cancel)}</Button>
-            <Button
-              size='xs'
-              color='red'
-              onClick={() => {
-                clearPrompt.close()
-                editor.clear()
-              }}
-            >
-              {translate(($) => $.SetFilters.Clear)}
-            </Button>
-          </Group>
-        </Popover.Dropdown>
-      </Popover>
+      <ClearButton disabled={!editor.items.length} onClear={editor.clear} />
     </Group>
   )
   return (
@@ -111,6 +89,32 @@ function DrawerContent({ close }: { close: () => void }) {
     >
       <Workspace editor={editor} />
     </Drawer>
+  )
+}
+
+function ClearButton({ disabled, onClear }: { disabled: boolean, onClear: () => void }) {
+  const [opened, prompt] = useDisclosure()
+  const label = t(($) => $.Clear)
+
+  function confirm() {
+    prompt.close()
+    onClear()
+  }
+
+  return (
+    <Popover opened={opened} onDismiss={prompt.close} position='bottom-end' withArrow trapFocus returnFocus>
+      <Popover.Target>
+        <ActionIcon aria-label={label} title={label} disabled={disabled} variant='subtle' onClick={prompt.toggle}>
+          <IconTrash size={17} />
+        </ActionIcon>
+      </Popover.Target>
+      <Popover.Dropdown p='xs'>
+        <Group gap='xs'>
+          <Button size='xs' variant='default' onClick={prompt.close}>{tCommon(($) => $.Cancel)}</Button>
+          <Button size='xs' color='red' onClick={confirm}>{label}</Button>
+        </Group>
+      </Popover.Dropdown>
+    </Popover>
   )
 }
 

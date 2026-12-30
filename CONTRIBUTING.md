@@ -8,6 +8,14 @@ We'd love your input! We want to make contributing to this project as easy and t
 - Proposing new features
 - Becoming a maintainer
 
+## Open an issue before writing code
+
+Please [open a GitHub issue](https://github.com/fribbels/hsr-optimizer/issues/new/choose) to report a bug or suggest a feature.
+If there's already an issue, add your findings there. For bugs, include steps to reproduce the problem, what you expected, and what happened.
+
+Please wait for a maintainer to verify the bug or confirm the proposed change before writing code.
+Anyone can open an issue. We automatically close pull requests from unvouched contributors.
+
 ## Communication via discord
 
 We use the #dev channel on discord https://discord.gg/fribbels for communication/questions. Responses on discord will generally be faster than Issues or comments.
@@ -32,7 +40,7 @@ git clone --filter=blob:none https://github.com/fribbels/hsr-optimizer.git
 `npm install`
 If you see install failures due to depedency graph failures, try:
 `npm install --legacy-peer-deps`
-If you still see failures, please report an [issue](https://github.com/fribbels/hsr-optimizer/issues/new)!
+If you still see failures, please report an [issue](https://github.com/fribbels/hsr-optimizer/issues/new/choose)!
 
 #### Formatter & Linter
 
@@ -42,29 +50,27 @@ See Instructions at https://github.com/fribbels/hsr-optimizer/pull/1185 for setu
 
 `npm start` from the root directory. In a moment, your default browser should open to the local server and HSR Optimizer will load after a few moments.
 
-## We use [Github Flow](https://docs.github.com/en/get-started/using-github/github-flow), so all code changes happen through pull requests
-
-Pull requests are the best way to propose changes to the codebase. Steps to create a pull request:
+## Opening a pull request as a vouched contributor
 
 1. Fork the hsr-optimizer repo and create your personal branch from `beta`.
 2. If you've added code that should be tested, add tests.
 3. If you've changed APIs, update the documentation.
 4. Ensure the test suite passes.
 5. Make sure your code lints with `npm run lint`
-6. Issue that pull request!
+6. Open your pull request and link the issue a maintainer confirmed.
 
 ## Report bugs using Github's [issues](https://github.com/fribbels/hsr-optimizer/issues)
 
-Report a bug by [opening a new issue](https://github.com/fribbels/hsr-optimizer/issues/new).
+Report a bug by [opening a new issue](https://github.com/fribbels/hsr-optimizer/issues/new/choose).
 Bugs should include reproduction steps, screenshots, and if possible, the metadata to reproduce the issue. Uploading the save file is helpful as well.
 
 ## Your first issue & pull request
 
 - Check current issues in the [BACKLOG](https://github.com/users/fribbels/projects/2)
 - Priority stack ranking and rough project status can be found in the [PRIORITY BOARD](https://github.com/users/fribbels/projects/2/views/2)
-- Find an issue you're interested in and comment on it that it's in progress. Feel free to ping fribbels on the discord server as well to discuss any ambiguities.
+- If you're interested in working on a confirmed issue, discuss your approach there before starting. You can also ask questions in the Discord #dev channel.
 
-After you have forked the repo and switched to the `beta` branch, create your working branch:
+If you're vouched, fork the repo, switch to the `beta` branch, and create your working branch:
 
 ```
 git checkout -b [feature|fix]/[your-branch-name]

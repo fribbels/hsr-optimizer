@@ -35,6 +35,7 @@ import {
 import type { EstTbpWorkerOutput } from 'lib/worker/estTbpWorkerRunner'
 import { handleWork } from 'lib/worker/estTbpWorkerRunner'
 import {
+  type CSSProperties,
   memo,
   useCallback,
   useLayoutEffect,
@@ -53,6 +54,7 @@ import type {
 
 const relicPairWidth = 500
 const nextColumnInset = 34
+const compactGridStyle = { '--relic-card-height': `${relicCardH}px` } as CSSProperties
 
 export const EstimatedTbpRelicsDisplay = memo(function EstimatedTbpRelicsDisplay({
   displayRelics,
@@ -91,18 +93,20 @@ export const EstimatedTbpRelicsDisplay = memo(function EstimatedTbpRelicsDisplay
     : new ScoringCache()
 
   function renderRelic(part: Parts) {
+    const relic = displayRelics[part]
     const slotLabels = compact
       ? { name: t(($) => $.ReadableParts[part]), empty: tShowcase(($) => $.MobileCard.EmptyRelicSlot) }
       : undefined
-    return (
+    const card = (
       <RelicContainer
         scorer={scorer}
         weights={scoringMetadata.stats}
         characterId={showcaseMetadata.characterId}
-        relic={displayRelics[part]}
+        relic={relic}
         slotLabels={slotLabels}
       />
     )
+    return compact && relic != null ? <div className={styles.pairFrame}>{card}</div> : card
   }
 
   return (
@@ -110,6 +114,7 @@ export const EstimatedTbpRelicsDisplay = memo(function EstimatedTbpRelicsDisplay
       <div
         ref={gridRef}
         className={compact ? `${styles.grid} ${styles.compact}` : styles.grid}
+        style={compact ? compactGridStyle : undefined}
         role={compact ? 'region' : undefined}
         aria-label={compact ? tShowcase(($) => $.MobileCard.RelicAnalysis) : undefined}
         tabIndex={compact ? 0 : undefined}

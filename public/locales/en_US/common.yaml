@@ -201,14 +201,14 @@ ShortDMGTypes:
   CV: CV
 CurrentVersion: 'Current version: ({{Version}})'
 UniqueAbilityNames:
-  1014: Assist Skill
-  1015: Assist Skill
+  1014: Joint Attack
+  1015: Joint Attack
   1309: Concerto
   1403: Numinosity
   1505: Master Fox
   1506: Lootbox
-  1508: Assist Skill
-  1509: Assist Skill
+  1508: Joint Attack
+  1509: Joint Attack
   1510: Assist Skill
   1513: Cheers!
   1514: Zoned In on Zero

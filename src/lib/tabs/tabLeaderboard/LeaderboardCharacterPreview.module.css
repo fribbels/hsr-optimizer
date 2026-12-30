@@ -15,9 +15,16 @@
   aspect-ratio: 5 / 4;
 }
 
-/* The banner art is drawn at the card's width, and zoom scales its layout box to the fitted card. */
+/* Reserve the painted size so the full-size banner does not affect the compact layout. */
 .compactBanner {
-  zoom: var(--banner-scale);
+  width: calc(var(--lb-preview-width) * var(--banner-scale));
+  height: calc(var(--lb-banner-height) * var(--banner-scale));
+  overflow: clip;
+}
+
+.compactBanner > * {
+  transform: scale(var(--banner-scale));
+  transform-origin: top left;
 }
 
 .zoomToggle {

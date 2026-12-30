@@ -27,8 +27,8 @@ Import:
     ImportDisabledHint: Disabled while Live Import is on - the scanner is already syncing your inventory. Turn it off below to import manually.
     Enable: Enable Live Import (Recommended)
     UpdateCharacters: Enable updating characters' equipped relics and lightcones
-    OnlyExistingCharacters: Only update existing characters
-    OnlyExistingCharactersTooltip: Prevents live import from adding characters that are not already in the Characters tab.
+    AutoAddNew: Add new characters automatically
+    AutoAddNewTooltip: Live import will automatically add new characters to the Characters tab.
     UpdateWarpResources: Enable importing Warp resources (jades, passes, pity)
     AdvancedSettings:
       Title: Advanced Settings

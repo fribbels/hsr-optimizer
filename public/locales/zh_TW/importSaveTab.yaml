@@ -27,8 +27,6 @@ Import:
     ImportDisabledHint: 即時匯入啟用時無法使用 – 掃描器已在同步你的庫存。請在下方將其關閉後再手動匯入。
     Enable: 啟用實時導入（推薦）
     UpdateCharacters: 啟用角色已裝備器和光錐的更新
-    OnlyExistingCharacters: 僅更新現有角色
-    OnlyExistingCharactersTooltip: 防止即時匯入新增角色列表中不存在的角色。
     UpdateWarpResources: 啟用躍遷資源導入（星玉、專票/同票、保底計數）
     AdvancedSettings:
       Title: 進階設定

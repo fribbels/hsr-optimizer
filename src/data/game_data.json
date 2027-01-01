@@ -8802,7 +8802,7 @@
           ]
         }
       ],
-      "unreleased": true
+      "unreleased": false
     },
     "1515": {
       "id": "1515",
@@ -8900,7 +8900,7 @@
           ]
         }
       ],
-      "unreleased": true
+      "unreleased": false
     },
     "8001": {
       "id": "8001",
@@ -15697,7 +15697,7 @@
           "SPRatioBase": 0.2
         }
       },
-      "unreleased": true
+      "unreleased": false
     },
     "23067": {
       "id": "23067",
@@ -15731,7 +15731,7 @@
           "AttackAddedRatio": 0.72
         }
       },
-      "unreleased": true
+      "unreleased": false
     },
     "24000": {
       "id": "24000",

@@ -38,7 +38,10 @@ import {
   AppPages,
 } from 'lib/tabs/navigation/constants'
 import { navigateTo } from 'lib/tabs/navigation/utils'
-import { setCharacter } from 'lib/tabs/tabOptimizer/optimizerForm/optimizerFormActions'
+import {
+  getOptimizerRank,
+  setCharacter,
+} from 'lib/tabs/tabOptimizer/optimizerForm/optimizerFormActions'
 import { useShowcaseTabStore } from 'lib/tabs/tabShowcase/useShowcaseTabStore'
 import { tNs } from 'lib/utils/i18nUtils'
 import type { CharacterId } from 'types/character'
@@ -121,7 +124,7 @@ export function loadBuildInOptimizer(build: SavedBuild): void {
 
   // Compute the full merged state atomically: DB form defaults + build overrides
   const buildPatch = deserializeBuild(build, form)
-  const mergedState = computeLoadForm(form, buildPatch)
+  const mergedState = computeLoadForm(form, { ...buildPatch, rank: getOptimizerRank(characterId) })
 
   // Set focus, then apply single atomic state update
   setCharacter(characterId)

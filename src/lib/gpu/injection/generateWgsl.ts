@@ -11,7 +11,6 @@ import { injectSettings } from 'lib/gpu/injection/injectSettings'
 import { injectUnrolledActions } from 'lib/gpu/injection/injectUnrolledActions'
 import { generateSetIndexConstants } from 'lib/gpu/injection/setIndexMap'
 import { indent } from 'lib/gpu/injection/wgslUtils'
-import { uniformCompatible } from 'lib/gpu/webgpuDevice'
 import type {
   GpuConstants,
   RelicsByPart,
@@ -32,7 +31,7 @@ import type {
 
 function generateShaderVariables(context: OptimizerContext, request: Form, gpuParams: GpuConstants) {
   // All sort options need all actions generated for proper stat computation
-  const actionLength = context.defaultActions.length + context.rotationActions.length
+  const actionLength = context.allActions.length
 
   // EHP is needed for filtering, sorting, or debug mode
   const needsEhpFilter = request.minEhp > 0 || request.maxEhp < Constants.MAX_INT
@@ -73,23 +72,7 @@ function injectConditionalsNew(wgsl: string, request: Form, context: OptimizerCo
 
   const statsLength = STATS_LENGTH
 
-  // Generate precomputed stats buffer data
-  const precomputedStatsData = new Float32Array(actionLength * containerLength)
-
-  for (let i = 0; i < actionLength; i++) {
-    const action = i < context.defaultActions.length
-      ? context.defaultActions[i]
-      : context.rotationActions[i - context.defaultActions.length]
-
-    const offset = i * containerLength
-    // Copy full container (stats + registers)
-    precomputedStatsData.set(action.precomputedStats.a.subarray(0, containerLength), offset)
-  }
-
-  // Store for later use in pipeline creation
-  context.precomputedStatsData = precomputedStatsData
-
-  const precomputedStatsAddressSpace = uniformCompatible() ? 'uniform' : 'storage, read'
+  const precomputedStatsAddressSpace = gpuParams.USE_UNIFORM_STATS ? 'uniform' : 'storage, read'
 
   // Buffer declaration
   const bufferDeclaration = `

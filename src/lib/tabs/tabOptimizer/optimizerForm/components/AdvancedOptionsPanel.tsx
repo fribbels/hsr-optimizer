@@ -10,6 +10,7 @@ import {
 import { useGlobalStore } from 'lib/stores/app/appStore'
 import { useOptimizerRequestStore } from 'lib/stores/optimizerForm/useOptimizerRequestStore'
 import { useOptimizerDisplayStore } from 'lib/stores/optimizerUI/useOptimizerDisplayStore'
+import { countCombatBuffs } from 'lib/tabs/tabOptimizer/optimizerForm/components/combatBuffsDrawer/combatBuffList'
 import { optimizerTabDefaultGap } from 'lib/tabs/tabOptimizer/optimizerForm/grid/optimizerGridColumns'
 import { HeaderText } from 'lib/ui/HeaderText'
 import { useMemo } from 'react'
@@ -19,17 +20,12 @@ export function AdvancedOptionsPanel() {
   const { t } = useTranslation('optimizerTab', { keyPrefix: 'AdvancedOptions' })
   const setStatTracesDrawerFocusCharacter = useGlobalStore((s) => s.setStatTracesDrawerFocusCharacter)
 
-  // Count the # of active buffs to display
   const formCombatBuffs = useOptimizerRequestStore((s) => s.combatBuffs)
-  const buffsActive = useMemo(() => {
-    if (!formCombatBuffs) return 0
-
-    return Object.values(formCombatBuffs).filter((x) => x != null && x !== 0).length
-  }, [formCombatBuffs])
+  const totalBuffs = useMemo(() => countCombatBuffs(formCombatBuffs), [formCombatBuffs])
 
   return (
     <Flex direction='column' gap={optimizerTabDefaultGap}>
-      <HeaderText style={{ marginTop: 25 }}>{t($ => $.Header) /* Advanced options */}</HeaderText>
+      <HeaderText style={{ marginTop: 25 }}>{t(($) => $.Header) /* Advanced options */}</HeaderText>
 
       <Button
         variant='default'
@@ -39,7 +35,7 @@ export function AdvancedOptionsPanel() {
         }}
         leftSection={<IconSettings size={16} />}
       >
-        {t($ => $.CustomTracesButtonText) /* Custom stat traces */}
+        {t(($) => $.CustomTracesButtonText) /* Custom stat traces */}
       </Button>
 
       <Button
@@ -47,12 +43,11 @@ export function AdvancedOptionsPanel() {
         onClick={() => setOpen(OpenCloseIDs.COMBAT_BUFFS_DRAWER)}
         leftSection={<IconSettings size={16} />}
       >
-        {
-          buffsActive ? t($ => $.CombatBuffsButtonText, {
-            activeCount: buffsActive
-          }) : t($ => $.CombatBuffsButtonTextNone)
-          // Extra combat buffs (activeCount) / Extra combat buffs
-        }
+        {totalBuffs
+          ? t(($) => $.CombatBuffsButtonText, {
+            activeCount: totalBuffs,
+          })
+          : t(($) => $.CombatBuffsButtonTextNone)}
       </Button>
 
       <Button
@@ -60,8 +55,8 @@ export function AdvancedOptionsPanel() {
         onClick={() => setOpen(OpenCloseIDs.ENEMY_DRAWER)}
         leftSection={<IconSettings size={16} />}
       >
-        {t($ => $.EnemyConfigButtonText) /* Enemy configurations */}
+        {t(($) => $.EnemyConfigButtonText) /* Enemy configurations */}
       </Button>
     </Flex>
-  );
+  )
 }

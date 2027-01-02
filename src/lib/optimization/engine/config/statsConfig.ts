@@ -2,6 +2,14 @@ import type { TFunction } from 'i18next'
 import { OutputTag } from 'lib/optimization/engine/config/tag'
 import type Resources from 'types/resources'
 
+export enum Operator {
+  ADD,
+  SET,
+  MULTIPLY,
+  MULTIPLICATIVE_COMPLEMENT,
+  MULTIPLICATIVE_BOOST,
+}
+
 type StatLabelTranslators = {
   common: TFunction<'common'>,
   stats: TFunction<'optimizerTab', 'ExpandedDataPanel.BuffsAnalysisDisplay.Stats'>,
@@ -15,6 +23,8 @@ export interface StatConfigEntry {
   bool?: boolean
   default?: number
   label: StatLabel
+  buffOperator?: Operator
+  buffOutputs?: OutputTag
 }
 
 type StatTranslations = Resources['optimizerTab']['ExpandedDataPanel']['BuffsAnalysisDisplay']['Stats']
@@ -45,6 +55,12 @@ export function getBoostLabel(outputTags?: OutputTag): StatLabel {
   return optimizerTabCompositeSuffix('DMG Boost')
 }
 
+export function supportsElementFilter({ hit, buffOutputs = OutputTag.DAMAGE }: StatConfigEntry) {
+  return !!hit && (buffOutputs & OutputTag.DAMAGE) !== 0
+}
+
+const SCALING_OUTPUTS = OutputTag.DAMAGE | OutputTag.HEAL | OutputTag.SHIELD
+
 export const newStatsConfig = {
   // ================ Hit Stats ================
 
@@ -52,9 +68,9 @@ export const newStatsConfig = {
   ATK_P: { label: commonReadableStat('ATK%') },
   DEF_P: { label: commonReadableStat('DEF%') },
   SPD_P: { label: commonReadableStat('SPD%') },
-  HP: { hit: true, flat: true, label: commonReadableStat('HP') },
-  ATK: { hit: true, flat: true, label: commonReadableStat('ATK') },
-  DEF: { hit: true, flat: true, label: commonReadableStat('DEF') },
+  HP: { hit: true, flat: true, label: commonReadableStat('HP'), buffOutputs: SCALING_OUTPUTS },
+  ATK: { hit: true, flat: true, label: commonReadableStat('ATK'), buffOutputs: SCALING_OUTPUTS },
+  DEF: { hit: true, flat: true, label: commonReadableStat('DEF'), buffOutputs: SCALING_OUTPUTS },
   SPD: { hit: true, flat: true, default: 0.0001, label: commonReadableStat('SPD') },
   CR: { hit: true, label: commonReadableStat('CRIT Rate') },
   CD: { hit: true, label: commonReadableStat('CRIT DMG') },
@@ -62,7 +78,7 @@ export const newStatsConfig = {
   RES: { hit: true, label: commonReadableStat('Effect RES') },
   BE: { hit: true, label: commonReadableStat('Break Effect') },
   ERR: { hit: true, label: commonReadableStat('Energy Regeneration Rate') },
-  OHB: { hit: true, label: commonReadableStat('Outgoing Healing Boost') },
+  OHB: { hit: true, label: commonReadableStat('Outgoing Healing Boost'), buffOutputs: OutputTag.HEAL },
 
   BOOST: { hit: true, label: optimizerTabCompositeSuffix('DMG Boost') },
 
@@ -70,7 +86,7 @@ export const newStatsConfig = {
   RES_PEN: { hit: true, label: optimizerTabCompositeSuffix('RES PEN') },
   DEF_PEN: { hit: true, label: optimizerTabCompositeSuffix('DEF PEN') },
   BREAK_EFFICIENCY_BOOST: { hit: true, label: optimizerTabCompositeSuffix('Break Efficiency boost') },
-  FINAL_DMG_BOOST: { hit: true, label: optimizerTabCompositeSuffix('Final DMG multiplier') },
+  FINAL_DMG_BOOST: { hit: true, label: optimizerTabCompositeSuffix('Final DMG multiplier'), buffOperator: Operator.MULTIPLICATIVE_BOOST },
   TRUE_DMG_MODIFIER: { hit: true, label: optimizerTabCompositeSuffix('True DMG multiplier') },
 
   // ================ Action Stats ================
@@ -101,7 +117,7 @@ export const newStatsConfig = {
   UNCONVERTIBLE_ELATION_BUFF: { label: optimizerTabUnconvertible('Elation') },
 
   // EHP
-  DMG_RED: { label: optimizerTabMisc('DMG reduction') }, // Dmg reduction for EHP calcs - defaults to 0 (no reduction), uses MULTIPLICATIVE_COMPLEMENT operator
+  DMG_RED: { label: optimizerTabMisc('DMG reduction'), buffOperator: Operator.MULTIPLICATIVE_COMPLEMENT }, // Dmg reduction for EHP calcs - defaults to 0 (no reduction)
   EHP: { flat: true, label: optimizerTabMisc('Effective HP') },
 
   EFFECT_RES_PEN: { label: optimizerTabMisc('Effect RES PEN') },

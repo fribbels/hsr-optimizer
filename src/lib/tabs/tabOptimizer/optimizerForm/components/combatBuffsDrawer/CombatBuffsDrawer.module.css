@@ -1,0 +1,97 @@
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .workspace {
+    animation: slideIn 320ms ease-out;
+  }
+  .overlay {
+    animation: fadeIn 320ms ease-out;
+  }
+}
+.workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.workspace .body {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow-x: auto;
+}
+.workspace .header {
+  padding: 10px 12px;
+  border-bottom: var(--border-subtle);
+  flex-shrink: 0;
+}
+.headerTitle {
+  flex: 1;
+  min-width: 0;
+}
+.stage {
+  width: var(--drawer-size);
+  height: 100%;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 16px;
+}
+.stage :global(.mantine-InputWrapper-root) {
+  min-width: 0;
+}
+.listPane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.listBody,
+.inspector {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.listBody {
+  flex: 1;
+  min-height: 0;
+  padding-top: 12px;
+}
+.inspector {
+  border-radius: 10px;
+  background: var(--layer-1);
+}
+.actions {
+  display: grid;
+  grid-template-columns: 1.2fr 1.1fr 1fr;
+  gap: 7px;
+}
+.actions button {
+  padding: 0 5px;
+  min-height: 34px;
+  height: auto;
+}
+.actions :global(.mantine-Button-label) {
+  white-space: normal;
+}
+.editor {
+  padding: 16px;
+  min-width: 0;
+}
+.footer {
+  background: var(--layer-1);
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 14px -3px -6px;
+  padding: 10px 3px;
+  border-top: var(--border-subtle);
+}

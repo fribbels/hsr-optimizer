@@ -1,8 +1,8 @@
 import { aKeyToUnconvertibleKey } from 'lib/conditionals/evaluation/statConversionConfig'
 import {
   containerGetValue,
-  containerHitRegister,
   containerHitVal,
+  getHitRegisterIndexWgsl,
   wgslDebugHitRegister,
 } from 'lib/gpu/injection/injectUtils'
 import { wgsl } from 'lib/gpu/injection/wgslUtils'
@@ -12,7 +12,10 @@ import {
   StatKey,
   type StatKeyValue,
 } from 'lib/optimization/engine/config/keys'
-import { ElementTag } from 'lib/optimization/engine/config/tag'
+import {
+  elementalBreakScaling,
+  ElementTag,
+} from 'lib/optimization/engine/config/tag'
 import { type ComputedStatsContainer } from 'lib/optimization/engine/container/computedStatsContainer'
 import { floorSafe } from 'lib/utils/mathUtils'
 import {
@@ -36,18 +39,19 @@ import {
 
 const cLevelConst = 20 + 80
 
+// Extra combat buffs persist these values as their damage formula.
 export enum DamageFunctionType {
-  Default,
-  Crit,
-  Dot,
-  Break,
-  SuperBreak,
-  Additional,
-  Heal,
-  Shield,
-  HealTally,
-  Elation,
-  Buff,
+  Default = 0,
+  Crit = 1,
+  Dot = 2,
+  Break = 3,
+  SuperBreak = 4,
+  Additional = 5,
+  Heal = 6,
+  Shield = 7,
+  HealTally = 8,
+  Elation = 9,
+  Buff = 10,
 }
 
 interface DamageMultipliers {
@@ -323,7 +327,7 @@ export const BreakDamageFunction: DamageFunction = {
     computeCommonMultipliers(x, hitIndex, context)
 
     const dmgBoostMulti = 1 + x.getHitValue(HKey.BOOST, hitIndex)
-    const breakBaseMulti = 3767.5533 * context.elementalBreakScaling
+    const breakBaseMulti = 3767.5533 * elementalBreakScaling[hit.damageElement]
       * (0.5 + context.enemyMaxToughness / 120)
       * (hit.specialScaling ?? 1)
     const beMulti = 1 + x.getValue(StatKey.BE, hitIndex)
@@ -351,7 +355,6 @@ export const BreakDamageFunction: DamageFunction = {
 
     // Break-specific constants from hit definition and context
     const specialScaling = hit.specialScaling ?? 1
-    const elementalBreakScaling = context.elementalBreakScaling
     const enemyMaxToughness = context.enemyMaxToughness
     const hitTrueDmgModifier = hit.trueDmgModifier ?? 0
     const shouldRecord = hit.recorded !== false
@@ -369,7 +372,7 @@ export const BreakDamageFunction: DamageFunction = {
   let dmgBoostMulti = 1.0 + ${getHitValue(HKey.BOOST)};
 
   // Break base damage calculation
-  let breakBaseMulti = 3767.5533 * ${elementalBreakScaling}
+  let breakBaseMulti = 3767.5533 * ${elementalBreakScaling[hit.damageElement]}
     * (0.5 + ${enemyMaxToughness} / 120.0)
     * ${specialScaling};
 
@@ -402,7 +405,7 @@ export const SuperBreakDamageFunction: DamageFunction = {
     const hit = action.hits![hitIndex] as SuperBreakHit
     computeCommonMultipliers(x, hitIndex, context)
 
-    const superBreakModMulti = x.getValue(StatKey.SUPER_BREAK_MODIFIER, hitIndex) + (hit.extraSuperBreakModifier ?? 0)
+    const superBreakModMulti = hit.superBreakScalingOverride ?? (x.getValue(StatKey.SUPER_BREAK_MODIFIER, hitIndex) + (hit.extraSuperBreakModifier ?? 0))
     if (superBreakModMulti === 0) return 0
 
     const dmgBoostMulti = 1 + x.getHitValue(HKey.BOOST, hitIndex)
@@ -441,7 +444,8 @@ export const SuperBreakDamageFunction: DamageFunction = {
     const toughnessDmg = hit.referenceHit?.toughnessDmg ?? 0
     const fixedToughnessDmg = hit.referenceHit?.fixedToughnessDmg ?? 0
     const referenceHitIndex = hit.referenceHit?.localHitIndex ?? hitIndex
-    const extraSuperBreakModMulti = hit.extraSuperBreakModifier ?? 0
+    const scalingOverride = hit.superBreakScalingOverride
+    const extraModifier = hit.extraSuperBreakModifier ?? 0
     const hitTrueDmgModifier = hit.trueDmgModifier ?? 0
     const shouldRecord = hit.recorded !== false
 
@@ -468,7 +472,7 @@ export const SuperBreakDamageFunction: DamageFunction = {
   let beMulti = 1.0 + ${getValue(StatKey.BE)};
 
   // SuperBreak modifier
-  let superBreakModMulti = ${getValue(StatKey.SUPER_BREAK_MODIFIER)} + ${extraSuperBreakModMulti};
+  let superBreakModMulti = ${scalingOverride ?? wgsl`${getValue(StatKey.SUPER_BREAK_MODIFIER)} + ${extraModifier}`};
 
   // True damage multiplier
   let trueDmgMulti = 1.0 + ${getValue(StatKey.TRUE_DMG_MODIFIER)} + ${hitTrueDmgModifier};
@@ -764,7 +768,7 @@ export const HealTallyDamageFunction: DamageFunction = {
     // Resolve reference heal hit from offset
     const refLocalHitIndex = hit.localHitIndex + hit.referenceHitOffset
     const refHit = action.hits![refLocalHitIndex]
-    const healRegisterExpr = containerHitRegister(refHit.registerIndex, config)
+    const healIndex = getHitRegisterIndexWgsl(refHit.registerIndex, context)
 
     const healTallyScaling = hit.healTallyScaling
     const hitTrueDmgModifier = hit.trueDmgModifier ?? 0
@@ -784,7 +788,7 @@ export const HealTallyDamageFunction: DamageFunction = {
   let finalDmgMulti = 1.0 + ${getValue(StatKey.FINAL_DMG_BOOST)};
 
   // Read heal value from reference hit register
-  let healValue = ${healRegisterExpr};
+  let healValue = (*p_container)[${String(healIndex)}];
   let baseDmg = healValue * ${healTallyScaling};
 
   // Damage boost multiplier

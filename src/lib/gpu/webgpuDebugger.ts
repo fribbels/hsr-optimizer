@@ -105,7 +105,7 @@ export function debugExportWebgpuResult(array: Float32Array) {
   const x = new ComputedStatsContainer()
   const len = context.maxContainerArrayLength
 
-  x.initializeArrays(context.maxContainerArrayLength, context)
+  x.initializeArrays(context)
   x.setConfig(context.rotationActions[0].config)
 
   // Copy full GPU array including registers

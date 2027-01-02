@@ -53,6 +53,7 @@ function expectValidShader(fuaAvailable = false) {
   expect(context.defaultActions.some((action) => action.actionType === AbilityKind.FUA)).toBe(fuaAvailable)
   expect(() =>
     generateWgsl(context, form, generateTestRelics(), {
+      USE_UNIFORM_STATS: false,
       WORKGROUP_SIZE: 1,
       BLOCK_SIZE: 1,
       CYCLES_PER_INVOCATION: 1,

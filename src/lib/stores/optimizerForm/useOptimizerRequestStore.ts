@@ -8,12 +8,9 @@ import type {
   SetsOrnaments,
   SetsRelics,
 } from 'lib/sets/setConfigRegistry'
-import type { SimulationRequest } from 'lib/simulations/statSimulationTypes'
 import { blankSimRequest } from 'lib/simulations/utils/requestUtils'
 import { createTabAwareStore } from 'lib/stores/infrastructure/createTabAwareStore'
-import {
-  normalizeExState,
-} from 'lib/stores/optimizerForm/optimizerExState'
+import { normalizeExState } from 'lib/stores/optimizerForm/optimizerExState'
 import {
   createDefaultFormState,
   createDefaultTeammate,
@@ -44,7 +41,7 @@ import {
   type ExFlags,
 } from 'types/character'
 import { type ConditionalValueMap } from 'types/conditionals'
-import { type Form } from 'types/form'
+import type { Form } from 'types/form'
 import {
   type LightConeId,
   type SuperImpositionLevel,
@@ -61,7 +58,6 @@ type OptimizerRequestActions = {
   // Simple setters (Task 8)
   setStatFilter: (key: keyof StatFilterState, value: number | undefined) => void,
   setRatingFilter: (key: keyof RatingFilterState, value: number | undefined) => void,
-  setCombatBuff: (key: string, value: number) => void,
   setEnemyField: <K extends keyof EnemyConfigFields>(key: K, value: EnemyConfigFields[K]) => void,
   setStatDisplay: (display: StatDisplay) => void,
   setMemoDisplay: (display: MemoDisplay) => void,
@@ -118,11 +114,6 @@ export const useOptimizerRequestStore = createTabAwareStore<OptimizerRequestStor
   setRatingFilter: (key, value) =>
     set((state) => ({
       ratingFilters: { ...state.ratingFilters, [key]: value },
-    })),
-
-  setCombatBuff: (key, value) =>
-    set((state) => ({
-      combatBuffs: { ...state.combatBuffs, [key]: value },
     })),
 
   setEnemyField: (key, value) => set({ [key]: value }),

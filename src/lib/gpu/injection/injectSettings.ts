@@ -89,7 +89,6 @@ function generateElement(context: OptimizerContext) {
   let wgsl = '\n'
 
   wgsl += `const ELEMENT_INDEX: i32 = ${paramElementToIndex[context.elementalDamageType]};\n`
-  wgsl += `const ELEMENTAL_BREAK_SCALING: f32 = ${context.elementalBreakScaling};\n`
 
   return wgsl
 }

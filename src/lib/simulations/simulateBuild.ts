@@ -141,7 +141,7 @@ export function simulateBuild(
   if (cachedComputedStatsContainer) {
     x.clearRegisters()
   } else {
-    x.initializeArrays(context.maxContainerArrayLength, context)
+    x.initializeArrays(context)
   }
   x.setBasic(c)
 

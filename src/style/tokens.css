@@ -41,6 +41,15 @@
   --color-link: #91bfff;
   --color-accent: #799ef4;
 
+  /* Elements */
+  --element-physical: #bebebe;
+  --element-fire: #ea7866;
+  --element-ice: #5ec7db;
+  --element-lightning: #eb77ea;
+  --element-wind: #62d3a2;
+  --element-quantum: #9c96f4;
+  --element-imaginary: #e8d85d;
+
   /* Rarity card gradients */
   --rarity-5-start: #8A6700;
   --rarity-5-end: #D6A100;

@@ -73,6 +73,7 @@ Metadata.initialize()
 
 const EX_FUA_CHARACTERS = [Acheron, ImbibitorLunae]
 const GPU_PARAMS: GpuConstants = {
+  USE_UNIFORM_STATS: false,
   WORKGROUP_SIZE: 1,
   BLOCK_SIZE: 1,
   CYCLES_PER_INVOCATION: 1,

@@ -130,9 +130,6 @@ export type OptimizerContext = CharacterMetadata & {
   teammateControllers: CharacterConditionalsController[],
   outputRegistersLength: number,
 
-  // GPU buffer data (populated during WGSL generation)
-  precomputedStatsData?: Float32Array,
-
   rotationActions: OptimizerAction[],
   defaultActions: OptimizerAction[],
   allActions: OptimizerAction[],
@@ -150,7 +147,6 @@ export type OptimizerContext = CharacterMetadata & {
   // Character data
   elementalDamageType: ElementalDamageType, // Ice DMG Boost
   elementalResPenType: ElementalResPenType, // ICE_RES_PEN
-  elementalBreakScaling: number, // Ice: 1.0
   characterStatsBreakdown: CharacterStatsBreakdown,
 
   // Base stats

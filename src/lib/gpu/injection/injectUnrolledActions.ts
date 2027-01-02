@@ -10,7 +10,9 @@ import {
 import {
   containerActionVal,
   getActionIndex,
+  getActionRegisterIndexWgsl,
   getGlobalRegisterIndexWgsl,
+  getHitRegisterIndexWgsl,
   wgslDebugActionRegister,
 } from 'lib/gpu/injection/injectUtils'
 import {
@@ -21,7 +23,6 @@ import type { GpuConstants } from 'lib/gpu/webgpuTypes'
 import type { AKeyValue } from 'lib/optimization/engine/config/keys'
 import {
   AKey,
-  GLOBAL_REGISTERS_LENGTH,
   GlobalRegister,
 } from 'lib/optimization/engine/config/keys'
 import {
@@ -360,21 +361,17 @@ ${writeCompactResult(`dmg${matchingIndex}`)}
 }
 
 function generateRegisterCopy(actionIndex: number, action: OptimizerAction, context: OptimizerContext): string {
-  const registersOffset = context.maxContainerArrayLength - (context.allActions.length + GLOBAL_REGISTERS_LENGTH + context.outputRegistersLength)
-  const actionRegisterOffset = registersOffset
-  const hitRegisterOffset = registersOffset + context.allActions.length
-
   let code = `    // Copy action ${actionIndex} registers to debug container\n`
 
   // Copy action register
-  const actionRegIdx = actionRegisterOffset + action.registerIndex
+  const actionRegIdx = getActionRegisterIndexWgsl(action.registerIndex, context)
   code += `  debugContainer[${actionRegIdx}] = container${actionIndex}[${actionRegIdx}];\n`
 
   // Copy all hit registers
   if (action.hits) {
     for (let hitIndex = 0; hitIndex < action.hits.length; hitIndex++) {
       const hit = action.hits[hitIndex]
-      const hitRegIdx = hitRegisterOffset + hit.registerIndex
+      const hitRegIdx = getHitRegisterIndexWgsl(hit.registerIndex, context)
       code += `  debugContainer[${hitRegIdx}] = container${actionIndex}[${hitRegIdx}];\n`
     }
   }

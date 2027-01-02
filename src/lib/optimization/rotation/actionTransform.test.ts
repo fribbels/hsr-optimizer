@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { Anaxa } from 'lib/conditionals/character/1400/Anaxa'
+import { RinTohsaka } from 'lib/conditionals/character/1500/RinTohsaka'
 import {
   ABILITY_LIMIT,
   ConditionalDataType,
@@ -12,7 +14,9 @@ import { newTransformStateActions } from 'lib/optimization/rotation/actionTransf
 import { ComboType } from 'lib/optimization/rotation/comboType'
 import {
   DEFAULT_BUFF,
+  DEFAULT_SKILL,
   NULL_TURN_ABILITY_NAME,
+  WHOLE_BASIC,
 } from 'lib/optimization/rotation/turnAbilityConfig'
 import { initializeContextConditionals } from 'lib/simulations/contextConditionals'
 import { generateFullDefaultForm } from 'lib/simulations/utils/benchmarkForm'
@@ -125,4 +129,18 @@ test('advanced rotation buff actions preserve their display stat', () => {
   const buffAction = context.rotationActions[0]
 
   expect(buffAction.buffStat).toBe(StatKey.CD)
+})
+
+test('Anaxa E6 and Rin E2 multiply final damage only on Skill hits', () => {
+  const form = generateFullDefaultForm(Anaxa.id, Anaxa.defaultLightCone, 6, 1)
+  const rin = generateFullDefaultForm(RinTohsaka.id, RinTohsaka.defaultLightCone, 2, 1, true)
+  form.characterConditionals.e6Buffs = true
+  rin.characterConditionals.e2Buffs = true
+  form.teammate0 = rin
+  form.comboType = ComboType.ADVANCED
+  form.comboTurnAbilities = [NULL_TURN_ABILITY_NAME, WHOLE_BASIC, DEFAULT_SKILL]
+
+  const [basic, skill] = generateContext(form).rotationActions
+  expect(basic.precomputedStats.getValue(StatKey.FINAL_DMG_BOOST, 0)).toBeCloseTo(0.30)
+  expect(skill.precomputedStats.getValue(StatKey.FINAL_DMG_BOOST, 0)).toBeCloseTo(0.69)
 })

@@ -1,3 +1,7 @@
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
 export function sortKeys(val: unknown): unknown {
   if (val === null || typeof val !== 'object') return val
   if (Array.isArray(val)) return val.map(sortKeys)

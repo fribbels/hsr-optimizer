@@ -1,5 +1,6 @@
 import i18next, { type TFunction } from 'i18next'
 import {
+  DAMAGE_TAG_FLAGS,
   DamageTag,
   OutputTag,
 } from 'lib/optimization/engine/config/tag'
@@ -41,10 +42,6 @@ const DAMAGE_TAG_NAMES = {
   [DamageTag.ELATION]: 'Elation',
   [TRUE_DMG_SEGMENT_TYPE]: 'True',
 } as const satisfies Record<number, string>
-
-const DAMAGE_TAG_FLAGS = Object.values(DamageTag)
-  .filter((v): v is number => typeof v === 'number' && v > 0)
-  .sort((a, b) => a - b)
 
 export function decodeDamageTypeLabel(damageType: number, t: TFunction<'optimizerTab'>): string {
   if (damageType === TRUE_DMG_SEGMENT_TYPE) return t(($) => $.ExpandedDataPanel.DamageSplits.Legend[DAMAGE_TAG_NAMES[TRUE_DMG_SEGMENT_TYPE]])

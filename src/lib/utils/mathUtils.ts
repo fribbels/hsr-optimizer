@@ -1,3 +1,7 @@
+export function isPositiveNumber(value: number): boolean {
+  return Number.isFinite(value) && value > 0
+}
+
 export function truncate10ths(x: number): number {
   return Math.floor(x * 10) / 10
 }
